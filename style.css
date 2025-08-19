@@ -1,0 +1,88 @@
+/* Light Theme (Default) - Blue Gradient */
+:root {
+    --bg-primary-start: #eff6ff; /* blue-50 */
+    --bg-primary-end: #dbeafe; /* blue-100 */
+    --bg-secondary: #ffffff; /* white */
+    --bg-info-card: #e0f2fe; /* sky-100 */
+    --text-primary: #1e3a8a; /* blue-900 */
+    --text-secondary: #3b82f6; /* blue-500 */
+    --border-color: #bfdbfe; /* blue-200 */
+    --accent-color: #3b82f6; /* blue-500 */
+    --accent-color-hover: #2563eb; /* blue-600 */
+}
+
+/* Dark Theme - Blue Gradient */
+html.dark {
+    --bg-primary-start: #0c4a6e; /* sky-900 */
+    --bg-primary-end: #1e3a8a; /* blue-900 */
+    --bg-secondary: #1e40af; /* blue-800 */
+    --bg-info-card: #075985; /* sky-800 */
+    --text-primary: #dbeafe; /* blue-100 */
+    --text-secondary: #93c5fd; /* blue-300 */
+    --border-color: #3b82f6; /* blue-500 */
+    --accent-color: #60a5fa; /* blue-400 */
+    --accent-color-hover: #93c5fd; /* blue-300 */
+}
+
+body {
+    background-color: var(--bg-primary-start);
+    background-image: linear-gradient(135deg, var(--bg-primary-start) 0%, var(--bg-primary-end) 100%);
+    color: var(--text-primary);
+    transition: background-color 0.3s, color 0.3s;
+}
+.bg-card { background-color: var(--bg-secondary); }
+.bg-info-card { background-color: var(--bg-info-card); }
+.text-default { color: var(--text-primary); }
+.text-muted { color: var(--text-secondary); }
+.border-default { border-color: var(--border-color); }
+.modal-content { background-color: var(--bg-secondary); }
+input, select, textarea { 
+    background-color: var(--bg-secondary); 
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+input::placeholder, textarea::placeholder { color: var(--text-secondary); opacity: 0.7; }
+input[type="checkbox"]:checked {
+    background-color: var(--accent-color);
+    border-color: var(--accent-color);
+}
+#gradesTableBody input[type="number"], #healthTableBody input {
+    width: 100%;
+    padding: 8px;
+    box-sizing: border-box;
+    border-radius: 4px;
+}
+
+/* Sidebar Styles */
+.sidebar-btn.active {
+    background-image: linear-gradient(to right, var(--accent-color), var(--accent-color-hover));
+    color: white;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+#sidebar {
+    transition: transform 0.3s ease-in-out;
+}
+
+/* Custom Button Styles */
+.btn-primary {
+    background-color: var(--accent-color);
+    color: white;
+    transition: background-color 0.2s;
+}
+.btn-primary:hover {
+    background-color: var(--accent-color-hover);
+}
+.btn-danger {
+    background-color: #ef4444;
+}
+.btn-danger:hover {
+    background-color: #dc2626;
+}
+
+/* Toggle Switch */
+.switch { position: relative; display: inline-block; width: 50px; height: 24px; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 24px; }
+.slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+input:checked + .slider { background-color: var(--accent-color); }
+input:checked + .slider:before { transform: translateX(26px); }
