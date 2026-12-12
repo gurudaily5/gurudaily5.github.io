@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tebak Kata Seru - Versi Full (400 Soal)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Fredoka & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #a7f3d0 0%, #fef08a 50%, #bae6fd 100%);
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow-x: hidden;
+            overflow-y: auto;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        @media (min-width: 1024px) and (min-height: 680px) {
+            body {
+                height: 100dvh;
+                overflow: hidden;
+            }
+        }
+
+        html.dark body {
+            background: linear-gradient(135deg, #064e3b 0%, #422006 50%, #0c4a6e 100%);
+        }
+
+        .font-game {
+            font-family: 'Fredoka', cursive, sans-serif;
+        }
+
+        .btn-3d {
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+        }
+
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(2px);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.75); opacity: 0; }
+            70% { transform: scale(1.06); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35); }
+            50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+        }
+
+        .animate-pop {
+            animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .animate-shake {
+            animation: shake 0.35s ease-in-out;
+        }
+
+        .active-cursor {
+            animation: pulseGlow 1.3s infinite;
+        }
+
+        .key-btn {
+            transition: transform 0.08s ease, background-color 0.15s ease;
+        }
+
+        .key-btn:active {
+            transform: scale(0.92);
+        }
+
+        /* Animasi Sorotan Roulette Kategori Acak */
+        .category-card {
+            transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, filter 0.16s ease, opacity 0.16s ease;
+        }
+
+        .category-highlight {
+            transform: scale(1.24) translateY(-10px) !important;
+            box-shadow: 0 0 0 5px #ffffff, 0 0 32px 12px rgba(250, 204, 21, 0.98) !important;
+            filter: brightness(1.18) saturate(1.3);
+            z-index: 30;
+            position: relative;
+        }
+
+        html.dark .category-highlight {
+            box-shadow: 0 0 0 5px #fde047, 0 0 36px 14px rgba(250, 204, 21, 0.9) !important;
+        }
+
+        .category-dimmed {
+            opacity: 0.42 !important;
+            transform: scale(0.9) !important;
+        }
+
+        @media (orientation: landscape) and (max-height: 540px) {
+            #game-card {
+                padding: 0.55rem 1rem !important;
+            }
+            #clue-text {
+                font-size: 0.95rem !important;
+            }
+            #word-box-wrapper {
+                padding-top: 0.5rem !important;
+                padding-bottom: 0.5rem !important;
+            }
+            #keyboard-wrapper .key-btn {
+                height: 2rem !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 dark:text-slate-100 flex flex-col w-full">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="w-full px-3 sm:px-5 lg:px-8 pt-2.5 pb-1.5 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-tr from-amber-400 to-orange-500 text-white flex items-center justify-center text-lg sm:text-xl shadow-md">
+                <i class="fa-solid fa-puzzle-piece"></i>
+            </div>
+            <div>
+                <h1 class="font-game text-lg sm:text-2xl font-bold tracking-tight text-slate-800 dark:text-white leading-none">
+                    Tebak Kata Seru
+                </h1>
+                <span id="total-questions-badge" class="text-[10px] sm:text-xs font-bold text-amber-600 dark:text-amber-400">
+                    Versi Full • 10 Kategori & 400 Soal
+                </span>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2">
+            <!-- Skor -->
+            <div class="bg-white/90 dark:bg-slate-800/90 border border-amber-200 dark:border-amber-500/30 px-3 py-1.5 rounded-2xl flex items-center gap-1.5 shadow-sm">
+                <i class="fa-solid fa-star text-amber-400 text-xs sm:text-sm"></i>
+                <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 hidden sm:inline">Skor:</span>
+                <span id="score-display" class="font-game font-bold text-sm sm:text-base text-slate-800 dark:text-white">0</span>
+            </div>
+
+            <!-- Tombol Peraturan Main (Pop-up Modal) -->
+            <button type="button" onclick="openRulesModal()" class="btn-3d bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/50 text-amber-700 dark:text-amber-300 px-3 py-1.5 rounded-2xl text-xs font-extrabold flex items-center gap-1.5 shadow-sm">
+                <i class="fa-solid fa-circle-info"></i>
+                <span class="hidden sm:inline">Peraturan Main</span>
+            </button>
+
+            <!-- Tombol Dark/Light Mode -->
+            <button type="button" onclick="toggleTheme()" title="Ganti Tema Gelap/Terang" class="btn-3d w-9 h-9 rounded-2xl bg-white/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-amber-300 flex items-center justify-center shadow-sm">
+                <i id="theme-icon" class="fa-solid fa-sun text-sm"></i>
+            </button>
+
+            <!-- Tombol Mute/Unmute Suara -->
+            <button type="button" onclick="toggleSound()" title="Suara Efek" class="btn-3d w-9 h-9 rounded-2xl bg-white/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center shadow-sm">
+                <i id="sound-icon" class="fa-solid fa-volume-high text-sm"></i>
+            </button>
+
+            <!-- Tombol Home (Muncul saat bermain) -->
+            <button type="button" id="home-btn" onclick="goHome()" class="hidden btn-3d bg-indigo-500 hover:bg-indigo-600 text-white px-3 py-1.5 rounded-2xl text-xs font-bold items-center gap-1.5 shadow-[0_3px_0_#3730a3]">
+                <i class="fa-solid fa-house"></i>
+                <span class="hidden sm:inline">Menu</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== LAYAR MENU UTAMA ==================== -->
+    <main id="menu-screen" class="flex-1 min-h-0 w-full max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 py-2 flex flex-col justify-center">
+        <div class="w-full h-full max-h-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-2 border-white dark:border-slate-800 rounded-[1.75rem] p-3 sm:p-5 lg:p-6 shadow-xl flex flex-col justify-between overflow-y-auto md:overflow-hidden">
+            
+            <!-- Bar Level Kesulitan & Tombol Peraturan Main -->
+            <div class="flex flex-col md:flex-row items-center justify-between gap-2 bg-slate-50/90 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 rounded-2xl p-2.5 sm:p-3 mb-2.5 shrink-0">
+                <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 w-full md:w-auto">
+                    <span class="text-xs sm:text-sm font-extrabold text-slate-600 dark:text-slate-300 mr-1 flex items-center gap-1.5">
+                        <i class="fa-solid fa-sliders text-amber-500"></i>
+                        <span>Level Kesulitan:</span>
+                    </span>
+
+                    <button type="button" id="level-btn-mudah" onclick="setDifficulty('mudah')" class="btn-3d px-3 sm:px-5 py-2 rounded-2xl border-2 text-xs sm:text-sm font-extrabold transition-all flex flex-col items-center justify-center bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
+                        <span>Mudah</span>
+                        <span class="text-[10px] font-semibold opacity-80">3 Huruf Bantu</span>
+                    </button>
+
+                    <button type="button" id="level-btn-menengah" onclick="setDifficulty('menengah')" class="btn-3d px-3 sm:px-5 py-2 rounded-2xl border-2 text-xs sm:text-sm font-extrabold transition-all flex flex-col items-center justify-center bg-amber-500 border-amber-400 text-white shadow-md">
+                        <span>Menengah</span>
+                        <span class="text-[10px] font-semibold opacity-90">2 Huruf Bantu</span>
+                    </button>
+
+                    <button type="button" id="level-btn-susah" onclick="setDifficulty('susah')" class="btn-3d px-3 sm:px-5 py-2 rounded-2xl border-2 text-xs sm:text-sm font-extrabold transition-all flex flex-col items-center justify-center bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
+                        <span>Susah Beut</span>
+                        <span class="text-[10px] font-semibold opacity-80">1 Huruf Bantu</span>
+                    </button>
+                </div>
+
+                <button type="button" onclick="openRulesModal()" class="btn-3d w-full md:w-auto px-4 py-2.5 rounded-2xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/40 text-indigo-700 dark:text-indigo-300 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shrink-0">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>Peraturan Main</span>
+                </button>
+            </div>
+
+            <!-- Judul & Tombol Pilih Kategori Acak -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-2 mb-2.5 pb-2.5 border-b border-slate-100 dark:border-slate-800 shrink-0">
+                <div class="text-center sm:text-left">
+                    <h2 class="font-game text-lg sm:text-xl lg:text-2xl font-bold text-slate-800 dark:text-white">
+                        Pilih Kategori Permainan
+                    </h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">
+                        Ketuk salah satu ikon bulat di bawah atau biarkan sistem memilih secara acak!
+                    </p>
+                </div>
+
+                <button type="button" id="random-btn" onclick="selectRandomCategory()" class="btn-3d w-full sm:w-auto px-5 py-2.5 sm:py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 hover:from-amber-500 hover:to-rose-600 text-white font-game font-bold text-xs sm:text-sm lg:text-base shadow-[0_4px_0_#c2410c] flex items-center justify-center gap-2 shrink-0">
+                    <i id="random-btn-icon" class="fa-solid fa-shuffle"></i>
+                    <span id="random-btn-text">Pilih Kategori Acak (Random)</span>
+                </button>
+            </div>
+
+            <!-- 10 Tombol Kategori Berbentuk Ikon Bulat (Pas Penuh di Layar Laptop & Tablet) -->
+            <div class="flex-1 min-h-0 grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4 lg:gap-5 text-center place-items-center content-center py-1">
+                <!-- Kategori 1: Nama Negara -->
+                <button type="button" id="cat-card-negara" onclick="selectCategory('negara')" class="category-card group bg-gradient-to-b from-sky-400 to-blue-500 hover:from-sky-500 hover:to-blue-600 text-white w-28 h-28 sm:w-32 sm:h-32 lg:w-36 lg:h-36 xl:w-40 xl:h-40 rounded-full shadow-[0_6px_0_#0284c7] flex flex-col items-center justify-center p-2 relative">
+                    <span id="count-negara" class="absolute -top-1 -right-1 bg-slate-900/85 border border-white/40 text-white font-bold text-[10px] sm:text-xs px-2 py-0.5 rounded-full shadow-md">
+                        40 Soal
+                    </span>
+                    <div class="w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 mb-1 rounded-full bg-white/25 flex items-center justify-center text-base sm:text-xl lg:text-2xl shadow-inner group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-earth-americas"></i>
+                    </div>
+                    <h3 class="font-game text-xs sm:text-sm lg:text-base font-bold leading-tight px-1">Nama Negara</h3>
+                    <p class="text-sky-100 text-[9px] sm:text-[10px] lg:text-xs mt-0.5">Negara Dunia</p>
+                </button>
+
+                <!-- Kategori 2: Kota di Indonesia -->
+                <button type="button" id="cat-card-kota" onclick="selectCategory('kota')" class="category-card group bg-gradient-to-b from-emerald-400 to-teal-500 hover:from-emerald-500 hover:to-teal-600 text-white w-28 h-28 sm:w-32 sm:h-32 lg:w-36 lg:h-36 xl:w-40 xl:h-40 rounded-full shadow-[0_6px_0_#0d9488] flex flex-col items-center justify-center p-2 relative">
+                    <span id="count-kota" class="absolute -top-1 -right-1 bg-slate-900/85 border border-white/40 text-white font-bold text-[10px] sm:text-xs px-2 py-0.5 rounded-full shadow-md">
+                        40 Soal
+                    </span>
+                    <div class="w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 mb-1 rounded-full bg-white/25 flex items-center justify-center text-base sm:text-xl lg:text-2xl shadow-inner group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-city"></i>
+                    </div>
+                    <h3 class="font-game text-xs sm:text-sm lg:text-base font-bold leading-tight px-1">Kota Indonesia</h3>
+                    <p class="text-emerald-100 text-[9px] sm:text-[10px] lg:text-xs mt-0.5">Kota Nusantara</p>
+                </button>
+
+                <!-- Kategori 3: Makanan Khas Indonesia -->
+                <button type="button" id="cat-card-makanan" onclick="selectCategory('makanan')" class="category-card group bg-gradient-to-b from-rose-400 to-pink-500 hover:from-rose-500 hover:to-pink-600 text-white w-28 h-28 sm:w-32 sm:h-32 lg:w-36 lg:h-36 xl:w-40 xl:h-40 rounded-full shadow-[0_6px_0_#e11d48] flex flex-col items-center justify-center p-2 relative">
+                    <span id="count-makanan" class="absolute -top-1 -right-1 bg-slate-900/85 border border-white/40 text-white font-bold text-[10px] sm:text-xs px-2 py-0.5 rounded-full shadow-md">
+                        40 Soal
+                    </span>
+                    <div class="w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 mb-1 rounded-full bg-white/25 flex items-center justify-center text-base sm:text-xl lg:text-2xl shadow-inner group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-bowl-food"></i>
+                    </div>
+                    <h3 class="font-game text-xs sm:text-sm lg:text-base font-bold leading-tight px-1">Makanan Khas</h3>
+                    <p class="text-rose-100 text-[9px] sm:text-[10px] lg:text-xs mt-0.5">Kuliner Indonesia</p>
+                </button>
+
+                <!-- Kategori 4: Pelesetan Kata -->
+                <button type="button" id="cat-card-pelesetan" onclick="selectCategory('pelesetan')" class="category-card group bg-gradient-to-b from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white w-28 h-28 sm:w-32 sm:h-32 lg:w-36 lg:h-36 xl:w-40 xl:h-40 rounded-full shadow-[0_6px_0_#ea580c] flex flex-col items-center justify-center p-2 relative">
+                    <span id="count-pelesetan" class="absolute -top-1 -right-1 bg-slate-900/85 border border-white/40 text-white font-bold text-[10px] sm:text-xs px-2 py-0.5 rounded-full shadow-md">
+                        60 Soal
+                    </span>
+                    <div class="w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 mb-1 rounded-full bg-white/25 flex items-center justify-center text-base sm:text-xl lg:text-2xl shadow-inner group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-face-laugh-wink"></i>
+                    </div>
+                    <h3 class="font-game text-xs sm:text-sm lg:text-base font-bold leading-tight px-1">Pelesetan Kata</h3>
+                    <p class="text-amber-100 text-[9px] sm:text-[10px] lg:text-xs mt-0.5">Tebakan Kocak</p>
+                </button>
+
+                <!-- Kategori 5: Ilmu Pengetahuan Alam -->
+                <button type="button" id="cat-card-ipa" onclick="selectCategory('ipa')" class="category-card group bg-gradient-to-b from-lime-500 to-green-600 hover:from-lime-600 hover:to-green-700 text-white w-28 h-28 sm:w-32 sm:h-32 lg:w-36 lg:h-36 xl:w-40 xl:h-40 rounded-full shadow-[0_6px_0_#15803d] flex flex-col items-center justify-center p-2 relative">
+                    <span id="count-ipa" class="absolute -top-1 -right-1 bg-slate-900/85 border border-white/40 text-white font-bold text-[10px] sm:text-xs px-2 py-0.5 rounded-full shadow-md">
+                        60 Soal
+                    </span>
+                    <div class="w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 mb-1 rounded-full bg-white/25 flex items-center justify-center text-base sm:text-xl lg:text-2xl shadow-inner group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-flask"></i>
+                    </div>
+                    <h3 class="font-game text-xs sm:text-sm lg:text-base font-bold leading-tight px-1">Ilmu Alam</h3>
+                    <p class="text-lime-100 text-[9px] sm:text-[10px] lg:text-xs mt-0.5">Flora, Fauna & IPA</p>
+                </button>
+
+                <!-- Kategori 6: Pengetahuan Umum Dunia -->
+                <button type="button" id="cat-card-umum" onclick="selectCategory('umum')" class="category-card group bg-gradient-to-b from-fuchsia-500 to-purple-600 hover:from-fuchsia-600 hover:to-purple-700 text-white w-28 h-28 sm:w-32 sm:h-32 lg:w-36 lg:h-36 xl:w-40 xl:h-40 rounded-full shadow-[0_6px_0_#7e22ce] flex flex-col items-center justify-center p-2 relative">
+                    <span id="count-umum" class="absolute -top-1 -right-1 bg-slate-900/85 border border-white/40 text-white font-bold text-[10px] sm:text-xs px-2 py-0.5 rounded-full shadow-md">
+                        60 Soal
+                    </span>
+                    <div class="w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 mb-1 rounded-full bg-white/25 flex items-center justify-center text-base sm:text-xl lg:text-2xl shadow-inner group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-globe"></i>
+                    </div>
+                    <h3 class="font-game text-xs sm:text-sm lg:text-base font-bold leading-tight px-1">Pengetahuan Umum</h3>
+                    <p class="text-fuchsia-100 text-[9px] sm:text-[10px] lg:text-xs mt-0.5">Wawasan Dunia</p>
+                </button>
+
+                <!-- Kategori 7: Alat Musik Tradisional Indonesia -->
+                <button type="button" id="cat-card-musik" onclick="selectCategory('musik')" class="category-card group bg-gradient-to-b from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white w-28 h-28 sm:w-32 sm:h-32 lg:w-36 lg:h-36 xl:w-40 xl:h-40 rounded-full shadow-[0_6px_0_#b91c1c] flex flex-col items-center justify-center p-2 relative">
+                    <span id="count-musik" class="absolute -top-1 -right-1 bg-slate-900/85 border border-white/40 text-white font-bold text-[10px] sm:text-xs px-2 py-0.5 rounded-full shadow-md">
+                        25 Soal
+                    </span>
+                    <div class="w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 mb-1 rounded-full bg-white/25 flex items-center justify-center text-base sm:text-xl lg:text-2xl shadow-inner group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-music"></i>
+                    </div>
+                    <h3 class="font-game text-xs sm:text-sm lg:text-base font-bold leading-tight px-1">Alat Musik</h3>
+                    <p class="text-orange-100 text-[9px] sm:text-[10px] lg:text-xs mt-0.5">Tradisional</p>
+                </button>
+
+                <!-- Kategori 8: Sinonim / Lawan Kata -->
+                <button type="button" id="cat-card-sinonim" onclick="selectCategory('sinonim')" class="category-card group bg-gradient-to-b from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white w-28 h-28 sm:w-32 sm:h-32 lg:w-36 lg:h-36 xl:w-40 xl:h-40 rounded-full shadow-[0_6px_0_#1d4ed8] flex flex-col items-center justify-center p-2 relative">
+                    <span id="count-sinonim" class="absolute -top-1 -right-1 bg-slate-900/85 border border-white/40 text-white font-bold text-[10px] sm:text-xs px-2 py-0.5 rounded-full shadow-md">
+                        25 Soal
+                    </span>
+                    <div class="w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 mb-1 rounded-full bg-white/25 flex items-center justify-center text-base sm:text-xl lg:text-2xl shadow-inner group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-arrows-left-right"></i>
+                    </div>
+                    <h3 class="font-game text-xs sm:text-sm lg:text-base font-bold leading-tight px-1">Sinonim & Antonim</h3>
+                    <p class="text-cyan-100 text-[9px] sm:text-[10px] lg:text-xs mt-0.5">Lawan Kata</p>
+                </button>
+
+                <!-- Kategori 9: Peribahasa & Ungkapan -->
+                <button type="button" id="cat-card-peribahasa" onclick="selectCategory('peribahasa')" class="category-card group bg-gradient-to-b from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 text-white w-28 h-28 sm:w-32 sm:h-32 lg:w-36 lg:h-36 xl:w-40 xl:h-40 rounded-full shadow-[0_6px_0_#4338ca] flex flex-col items-center justify-center p-2 relative">
+                    <span id="count-peribahasa" class="absolute -top-1 -right-1 bg-slate-900/85 border border-white/40 text-white font-bold text-[10px] sm:text-xs px-2 py-0.5 rounded-full shadow-md">
+                        25 Soal
+                    </span>
+                    <div class="w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 mb-1 rounded-full bg-white/25 flex items-center justify-center text-base sm:text-xl lg:text-2xl shadow-inner group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-book-open"></i>
+                    </div>
+                    <h3 class="font-game text-xs sm:text-sm lg:text-base font-bold leading-tight px-1">Peribahasa</h3>
+                    <p class="text-indigo-100 text-[9px] sm:text-[10px] lg:text-xs mt-0.5">& Ungkapan</p>
+                </button>
+
+                <!-- Kategori 10: Profesi & Pekerjaan -->
+                <button type="button" id="cat-card-profesi" onclick="selectCategory('profesi')" class="category-card group bg-gradient-to-b from-teal-500 to-emerald-600 hover:from-teal-600 hover:to-emerald-700 text-white w-28 h-28 sm:w-32 sm:h-32 lg:w-36 lg:h-36 xl:w-40 xl:h-40 rounded-full shadow-[0_6px_0_#0f766e] flex flex-col items-center justify-center p-2 relative">
+                    <span id="count-profesi" class="absolute -top-1 -right-1 bg-slate-900/85 border border-white/40 text-white font-bold text-[10px] sm:text-xs px-2 py-0.5 rounded-full shadow-md">
+                        25 Soal
+                    </span>
+                    <div class="w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 mb-1 rounded-full bg-white/25 flex items-center justify-center text-base sm:text-xl lg:text-2xl shadow-inner group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-user-tie"></i>
+                    </div>
+                    <h3 class="font-game text-xs sm:text-sm lg:text-base font-bold leading-tight px-1">Profesi</h3>
+                    <p class="text-teal-100 text-[9px] sm:text-[10px] lg:text-xs mt-0.5">& Pekerjaan</p>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== LAYAR PERMAINAN ==================== -->
+    <section id="game-screen" class="hidden flex-1 w-full max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 pt-1 pb-2 flex flex-col justify-between gap-2.5 sm:gap-3">
+        <!-- Area Atas: Watermark + Kartu Soal -->
+        <div class="w-full flex-1 flex flex-col justify-center min-h-0">
+            <!-- Watermark Teks SMKS Jamiyatul Aulad di Atas Halaman Permainan -->
+            <div aria-label="Watermark SMKS Jamiyatul Aulad" class="w-full flex items-center justify-center mb-1.5 select-none pointer-events-none opacity-65 dark:opacity-55 transition-opacity shrink-0">
+                <span class="font-extrabold tracking-[0.22em] text-xs sm:text-sm md:text-base uppercase text-slate-800 dark:text-white text-center">
+                    SMKS JAMIYATUL AULAD
+                </span>
+            </div>
+
+            <div id="game-card" class="w-full flex-1 flex flex-col justify-between bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-2 border-white dark:border-slate-800 rounded-[1.75rem] p-3.5 sm:p-4 lg:p-5 shadow-xl">
+                <!-- Info Kategori, Progress Soal & Tombol Aksi -->
+                <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-2 shrink-0">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span id="category-badge" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold px-3 py-1.5 rounded-full border">
+                            <i id="category-badge-icon" class="fa-solid fa-earth-americas"></i>
+                            <span id="category-badge-text">Nama Negara</span>
+                        </span>
+                        <span id="game-level-badge" class="inline-flex items-center gap-1 text-[11px] sm:text-xs font-extrabold px-2.5 py-1.5 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-500/40">
+                            Menengah (2 Huruf)
+                        </span>
+                        <span id="question-counter" class="text-xs sm:text-sm font-extrabold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-full">
+                            Soal 1 / 40
+                        </span>
+                    </div>
+
+                    <!-- Baris Tombol Home, Reset, Bantuan, Lewati -->
+                    <div class="flex flex-wrap items-center justify-end gap-1.5">
+                        <button type="button" onclick="goHome()" class="btn-3d px-2.5 sm:px-3 py-2 rounded-xl bg-indigo-100 dark:bg-indigo-500/20 hover:bg-indigo-200 dark:hover:bg-indigo-500/30 text-indigo-700 dark:text-indigo-300 font-bold text-xs flex items-center gap-1 shadow-[0_2px_0_#c7d2fe] dark:shadow-[0_2px_0_#312e81]">
+                            <i class="fa-solid fa-house"></i>
+                            <span>Home</span>
+                        </button>
+
+                        <button type="button" onclick="resetCurrentWord()" class="btn-3d px-2.5 sm:px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center gap-1 shadow-[0_2px_0_#cbd5e1] dark:shadow-[0_2px_0_#1e293b]">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>Reset</span>
+                        </button>
+
+                        <button type="button" onclick="useHint()" class="btn-3d px-2.5 sm:px-3 py-2 rounded-xl bg-amber-100 dark:bg-amber-500/20 hover:bg-amber-200 dark:hover:bg-amber-500/30 text-amber-800 dark:text-amber-300 font-bold text-xs flex items-center gap-1 shadow-[0_2px_0_#fcd34d] dark:shadow-[0_2px_0_#78350f]">
+                            <i class="fa-solid fa-wand-magic-sparkles text-amber-600 dark:text-amber-400"></i>
+                            <span>Bantuan</span>
+                        </button>
+
+                        <button type="button" onclick="skipQuestion()" class="btn-3d px-2.5 sm:px-3 py-2 rounded-xl bg-sky-100 dark:bg-sky-500/20 hover:bg-sky-200 dark:hover:bg-sky-500/30 text-sky-800 dark:text-sky-300 font-bold text-xs flex items-center gap-1 shadow-[0_2px_0_#7dd3fc] dark:shadow-[0_2px_0_#0c4a6e]">
+                            <span>Lewati</span>
+                            <i class="fa-solid fa-forward"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="w-full h-1.5 sm:h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mb-2 sm:mb-2.5 shrink-0">
+                    <div id="progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-orange-500 rounded-full transition-all duration-300" style="width: 20%"></div>
+                </div>
+
+                <!-- BAGIAN ATAS: CLUE / PETUNJUK & TIMER DI SEBELAH KANAN -->
+                <div class="w-full flex flex-col sm:flex-row items-stretch justify-between gap-2 sm:gap-3 mb-2 sm:mb-2.5 shrink-0">
+                    <!-- Kotak Clue / Petunjuk -->
+                    <div class="flex-1 min-w-0 bg-gradient-to-r from-amber-50 via-yellow-50 to-orange-50 dark:from-slate-800 dark:via-slate-800/90 dark:to-slate-800 border-2 border-amber-200/80 dark:border-amber-500/30 rounded-2xl p-2 sm:p-2.5 text-center flex flex-col justify-center shadow-inner">
+                        <div class="inline-flex items-center justify-center gap-1.5 text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-0.5">
+                            <i class="fa-solid fa-lightbulb"></i>
+                            <span>Petunjuk / Clue</span>
+                        </div>
+                        <p id="clue-text" class="text-sm sm:text-base lg:text-lg font-extrabold text-slate-800 dark:text-white leading-snug break-words">
+                            Memuat petunjuk...
+                        </p>
+                    </div>
+
+                    <!-- Timer 15 Detik + Switch ON/OFF di Sebelah Kanan Clue -->
+                    <div id="timer-badge" class="inline-flex sm:flex-col items-center justify-center gap-1.5 text-lg sm:text-2xl font-game font-extrabold text-amber-600 dark:text-amber-300 bg-amber-500/20 border-2 border-amber-500/50 px-4 sm:px-5 py-1.5 sm:py-2 rounded-2xl shadow-md transition-colors shrink-0">
+                        <div class="flex items-center gap-2">
+                            <i id="timer-icon" class="fa-solid fa-stopwatch text-lg sm:text-2xl"></i>
+                            <span id="timer-display">15s</span>
+                        </div>
+                        <button type="button" id="timer-switch-btn" onclick="toggleTimerEnabled()" title="Nyalakan / Matikan Timer" class="px-2.5 py-0.5 rounded-lg text-[10px] sm:text-xs font-sans font-extrabold uppercase tracking-wide bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm transition-all flex items-center gap-1.5">
+                            <span id="timer-switch-dot" class="w-1.5 h-1.5 rounded-full bg-white"></span>
+                            <span id="timer-switch-label">ON</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- BAGIAN TENGAH: KOTAK HURUF BESAR -->
+                <div id="word-box-wrapper" class="w-full flex-1 min-h-[4.25rem] py-2 sm:py-3 px-2.5 sm:px-5 rounded-2xl sm:rounded-3xl bg-gradient-to-b from-white to-amber-50/50 dark:from-slate-800/90 dark:to-slate-800/60 border-2 border-amber-300/80 dark:border-amber-500/40 shadow-lg shadow-amber-100/60 dark:shadow-slate-950/50 transition-all flex flex-col items-center justify-center mb-1.5">
+                    <div id="word-container" class="flex flex-col items-center justify-center gap-2 w-full">
+                        <!-- Kotak-kotak huruf dirender lewat JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Pesan Feedback (Benar / Salah) -->
+                <div id="feedback-box" class="min-h-[20px] flex items-center justify-center text-center shrink-0">
+                    <p id="feedback-text" class="text-xs sm:text-sm font-bold"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== VIRTUAL KEYBOARD (TERPISAH RAPI DI BAWAH KARTU PERMAINAN) ==================== -->
+        <div id="keyboard-wrapper" class="w-full shrink-0">
+            <div class="w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-2 border-slate-200 dark:border-slate-700 rounded-[1.75rem] p-2 sm:p-2.5 lg:p-3 shadow-xl">
+                <!-- Bar Kontrol Keyboard -->
+                <div class="flex items-center justify-center px-1 pb-1 mb-1 border-b border-slate-100 dark:border-slate-800">
+                    <span class="text-[10px] sm:text-xs font-bold text-slate-400 flex items-center gap-1.5">
+                        <i class="fa-solid fa-keyboard text-sky-500"></i>
+                        <span>Ketik huruf untuk melengkapi kotak kosong</span>
+                    </span>
+                </div>
+
+                <!-- Tombol Huruf QWERTY -->
+                <div id="virtual-keyboard" class="flex flex-col gap-1 sm:gap-1.5 select-none">
+                    <!-- Baris keyboard dirender oleh JS -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER KREDIT DEVELOPER ==================== -->
+    <footer class="w-full px-4 py-1.5 text-center shrink-0">
+        <p class="text-[10px] sm:text-xs font-semibold text-slate-600 dark:text-slate-300">
+            Game ini di-develop oleh <span class="font-bold text-slate-800 dark:text-white">D. Ervan Fauzan, S. Sos</span>
+        </p>
+    </footer>
+
+    <!-- ==================== MODAL PERATURAN PERMAINAN ==================== -->
+    <div id="rules-modal" onclick="if(event.target === this) closeRulesModal()" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border-2 border-amber-300/80 dark:border-amber-500/40 rounded-[2rem] max-w-xl w-full p-5 sm:p-7 shadow-2xl animate-pop">
+            <div class="flex items-center justify-between gap-3 pb-3 mb-4 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-2xl bg-amber-500/20 text-amber-500 dark:text-amber-300 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-circle-info"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-game text-xl sm:text-2xl font-bold text-slate-800 dark:text-white leading-none">
+                            Peraturan Main
+                        </h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Panduan singkat cara bermain Tebak Kata Seru</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeRulesModal()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-100 dark:hover:bg-rose-900/40 text-slate-500 hover:text-rose-500 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3 text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 mb-6">
+                <div class="flex items-start gap-3 bg-slate-50 dark:bg-slate-800/70 p-3 rounded-2xl">
+                    <span class="w-6 h-6 rounded-full bg-amber-500 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+                    <span>Pilih level kesulitan (<strong>Mudah</strong>, <strong>Menengah</strong>, atau <strong>Susah Beut</strong>), lalu ketuk salah satu kategori atau tekan tombol <strong>Pilih Kategori Acak</strong>.</span>
+                </div>
+                <div class="flex items-start gap-3 bg-slate-50 dark:bg-slate-800/70 p-3 rounded-2xl">
+                    <span class="w-6 h-6 rounded-full bg-amber-500 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+                    <span>Setiap soal menyediakan <strong id="rule-hint-count">2 huruf kata bantu</strong> sesuai level yang dipilih (Mudah: 3 huruf, Menengah: 2 huruf, Susah Beut: 1 huruf).</span>
+                </div>
+                <div class="flex items-start gap-3 bg-slate-50 dark:bg-slate-800/70 p-3 rounded-2xl">
+                    <span class="w-6 h-6 rounded-full bg-amber-500 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+                    <span>Waktu menjawab tiap pertanyaan adalah <strong>15 detik</strong> dan dapat dinyalakan atau dimatikan kapan saja lewat tombol sakelar <strong>ON/OFF</strong> di samping timer.</span>
+                </div>
+                <div class="flex items-start gap-3 bg-slate-50 dark:bg-slate-800/70 p-3 rounded-2xl">
+                    <span class="w-6 h-6 rounded-full bg-amber-500 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">4</span>
+                    <span>Setiap jawaban benar mendapat <strong>+10 poin</strong>. Gunakan tombol <strong>Bantuan</strong> untuk membuka 1 huruf kosong secara gratis sekaligus menambah waktu <strong>+8 detik</strong> (saat timer aktif).</span>
+                </div>
+            </div>
+
+            <button type="button" onclick="closeRulesModal()" class="btn-3d w-full py-3 px-5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white font-game font-bold text-sm sm:text-base shadow-[0_4px_0_#c2410c]">
+                Mengerti, Siap Bermain!
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL SELESAI KATEGORI ==================== -->
+    <div id="complete-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border-2 border-amber-200 dark:border-amber-500/40 rounded-[2rem] max-w-md w-full p-6 sm:p-7 text-center shadow-2xl animate-pop">
+            <div class="w-16 h-16 mx-auto mb-3 rounded-3xl bg-gradient-to-tr from-amber-400 to-orange-500 text-white flex items-center justify-center text-3xl shadow-lg">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            <h2 class="font-game text-2xl font-bold text-slate-800 dark:text-white mb-1">Selamat! Selesai!</h2>
+            <p id="complete-message" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-4 leading-relaxed">
+                Luar biasa! Kamu telah menyelesaikan semua soal pada kategori ini.
+            </p>
+            <div class="bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 rounded-2xl p-4 mb-5">
+                <span class="text-xs font-bold uppercase text-amber-600 dark:text-amber-400 block">Total Skor Kamu</span>
+                <span id="final-score" class="font-game text-3xl font-bold text-amber-600 dark:text-amber-400">0</span>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button type="button" onclick="restartCategory()" class="btn-3d flex-1 py-3 px-4 rounded-2xl bg-amber-400 hover:bg-amber-500 text-white font-bold text-sm shadow-[0_4px_0_#d97706]">
+                    Main Lagi
+                </button>
+                <button type="button" onclick="goHome()" class="btn-3d flex-1 py-3 px-4 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-sm shadow-[0_4px_0_#0284c7]">
+                    Pilih Kategori Lain
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DATABASE SOAL (400 SOAL) ====================
+        const categoriesData = {
+            negara: {
+                title: "Nama Negara",
+                icon: "fa-earth-americas",
+                badgeClass: "bg-sky-100 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-500/30",
+                questions: [
+                    { clue: "Negeri Sakura & Gunung Fuji", pattern: "J_P_NG", answer: "JEPANG" },
+                    { clue: "Negeri Jiran dengan Menara Kembar Petronas", pattern: "M_L_YS_A", answer: "MALAYSIA" },
+                    { clue: "Negeri Kincir Angin dan Bunga Tulip", pattern: "B_L_ND_", answer: "BELANDA" },
+                    { clue: "Negeri Ginseng & Budaya K-Pop", pattern: "K_R_A", answer: "KOREA" },
+                    { clue: "Negeri Piramida & Sungai Nil", pattern: "M_S_R", answer: "MESIR" },
+                    { clue: "Negeri Pizza & Menara Pisa", pattern: "IT_L_A", answer: "ITALIA" },
+                    { clue: "Negeri Gajah Putih di Asia Tenggara", pattern: "TH_IL_ND", answer: "THAILAND" },
+                    { clue: "Negeri Singa yang Bertetangga dengan Batam", pattern: "S_NG_P_RA", answer: "SINGAPURA" },
+                    { clue: "Negeri Tirai Bambu & Tembok Raksasa", pattern: "T_ONGK_K", answer: "TIONGKOK" },
+                    { clue: "Negeri Taj Mahal & Film Bollywood", pattern: "IND_A", answer: "INDIA" },
+                    { clue: "Negeri Kanguru & Koala", pattern: "A_STR_L_A", answer: "AUSTRALIA" },
+                    { clue: "Negeri Paman Sam dengan Patung Liberty", pattern: "AM_R_KA", answer: "AMERIKA" },
+                    { clue: "Negeri Samba & Raja Sepak Bola Dunia", pattern: "BR_S_L", answer: "BRASIL" },
+                    { clue: "Negeri Tango & Asal Lionel Messi", pattern: "ARG_NT_NA", answer: "ARGENTINA" },
+                    { clue: "Negeri Menara Eiffel & Kota Mode Paris", pattern: "PR_NC_S", answer: "PRANCIS" },
+                    { clue: "Negeri Matador & Klub Real Madrid", pattern: "SP_NY_L", answer: "SPANYOL" },
+                    { clue: "Negeri Ratu Elizabeth & Jam Big Ben", pattern: "INGGR_S", answer: "INGGRIS" },
+                    { clue: "Negeri Tanah Suci Makkah & Madinah", pattern: "AR_B S_UD_", answer: "ARAB SAUDI" },
+                    { clue: "Negeri Dua Benua dengan Kota Istanbul", pattern: "T_RK_", answer: "TURKI" },
+                    { clue: "Negeri Daun Maple & Negara Tetangga AS", pattern: "K_N_DA", answer: "KANADA" },
+                    { clue: "Negeri Tembok Berlin & Mobil BMW", pattern: "J_RM_N", answer: "JERMAN" },
+                    { clue: "Negeri Pegunungan Alpen, Jam Tangan & Cokelat", pattern: "SW_S", answer: "SWISS" },
+                    { clue: "Negeri Beruang Merah & Terluas di Dunia", pattern: "R_S_A", answer: "RUSIA" },
+                    { clue: "Negeri Topi Sombrero & Makanan Taco", pattern: "M_KS_KO", answer: "MEKSIKO" },
+                    { clue: "Negeri Lumbung Padi & Kepulauan Seribu Pulau", pattern: "F_L_P_NA", answer: "FILIPINA" },
+                    { clue: "Negeri Naga Biru dengan Ibu Kota Hanoi", pattern: "V_ETN_M", answer: "VIETNAM" },
+                    { clue: "Negeri Tanah Emas dengan Pagoda Shwedagon", pattern: "MY_NM_R", answer: "MYANMAR" },
+                    { clue: "Negeri Angkor Wat di Asia Tenggara", pattern: "K_MB_JA", answer: "KAMBOJA" },
+                    { clue: "Negeri Seribu Gajah Tanpa Garis Pantai di ASEAN", pattern: "L_OS", answer: "LAOS" },
+                    { clue: "Negeri Petro Dolar di Pulau Kalimantan", pattern: "BR_N_I", answer: "BRUNEI" },
+                    { clue: "Negeri Tetangga Indonesia di Bagian Timur Pulau Timor", pattern: "T_M_R L_ST_", answer: "TIMOR LESTE" },
+                    { clue: "Negeri Kiwis & Suku Maori di Oseania", pattern: "S_L_ND_A B_R_", answer: "SELANDIA BARU" },
+                    { clue: "Negeri Pelangi & Tuan Rumah Piala Dunia 2010", pattern: "AFR_K_ S_L_T_N", answer: "AFRIKA SELATAN" },
+                    { clue: "Negeri Singa Atlas di Afrika Utara dengan Kota Casablanca", pattern: "M_R_KO", answer: "MAROKO" },
+                    { clue: "Negeri Asal Cristiano Ronaldo di Semenanjung Iberia", pattern: "P_RT_G_L", answer: "PORTUGAL" },
+                    { clue: "Negeri Viking & Asal Produk Furnitur IKEA", pattern: "SW_D_A", answer: "SWEDIA" },
+                    { clue: "Negeri Fjord & Matahari Tengah Malam di Skandinavia", pattern: "N_RW_G_A", answer: "NORWEGIA" },
+                    { clue: "Negeri Dewa-Dewi Mitologi & Kota Athena", pattern: "Y_N_NI", answer: "YUNANI" },
+                    { clue: "Negeri Persia dengan Ibu Kota Teheran", pattern: "IR_N", answer: "IRAN" },
+                    { clue: "Negeri Seribu Satu Malam & Kota Baghdad", pattern: "IR_K", answer: "IRAK" }
+                ]
+            },
+            kota: {
+                title: "Kota di Indonesia",
+                icon: "fa-city",
+                badgeClass: "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30",
+                questions: [
+                    { clue: "Kota Kembang & Gedung Sate", pattern: "B_ND_NG", answer: "BANDUNG" },
+                    { clue: "Kota Pahlawan di Jawa Timur", pattern: "S_R_B_YA", answer: "SURABAYA" },
+                    { clue: "Kota Gudeg & Malioboro", pattern: "Y_GY_K_RTA", answer: "YOGYAKARTA" },
+                    { clue: "Kota Bika Ambon & Danau Toba", pattern: "M_D_N", answer: "MEDAN" },
+                    { clue: "Kota Hujan & Kebun Raya", pattern: "B_G_R", answer: "BOGOR" },
+                    { clue: "Kota Angin Mammiri & Pantai Losari", pattern: "M_K_SS_R", answer: "MAKASSAR" },
+                    { clue: "Ibu Kota Indonesia dengan Monumen Nasional", pattern: "J_K_RTA", answer: "JAKARTA" },
+                    { clue: "Kota Lumpia & Lawang Sewu di Jawa Tengah", pattern: "S_M_R_NG", answer: "SEMARANG" },
+                    { clue: "Kota Batik & Keraton Kasunanan", pattern: "S_R_K_RTA", answer: "SURAKARTA" },
+                    { clue: "Kota Apel & Hawa Sejuk di Jawa Timur", pattern: "M_L_NG", answer: "MALANG" },
+                    { clue: "Kota Pempek & Jembatan Ampera", pattern: "P_L_MB_NG", answer: "PALEMBANG" },
+                    { clue: "Kota Khatulistiwa & Sungai Kapuas", pattern: "P_NT_AN_K", answer: "PONTIANAK" },
+                    { clue: "Kota Seribu Sungai & Pasar Terapung", pattern: "B_NJ_RM_S_N", answer: "BANJARMASIN" },
+                    { clue: "Kota Minyak & Gerbang Ibu Kota Nusantara", pattern: "B_L_KP_P_N", answer: "BALIKPAPAN" },
+                    { clue: "Kota Tinutuan & Taman Laut Bunaken", pattern: "M_N_DO", answer: "MANADO" },
+                    { clue: "Ibu Kota Provinsi Bali", pattern: "D_NP_S_R", answer: "DENPASAR" },
+                    { clue: "Kota Jam Gadang di Sumatera Barat", pattern: "B_K_TT_NGGI", answer: "BUKITTINGGI" },
+                    { clue: "Kota Rendang & Pantai Air Manis", pattern: "P_D_NG", answer: "PADANG" },
+                    { clue: "Kota Udang & Keraton Kasepuhan", pattern: "C_R_B_N", answer: "CIREBON" },
+                    { clue: "Kota Serambi Makkah di Ujung Barat Indonesia", pattern: "B_ND_ AC_H", answer: "BANDA ACEH" },
+                    { clue: "Kota Tepian Sungai Mahakam & Ibu Kota Kalimantan Timur", pattern: "S_M_R_NDA", answer: "SAMARINDA" },
+                    { clue: "Kota Bertuah & Ibu Kota Provinsi Riau", pattern: "P_K_NB_R_", answer: "PEKANBARU" },
+                    { clue: "Kota Industri & Jembatan Barelang di Kepulauan Riau", pattern: "B_T_M", answer: "BATAM" },
+                    { clue: "Kota Tapis Berseri & Gerbang Pulau Sumatera", pattern: "B_ND_R L_MP_NG", answer: "BANDAR LAMPUNG" },
+                    { clue: "Kota Batik Dunia di Pantai Utara Jawa Tengah", pattern: "P_K_L_NG_N", answer: "PEKALONGAN" },
+                    { clue: "Kota Bahari & Terkenal dengan Warung Warteg", pattern: "T_G_L", answer: "TEGAL" },
+                    { clue: "Kota Patriot & Penyangga Timur Jakarta", pattern: "B_K_SI", answer: "BEKASI" },
+                    { clue: "Kota Hujan & Belimbing Dewa di Selatan Jakarta", pattern: "D_P_K", answer: "DEPOK" },
+                    { clue: "Kota Benteng & Lokasi Bandara Soekarno-Hatta", pattern: "T_NG_R_NG", answer: "TANGERANG" },
+                    { clue: "Kota Tahu Takwa & Monumen Simpang Lima Gumul", pattern: "K_D_RI", answer: "KEDIRI" },
+                    { clue: "Kota Reog di Jawa Timur", pattern: "P_N_R_GO", answer: "PONOROGO" },
+                    { clue: "Kota Gandrung & Ujung Timur Pulau Jawa", pattern: "B_NY_W_NGI", answer: "BANYUWANGI" },
+                    { clue: "Kota Mutiara & Ibu Kota Nusa Tenggara Barat", pattern: "M_T_R_M", answer: "MATARAM" },
+                    { clue: "Kota Karang & Ibu Kota Nusa Tenggara Timur", pattern: "K_P_NG", answer: "KUPANG" },
+                    { clue: "Kota Musik Dunia & Ibu Kota Provinsi Maluku", pattern: "AMB_N", answer: "AMBON" },
+                    { clue: "Kota Port Numbay & Ibu Kota Provinsi Papua", pattern: "J_Y_P_RA", answer: "JAYAPURA" },
+                    { clue: "Kota Satria & Terkenal dengan Tempe Mendoan", pattern: "P_RW_K_RTO", answer: "PURWOKERTO" },
+                    { clue: "Kota Kretek & Makam Sunan di Jawa Tengah", pattern: "K_D_S", answer: "KUDUS" },
+                    { clue: "Kota Pendekar & Pusat Kereta Api di Jawa Timur", pattern: "M_D_UN", answer: "MADIUN" },
+                    { clue: "Kota Beriman & Pelabuhan Ratu di Jawa Barat", pattern: "S_K_B_MI", answer: "SUKABUMI" }
+                ]
+            },
+            makanan: {
+                title: "Makanan Khas Indonesia",
+                icon: "fa-bowl-food",
+                badgeClass: "bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/30",
+                questions: [
+                    { clue: "Olahan daging berbumbu santan khas Minang", pattern: "R_ND_NG", answer: "RENDANG" },
+                    { clue: "Daging tusuk dibakar dengan bumbu kacang", pattern: "S_T_ AY_M", answer: "SATE AYAM" },
+                    { clue: "Olahan ikan dan sagu berkuah cuko khas Palembang", pattern: "P_MP_K", answer: "PEMPEK" },
+                    { clue: "Nangka muda masak manis khas Yogyakarta", pattern: "G_D_G", answer: "GUDEG" },
+                    { clue: "Sup daging berkuah hitam kluwek khas Jawa Timur", pattern: "R_W_N", answer: "RAWON" },
+                    { clue: "Salad sayuran rebus disiram bumbu kacang", pattern: "G_DO G_DO", answer: "GADO GADO" },
+                    { clue: "Bola daging kenyal disajikan dengan kuah kaldu & mi", pattern: "B_KSO", answer: "BAKSO" },
+                    { clue: "Telur dadar beras ketan sangrai khas Betawi", pattern: "K_R_K T_L_R", answer: "KERAK TELOR" },
+                    { clue: "Bubur sagu kenyal makanan pokok Papua & Maluku", pattern: "P_P_DA", answer: "PAPEDA" },
+                    { clue: "Makanan berbahan dasar tempe & tepung gurih Banyumas", pattern: "M_ND_AN", answer: "MENDOAN" },
+                    { clue: "Sayuran rebus dengan kelapa parut berbumbu pedas", pattern: "UR_P", answer: "URAP" },
+                    { clue: "Ayam bumbu pedas khas Pulau Lombok", pattern: "AY_M T_L_W_NG", answer: "AYAM TALIWANG" },
+                    { clue: "Sup daging berkuah santan gurih khas Jakarta", pattern: "S_TO B_T_WI", answer: "SOTO BETAWI" },
+                    { clue: "Kue manis berongga kuning keemasan khas Medan", pattern: "B_KA AMB_N", answer: "BIKA AMBON" },
+                    { clue: "Perkedel jagung renyah khas Manado", pattern: "B_KW_N J_G_NG", answer: "BAKWAN JAGUNG" },
+                    { clue: "Nasi gurih dimasak dengan santan dan rempah", pattern: "N_SI UD_K", answer: "NASI UDUK" },
+                    { clue: "Kue tradisional berisikan kacang hijau panggang khas Jogja", pattern: "B_KP_A", answer: "BAKPIA" },
+                    { clue: "Ikan bandeng duri lunak khas Semarang", pattern: "B_ND_NG PR_STO", answer: "BANDENG PRESTO" },
+                    { clue: "Lumpia goreng berisi tauge & ebi khas Bogor", pattern: "T_UG_ G_R_NG", answer: "TAUGE GORENG" },
+                    { clue: "Kue basah hijau berisi gula merah & parutan kelapa", pattern: "KL_P_N", answer: "KLEPON" },
+                    { clue: "Pangsit kukus ikan tenggiri dengan saus kacang khas Bandung", pattern: "S_OM_Y", answer: "SIOMAY" },
+                    { clue: "Bakso tahu goreng bumbu kacang khas Bandung", pattern: "B_T_G_R", answer: "BATAGOR" },
+                    { clue: "Kerupuk basah pedas beraroma kencur khas Sunda", pattern: "S_BL_K", answer: "SEBLAK" },
+                    { clue: "Sup daging sapi berkuah kacang gurih khas Makassar", pattern: "C_TO M_K_SS_R", answer: "COTO MAKASSAR" },
+                    { clue: "Sup iga sapi bakar berkuah hitam kluwek khas Makassar", pattern: "K_NR_", answer: "KONRO" },
+                    { clue: "Bubur manado berisi sayuran, labu & jagung", pattern: "T_N_T_AN", answer: "TINUTUAN" },
+                    { clue: "Ayam berbumbu rempah utuh khas Pulau Dewata", pattern: "AY_M B_T_TU", answer: "AYAM BETUTU" },
+                    { clue: "Sate daging lilit pada batang serai khas Bali", pattern: "S_T_ L_L_T", answer: "SATE LILIT" },
+                    { clue: "Sayuran rebus berkuah bumbu pecel khas Madiun", pattern: "P_C_L", answer: "PECEL" },
+                    { clue: "Sayuran segar bersaus bumbu kacang & kencur khas Sunda", pattern: "K_R_D_K", answer: "KAREDOK" },
+                    { clue: "Tahu goreng, lontong, sayuran & bumbu petis khas Surabaya", pattern: "R_J_K C_NG_R", answer: "RUJAK CINGUR" },
+                    { clue: "Lontong dengan kuah santan kuning & sayur labu khas Betawi", pattern: "K_T_P_T S_Y_R", answer: "KETUPAT SAYUR" },
+                    { clue: "Nasi kuning gurih dengan lauk pauk khas Nusantara", pattern: "N_SI K_N_NG", answer: "NASI KUNING" },
+                    { clue: "Nasi khas Tasikmalaya yang dibungkus daun pisang", pattern: "N_SI T_T_G ONC_M", answer: "NASI TUTUG ONCOM" },
+                    { clue: "Kue dadar lipat berisi unti kelapa manis khas Bugis/Jawa", pattern: "D_D_R G_L_NG", answer: "DADAR GULUNG" },
+                    { clue: "Kue manis berbentuk mangkuk lembut dari santan & gula", pattern: "S_R_BI", answer: "SERABI" },
+                    { clue: "Mi kuning pedas kaya rempah khas Serambi Makkah", pattern: "MI AC_H", answer: "MI ACEH" },
+                    { clue: "Olahan ikan bakar atau goreng sambal rica pedas Manado", pattern: "IK_N R_CA R_CA", answer: "IKAN RICA RICA" },
+                    { clue: "Sate daging kambing atau sapi berkuah kental kuning khas Padang", pattern: "S_T_ P_D_NG", answer: "SATE PADANG" },
+                    { clue: "Kue lapis legit beraroma kayu manis & mentega khas Nusantara", pattern: "L_P_S L_G_T", answer: "LAPIS LEGIT" }
+                ]
+            },
+            pelesetan: {
+                title: "Pelesetan Kata",
+                icon: "fa-face-laugh-wink",
+                badgeClass: "bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30",
+                questions: [
+                    { clue: "Lucu / kurang ajar", pattern: "KON_ _L", answer: "KONYOL" },
+                    { clue: "Tempat kerja", pattern: "K_NTO_", answer: "KANTOR" },
+                    { clue: "Tidak Setuju", pattern: "KONT_ _", answer: "KONTRA" },
+                    { clue: "Iring-iringan", pattern: "KON_ _ _", answer: "KONPOI" },
+                    { clue: "Bintil-bintil pada kulit", pattern: "_ _NTOL", answer: "BENTOL" },
+                    { clue: "Alat masak", pattern: "KO_ _O_", answer: "KOMPOR" },
+                    { clue: "Ubin, ubin apa yang kembar?", pattern: "UB_N D_N IB_N", answer: "UBIN DAN IBIN" },
+                    { clue: "Sop apa yang bikin rambut tambah pendek?", pattern: "B_RB_RS_P", answer: "BARBERSOP" },
+                    { clue: "Kipas apa yang ditunggu cewek-cewek?", pattern: "K_P_ST_AN", answer: "KIPASTIAN" },
+                    { clue: "Ayam apa yang adem ayem?", pattern: "AD_M AY_M", answer: "ADEM AYAM" },
+                    { clue: "Opor apa yang gak datang dua kali?", pattern: "OP_T_N_TY", answer: "OPOTUNITY" },
+                    { clue: "Apa bahasa arabnya mini market?", pattern: "AL F_M_RT", answer: "AL FAMART" },
+                    { clue: "Bantal apa yang bikin nangis?", pattern: "B_NT_L N_K_H", answer: "BANTAL NIKAH" },
+                    { clue: "Aplikasi apa yang sering salah?", pattern: "G_OGL_ M_AP", answer: "GOOGLE MAAP" },
+                    { clue: "Chat apa yang bisa bikin mat?", pattern: "CH_T_R", answer: "CHATUR" },
+                    { clue: "Hantu apa yang muncul di lagu anak?", pattern: "P_C_NG B_B_K ANGS_", answer: "POCONG BEBEK ANGSA" },
+                    { clue: "Bunga apa yang tidak bisa mendengar?", pattern: "B_NG_ T_L_P", answer: "BUNGA TULIP" },
+                    { clue: "Rem apa yang bikin sakit?", pattern: "R_M_T_K", answer: "REMATIK" },
+                    { clue: "Makanan apa yang suka mengumpat (Bahasa kasar)?", pattern: "P_NG SH_T", answer: "PANG SHIT" },
+                    { clue: "Makanan apa yang suka marah-marah?", pattern: "T_R_AK_", answer: "TERIAKI" },
+                    { clue: "Kartu apa yang ngajak keluar?", pattern: "K_RT_ K_L_AR GA", answer: "KARTU KELUAR GA" },
+                    { clue: "Alat apa yang bisa move on?", pattern: "ST_P K_NT_K", answer: "STOP KONTAK" },
+                    { clue: "Minuman apa yang banyak anak-anaknya?", pattern: "F_NT_ AS_H_N", answer: "FANTA ASUHAN" },
+                    { clue: "Bayi apa yang bisa bunuh nyamuk?", pattern: "B_Y_G_N", answer: "BAYIGON" },
+                    { clue: "Apa bedanya soto sama coto? (Soto sapi, coto daging...)", pattern: "D_G_NG C_PI", answer: "DAGING CAPI" },
+                    { clue: "Monyet apa yang suka main bola?", pattern: "M_NY_T_K G_L", answer: "MONYETAK GOL" },
+                    { clue: "Ikan apa yang gak sabaran? (Pokoknya sekarang)", pattern: "IK_N C_K_L_NG", answer: "IKAN CAKALANG" },
+                    { clue: "Kartun kucing apa yang islami?", pattern: "H_LL_ UKHT_", answer: "HELLO UKHTI" },
+                    { clue: "Minyak apa yang memabukkan?", pattern: "M_NY_KS_K_N S_NY_MM_", answer: "MINYAKSIKAN SENYUMMU" },
+                    { clue: "Website apa yang dingin banget?", pattern: "Y_UT_B_ UT_R_", answer: "YOUTUBE UTARA" },
+                    { clue: "Warna apa yang suka emosian? (Jangan ... mulu)", pattern: "M_R_H", answer: "MERAH" },
+                    { clue: "Bank apa yang bisa dipake untuk duduk?", pattern: "B_NK_", answer: "BANKU" },
+                    { clue: "Ayam apa yang minum bensin?", pattern: "AY_M_H_ N M_X", answer: "AYAMAHA N MAX" },
+                    { clue: "Cicak apa yang bikin sakit?", pattern: "C_C_K N_F_S", answer: "CICAK NAFAS" },
+                    { clue: "Mie apa yang bisa terbang?", pattern: "MI B_R_NG D_R_", answer: "MI BURUNG DARA" },
+                    { clue: "Lalapan liar apa yang gak disukai warga?", pattern: "L_L_P_N M_T_R", answer: "LALAPAN MOTOR" },
+                    { clue: "Ikan apa yang bisa terbang?", pattern: "L_L_L_W_R", answer: "LELELAWAR" },
+                    { clue: "Sate apa yang bikin seneng?", pattern: "S_T_R_SNY_ B_RS_M_M_", answer: "SATERUSNYA BERSAMAMU" },
+                    { clue: "Anak siapa yang selalu diinjek?", pattern: "AN_K T_NGG_", answer: "ANAK TANGGA" },
+                    { clue: "Buah apa yang bikin takut?", pattern: "B_AH_Y_", answer: "BUAHAYA" },
+                    { clue: "Tas apa yang gede banget?", pattern: "T_S_UN K_R_T_", answer: "TASIUN KERETA" },
+                    { clue: "Siapa nama penyanyi yang suka mikir?", pattern: "AY_ TH_NK TH_NK", answer: "AYU THINK THINK" },
+                    { clue: "Minuman apa yang islami?", pattern: "N_TR_ SY_R_", answer: "NUTRI SYARI" },
+                    { clue: "Batuk apa yang berwarna merah?", pattern: "B_T_K B_T_", answer: "BATUK BATA" },
+                    { clue: "Hewan apa yang miskin?", pattern: "T_P_R M_SK_N", answer: "TAPIR MISKIN" },
+                    { clue: "Mata apa yang suka sembunyi?", pattern: "M_T_ M_T_", answer: "MATA MATA" },
+                    { clue: "Bom apa yang tidak bisa meledak?", pattern: "B_MB_Y", answer: "BOMBAY" },
+                    { clue: "Makanan apa yang jadi aturan perusahaan?", pattern: "S_P", answer: "SOP" },
+                    { clue: "Es apa yang gak cair?", pattern: "ES EM K_", answer: "ES EM KA" },
+                    { clue: "Kue apa yang ditakuti penjahat?", pattern: "BL_CK P_LR_S", answer: "BLACK POLRES" },
+                    { clue: "Makanan apa yang gak bersama?", pattern: "P_ZZ_H", answer: "PIZZAH" },
+                    { clue: "Tas apa yang bikin sedih?", pattern: "T_S S_MP_T M_M_L_K_M_", answer: "TAS SEMPAT MEMILIKIMU" },
+                    { clue: "Awan apa yang selalu ingin bersamamu?", pattern: "AW_NN_ B_ W_TH Y_U", answer: "AWANNA BE WITH YOU" },
+                    { clue: "Bedanya daun sama kamu? (Daun itu mint, kamu itu...)", pattern: "M_N_", answer: "MINE" },
+                    { clue: "Siapa nama artis yang selalu ada di hari Lebaran?", pattern: "ALD_ THR", answer: "ALDI THR" },
+                    { clue: "Telur apa yang suka diinjek?", pattern: "T_L_RT_AR", answer: "TELURTOAR" },
+                    { clue: "Burung apa yang suka nolak?", pattern: "B_R_NG G_KG_K", answer: "BURUNG GAKGAK" },
+                    { clue: "Apa nama kendaraan yang suka protes?", pattern: "B_M_", answer: "BEMO" },
+                    { clue: "Apa nama hantu yang sering ulang tahun?", pattern: "H_PPY B_RTHD_Y T_Y_L", answer: "HAPPY BIRTHDAY TUYUL" },
+                    { clue: "Apa nama makanan yang taat beragama?", pattern: "S_L_D L_M_ W_KT_", answer: "SALAD LIMA WAKTU" }
+                ]
+            },
+            ipa: {
+                title: "Ilmu Pengetahuan Alam",
+                icon: "fa-flask",
+                badgeClass: "bg-lime-100 dark:bg-lime-500/20 text-lime-700 dark:text-lime-300 border-lime-200 dark:border-lime-500/30",
+                questions: [
+                    { clue: "Proses tumbuhan hijau membuat makanan dengan bantuan cahaya matahari", pattern: "F_T_S_NT_S_S", answer: "FOTOSINTESIS" },
+                    { clue: "Zat hijau daun pada tumbuhan yang berperan dalam fotosintesis", pattern: "KL_R_F_L", answer: "KLOROFIL" },
+                    { clue: "Gaya tarik-menarik antar benda bermassa yang membuat benda jatuh ke bumi", pattern: "GR_V_T_SI", answer: "GRAVITASI" },
+                    { clue: "Planet terbesar dalam sistem tata surya kita", pattern: "J_P_T_R", answer: "JUPITER" },
+                    { clue: "Planet yang terkenal dengan cincin es dan debunya yang indah", pattern: "S_T_RN_S", answer: "SATURNUS" },
+                    { clue: "Satelit alami yang mengorbit mengelilingi Bumi", pattern: "B_L_N", answer: "BULAN" },
+                    { clue: "Perubahan wujud benda dari cair menjadi gas", pattern: "M_NG_AP", answer: "MENGUAP" },
+                    { clue: "Perubahan wujud benda padat langsung menjadi gas tanpa mencair", pattern: "M_NY_BL_M", answer: "MENYUBLIM" },
+                    { clue: "Hewan pemakan segala jenis makanan baik tumbuhan maupun daging", pattern: "OMN_V_RA", answer: "OMNIVORA" },
+                    { clue: "Hewan pemakan tumbuhan atau dedaunan", pattern: "H_RB_V_RA", answer: "HERBIVORA" },
+                    { clue: "Hewan pemakan daging atau pemangsa hewan lain", pattern: "K_RN_V_RA", answer: "KARNIVORA" },
+                    { clue: "Kadal purba raksasa endemik dari Nusa Tenggara Timur", pattern: "K_M_DO", answer: "KOMODO" },
+                    { clue: "Bunga raksasa langka dari Bengkulu yang berbau menyengat", pattern: "R_FFL_S_A", answer: "RAFFLESIA" },
+                    { clue: "Tumbuhan karnivora yang menangkap serangga dengan kantong cairan", pattern: "K_NT_NG S_M_R", answer: "KANTONG SEMAR" },
+                    { clue: "Bagian sel yang menjadi pusat pengendali seluruh aktivitas sel", pattern: "N_KL_US", answer: "NUKLEUS" },
+                    { clue: "Jaringan pembuluh tumbuhan yang mengangkut air dari akar ke daun", pattern: "X_L_M", answer: "XILEM" },
+                    { clue: "Jaringan tumbuhan yang mengangkut hasil fotosintesis dari daun ke seluruh tubuh", pattern: "FL_EM", answer: "FLOEM" },
+                    { clue: "Poris atau mulut daun tempat pertukaran gas pada tumbuhan", pattern: "ST_M_TA", answer: "STOMATA" },
+                    { clue: "Gas yang dibutuhkan manusia dan hewan untuk bernapas", pattern: "OKS_G_N", answer: "OKSIGEN" },
+                    { clue: "Gas yang diserap tumbuhan saat fotosintesis dan diembuskan saat bernapas", pattern: "K_RB_ND_OKS_DA", answer: "KARBONDIOKSIDA" },
+                    { clue: "Lapisan atmosfer bumi yang melindungi makhluk hidup dari radiasi ultraviolet", pattern: "OZ_N", answer: "OZON" },
+                    { clue: "Batuan cair pijar yang berada di dalam perut bumi sebelum keluar gunung api", pattern: "M_GM_", answer: "MAGMA" },
+                    { clue: "Getaran atau guncangan yang terjadi di permukaan bumi akibat pergeseran lempeng", pattern: "G_MP_ B_MI", answer: "GEMPA BUMI" },
+                    { clue: "Alat optik untuk mengamati benda-benda yang sangat kecil (mikroskopis)", pattern: "M_KR_SK_P", answer: "MIKROSKOP" },
+                    { clue: "Alat untuk mengukur suhu atau temperatur suatu benda", pattern: "T_RM_M_T_R", answer: "TERMOMETER" },
+                    { clue: "Satuan internasional untuk mengukur kuat arus listrik", pattern: "AMP_R_", answer: "AMPERE" },
+                    { clue: "Benda yang dapat menghantarkan arus listrik dan panas dengan baik", pattern: "K_ND_KT_R", answer: "KONDUKTOR" },
+                    { clue: "Benda yang sulit atau tidak dapat menghantarkan arus listrik", pattern: "IS_L_T_R", answer: "ISOLATOR" },
+                    { clue: "Perubahan bentuk tubuh hewan secara bertahap dari telur hingga dewasa", pattern: "M_T_M_RF_S_S", answer: "METAMORFOSIS" },
+                    { clue: "Hubungan timbal balik antara makhluk hidup dan lingkungannya", pattern: "EK_S_ST_M", answer: "EKOSISTEM" },
+                    { clue: "Hubungan antara dua makhluk hidup yang saling menguntungkan", pattern: "M_T_AL_SM_", answer: "MUTUALISME" },
+                    { clue: "Kemampuan hewan kelelawar mendeteksi arah dan mangsa menggunakan pantulan bunyi", pattern: "EK_L_K_SI", answer: "EKOLOKASI" },
+                    { clue: "Kemampuan bunglon mengubah warna kulitnya sesuai lingkungan sekitar", pattern: "M_M_KR_", answer: "MIMIKRI" },
+                    { clue: "Mamalia terbesar di lautan yang bernapas menggunakan paru-paru", pattern: "P_US B_R_", answer: "PAUS BIRU" },
+                    { clue: "Organ tubuh manusia yang berfungsi memompa darah ke seluruh tubuh", pattern: "J_NT_NG", answer: "JANTUNG" },
+                    { clue: "Organ pernapasan utama pada manusia dan hewan darat", pattern: "P_R_ P_R_", answer: "PARU PARU" },
+                    { clue: "Proses perputaran air secara terus-menerus dari bumi ke atmosfer dan kembali lagi", pattern: "S_KL_S A_R", answer: "SIKLUS AIR" },
+                    { clue: "Benda langit yang memancarkan cahayanya sendiri seperti Matahari", pattern: "B_NT_NG", answer: "BINTANG" },
+                    { clue: "Galaksi tempat sistem tata surya dan Bumi kita berada", pattern: "B_M_ S_KT_", answer: "BIMA SAKTI" },
+                    { clue: "Pengikisan tanah atau batuan oleh air, angin, maupun gelombang laut", pattern: "ER_SI", answer: "EROSI" },
+                    { clue: "Proses penyerbukan atau jatuhnya serbuk sari ke kepala putik bunga", pattern: "P_NY_RB_K_N", answer: "PENYERBUKAN" },
+                    { clue: "Bagian tumbuhan yang berfungsi menyerap air dan zat hara dari dalam tanah", pattern: "AK_R", answer: "AKAR" },
+                    { clue: "Peristiwa gerhana ketika posisi Bulan berada di antara Matahari dan Bumi", pattern: "G_RH_N_ M_T_H_RI", answer: "GERHANA MATAHARI" },
+                    { clue: "Planet yang dijuluki Planet Merah dalam sistem tata surya", pattern: "M_RS", answer: "MARS" },
+                    { clue: "Planet terdekat dari Matahari yang ukurannya paling kecil", pattern: "M_RK_R_US", answer: "MERKURIUS" },
+                    { clue: "Benda langit berekor bercahaya yang mengorbit Matahari dengan lintasan lonjong", pattern: "K_M_T", answer: "KOMET" },
+                    { clue: "Alat untuk mengukur tekanan udara di atmosfer", pattern: "B_R_M_T_R", answer: "BAROMETER" },
+                    { clue: "Alat untuk mengukur kekuatan atau getaran gempa bumi", pattern: "S_ISM_GR_F", answer: "SEISMOGRAF" },
+                    { clue: "Satuan internasional untuk gaya (diambil dari nama ilmuwan Isaac ...)", pattern: "N_WT_N", answer: "NEWTON" },
+                    { clue: "Bagian mata yang berfungsi mengatur banyak sedikitnya cahaya yang masuk", pattern: "P_P_L", answer: "PUPIL" },
+                    { clue: "Sel darah merah yang bertugas mengangkut oksigen ke seluruh tubuh", pattern: "ER_TR_S_T", answer: "ERITROSIT" },
+                    { clue: "Sel darah putih yang berperan melawan kuman dan penyakit dalam tubuh", pattern: "L_UK_S_T", answer: "LEUKOSIT" },
+                    { clue: "Zat makanan yang berfungsi sebagai sumber energi utama bagi tubuh", pattern: "K_RB_H_DR_T", answer: "KARBOHIDRAT" },
+                    { clue: "Vitamin yang banyak terkandung dalam buah jeruk untuk menjaga daya tahan tubuh", pattern: "V_T_M_N C", answer: "VITAMIN C" },
+                    { clue: "Perubahan wujud benda dari gas menjadi cair seperti titik embun di pagi hari", pattern: "M_NG_MB_N", answer: "MENGEMBUN" },
+                    { clue: "Perubahan wujud benda dari cair menjadi padat seperti air menjadi es", pattern: "M_MB_K_", answer: "MEMBEKU" },
+                    { clue: "Sumber energi panas dan cahaya terbesar bagi kehidupan di Bumi", pattern: "M_T_H_RI", answer: "MATAHARI" },
+                    { clue: "Lapisan batuan terluar yang membentuk permukaan kerak Bumi", pattern: "L_T_SF_R", answer: "LITOSFER" },
+                    { clue: "Hewan bertulang belakang seperti ikan, amfibi, reptil, burung, dan mamalia", pattern: "V_RT_BR_TA", answer: "VERTEBRATA" },
+                    { clue: "Hewan tidak bertulang belakang seperti cacing, serangga, dan ubur-ubur", pattern: "INV_RT_BR_TA", answer: "INVERTEBRATA" }
+                ]
+            },
+            umum: {
+                title: "Pengetahuan Umum Dunia",
+                icon: "fa-globe",
+                badgeClass: "bg-fuchsia-100 dark:bg-fuchsia-500/20 text-fuchsia-700 dark:text-fuchsia-300 border-fuchsia-200 dark:border-fuchsia-500/30",
+                questions: [
+                    { clue: "Samudra terluas dan terdalam di dunia", pattern: "P_S_F_K", answer: "PASIFIK" },
+                    { clue: "Benua terluas dan berpenduduk terbanyak di dunia", pattern: "AS_A", answer: "ASIA" },
+                    { clue: "Benua beku yang terletak di Kutub Selatan Bumi", pattern: "ANT_RT_KA", answer: "ANTARTIKA" },
+                    { clue: "Gunung tertinggi di dunia yang berada di pegunungan Himalaya", pattern: "EV_R_ST", answer: "EVEREST" },
+                    { clue: "Sungai terpanjang di dunia yang mengalir di Benua Afrika", pattern: "N_L", answer: "NIL" },
+                    { clue: "Gurun pasir panas terluas di dunia yang terletak di Afrika Utara", pattern: "S_H_RA", answer: "SAHARA" },
+                    { clue: "Penemu bola lampu pijar yang terkenal dari Amerika Serikat", pattern: "ED_S_N", answer: "EDISON" },
+                    { clue: "Ilmuwan penemu teori relativitas dengan rumus terkenal E=mc²", pattern: "E_NST_IN", answer: "EINSTEIN" },
+                    { clue: "Penemu pesawat terbang bersaudara asal Amerika Serikat", pattern: "WR_GHT", answer: "WRIGHT" },
+                    { clue: "Penemu jaringan telepon pertama kali (Alexander Graham ...)", pattern: "B_LL", answer: "BELL" },
+                    { clue: "Organisasi perserikatan bangsa-bangsa yang bermarkas di New York", pattern: "P_B", answer: "PBB" },
+                    { clue: "Mata uang resmi yang digunakan oleh sebagian besar negara Uni Eropa", pattern: "E_RO", answer: "EURO" },
+                    { clue: "Mata uang resmi negara Jepang", pattern: "Y_N", answer: "YEN" },
+                    { clue: "Mata uang resmi negara Inggris (Britania Raya)", pattern: "P_UNDST_RL_NG", answer: "POUNDSTERLING" },
+                    { clue: "Candi Buddha terbesar di dunia yang terletak di Magelang, Indonesia", pattern: "B_R_B_D_R", answer: "BOROBUDUR" },
+                    { clue: "Makam marmer putih megah di Agra, India yang menjadi keajaiban dunia", pattern: "T_J M_H_L", answer: "TAJ MAHAL" },
+                    { clue: "Bangunan pertahanan kuno terpanjang di dunia yang berada di Tiongkok", pattern: "T_MB_K B_S_R", answer: "TEMBOK BESAR" },
+                    { clue: "Kota reruntuhan suku Inca kuno di puncak pegunungan Peru", pattern: "M_CH_ P_CCH_", answer: "MACHU PICCHU" },
+                    { clue: "Amfiteater kuno raksasa tempat pertarungan gladiator di Roma, Italia", pattern: "K_L_S_UM", answer: "KOLOSEUM" },
+                    { clue: "Menara besi ikonik yang menjadi simbol Kota Paris, Prancis", pattern: "E_FF_L", answer: "EIFFEL" },
+                    { clue: "Patung raksasa simbol kebebasan yang berdiri di pelabuhan New York", pattern: "L_B_RTY", answer: "LIBERTY" },
+                    { clue: "Terusan buatan di Mesir yang menghubungkan Laut Mediterania dan Laut Merah", pattern: "S_EZ", answer: "SUEZ" },
+                    { clue: "Terusan buatan di Amerika Tengah yang menghubungkan Samudra Atlantik dan Pasifik", pattern: "P_N_MA", answer: "PANAMA" },
+                    { clue: "Pesta olahraga terbesar di dunia yang diadakan setiap empat tahun sekali", pattern: "OL_MP_AD_", answer: "OLIMPIADE" },
+                    { clue: "Kejuaraan sepak bola antarnegara paling bergengsi di dunia", pattern: "P_AL_ D_N_A", answer: "PIALA DUNIA" },
+                    { clue: "Lukisan potret wanita tersenyum misterius karya Leonardo da Vinci", pattern: "M_N_ L_SA", answer: "MONA LISA" },
+                    { clue: "Penulis drama terkenal Inggris pencipta kisah Romeo dan Juliet", pattern: "SH_K_SP_AR_", answer: "SHAKESPEARE" },
+                    { clue: "Manusia pertama yang berhasil menginjakkan kaki di Bulan pada tahun 1969", pattern: "ARMSTR_NG", answer: "ARMSTRONG" },
+                    { clue: "Kapal pesiar mewah yang tenggelam di Samudra Atlantik pada tahun 1912", pattern: "T_T_N_C", answer: "TITANIC" },
+                    { clue: "Bahasa internasional yang paling banyak digunakan di seluruh dunia", pattern: "INGGR_S", answer: "INGGRIS" },
+                    { clue: "Logam mulia berwarna kuning mengilap yang menjadi standar nilai kekayaan", pattern: "EM_S", answer: "EMAS" },
+                    { clue: "Batu permata paling keras di dunia yang terbentuk dari karbon murni", pattern: "B_RL_AN", answer: "BERLIAN" },
+                    { clue: "Kompas selalu menunjuk ke arah kutub Utara dan ...", pattern: "S_L_T_N", answer: "SELATAN" },
+                    { clue: "Garis khayal yang membelah Bumi menjadi belahan Utara dan Selatan", pattern: "KH_T_L_ST_WA", answer: "KHATULISTIWA" },
+                    { clue: "Negara terkecil di dunia berdasarkan luas wilayah yang berada di dalam Kota Roma", pattern: "V_T_K_N", answer: "VATIKAN" },
+                    { clue: "Ibu kota negara Australia", pattern: "C_NB_RRA", answer: "CANBERRA" },
+                    { clue: "Ibu kota negara Jepang", pattern: "T_KY_", answer: "TOKYO" },
+                    { clue: "Ibu kota negara Turki", pattern: "ANK_RA", answer: "ANKARA" },
+                    { clue: "Ibu kota negara Kanada", pattern: "OTT_WA", answer: "OTTAWA" },
+                    { clue: "Ibu kota negara Brasil", pattern: "BR_S_L_A", answer: "BRASILIA" },
+                    { clue: "Hutan hujan tropis terluas di dunia yang berada di Amerika Selatan", pattern: "AM_Z_N", answer: "AMAZON" },
+                    { clue: "Selat sempit strategis antara Pulau Sumatera dan Semenanjung Malaya", pattern: "M_L_KA", answer: "MALAKA" },
+                    { clue: "Palung laut terdalam di dunia yang terletak di Samudra Pasifik", pattern: "M_R_ANA", answer: "MARIANA" },
+                    { clue: "Fenomena cahaya warna-warni menari di langit malam daerah kutub", pattern: "A_R_RA", answer: "AURORA" },
+                    { clue: "Kertas berharga yang digunakan sebagai alat pembayaran sah sehari-hari", pattern: "U_NG", answer: "UANG" },
+                    { clue: "Seni melipat kertas tradisional yang berasal dari Jepang", pattern: "OR_G_MI", answer: "ORIGAMI" },
+                    { clue: "Olahraga bela diri tradisional tangan kosong yang berasal dari Jepang", pattern: "K_R_T_", answer: "KARATE" },
+                    { clue: "Olahraga bela diri tendangan tinggi yang berasal dari Korea", pattern: "T_EKW_NDO", answer: "TAEKWONDO" },
+                    { clue: "Alat musik klasik bertuts hitam dan putih yang dimainkan dengan menekan jari", pattern: "P_ANO", answer: "PIANO" },
+                    { clue: "Penghargaan internasional paling bergengsi di bidang sains, sastra, dan perdamaian", pattern: "N_B_L", answer: "NOBEL" },
+                    { clue: "Simbol lima cincin saling terkait merupakan lambang dari ajang ...", pattern: "OL_MP_AD_", answer: "OLIMPIADE" },
+                    { clue: "Sistem penanggalan internasional yang umum dipakai di seluruh dunia", pattern: "M_S_HI", answer: "MASEHI" },
+                    { clue: "Hari peringatan kelestarian lingkungan hidup sedunia diperingati sebagai Hari ...", pattern: "B_MI", answer: "BUMI" },
+                    { clue: "Gunung berapi ikonik berbentuk kerucut sempurna yang menjadi simbol Jepang", pattern: "F_JI", answer: "FUJI" },
+                    { clue: "Air terjun raksasa terkenal di perbatasan Amerika Serikat dan Kanada", pattern: "N_AG_RA", answer: "NIAGARA" },
+                    { clue: "Ngarai raksasa nan megah di negara bagian Arizona, Amerika Serikat", pattern: "GR_ND C_NY_N", answer: "GRAND CANYON" },
+                    { clue: "Gedung opera beratap cangkang putih ikonik di pelabuhan Australia", pattern: "SYDN_Y", answer: "SYDNEY" },
+                    { clue: "Organisasi perhimpunan bangsa-bangsa di kawasan Asia Tenggara", pattern: "AS_AN", answer: "ASEAN" },
+                    { clue: "Benua tempat asal peradaban kuno Yunani dan Romawi", pattern: "ER_PA", answer: "EROPA" },
+                    { clue: "Penemu mesin uap yang memicu Revolusi Industri (James ...)", pattern: "W_TT", answer: "WATT" }
+                ]
+            },
+            musik: {
+                title: "Alat Musik Tradisional",
+                icon: "fa-music",
+                badgeClass: "bg-orange-100 dark:bg-orange-500/20 text-orange-700 dark:text-orange-300 border-orange-200 dark:border-orange-500/30",
+                questions: [
+                    { clue: "Alat musik bambu dari Jawa Barat yang dimainkan dengan digoyangkan", pattern: "ANGKL_NG", answer: "ANGKLUNG" },
+                    { clue: "Alat musik petik berdawai dengan wadah daun lontar khas Pulau Rote, NTT", pattern: "S_S_NDO", answer: "SASANDO" },
+                    { clue: "Ensembel musik tradisional Jawa & Bali terdiri dari gong, kenong, dan saron", pattern: "G_M_L_N", answer: "GAMELAN" },
+                    { clue: "Alat musik pukul kayu berbilah khas Minahasa, Sulawesi Utara", pattern: "K_L_NT_NG", answer: "KOLINTANG" },
+                    { clue: "Alat musik tabuh berbentuk tabung panjang dari Papua dan Maluku", pattern: "T_FA", answer: "TIFA" },
+                    { clue: "Alat musik tiup dari bambu khas Sunda yang menghasilkan nada merdu", pattern: "S_L_NG", answer: "SULING" },
+                    { clue: "Alat musik petik tradisional berbentuk perahu khas suku Dayak Kalimantan", pattern: "S_P_K", answer: "SAPEK" },
+                    { clue: "Alat musik pukul logam berbentuk periuk kecil berderet khas Minangkabau", pattern: "T_L_MP_NG", answer: "TALEMPONG" },
+                    { clue: "Alat musik tiup dari Minangkabau yang terbuat dari bambu tipis", pattern: "S_L_ANG", answer: "SALUANG" },
+                    { clue: "Alat musik gesek berdawai dua khas Betawi dan Jawa", pattern: "R_B_B", answer: "REBAB" },
+                    { clue: "Alat musik petik kecil berdawai tiga atau empat pengiring keroncong", pattern: "UK_L_L_", answer: "UKULELE" },
+                    { clue: "Alat musik pukul berkulit dua sisi yang mengatur irama pada gamelan", pattern: "K_ND_NG", answer: "KENDANG" },
+                    { clue: "Alat musik petik tradisional berdawai dua dari Sumatera Utara", pattern: "H_S_PI", answer: "HASAPI" },
+                    { clue: "Alat musik pukul dari bambu khas Banyumas yang dimainkan berkelompok", pattern: "C_L_NG", answer: "CALUNG" },
+                    { clue: "Alat musik tabuh besar penggema penanda awal dan akhir gending gamelan", pattern: "G_NG", answer: "GONG" },
+                    { clue: "Alat musik petik mirip kecapi dari daerah Bugis dan Makassar", pattern: "K_C_PI", answer: "KACAPI" },
+                    { clue: "Alat musik pukul dari perunggu berbentuk pencon khas Jawa", pattern: "B_N_NG", answer: "BONANG" },
+                    { clue: "Alat musik tiup khas Reog Ponorogo dengan suara melengking tinggi", pattern: "S_MPR_T_N", answer: "SOMPRET" },
+                    { clue: "Alat musik tabuh berbingkai bundar bernuansa Islami dari Melayu", pattern: "R_B_NA", answer: "REBANA" },
+                    { clue: "Alat musik pukul bilah kayu khas Bali yang mengiringi tarian", pattern: "R_ND_K", answer: "RINDIK" },
+                    { clue: "Alat musik petik khas Banjar Kalimantan Selatan mirip gambus", pattern: "P_NT_NG", answer: "PANTING" },
+                    { clue: "Alat musik tiup dari Aceh yang bunyinya menyerupai terompet tradisional", pattern: "S_R_N_E K_L_E", answer: "SERUNEE KALEE" },
+                    { clue: "Alat musik pukul bilah logam dalam gamelan Jawa yang dipukul dengan palu kayu", pattern: "S_R_N", answer: "SARON" },
+                    { clue: "Alat musik perkusi dari bambu khas Aceh yang dimainkan dengan dipukulkan", pattern: "R_P_I", answer: "RAPAI" },
+                    { clue: "Alat musik tradisional Sunda berbentuk tabung bambu dengan senar dari kulit bambu", pattern: "C_L_MP_NG", answer: "CELEMPUNG" }
+                ]
+            },
+            sinonim: {
+                title: "Sinonim & Lawan Kata",
+                icon: "fa-arrows-left-right",
+                badgeClass: "bg-cyan-100 dark:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border-cyan-200 dark:border-cyan-500/30",
+                questions: [
+                    { clue: "SINONIM (Persamaan Kata) dari: RAJIN", pattern: "G_AT", answer: "GIAT" },
+                    { clue: "ANTONIM (Lawan Kata) dari: TINGGI", pattern: "R_ND_H", answer: "RENDAH" },
+                    { clue: "SINONIM (Persamaan Kata) dari: PINTAR", pattern: "C_RD_S", answer: "CERDAS" },
+                    { clue: "ANTONIM (Lawan Kata) dari: GELAP", pattern: "T_R_NG", answer: "TERANG" },
+                    { clue: "SINONIM (Persamaan Kata) dari: BERANI", pattern: "N_K_T", answer: "NEKAT" },
+                    { clue: "ANTONIM (Lawan Kata) dari: PANJANG", pattern: "P_ND_K", answer: "PENDEK" },
+                    { clue: "SINONIM (Persamaan Kata) dari: HEMAT", pattern: "IR_T", answer: "IRIT" },
+                    { clue: "ANTONIM (Lawan Kata) dari: MAHAL", pattern: "M_R_H", answer: "MURAH" },
+                    { clue: "SINONIM (Persamaan Kata) dari: INDAH", pattern: "EL_K", answer: "ELOK" },
+                    { clue: "ANTONIM (Lawan Kata) dari: ASLI", pattern: "P_LS_", answer: "PALSU" },
+                    { clue: "SINONIM (Persamaan Kata) dari: RAMAH", pattern: "S_P_N", answer: "SOPAN" },
+                    { clue: "ANTONIM (Lawan Kata) dari: SEMPIT", pattern: "L_AS", answer: "LUAS" },
+                    { clue: "SINONIM (Persamaan Kata) dari: BOLEH / DIIZINKAN", pattern: "S_H", answer: "SAH" },
+                    { clue: "ANTONIM (Lawan Kata) dari: OPTIMIS", pattern: "P_S_M_S", answer: "PESIMIS" },
+                    { clue: "SINONIM (Persamaan Kata) dari: PAKAR / AHLINYA", pattern: "M_ST_R", answer: "MASTER" },
+                    { clue: "ANTONIM (Lawan Kata) dari: EKSPOR", pattern: "IMP_R", answer: "IMPOR" },
+                    { clue: "SINONIM (Persamaan Kata) dari: JUJUR", pattern: "T_L_S", answer: "TULUS" },
+                    { clue: "ANTONIM (Lawan Kata) dari: MODERN", pattern: "K_NO", answer: "KUNO" },
+                    { clue: "SINONIM (Persamaan Kata) dari: BANTUAN", pattern: "D_K_NG_N", answer: "DUKUNGAN" },
+                    { clue: "ANTONIM (Lawan Kata) dari: ABADI", pattern: "F_NA", answer: "FANA" },
+                    { clue: "SINONIM (Persamaan Kata) dari: HARAPAN", pattern: "AS_", answer: "ASA" },
+                    { clue: "ANTONIM (Lawan Kata) dari: GENTAR / TAKUT", pattern: "B_R_NI", answer: "BERANI" },
+                    { clue: "SINONIM (Persamaan Kata) dari: TANGGUH", pattern: "K_AT", answer: "KUAT" },
+                    { clue: "ANTONIM (Lawan Kata) dari: LONGGAR", pattern: "K_T_T", answer: "KETAT" },
+                    { clue: "SINONIM (Persamaan Kata) dari: TELITI", pattern: "C_RM_T", answer: "CERMAT" }
+                ]
+            },
+            peribahasa: {
+                title: "Peribahasa & Ungkapan",
+                icon: "fa-book-open",
+                badgeClass: "bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-500/30",
+                questions: [
+                    { clue: "Tong kosong nyaring ...", pattern: "B_NY_NY_", answer: "BUNYINYA" },
+                    { clue: "Air beriak tanda tak ...", pattern: "D_L_M", answer: "DALAM" },
+                    { clue: "Bagai pinang dibelah ...", pattern: "D_A", answer: "DUA" },
+                    { clue: "Sedikit demi sedikit, lama-lama menjadi ...", pattern: "B_K_T", answer: "BUKIT" },
+                    { clue: "Ada udang di balik ...", pattern: "B_TU", answer: "BATU" },
+                    { clue: "Besar pasak daripada ...", pattern: "T_ANG", answer: "TIANG" },
+                    { clue: "Berakit-rakit ke hulu, berenang-renang ke ...", pattern: "T_P_AN", answer: "TEPIAN" },
+                    { clue: "Bagai air di daun ...", pattern: "T_L_S", answer: "TALAS" },
+                    { clue: "Sepandai-pandai tupai melompat, akhirnya ... juga", pattern: "J_T_H", answer: "JATUH" },
+                    { clue: "Karena nila setitik, rusak susu ...", pattern: "S_B_L_NG_", answer: "SEBELANGA" },
+                    { clue: "Gajah di pelupuk mata tak tampak, kuman di seberang ... tampak", pattern: "L_UT_N", answer: "LAUTAN" },
+                    { clue: "Sambil menyelam minum ...", pattern: "A_R", answer: "AIR" },
+                    { clue: "Berat sama dipikul, ringan sama ...", pattern: "D_J_NJ_NG", answer: "DIJINJING" },
+                    { clue: "Tak ada rotan, ... pun jadi", pattern: "AK_R", answer: "AKAR" },
+                    { clue: "Di mana bumi dipijak, di situ ... dijunjung", pattern: "L_NG_T", answer: "LANGIT" },
+                    { clue: "Sudah jatuh tertimpa ...", pattern: "T_NGG_", answer: "TANGGA" },
+                    { clue: "Bagai pungguk merindukan ...", pattern: "B_L_N", answer: "BULAN" },
+                    { clue: "Air susu dibalas dengan air ...", pattern: "T_BA", answer: "TUBA" },
+                    { clue: "Lain ladang lain belalang, lain lubuk lain ...", pattern: "IK_NNY_", answer: "IKANNYA" },
+                    { clue: "Rajin pangkal pandai, hemat pangkal ...", pattern: "K_YA", answer: "KAYA" },
+                    { clue: "Malu bertanya sesat di ...", pattern: "J_L_N", answer: "JALAN" },
+                    { clue: "Habis manis ... dibuang", pattern: "S_P_H", answer: "SEPAH" },
+                    { clue: "Bagai kucing dalam ...", pattern: "K_R_NG", answer: "KARUNG" },
+                    { clue: "Jauh di mata dekat di ...", pattern: "H_TI", answer: "HATI" },
+                    { clue: "Guru kencing berdiri, murid kencing ...", pattern: "B_RL_RI", answer: "BERLARI" }
+                ]
+            },
+            profesi: {
+                title: "Profesi & Pekerjaan",
+                icon: "fa-user-tie",
+                badgeClass: "bg-teal-100 dark:bg-teal-500/20 text-teal-700 dark:text-teal-300 border-teal-200 dark:border-teal-500/30",
+                questions: [
+                    { clue: "Orang yang merancang bentuk dan konstruksi bangunan", pattern: "ARS_T_K", answer: "ARSITEK" },
+                    { clue: "Penjelajah luar angkasa yang mengendarai pesawat antariksa", pattern: "ASTR_N_T", answer: "ASTRONOT" },
+                    { clue: "Pemimpin tertinggi di atas kapal laut", pattern: "N_KH_DA", answer: "NAKHODA" },
+                    { clue: "Pengemudi pesawat terbang komersial maupun militer", pattern: "P_L_T", answer: "PILOT" },
+                    { clue: "Pengemudi kereta api", pattern: "M_S_N_S", answer: "MASINIS" },
+                    { clue: "Tenaga medis yang bertugas memeriksa dan mengobati pasien", pattern: "D_KT_R", answer: "DOKTER" },
+                    { clue: "Tenaga ahli yang meracik dan menyiapkan obat di apotek", pattern: "AP_T_K_R", answer: "APOTEKER" },
+                    { clue: "Ahli masak profesional di restoran atau hotel", pattern: "K_KI", answer: "KOKI" },
+                    { clue: "Orang yang bertugas menegakkan keadilan dan memutus perkara di pengadilan", pattern: "H_K_M", answer: "HAKIM" },
+                    { clue: "Pencari dan penulis berita untuk media massa", pattern: "W_RT_W_N", answer: "WARTAWAN" },
+                    { clue: "Petugas yang memadamkan kebakaran dan menyelamatkan korban bencana", pattern: "P_M_D_M", answer: "PEMADAM" },
+                    { clue: "Seniman yang memahat batu atau kayu menjadi karya tiga dimensi", pattern: "P_M_H_T", answer: "PEMAHAT" },
+                    { clue: "Ahli yang meneliti benda-benda peninggalan sejarah dan purbakala", pattern: "ARK_OL_G", answer: "ARKEOLOG" },
+                    { clue: "Orang yang bertugas merawat dan melatih hewan di kebun binatang", pattern: "P_W_NG", answer: "PAWANG" },
+                    { clue: "Pengrajin yang membuat perabot dari kayu seperti meja dan kursi", pattern: "T_K_NG K_Y_", answer: "TUKANG KAYU" },
+                    { clue: "Ahli yang membuat kode program aplikasi dan situs web", pattern: "PR_GR_MM_R", answer: "PROGRAMMER" },
+                    { clue: "Orang yang memimpin jalannya pertunjukan orkestra musik", pattern: "K_ND_KT_R", answer: "KONDUKTOR" },
+                    { clue: "Pengelola koleksi barang seni atau benda bersejarah di museum", pattern: "K_R_T_R", answer: "KURATOR" },
+                    { clue: "Petugas yang mengatur lalu lintas pesawat dari menara bandara", pattern: "P_M_ND_", answer: "PEMANDU" },
+                    { clue: "Ahli tata rias wajah pengantin atau pemeran film", pattern: "P_R_AS", answer: "PERIAS" },
+                    { clue: "Orang yang pekerjaannya menangkap ikan di laut", pattern: "N_L_Y_N", answer: "NELAYAN" },
+                    { clue: "Pekerja yang menanam dan merawat padi atau sayuran di sawah", pattern: "P_T_NI", answer: "PETANI" },
+                    { clue: "Dalang yang memainkan boneka kulit dalam pertunjukan wayang", pattern: "D_L_NG", answer: "DALANG" },
+                    { clue: "Orang yang bertugas memeriksa laporan keuangan perusahaan", pattern: "A_D_T_R", answer: "AUDITOR" },
+                    { clue: "Pelayan penumpang di dalam kabin pesawat terbang", pattern: "PR_M_G_RI", answer: "PRAMUGARI" }
+                ]
+            }
+        };
+
+        // ==================== STATE PERMAINAN ====================
+        let currentCategoryKey = null;
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let slots = [];
+        let isSolved = false;
+        let soundEnabled = true;
+        let isDarkMode = true;
+        let isSpinningRandom = false;
+        let audioCtx = null;
+        let questionTimer = null;
+        let timeLeft = 15;
+        let isTimerEnabled = true;
+        let difficultyLevel = 'menengah'; // 'mudah' (3 huruf), 'menengah' (2 huruf), 'susah' (1 huruf)
+
+        const difficultyConfig = {
+            mudah: {
+                label: 'Mudah',
+                hints: 3,
+                activeClass: 'bg-emerald-500 border-emerald-400 text-white shadow-md',
+                badgeClass: 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border-emerald-500/40'
+            },
+            menengah: {
+                label: 'Menengah',
+                hints: 2,
+                activeClass: 'bg-amber-500 border-amber-400 text-white shadow-md',
+                badgeClass: 'bg-amber-500/20 text-amber-600 dark:text-amber-300 border-amber-500/40'
+            },
+            susah: {
+                label: 'Susah Beut',
+                hints: 1,
+                activeClass: 'bg-rose-500 border-rose-400 text-white shadow-md',
+                badgeClass: 'bg-rose-500/20 text-rose-600 dark:text-rose-300 border-rose-500/40'
+            }
+        };
+
+        function setDifficulty(level) {
+            if (!difficultyConfig[level]) return;
+            difficultyLevel = level;
+            playSoundClick();
+
+            const baseInactiveClass = 'btn-3d px-3 sm:px-5 py-2 rounded-2xl border-2 text-xs sm:text-sm font-extrabold transition-all flex flex-col items-center justify-center bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300';
+
+            Object.keys(difficultyConfig).forEach(key => {
+                const btn = document.getElementById(`level-btn-${key}`);
+                if (!btn) return;
+                if (key === level) {
+                    btn.className = `btn-3d px-3 sm:px-5 py-2 rounded-2xl border-2 text-xs sm:text-sm font-extrabold transition-all flex flex-col items-center justify-center ${difficultyConfig[key].activeClass}`;
+                } else {
+                    btn.className = baseInactiveClass;
+                }
+            });
+
+            const cfg = difficultyConfig[level];
+            const badge = document.getElementById('game-level-badge');
+            if (badge && cfg) {
+                badge.textContent = `${cfg.label} (${cfg.hints} Huruf)`;
+                badge.className = `inline-flex items-center gap-1 text-[11px] sm:text-xs font-extrabold px-3 py-1.5 rounded-full border ${cfg.badgeClass}`;
+            }
+
+            const ruleHintEl = document.getElementById('rule-hint-count');
+            if (ruleHintEl && cfg) {
+                ruleHintEl.textContent = `${cfg.hints} huruf kata bantu`;
+            }
+
+            const gameScreen = document.getElementById('game-screen');
+            if (gameScreen && !gameScreen.classList.contains('hidden') && !isSolved && currentQuestions.length > 0) {
+                loadQuestion();
+            }
+        }
+
+        function openRulesModal() {
+            playSoundClick();
+            const modal = document.getElementById('rules-modal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeRulesModal() {
+            playSoundClick();
+            const modal = document.getElementById('rules-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        // ==================== PENGATURAN TEMA DARK / LIGHT ====================
+        function applyTheme(dark) {
+            isDarkMode = dark;
+            const htmlEl = document.documentElement;
+            const themeIcon = document.getElementById('theme-icon');
+
+            if (isDarkMode) {
+                htmlEl.classList.add('dark');
+                if (themeIcon) themeIcon.className = 'fa-solid fa-sun text-sm';
+            } else {
+                htmlEl.classList.remove('dark');
+                if (themeIcon) themeIcon.className = 'fa-solid fa-moon text-sm';
+            }
+
+            try {
+                localStorage.setItem('tebak_kata_theme', isDarkMode ? 'dark' : 'light');
+            } catch (e) {}
+        }
+
+        function toggleTheme() {
+            applyTheme(!isDarkMode);
+            playSoundClick();
+        }
+
+        function initTheme() {
+            let saved = null;
+            try {
+                saved = localStorage.getItem('tebak_kata_theme');
+            } catch (e) {}
+            if (saved === 'light') {
+                applyTheme(false);
+            } else {
+                applyTheme(true);
+            }
+        }
+
+        // ==================== WEB AUDIO API (EFEK SUARA) ====================
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, type = 'sine', duration = 0.1, delay = 0) {
+            if (!soundEnabled) return;
+            initAudio();
+            if (!audioCtx) return;
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+
+            gain.gain.setValueAtTime(0.12, audioCtx.currentTime + delay);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start(audioCtx.currentTime + delay);
+            osc.stop(audioCtx.currentTime + delay + duration);
+        }
+
+        function playSoundClick() { playTone(520, 'sine', 0.06); }
+        function playSoundDelete() { playTone(320, 'triangle', 0.08); }
+        function playSoundError() {
+            playTone(220, 'sawtooth', 0.12, 0);
+            playTone(170, 'sawtooth', 0.18, 0.12);
+        }
+        function playSoundSuccess() {
+            playTone(523.25, 'triangle', 0.12, 0);
+            playTone(659.25, 'triangle', 0.12, 0.1);
+            playTone(783.99, 'triangle', 0.14, 0.2);
+            playTone(1046.5, 'triangle', 0.28, 0.3);
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            icon.className = soundEnabled ? 'fa-solid fa-volume-high text-sm' : 'fa-solid fa-volume-xmark text-sm text-rose-400';
+            if (soundEnabled) playSoundClick();
+        }
+
+        // ==================== UPDATE BADGE JUMLAH SOAL ====================
+        function updateCategoryCounts() {
+            let totalAll = 0;
+            Object.keys(categoriesData).forEach(key => {
+                const count = categoriesData[key].questions.length;
+                totalAll += count;
+                const badgeEl = document.getElementById(`count-${key}`);
+                if (badgeEl) {
+                    badgeEl.textContent = `${count} Soal`;
+                }
+            });
+            const totalBadge = document.getElementById('total-questions-badge');
+            if (totalBadge) {
+                totalBadge.textContent = `Versi Full • ${Object.keys(categoriesData).length} Kategori & ${totalAll} Soal`;
+            }
+        }
+
+        // ==================== NAVIGASI MENU & KATEGORI ====================
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function selectCategory(catKey) {
+            if (isSpinningRandom) return;
+            playSoundClick();
+            currentCategoryKey = catKey;
+            const cat = categoriesData[catKey];
+            currentQuestions = shuffleArray(cat.questions);
+            currentIndex = 0;
+
+            // Perbarui tampilan badge kategori sesuai kategori yang dipilih
+            const catBadge = document.getElementById('category-badge');
+            const catBadgeIcon = document.getElementById('category-badge-icon');
+            const catBadgeText = document.getElementById('category-badge-text');
+
+            if (catBadge) {
+                catBadge.className = `inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold px-3 py-1.5 rounded-full border ${cat.badgeClass}`;
+            }
+            if (catBadgeIcon) {
+                catBadgeIcon.className = `fa-solid ${cat.icon}`;
+            }
+            if (catBadgeText) {
+                catBadgeText.textContent = cat.title;
+            }
+
+            // Tampilkan layar permainan & tombol Home
+            const menuEl = document.getElementById('menu-screen');
+            const completeEl = document.getElementById('complete-modal');
+            const gameEl = document.getElementById('game-screen');
+            const homeBtn = document.getElementById('home-btn');
+
+            if (menuEl) menuEl.classList.add('hidden');
+            if (completeEl) completeEl.classList.add('hidden');
+            if (gameEl) gameEl.classList.remove('hidden');
+
+            if (homeBtn) {
+                homeBtn.classList.remove('hidden');
+                homeBtn.classList.add('inline-flex');
+            }
+
+            openKeyboard();
+            loadQuestion();
+        }
+
+        function selectRandomCategory() {
+            if (isSpinningRandom) return;
+            isSpinningRandom = true;
+            initAudio();
+
+            const keys = Object.keys(categoriesData);
+            const randomBtn = document.getElementById('random-btn');
+            const randomBtnIcon = document.getElementById('random-btn-icon');
+            const randomBtnText = document.getElementById('random-btn-text');
+
+            if (randomBtn) randomBtn.disabled = true;
+            if (randomBtnIcon) randomBtnIcon.classList.add('fa-spin');
+            if (randomBtnText) randomBtnText.textContent = 'Mengacak Kategori...';
+
+            const cards = keys.map(k => document.getElementById(`cat-card-${k}`));
+            const chosenIdx = Math.floor(Math.random() * keys.length);
+            const totalSteps = keys.length * 2 + chosenIdx;
+            let currentStep = 0;
+
+            function stepHighlight() {
+                const activeIdx = currentStep % keys.length;
+
+                cards.forEach((card, idx) => {
+                    if (!card) return;
+                    if (idx === activeIdx) {
+                        card.classList.add('category-highlight');
+                        card.classList.remove('category-dimmed');
+                    } else {
+                        card.classList.remove('category-highlight');
+                        card.classList.add('category-dimmed');
+                    }
+                });
+
+                playTone(380 + activeIdx * 35, 'triangle', 0.055);
+
+                if (currentStep < totalSteps) {
+                    const progress = currentStep / totalSteps;
+                    const delay = 65 + Math.pow(progress, 2.3) * 240;
+                    currentStep++;
+                    setTimeout(stepHighlight, delay);
+                } else {
+                    const selectedKey = keys[chosenIdx];
+                    playSoundSuccess();
+
+                    if (randomBtnIcon) randomBtnIcon.classList.remove('fa-spin');
+                    if (randomBtnText) randomBtnText.textContent = `Terpilih: ${categoriesData[selectedKey].title}!`;
+
+                    setTimeout(() => {
+                        cards.forEach(card => {
+                            if (card) {
+                                card.classList.remove('category-highlight', 'category-dimmed');
+                            }
+                        });
+                        if (randomBtn) randomBtn.disabled = false;
+                        if (randomBtnText) randomBtnText.textContent = 'Pilih Kategori Acak (Random)';
+                        isSpinningRandom = false;
+                        selectCategory(selectedKey);
+                    }, 900);
+                }
+            }
+
+            stepHighlight();
+        }
+
+        function goHome() {
+            stopTimer();
+            playSoundClick();
+            const gameEl = document.getElementById('game-screen');
+            const completeEl = document.getElementById('complete-modal');
+            const menuEl = document.getElementById('menu-screen');
+            const homeBtn = document.getElementById('home-btn');
+
+            if (gameEl) gameEl.classList.add('hidden');
+            if (completeEl) completeEl.classList.add('hidden');
+            if (menuEl) menuEl.classList.remove('hidden');
+
+            if (homeBtn) {
+                homeBtn.classList.add('hidden');
+                homeBtn.classList.remove('inline-flex');
+            }
+        }
+
+        // ==================== LOGIKA TIMER 15 DETIK ====================
+        function stopTimer() {
+            if (questionTimer) {
+                clearInterval(questionTimer);
+                questionTimer = null;
+            }
+        }
+
+        function startTimer() {
+            stopTimer();
+            timeLeft = 15;
+            updateTimerUI();
+
+            if (!isTimerEnabled) {
+                return;
+            }
+
+            questionTimer = setInterval(() => {
+                if (isSolved || !isTimerEnabled) {
+                    stopTimer();
+                    return;
+                }
+                timeLeft--;
+                updateTimerUI();
+
+                if (timeLeft <= 5 && timeLeft > 0) {
+                    playTone(680, 'sine', 0.06);
+                }
+
+                if (timeLeft <= 0) {
+                    stopTimer();
+                    handleTimeOut();
+                }
+            }, 1000);
+        }
+
+        function toggleTimerEnabled() {
+            isTimerEnabled = !isTimerEnabled;
+            playSoundClick();
+
+            if (!isTimerEnabled) {
+                stopTimer();
+            } else if (!isSolved) {
+                startTimer();
+            }
+            updateTimerUI();
+        }
+
+        function updateTimerUI() {
+            const display = document.getElementById('timer-display');
+            const badge = document.getElementById('timer-badge');
+            const switchBtn = document.getElementById('timer-switch-btn');
+            const switchLabel = document.getElementById('timer-switch-label');
+            const switchDot = document.getElementById('timer-switch-dot');
+            if (!display || !badge) return;
+
+            if (!isTimerEnabled) {
+                display.textContent = 'OFF';
+                badge.className = 'inline-flex sm:flex-col items-center justify-center gap-1.5 text-lg sm:text-2xl font-game font-extrabold text-slate-500 dark:text-slate-400 bg-slate-200/70 dark:bg-slate-800/80 border-2 border-slate-300 dark:border-slate-700 px-4 sm:px-5 py-1.5 sm:py-2 rounded-2xl shadow-sm transition-colors shrink-0';
+                if (switchBtn) {
+                    switchBtn.className = 'px-2.5 py-0.5 rounded-lg text-[10px] sm:text-xs font-sans font-extrabold uppercase tracking-wide bg-slate-500 hover:bg-slate-600 text-white shadow-sm transition-all flex items-center gap-1.5';
+                }
+                if (switchLabel) switchLabel.textContent = 'OFF';
+                if (switchDot) switchDot.className = 'w-1.5 h-1.5 rounded-full bg-slate-300';
+                return;
+            }
+
+            if (switchBtn) {
+                switchBtn.className = 'px-2.5 py-0.5 rounded-lg text-[10px] sm:text-xs font-sans font-extrabold uppercase tracking-wide bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm transition-all flex items-center gap-1.5';
+            }
+            if (switchLabel) switchLabel.textContent = 'ON';
+            if (switchDot) switchDot.className = 'w-1.5 h-1.5 rounded-full bg-white';
+
+            display.textContent = `${timeLeft}s`;
+            if (timeLeft <= 5) {
+                badge.className = 'inline-flex sm:flex-col items-center justify-center gap-1.5 text-lg sm:text-2xl font-game font-extrabold text-rose-500 dark:text-rose-400 bg-rose-500/25 border-2 border-rose-500/70 px-4 sm:px-5 py-1.5 sm:py-2 rounded-2xl shadow-md animate-pulse shrink-0';
+            } else {
+                badge.className = 'inline-flex sm:flex-col items-center justify-center gap-1.5 text-lg sm:text-2xl font-game font-extrabold text-amber-600 dark:text-amber-300 bg-amber-500/20 border-2 border-amber-500/50 px-4 sm:px-5 py-1.5 sm:py-2 rounded-2xl shadow-md transition-colors shrink-0';
+            }
+        }
+
+        function handleTimeOut() {
+            if (isSolved) return;
+            isSolved = true;
+            playSoundError();
+            const q = currentQuestions[currentIndex];
+            const fb = document.getElementById('feedback-text');
+            fb.textContent = `Waktu habis! Jawabannya: ${q.answer}`;
+            fb.className = 'text-xs sm:text-sm font-extrabold text-rose-500 animate-pop';
+
+            slots.forEach(s => {
+                if (!s.isSpace) {
+                    s.userChar = s.targetChar;
+                }
+            });
+            renderWordBoxes();
+
+            setTimeout(() => {
+                currentIndex++;
+                loadQuestion();
+            }, 1300);
+        }
+
+        // ==================== LOGIKA SOAL & KOTAK HURUF ====================
+        function loadQuestion() {
+            stopTimer();
+            const total = currentQuestions.length;
+
+            if (currentIndex >= total) {
+                showCompleteModal();
+                return;
+            }
+
+            const q = currentQuestions[currentIndex];
+            isSolved = false;
+
+            document.getElementById('question-counter').textContent = `Soal ${currentIndex + 1} / ${total}`;
+            const pct = Math.round(((currentIndex + 1) / total) * 100);
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+            document.getElementById('clue-text').textContent = q.clue;
+
+            const fb = document.getElementById('feedback-text');
+            fb.textContent = '';
+            fb.className = 'text-xs sm:text-sm font-bold';
+            // Susun slot huruf berdasarkan level kesulitan (Mudah: 3, Menengah: 2, Susah Beut: 1)
+            const answerChars = q.answer.split('');
+            const patternChars = q.pattern.split('');
+
+            const letterIndices = [];
+            const preferredHintIndices = [];
+            const otherLetterIndices = [];
+
+            answerChars.forEach((ch, idx) => {
+                if (ch !== ' ') {
+                    letterIndices.push(idx);
+                    if ((patternChars[idx] || '_') !== '_') {
+                        preferredHintIndices.push(idx);
+                    } else {
+                        otherLetterIndices.push(idx);
+                    }
+                }
+            });
+
+            const targetHints = difficultyConfig[difficultyLevel].hints;
+            // Sisakan minimal 1 huruf kosong agar setiap kata tetap bisa ditebak
+            const maxHints = Math.min(targetHints, Math.max(1, letterIndices.length - 1));
+            const selectedHints = new Set();
+
+            const shuffledPreferred = [...preferredHintIndices].sort(() => Math.random() - 0.5);
+            const shuffledOthers = [...otherLetterIndices].sort(() => Math.random() - 0.5);
+
+            for (const idx of shuffledPreferred) {
+                if (selectedHints.size < maxHints) selectedHints.add(idx);
+            }
+            for (const idx of shuffledOthers) {
+                if (selectedHints.size < maxHints) selectedHints.add(idx);
+            }
+
+            slots = answerChars.map((ansChar, idx) => {
+                if (ansChar === ' ') {
+                    return { isSpace: true };
+                }
+                const isHintGiven = selectedHints.has(idx);
+                return {
+                    isSpace: false,
+                    targetChar: ansChar.toUpperCase(),
+                    isFixed: isHintGiven,
+                    userChar: isHintGiven ? ansChar.toUpperCase() : '',
+                    isHinted: false
+                };
+            });
+
+            renderWordBoxes();
+            startTimer();
+        }
+
+        function renderWordBoxes() {
+            const container = document.getElementById('word-container');
+            container.innerHTML = '';
+
+            // Kelompokkan slot berdasarkan kata (dipisah spasi)
+            const words = [];
+            let currentWord = [];
+            slots.forEach((slot, idx) => {
+                if (slot.isSpace) {
+                    if (currentWord.length > 0) {
+                        words.push(currentWord);
+                        currentWord = [];
+                    }
+                } else {
+                    currentWord.push({ ...slot, index: idx });
+                }
+            });
+            if (currentWord.length > 0) words.push(currentWord);
+
+            // Cari posisi kotak kosong pertama untuk sorotan kursor aktif
+            const activeSlotIndex = slots.findIndex(s => !s.isSpace && !s.isFixed && s.userChar === '');
+
+            // Layout kotak huruf proporsional & tidak pernah melebar berlebihan atau keluar dari area permainan
+            words.forEach(wordSlots => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-center gap-1 sm:gap-1.5 md:gap-2 w-full max-w-full';
+
+                wordSlots.forEach(item => {
+                    const box = document.createElement('div');
+                    const isFilled = item.userChar !== '';
+                    const isActive = item.index === activeSlotIndex;
+
+                    let stateClass = '';
+                    if (item.isFixed) {
+                        stateClass = 'bg-slate-200/90 dark:bg-slate-700/90 border-2 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200';
+                    } else if (item.isHinted) {
+                        stateClass = 'bg-amber-100 dark:bg-amber-500/25 border-2 border-amber-400 text-amber-700 dark:text-amber-300 animate-pop';
+                    } else if (isFilled) {
+                        stateClass = 'bg-sky-50 dark:bg-sky-500/20 border-2 border-sky-400 text-sky-700 dark:text-sky-200 shadow-sm animate-pop';
+                    } else if (isActive) {
+                        stateClass = 'bg-white dark:bg-slate-900 border-2 border-dashed border-amber-500 text-slate-800 dark:text-white active-cursor';
+                    } else {
+                        stateClass = 'bg-white/70 dark:bg-slate-900/60 border-2 border-dashed border-slate-300 dark:border-slate-600 text-slate-800 dark:text-white';
+                    }
+
+                    box.className = `flex-1 min-w-0 max-w-[3.25rem] sm:max-w-[3.75rem] md:max-w-[4.25rem] h-11 sm:h-12 md:h-14 text-base sm:text-xl md:text-2xl ${stateClass} rounded-xl sm:rounded-2xl font-game font-extrabold flex items-center justify-center uppercase transition-all select-none`;
+                    box.textContent = item.userChar;
+                    row.appendChild(box);
+                });
+
+                container.appendChild(row);
+            });
+        }
+
+        // ==================== INPUT HURUF & VALIDASI JAWABAN ====================
+        function inputChar(char) {
+            if (isSolved) return;
+            const targetIdx = slots.findIndex(s => !s.isSpace && !s.isFixed && s.userChar === '');
+            if (targetIdx === -1) return;
+
+            slots[targetIdx].userChar = char.toUpperCase();
+            playSoundClick();
+            renderWordBoxes();
+
+            const remaining = slots.findIndex(s => !s.isSpace && s.userChar === '');
+            if (remaining === -1) {
+                checkAnswer();
+            }
+        }
+
+        function deleteChar() {
+            if (isSolved) return;
+            for (let i = slots.length - 1; i >= 0; i--) {
+                if (!slots[i].isSpace && !slots[i].isFixed && !slots[i].isHinted && slots[i].userChar !== '') {
+                    slots[i].userChar = '';
+                    playSoundDelete();
+                    const fb = document.getElementById('feedback-text');
+                    if (fb) fb.textContent = '';
+                    renderWordBoxes();
+                    return;
+                }
+            }
+        }
+
+        function checkAnswer() {
+            if (isSolved) return;
+            const q = currentQuestions[currentIndex];
+            const userWord = slots.map(s => (s.isSpace ? ' ' : s.userChar)).join('');
+            const fb = document.getElementById('feedback-text');
+
+            if (userWord === q.answer.toUpperCase()) {
+                isSolved = true;
+                stopTimer();
+                score += 10;
+                const scoreEl = document.getElementById('score-display');
+                if (scoreEl) scoreEl.textContent = score;
+
+                playSoundSuccess();
+                fb.textContent = `Benar! +10 Poin — ${q.answer}`;
+                fb.className = 'text-xs sm:text-sm font-extrabold text-emerald-600 dark:text-emerald-400 animate-pop';
+
+                setTimeout(() => {
+                    currentIndex++;
+                    loadQuestion();
+                }, 950);
+            } else {
+                playSoundError();
+                fb.textContent = 'Belum tepat, coba periksa kembali hurufnya!';
+                fb.className = 'text-xs sm:text-sm font-extrabold text-rose-500 animate-pop';
+
+                const wrapper = document.getElementById('word-box-wrapper');
+                if (wrapper) {
+                    wrapper.classList.remove('animate-shake');
+                    void wrapper.offsetWidth;
+                    wrapper.classList.add('animate-shake');
+                }
+            }
+        }
+
+        // ==================== TOMBOL AKSI (RESET, BANTUAN +8 DETIK, LEWATI) ====================
+        function resetCurrentWord() {
+            if (isSolved) return;
+            playSoundDelete();
+            slots.forEach(s => {
+                if (!s.isSpace && !s.isFixed && !s.isHinted) {
+                    s.userChar = '';
+                }
+            });
+            const fb = document.getElementById('feedback-text');
+            if (fb) fb.textContent = '';
+            renderWordBoxes();
+        }
+
+        function useHint() {
+            if (isSolved) return;
+            const candidates = [];
+            slots.forEach((s, idx) => {
+                if (!s.isSpace && !s.isFixed && s.userChar !== s.targetChar) {
+                    candidates.push(idx);
+                }
+            });
+
+            if (candidates.length === 0) return;
+
+            const chosenIdx = candidates[Math.floor(Math.random() * candidates.length)];
+            slots[chosenIdx].userChar = slots[chosenIdx].targetChar;
+            slots[chosenIdx].isHinted = true;
+            slots[chosenIdx].isFixed = true;
+
+            // Tambah +8 detik ke timer jika timer sedang aktif (ON)
+            let bonusText = '';
+            if (isTimerEnabled) {
+                timeLeft += 8;
+                updateTimerUI();
+                bonusText = ' (+8 detik)';
+            }
+
+            playTone(660, 'sine', 0.12);
+            const fb = document.getElementById('feedback-text');
+            if (fb) {
+                fb.textContent = `1 huruf bantuan terbuka${bonusText}!`;
+                fb.className = 'text-xs sm:text-sm font-extrabold text-amber-600 dark:text-amber-400 animate-pop';
+            }
+
+            renderWordBoxes();
+
+            const remaining = slots.findIndex(s => !s.isSpace && s.userChar === '');
+            if (remaining === -1) {
+                checkAnswer();
+            }
+        }
+
+        function skipQuestion() {
+            if (isSolved) return;
+            isSolved = true;
+            stopTimer();
+            playSoundDelete();
+            const q = currentQuestions[currentIndex];
+            const fb = document.getElementById('feedback-text');
+            if (fb) {
+                fb.textContent = `Dilewati! Jawabannya: ${q.answer}`;
+                fb.className = 'text-xs sm:text-sm font-extrabold text-sky-600 dark:text-sky-400 animate-pop';
+            }
+
+            slots.forEach(s => {
+                if (!s.isSpace) {
+                    s.userChar = s.targetChar;
+                }
+            });
+            renderWordBoxes();
+
+            setTimeout(() => {
+                currentIndex++;
+                loadQuestion();
+            }, 1150);
+        }
+
+        // ==================== MODAL SELESAI KATEGORI ====================
+        function showCompleteModal() {
+            stopTimer();
+            playSoundSuccess();
+            const cat = categoriesData[currentCategoryKey];
+            const msgEl = document.getElementById('complete-message');
+            const finalScoreEl = document.getElementById('final-score');
+            const modalEl = document.getElementById('complete-modal');
+
+            if (msgEl && cat) {
+                msgEl.textContent = `Luar biasa! Kamu telah menyelesaikan seluruh ${cat.questions.length} soal pada kategori ${cat.title}.`;
+            }
+            if (finalScoreEl) finalScoreEl.textContent = score;
+            if (modalEl) modalEl.classList.remove('hidden');
+        }
+
+        function restartCategory() {
+            const modalEl = document.getElementById('complete-modal');
+            if (modalEl) modalEl.classList.add('hidden');
+            if (currentCategoryKey) {
+                selectCategory(currentCategoryKey);
+            }
+        }
+
+        // ==================== VIRTUAL KEYBOARD & KEYBOARD FISIK ====================
+        function renderVirtualKeyboard() {
+            const kbContainer = document.getElementById('virtual-keyboard');
+            if (!kbContainer) return;
+            kbContainer.innerHTML = '';
+
+            const rows = [
+                ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+                ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
+                ['Z', 'X', 'C', 'V', 'B', 'N', 'M', 'BACKSPACE']
+            ];
+
+            rows.forEach((rowKeys, rowIndex) => {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'flex items-center justify-center gap-1 sm:gap-1.5 w-full';
+                if (rowIndex === 1) {
+                    rowDiv.classList.add('px-3', 'sm:px-6');
+                }
+
+                rowKeys.forEach(key => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+
+                    if (key === 'BACKSPACE') {
+                        btn.className = 'key-btn flex-[1.5] h-9 sm:h-11 lg:h-12 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs sm:text-sm md:text-base flex items-center justify-center shadow-[0_3px_0_#be123c]';
+                        btn.innerHTML = '<i class="fa-solid fa-delete-left"></i>';
+                        btn.title = 'Hapus Huruf';
+                        btn.onclick = () => deleteChar();
+                    } else {
+                        btn.className = 'key-btn flex-1 h-9 sm:h-11 lg:h-12 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-amber-400 hover:text-white dark:hover:bg-amber-500 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-game font-bold text-sm sm:text-base md:text-lg flex items-center justify-center shadow-[0_3px_0_#cbd5e1] dark:shadow-[0_3px_0_#0f172a]';
+                        btn.textContent = key;
+                        btn.onclick = () => inputChar(key);
+                    }
+
+                    rowDiv.appendChild(btn);
+                });
+
+                kbContainer.appendChild(rowDiv);
+            });
+        }
+
+        function openKeyboard() {
+            const kbWrapper = document.getElementById('keyboard-wrapper');
+            if (kbWrapper) {
+                kbWrapper.classList.remove('hidden');
+            }
+        }
+
+        // Dukungan pengetikan langsung dari keyboard fisik (Laptop/PC)
+        document.addEventListener('keydown', (e) => {
+            const rulesModal = document.getElementById('rules-modal');
+            if (e.key === 'Escape' && rulesModal && !rulesModal.classList.contains('hidden')) {
+                e.preventDefault();
+                closeRulesModal();
+                return;
+            }
+
+            const gameScreen = document.getElementById('game-screen');
+            if (!gameScreen || gameScreen.classList.contains('hidden')) return;
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+            const key = e.key.toUpperCase();
+            if (/^[A-Z]$/.test(key)) {
+                e.preventDefault();
+                inputChar(key);
+            } else if (e.key === 'Backspace' || e.key === 'Delete') {
+                e.preventDefault();
+                deleteChar();
+            }
+        });
+
+        // ==================== INISIALISASI APLIKASI ====================
+        window.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            updateCategoryCounts();
+            setDifficulty('menengah');
+            renderVirtualKeyboard();
+        });
+    </script>
+</body>
+</html>
