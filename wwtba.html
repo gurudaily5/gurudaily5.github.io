@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Who Wants To Be a Millionaire</title>
+    <!-- Favicon Logo Millionaire -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Ccircle cx='100' cy='100' r='96' fill='%233b185f' stroke='%2360a5fa' stroke-width='6'/%3E%3Ccircle cx='100' cy='100' r='64' fill='%2311163b' stroke='%2393c5fd' stroke-width='3'/%3E%3Ctext x='100' y='112' text-anchor='middle' font-family='serif' font-weight='bold' font-size='44' fill='%23fde047'%3E%3F%3C/text%3E%3Crect x='14' y='84' width='172' height='32' rx='6' fill='%231e1b4b' stroke='%23fbbf24' stroke-width='2'/%3E%3Ctext x='100' y='106' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='20' fill='%23ffffff' letter-spacing='1'%3EMILLIONAIRE%3C/text%3E%3C/svg%3E">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Tone.js untuk Efek Suara Dramatis Tanpa File Eksternal -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-deep: #04091e;
+            --bg-radial: #0c1d52;
+            --gold-primary: #f59e0b;
+            --gold-light: #fde047;
+            --blue-border: #38bdf8;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(-45deg, #020512, #091742, #122d73, #061233);
+            background-size: 400% 400%;
+            animation: gradientFlow 16s ease infinite;
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        #bg-currency-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .font-display {
+            font-family: 'Cinzel', serif;
+        }
+
+        /* Gaya Kartu Pertanyaan & Jawaban Khas Millionaire */
+        .millionaire-box {
+            background: linear-gradient(180deg, rgba(15, 33, 87, 0.92) 0%, rgba(6, 15, 46, 0.96) 100%);
+            border: 2px solid #38bdf8;
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.25), inset 0 0 15px rgba(56, 189, 248, 0.15);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .answer-btn {
+            background: linear-gradient(180deg, rgba(13, 30, 79, 0.95) 0%, rgba(5, 13, 40, 0.98) 100%);
+            border: 2px solid #2563eb;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4), inset 0 0 10px rgba(59, 130, 246, 0.2);
+            transition: all 0.2s ease;
+        }
+
+        .answer-btn:hover:not(:disabled) {
+            border-color: #fbbf24;
+            background: linear-gradient(180deg, rgba(30, 58, 138, 0.95) 0%, rgba(15, 33, 87, 0.98) 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 0 18px rgba(251, 191, 36, 0.4);
+        }
+
+        /* Status Jawaban Terkunci (Oranye/Emas) */
+        .answer-locked {
+            background: linear-gradient(180deg, #d97706 0%, #92400e 100%) !important;
+            border-color: #fef08a !important;
+            color: #ffffff !important;
+            box-shadow: 0 0 25px rgba(245, 158, 11, 0.7) !important;
+            animation: pulseLock 0.8s infinite alternate;
+        }
+
+        /* Status Jawaban Benar (Hijau) */
+        .answer-correct {
+            background: linear-gradient(180deg, #16a34a 0%, #14532d 100%) !important;
+            border-color: #86efac !important;
+            color: #ffffff !important;
+            box-shadow: 0 0 30px rgba(34, 197, 94, 0.85) !important;
+            animation: flashSuccess 0.4s ease 3;
+        }
+
+        /* Status Jawaban Salah (Merah) */
+        .answer-wrong {
+            background: linear-gradient(180deg, #dc2626 0%, #7f1d1d 100%) !important;
+            border-color: #fca5a5 !important;
+            color: #ffffff !important;
+            box-shadow: 0 0 25px rgba(239, 68, 68, 0.75) !important;
+        }
+
+        @keyframes pulseLock {
+            from { transform: scale(1); }
+            to { transform: scale(1.015); }
+        }
+
+        @keyframes flashSuccess {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.4); }
+        }
+
+        /* Efek Kilau & Menonjol untuk Nominal Uang */
+        .prize-plaque {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.22) 0%, rgba(16, 185, 129, 0.15) 50%, rgba(245, 158, 11, 0.25) 100%);
+            border: 2px solid #fbbf24;
+            box-shadow: 0 0 22px rgba(251, 191, 36, 0.35), inset 0 0 12px rgba(251, 191, 36, 0.2);
+        }
+
+        .prize-text-gold {
+            background: linear-gradient(180deg, #fef9c3 0%, #fde047 45%, #f59e0b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 8px rgba(245, 158, 11, 0.55));
+            font-variant-numeric: tabular-nums;
+        }
+
+        @keyframes urgentPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 15px rgba(239, 68, 68, 0.5); }
+            50% { transform: scale(1.06); box-shadow: 0 0 28px rgba(239, 68, 68, 0.9); }
+        }
+
+        .timer-urgent {
+            animation: urgentPulse 0.6s infinite ease-in-out;
+            border-color: #f87171 !important;
+        }
+
+        /* Mode Terang (Light Mode) */
+        body.light-mode {
+            background: linear-gradient(-45deg, #e0f2fe, #f8fafc, #dbeafe, #fef3c7);
+            background-size: 400% 400%;
+            animation: gradientFlow 16s ease infinite;
+            color: #0f172a;
+        }
+
+        body.light-mode header {
+            background: rgba(255, 255, 255, 0.88);
+            border-color: #cbd5e1;
+        }
+
+        body.light-mode .millionaire-box {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(241, 245, 249, 0.98) 100%);
+            border-color: #0284c7;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08), inset 0 0 10px rgba(2, 132, 199, 0.08);
+            color: #0f172a;
+        }
+
+        body.light-mode .answer-btn {
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            border-color: #3b82f6;
+            color: #0f172a;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06);
+        }
+
+        body.light-mode .answer-btn:hover:not(:disabled) {
+            background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+            border-color: #d97706;
+        }
+
+        body.light-mode .text-white {
+            color: #0f172a;
+        }
+
+        body.light-mode .answer-locked .text-white,
+        body.light-mode .answer-correct .text-white,
+        body.light-mode .answer-wrong .text-white {
+            color: #ffffff;
+        }
+
+        body.light-mode .text-sky-300,
+        body.light-mode .text-sky-200 {
+            color: #0369a1;
+        }
+
+        body.light-mode .text-slate-300,
+        body.light-mode .text-slate-200 {
+            color: #334155;
+        }
+
+        body.light-mode .bg-slate-950\/60,
+        body.light-mode .bg-slate-950\/80,
+        body.light-mode .bg-slate-950\/90 {
+            background-color: rgba(241, 245, 249, 0.92);
+            border-color: #cbd5e1;
+        }
+
+        body.light-mode #player-name,
+        body.light-mode #wa-phone,
+        body.light-mode #wa-preview {
+            background-color: #ffffff;
+            color: #0f172a;
+            border-color: #94a3b8;
+        }
+
+        body.light-mode .prize-text-gold {
+            background: linear-gradient(180deg, #b45309 0%, #d97706 55%, #92400e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: none;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #060d26;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e40af;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between selection:bg-amber-500 selection:text-slate-900 relative">
+
+    <!-- KANVAS LATAR BELAKANG SIMBOL MATA UANG INTERAKTIF -->
+    <canvas id="bg-currency-canvas"></canvas>
+
+    <!-- HEADER / NAVBAR -->
+    <header class="w-full border-b border-blue-900/60 bg-slate-950/70 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <!-- Ikon Logo Utama di Navbar -->
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full shadow-lg shadow-purple-500/30 flex-shrink-0 overflow-hidden">
+                    <svg viewBox="0 0 300 300" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Who Wants To Be A Millionaire">
+                        <defs>
+                            <radialGradient id="navBgGrad" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#1e1b4b"/>
+                                <stop offset="70%" stop-color="#0f172a"/>
+                                <stop offset="100%" stop-color="#090d24"/>
+                            </radialGradient>
+                            <linearGradient id="navGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#fef08a"/>
+                                <stop offset="50%" stop-color="#eab308"/>
+                                <stop offset="100%" stop-color="#b45309"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- Ring Luar Biru & Ungu -->
+                        <circle cx="150" cy="150" r="144" fill="#3b1659" stroke="#60a5fa" stroke-width="8"/>
+                        <circle cx="150" cy="150" r="102" fill="url(#navBgGrad)" stroke="#cbd5e1" stroke-width="5"/>
+                        <!-- Pola Garis Geometris & Tanda Tanya Emas -->
+                        <g stroke="#64748b" stroke-width="1.5" opacity="0.55">
+                            <circle cx="150" cy="150" r="85" fill="none"/>
+                            <circle cx="150" cy="150" r="65" fill="none"/>
+                            <line x1="150" y1="48" x2="150" y2="252"/>
+                            <line x1="48" y1="150" x2="252" y2="150"/>
+                            <line x1="78" y1="78" x2="222" y2="222"/>
+                            <line x1="222" y1="78" x2="78" y2="222"/>
+                        </g>
+                        <!-- 4 Tanda Tanya Emas Melingkar -->
+                        <g fill="url(#navGoldGrad)" font-family="Cinzel, Georgia, serif" font-weight="800" font-size="76" text-anchor="middle">
+                            <text x="150" y="108">?</text>
+                            <text x="150" y="108" transform="rotate(90 150 150)">?</text>
+                            <text x="150" y="108" transform="rotate(180 150 150)">?</text>
+                            <text x="150" y="108" transform="rotate(270 150 150)">?</text>
+                        </g>
+                        <!-- Berlian Emas Kiri & Kanan -->
+                        <polygon points="26,142 34,150 26,158 18,150" fill="#fbbf24"/>
+                        <polygon points="274,142 282,150 274,158 266,150" fill="#fbbf24"/>
+                        <!-- Teks Tengah MILLIONAIRE -->
+                        <rect x="14" y="128" width="272" height="44" rx="8" fill="#17123b" fill-opacity="0.88" stroke="#60a5fa" stroke-width="2.5"/>
+                        <text x="150" y="159" text-anchor="middle" font-family="Cinzel, serif" font-weight="900" font-size="31" fill="#ffffff" letter-spacing="1.5">MILLIONAIRE</text>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-display text-sm sm:text-lg md:text-xl font-extrabold tracking-wider bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-500 bg-clip-text text-transparent">
+                        MILLIONAIRE
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-sky-300 font-medium tracking-wide">15 Soal • 2 Titik Aman</p>
+                </div>
+            </div>
+
+            <!-- Kontrol Atas -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <button id="btn-timer-toggle" onclick="toggleTimerMode()" class="px-2.5 sm:px-3 py-2 rounded-xl bg-blue-950/80 border border-emerald-500/60 text-xs sm:text-sm font-bold text-emerald-300 hover:border-amber-400 transition flex items-center gap-1.5 cursor-pointer" title="Aktifkan/Matikan Timer 30 Detik">
+                    <i id="icon-timer" class="fa-solid fa-stopwatch text-emerald-400"></i>
+                    <span id="label-timer" class="hidden sm:inline">Timer: ON</span>
+                </button>
+                <button id="btn-theme" onclick="toggleTheme()" class="p-2.5 rounded-xl bg-blue-950/80 border border-blue-700/60 text-amber-300 hover:border-amber-400 transition cursor-pointer" title="Ganti Mode Gelap / Terang">
+                    <i id="icon-theme" class="fa-solid fa-sun text-sm"></i>
+                </button>
+                <button id="btn-sound" onclick="toggleSound()" class="p-2.5 rounded-xl bg-blue-950/80 border border-blue-700/60 text-sky-300 hover:text-amber-300 hover:border-amber-400 transition cursor-pointer" title="Suara Efek">
+                    <i id="icon-sound" class="fa-solid fa-volume-high text-sm"></i>
+                </button>
+                <button id="btn-fullscreen" onclick="toggleFullscreen()" class="p-2.5 rounded-xl bg-blue-950/80 border border-blue-700/60 text-sky-300 hover:text-amber-300 hover:border-amber-400 transition cursor-pointer" title="Layar Penuh (Fullscreen)">
+                    <i id="icon-fullscreen" class="fa-solid fa-expand text-sm"></i>
+                </button>
+                <button onclick="openLadderModal()" class="lg:hidden px-3 py-2 rounded-xl bg-amber-500/20 border border-amber-400/50 text-xs font-bold text-amber-300 flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-list-ol"></i>
+                    <span>Hadiah</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- LAYAR MULAI (WELCOME SCREEN) -->
+    <main id="screen-start" class="relative z-10 flex-1 flex items-center justify-center p-4 my-4">
+        <div class="max-w-2xl w-full millionaire-box rounded-3xl p-6 sm:p-10 text-center relative overflow-hidden">
+            <div class="absolute -top-24 -right-24 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <!-- LOGO UTAMA WHO WANTS TO BE A MILLIONAIRE -->
+            <div class="relative w-36 h-36 sm:w-44 sm:h-44 mx-auto mb-5 flex items-center justify-center">
+                <div class="absolute inset-0 rounded-full bg-purple-500/30 blur-xl animate-pulse pointer-events-none"></div>
+                <svg viewBox="0 0 360 360" class="w-full h-full relative z-10 drop-shadow-[0_0_22px_rgba(96,165,250,0.55)]" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Utama Who Wants To Be A Millionaire">
+                    <defs>
+                        <radialGradient id="mainCenterGrad" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#2e1065"/>
+                            <stop offset="55%" stop-color="#11183c"/>
+                            <stop offset="100%" stop-color="#070b24"/>
+                        </radialGradient>
+                        <linearGradient id="mainGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#fef9c3"/>
+                            <stop offset="40%" stop-color="#facc15"/>
+                            <stop offset="80%" stop-color="#ca8a04"/>
+                            <stop offset="100%" stop-color="#fef08a"/>
+                        </linearGradient>
+                        <filter id="textShadow" x="-10%" y="-10%" width="120%" height="120%">
+                            <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000000" flood-opacity="0.9"/>
+                        </filter>
+                        <!-- Path melengkung untuk teks atas & bawah -->
+                        <path id="topArcPath" d="M 46,180 A 134,134 0 1,1 314,180"/>
+                        <path id="bottomArcPath" d="M 42,180 A 138,138 0 0,0 318,180"/>
+                    </defs>
+
+                    <!-- Lingkaran Luar Biru Langit & Ring Ungu Khas Millionaire -->
+                    <circle cx="180" cy="180" r="172" fill="#3d175c" stroke="#60a5fa" stroke-width="7"/>
+                    <circle cx="180" cy="180" r="165" fill="none" stroke="#93c5fd" stroke-width="1.5" opacity="0.6"/>
+
+                    <!-- Teks Melingkar Atas & Bawah: WHO WANTS TO BE A -->
+                    <text fill="#ffffff" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-weight="800" font-size="21.5" letter-spacing="3.2">
+                        <textPath href="#topArcPath" startOffset="50%" text-anchor="middle">WHO WANTS TO BE A</textPath>
+                    </text>
+                    <text fill="#ffffff" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-weight="800" font-size="21.5" letter-spacing="3.2">
+                        <textPath href="#bottomArcPath" startOffset="50%" text-anchor="middle">WHO WANTS TO BE A</textPath>
+                    </text>
+
+                    <!-- Berlian Emas di Sisi Kiri dan Kanan Ring Ungu -->
+                    <polygon points="31,171 40,180 31,189 22,180" fill="url(#mainGoldGrad)"/>
+                    <polygon points="329,171 338,180 329,189 320,180" fill="url(#mainGoldGrad)"/>
+
+                    <!-- Lingkaran Dalam & Bingkai Perak -->
+                    <circle cx="180" cy="180" r="118" fill="url(#mainCenterGrad)" stroke="#cbd5e1" stroke-width="6"/>
+                    <circle cx="180" cy="180" r="112" fill="none" stroke="#64748b" stroke-width="1.5"/>
+
+                    <!-- Pola Jaring Spirograph di Bagian Dalam -->
+                    <g stroke="#7dd3fc" stroke-width="1.1" opacity="0.32" fill="none">
+                        <ellipse cx="180" cy="180" rx="108" ry="44" transform="rotate(0 180 180)"/>
+                        <ellipse cx="180" cy="180" rx="108" ry="44" transform="rotate(30 180 180)"/>
+                        <ellipse cx="180" cy="180" rx="108" ry="44" transform="rotate(60 180 180)"/>
+                        <ellipse cx="180" cy="180" rx="108" ry="44" transform="rotate(90 180 180)"/>
+                        <ellipse cx="180" cy="180" rx="108" ry="44" transform="rotate(120 180 180)"/>
+                        <ellipse cx="180" cy="180" rx="108" ry="44" transform="rotate(150 180 180)"/>
+                    </g>
+
+                    <!-- 4 Tanda Tanya Emas Melingkar di Pusat -->
+                    <g fill="url(#mainGoldGrad)" font-family="Cinzel, Georgia, serif" font-weight="800" font-size="94" text-anchor="middle" filter="url(#textShadow)">
+                        <text x="180" y="132" transform="rotate(-15 180 180)">?</text>
+                        <text x="180" y="132" transform="rotate(75 180 180)">?</text>
+                        <text x="180" y="132" transform="rotate(165 180 180)">?</text>
+                        <text x="180" y="132" transform="rotate(255 180 180)">?</text>
+                    </g>
+
+                    <!-- Banner Horizontal Tengah: MILLIONAIRE -->
+                    <g filter="url(#textShadow)">
+                        <text x="180" y="194" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-weight="900" font-size="39" fill="#ffffff" stroke="#0f172a" stroke-width="5" paint-order="stroke" letter-spacing="1.8">
+                            MILLIONAIRE
+                        </text>
+                    </g>
+                </svg>
+            </div>
+
+            <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-white mb-3 leading-tight">
+                Who Wants To Be a Millionaire
+            </h2>
+            <p class="text-amber-400 font-semibold text-base sm:text-lg mb-6">
+                Raih Hadiah Utama Rp 1.000.000.000!
+            </p>
+
+            <!-- Ringkasan Aturan -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left mb-8">
+                <div class="bg-slate-950/60 border border-blue-800/60 rounded-2xl p-3.5">
+                    <div class="text-sky-400 font-bold text-sm mb-1"><i class="fa-solid fa-shuffle mr-1.5"></i>15 Soal Acak / Sesi</div>
+                    <p class="text-xs text-slate-300 leading-relaxed">Diacak dari <b>90 Bank Soal</b> (Wawasan Umum, Film & Sains) sesuai level kesulitan.</p>
+                </div>
+                <div class="bg-slate-950/60 border border-amber-600/50 rounded-2xl p-3.5">
+                    <div class="text-amber-400 font-bold text-sm mb-1"><i class="fa-solid fa-shield-halved mr-1.5"></i>2 Titik Aman</div>
+                    <p class="text-xs text-slate-300 leading-relaxed">Soal ke-5 (<b>Rp 1 Juta</b>) & soal ke-10 (<b>Rp 32 Juta</b>) mengamankan hadiah Anda.</p>
+                </div>
+                <div class="bg-slate-950/60 border border-emerald-700/50 rounded-2xl p-3.5">
+                    <div class="text-emerald-400 font-bold text-sm mb-1"><i class="fa-solid fa-life-ring mr-1.5"></i>3 Bantuan</div>
+                    <p class="text-xs text-slate-300 leading-relaxed"><b>50:50</b>, <b>Clue</b>, dan <b>Ask Friends</b> langsung via WhatsApp.</p>
+                </div>
+            </div>
+
+            <!-- Input Nama Peserta -->
+            <div class="max-w-md mx-auto mb-6">
+                <label for="player-name" class="block text-xs font-semibold text-sky-300 uppercase tracking-wider mb-2">Nama Peserta / Tim</label>
+                <input type="text" id="player-name" placeholder="Masukkan nama peserta..." value="Peserta Hebat"
+                    class="w-full px-4 py-3 rounded-xl bg-slate-950/90 border border-blue-600 text-center text-white font-semibold focus:outline-none focus:border-amber-400 transition">
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button onclick="startGame()" class="w-full sm:w-auto px-9 py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 hover:from-amber-400 hover:to-yellow-300 text-slate-950 font-extrabold text-base sm:text-lg shadow-lg shadow-amber-500/30 transform hover:scale-105 transition cursor-pointer">
+                    <i class="fa-solid fa-play mr-2"></i> MULAI PERMAINAN
+                </button>
+                <button onclick="openWikiInfoModal()" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-blue-950/90 hover:bg-blue-900 border border-sky-400/60 text-sky-200 font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-brands fa-wikipedia-w text-amber-400"></i> Tentang Kuis Ini
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- LAYAR PERMAINAN UTAMA (GAMEPLAY SCREEN) -->
+    <main id="screen-game" class="hidden relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 py-4 sm:py-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- KOLOM KIRI: AREA BANTUAN, SOAL & JAWABAN (8 Kolom di Desktop) -->
+            <div class="lg:col-span-8 flex flex-col gap-4 sm:gap-5">
+
+                <!-- Bar Status Atas: Info Peserta, Hadiah Saat Ini, Timer & Bantuan -->
+                <div class="millionaire-box rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5 sm:gap-3.5">
+                        <div class="px-3 py-2 rounded-xl bg-blue-950 border border-sky-500/40 text-center">
+                            <span class="text-[10px] uppercase tracking-wider text-sky-300 block">Soal</span>
+                            <span id="hud-q-number" class="text-base sm:text-lg font-extrabold text-white">1 / 15</span>
+                        </div>
+
+                        <!-- Plakat Nominal Hadiah Menonjol -->
+                        <div class="prize-plaque px-3.5 sm:px-5 py-2 rounded-2xl flex items-center gap-2.5">
+                            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-amber-400/20 border border-amber-300/60 flex items-center justify-center flex-shrink-0">
+                                <i class="fa-solid fa-sack-dollar text-amber-300 text-sm sm:text-base"></i>
+                            </div>
+                            <div>
+                                <span class="text-[10px] uppercase tracking-widest text-amber-200 font-bold block">Memperebutkan Hadiah</span>
+                                <span id="hud-current-prize" class="prize-text-gold text-xl sm:text-2xl md:text-3xl font-black tracking-tight block leading-tight">Rp 50.000</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TIMER 30 DETIK (Tengah / Kanan HUD) -->
+                    <div id="timer-box" class="flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-slate-950/90 border-2 border-sky-400/70 shadow-lg transition-all">
+                        <div class="relative w-10 h-10 flex items-center justify-center">
+                            <svg class="w-10 h-10 -rotate-90" viewBox="0 0 36 36">
+                                <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(56, 189, 248, 0.2)" stroke-width="3.5"></circle>
+                                <circle id="timer-ring" cx="18" cy="18" r="15" fill="none" stroke="#38bdf8" stroke-width="3.5"
+                                    stroke-dasharray="94.25" stroke-dashoffset="0" stroke-linecap="round" class="transition-all duration-300"></circle>
+                            </svg>
+                            <span id="timer-seconds" class="absolute text-xs sm:text-sm font-black text-white tabular-nums">30</span>
+                        </div>
+                        <div class="hidden sm:block pr-1">
+                            <span class="text-[10px] uppercase tracking-wider text-sky-300 block">Sisa Waktu</span>
+                            <span id="timer-status-text" class="text-xs font-bold text-white">Detik</span>
+                        </div>
+                    </div>
+
+                    <!-- 3 LIFELINES (BANTUAN) -->
+                    <div class="flex items-center gap-2 sm:gap-3">
+                        <!-- 50:50 -->
+                        <button id="life-5050" onclick="useFiftyFifty()" class="px-3 sm:px-4 py-2 rounded-xl bg-gradient-to-b from-blue-800 to-blue-950 border-2 border-sky-400 hover:border-amber-400 text-white font-extrabold text-xs sm:text-sm shadow-md transition flex flex-col items-center cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed" title="Hilangkan 2 jawaban salah">
+                            <span>50:50</span>
+                            <span class="text-[10px] font-normal text-sky-300">Hapus 2</span>
+                        </button>
+
+                        <!-- CLUE -->
+                        <button id="life-clue" onclick="useClue()" class="px-3 sm:px-4 py-2 rounded-xl bg-gradient-to-b from-blue-800 to-blue-950 border-2 border-sky-400 hover:border-amber-400 text-white font-extrabold text-xs sm:text-sm shadow-md transition flex flex-col items-center cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed" title="Petunjuk Jawaban">
+                            <span><i class="fa-solid fa-lightbulb text-amber-300 mr-1"></i>CLUE</span>
+                            <span class="text-[10px] font-normal text-sky-300">Petunjuk</span>
+                        </button>
+
+                        <!-- ASK FRIENDS (WHATSAPP) -->
+                        <button id="life-wa" onclick="openWhatsAppModal()" class="px-3 sm:px-4 py-2 rounded-xl bg-gradient-to-b from-emerald-700 to-emerald-950 border-2 border-emerald-400 hover:border-amber-400 text-white font-extrabold text-xs sm:text-sm shadow-md transition flex flex-col items-center cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed" title="Tanya teman lewat WhatsApp">
+                            <span><i class="fa-brands fa-whatsapp text-emerald-300 mr-1"></i>ASK</span>
+                            <span class="text-[10px] font-normal text-emerald-200">Friends</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- KOTAK CLUE (Muncul saat bantuan Clue dipakai) -->
+                <div id="clue-banner" class="hidden rounded-2xl bg-gradient-to-r from-amber-950/90 via-amber-900/80 to-amber-950/90 border border-amber-400/80 p-4 flex items-start gap-3 shadow-lg">
+                    <div class="w-9 h-9 rounded-full bg-amber-400/20 border border-amber-400 flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <i class="fa-solid fa-lightbulb text-amber-300"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-0.5">Clue / Petunjuk:</h4>
+                        <p id="clue-text" class="text-sm sm:text-base text-amber-50 font-medium"></p>
+                    </div>
+                </div>
+
+                <!-- KOTAK PERTANYAAN UTAMA -->
+                <div class="millionaire-box rounded-3xl p-6 sm:p-8 min-h-[150px] sm:min-h-[180px] flex flex-col items-center justify-center text-center relative">
+                    <span id="question-category" class="px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-semibold mb-3">
+                        Kategori Soal
+                    </span>
+                    <h2 id="question-text" class="text-lg sm:text-2xl font-bold text-white leading-relaxed">
+                        Memuat pertanyaan...
+                    </h2>
+                </div>
+
+                <!-- GRID 4 PILIHAN JAWABAN (A, B, C, D) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+                    <button id="opt-0" onclick="selectAnswer(0)" class="answer-btn rounded-2xl p-4 sm:p-5 text-left flex items-center gap-3.5 cursor-pointer">
+                        <span class="w-9 h-9 rounded-full bg-blue-900/90 border border-amber-400/70 flex items-center justify-center font-extrabold text-amber-400 flex-shrink-0">A</span>
+                        <span id="opt-text-0" class="text-sm sm:text-base font-semibold text-white">Pilihan A</span>
+                    </button>
+
+                    <button id="opt-1" onclick="selectAnswer(1)" class="answer-btn rounded-2xl p-4 sm:p-5 text-left flex items-center gap-3.5 cursor-pointer">
+                        <span class="w-9 h-9 rounded-full bg-blue-900/90 border border-amber-400/70 flex items-center justify-center font-extrabold text-amber-400 flex-shrink-0">B</span>
+                        <span id="opt-text-1" class="text-sm sm:text-base font-semibold text-white">Pilihan B</span>
+                    </button>
+
+                    <button id="opt-2" onclick="selectAnswer(2)" class="answer-btn rounded-2xl p-4 sm:p-5 text-left flex items-center gap-3.5 cursor-pointer">
+                        <span class="w-9 h-9 rounded-full bg-blue-900/90 border border-amber-400/70 flex items-center justify-center font-extrabold text-amber-400 flex-shrink-0">C</span>
+                        <span id="opt-text-2" class="text-sm sm:text-base font-semibold text-white">Pilihan C</span>
+                    </button>
+
+                    <button id="opt-3" onclick="selectAnswer(3)" class="answer-btn rounded-2xl p-4 sm:p-5 text-left flex items-center gap-3.5 cursor-pointer">
+                        <span class="w-9 h-9 rounded-full bg-blue-900/90 border border-amber-400/70 flex items-center justify-center font-extrabold text-amber-400 flex-shrink-0">D</span>
+                        <span id="opt-text-3" class="text-sm sm:text-base font-semibold text-white">Pilihan D</span>
+                    </button>
+                </div>
+
+                <!-- BAR BAWAH: INFO TITIK AMAN & TOMBOL BERHENTI (WALK AWAY) -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                    <div class="text-xs sm:text-sm text-slate-200 bg-slate-950/80 border border-amber-500/40 px-4 py-2.5 rounded-xl flex items-center gap-2 shadow-md">
+                        <i class="fa-solid fa-shield-halved text-amber-400 text-base"></i>
+                        <span>Titik Aman Terakhir: <strong id="hud-safe-haven" class="text-amber-300 text-sm sm:text-base font-extrabold tracking-wide">Rp 0</strong></span>
+                    </div>
+
+                    <button id="btn-walk-away" onclick="openWalkAwayModal()" class="px-4 py-2.5 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-500/60 text-rose-200 text-xs sm:text-sm font-bold transition flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-hand-holding-dollar"></i>
+                        <span>Berhenti & Bawa Pulang (<span id="walk-away-amount" class="text-amber-300 font-extrabold">Rp 0</span>)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- KOLOM KANAN: TANGGA HADIAH 15 TINGKAT (4 Kolom di Desktop) -->
+            <aside class="hidden lg:block lg:col-span-4 millionaire-box rounded-3xl p-4">
+                <div class="flex items-center justify-between border-b border-blue-800/70 pb-3 mb-3 px-2">
+                    <h3 class="font-display text-sm font-bold text-amber-400 tracking-wider uppercase">
+                        <i class="fa-solid fa-stairs mr-1.5"></i>Tangga Hadiah
+                    </h3>
+                    <span class="text-[11px] text-sky-300">2 Titik Aman</span>
+                </div>
+                <ul id="prize-ladder-desktop" class="flex flex-col gap-1">
+                    <!-- Diisi otomatis via JavaScript -->
+                </ul>
+            </aside>
+        </div>
+    </main>
+
+    <!-- LAYAR HASIL AKHIR (GAME OVER / VICTORY SCREEN) -->
+    <main id="screen-end" class="hidden relative z-10 flex-1 flex items-center justify-center p-4 my-4">
+        <div class="max-w-xl w-full millionaire-box rounded-3xl p-6 sm:p-10 text-center">
+            <div id="end-icon-wrap" class="w-20 h-20 mx-auto mb-5 rounded-full bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center">
+                <i id="end-icon" class="fa-solid fa-trophy text-4xl text-amber-400"></i>
+            </div>
+
+            <h2 id="end-title" class="font-display text-2xl sm:text-3xl font-extrabold text-white mb-2">
+                Permainan Selesai!
+            </h2>
+            <p id="end-subtitle" class="text-sm sm:text-base text-sky-200 mb-6">
+                Terima kasih telah bermain di Who Wants To Be a Millionaire.
+            </p>
+
+            <div class="bg-slate-950/90 border-2 border-amber-400/80 rounded-2xl p-6 mb-6 shadow-[0_0_30px_rgba(251,191,36,0.25)]">
+                <span class="text-xs uppercase tracking-widest text-amber-300 font-bold block mb-1.5">Total Hadiah Dibawa Pulang</span>
+                <div id="end-prize" class="prize-text-gold text-3xl sm:text-5xl font-black tracking-tight py-1">
+                    Rp 0
+                </div>
+                <p id="end-stats" class="text-xs text-slate-400 mt-2">Berhasil menjawab 0 dari 15 pertanyaan</p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button onclick="resetToStart()" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-extrabold text-sm sm:text-base hover:brightness-110 transition cursor-pointer">
+                    <i class="fa-solid fa-rotate-right mr-2"></i> Main Lagi
+                </button>
+                <button onclick="shareResultWhatsApp()" class="px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm sm:text-base transition cursor-pointer">
+                    <i class="fa-brands fa-whatsapp mr-2"></i> Bagikan Hasil
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL 1: ASK FRIENDS VIA WHATSAPP -->
+    <div id="modal-wa" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="max-w-md w-full millionaire-box rounded-3xl p-6 relative">
+            <button onclick="closeModal('modal-wa')" class="absolute top-4 right-4 text-slate-400 hover:text-white p-2">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-11 h-11 rounded-full bg-emerald-500/20 border border-emerald-400 flex items-center justify-center text-emerald-400 text-xl">
+                    <i class="fa-brands fa-whatsapp"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-extrabold text-white">Ask Friends (WhatsApp)</h3>
+                    <p class="text-xs text-emerald-300">Kirim soal ini ke teman untuk meminta bantuan!</p>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label for="wa-phone" class="block text-xs font-bold text-sky-300 uppercase mb-1.5">Nomor WhatsApp Teman</label>
+                <input type="tel" id="wa-phone" placeholder="Contoh: 081234567890"
+                    class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-blue-600 text-white text-sm focus:outline-none focus:border-emerald-400">
+                <p id="wa-error" class="hidden text-xs text-rose-400 mt-1">Masukkan nomor WhatsApp yang valid (minimal 9 digit).</p>
+            </div>
+
+            <div class="mb-5">
+                <label class="block text-xs font-bold text-sky-300 uppercase mb-1.5">Pratinjau Pesan Lampiran Soal</label>
+                <textarea id="wa-preview" rows="6" readonly
+                    class="w-full p-3 rounded-xl bg-slate-950/90 border border-slate-700 text-xs text-slate-200 leading-relaxed focus:outline-none"></textarea>
+            </div>
+
+            <div class="flex gap-3">
+                <button onclick="closeModal('modal-wa')" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold">
+                    Batal
+                </button>
+                <button onclick="sendWhatsAppHelp()" class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/30 cursor-pointer">
+                    <i class="fa-brands fa-whatsapp text-base"></i> Kirim WA
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: KONFIRMASI BERHENTI (WALK AWAY) -->
+    <div id="modal-walk" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="max-w-md w-full millionaire-box rounded-3xl p-6 text-center">
+            <div class="w-14 h-14 mx-auto mb-4 rounded-full bg-amber-500/20 border border-amber-400 flex items-center justify-center text-amber-400 text-2xl">
+                <i class="fa-solid fa-hand-holding-dollar"></i>
+            </div>
+            <h3 class="text-xl font-extrabold text-white mb-2">Yakin Ingin Berhenti?</h3>
+            <p class="text-sm text-sky-200 mb-4">
+                Jika Anda berhenti sekarang, Anda akan membawa pulang hadiah aman sebesar:
+            </p>
+            <div id="modal-walk-prize" class="text-2xl font-extrabold text-amber-400 bg-slate-950/80 border border-amber-500/40 rounded-xl py-3 mb-6">
+                Rp 0
+            </div>
+            <div class="flex gap-3">
+                <button onclick="closeModal('modal-walk')" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold">
+                    Lanjut Main
+                </button>
+                <button onclick="confirmWalkAway()" class="flex-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-extrabold">
+                    Ambil Hadiah
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: TANGGA HADIAH MOBILE -->
+    <div id="modal-ladder" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="max-w-sm w-full millionaire-box rounded-3xl p-5 max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-blue-800 pb-3 mb-3">
+                <h3 class="font-display text-base font-bold text-amber-400">Tangga Hadiah</h3>
+                <button onclick="closeModal('modal-ladder')" class="text-slate-300 hover:text-white p-1.5">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <ul id="prize-ladder-mobile" class="flex-1 overflow-y-auto flex flex-col gap-1 pr-1">
+                <!-- Diisi otomatis via JavaScript -->
+            </ul>
+        </div>
+    </div>
+
+    <!-- MODAL 4: PENGETAHUAN UMUM TENTANG KUIS (WIKIPEDIA) -->
+    <div id="modal-wiki" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="max-w-xl w-full millionaire-box rounded-3xl p-6 max-h-[88vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-blue-800/70 pb-3 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-full bg-amber-400/20 border border-amber-400 flex items-center justify-center text-amber-400">
+                        <i class="fa-brands fa-wikipedia-w"></i>
+                    </div>
+                    <h3 class="text-base sm:text-lg font-extrabold text-amber-400">Tentang Who Wants to Be a Millionaire?</h3>
+                </div>
+                <button onclick="closeModal('modal-wiki')" class="text-slate-300 hover:text-white p-1.5 cursor-pointer">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto space-y-3 text-xs sm:text-sm text-slate-200 leading-relaxed pr-1">
+                <p>
+                    <strong class="text-amber-300">Who Wants to Be a Millionaire?</strong> adalah acara kuis televisi fenomenal yang berasal dari Britania Raya, diciptakan oleh <strong>David Briggs, Mike Whitehill, dan Steven Knight</strong>, serta pertama kali mengudara pada 4 September 1998 dengan pembawa acara Chris Tarrant.
+                </p>
+                <p>
+                    Format kuis ini menawarkan hadiah uang tunai dalam jumlah besar bagi peserta yang mampu menjawab <strong>15 pertanyaan pilihan ganda</strong> secara berurutan dengan tingkat kesulitan yang semakin meningkat.
+                </p>
+                <div class="bg-slate-950/60 border border-blue-800/60 rounded-2xl p-3.5 space-y-1.5">
+                    <div class="font-bold text-sky-300"><i class="fa-solid fa-tv mr-1.5"></i>Versi Indonesia</div>
+                    <p class="text-xs">
+                        Di Indonesia, acara ini pertama kali ditayangkan di RCTI pada tahun 2001 hingga 2006 dengan pembawa acara legendaris <strong>Tantowi Yahya</strong>, memperebutkan hadiah utama sebesar <strong>Rp 1.000.000.000</strong> (Satu Miliar Rupiah) dengan dua titik aman di soal ke-5 dan ke-10.
+                    </p>
+                </div>
+            </div>
+
+            <div class="border-t border-blue-800/70 pt-4 mt-4 flex flex-wrap items-center justify-between gap-2">
+                <a href="https://id.wikipedia.org/wiki/Who_Wants_to_Be_a_Millionaire%3F" target="_blank" rel="noopener noreferrer"
+                    class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i> Baca Selengkapnya di Wikipedia
+                </a>
+                <button onclick="closeModal('modal-wiki')" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-semibold cursor-pointer">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER CREDIT -->
+    <footer class="relative z-10 w-full border-t border-blue-900/50 bg-slate-950/60 backdrop-blur-sm py-3 px-4 text-center">
+        <p class="text-xs sm:text-sm text-sky-200/90 font-medium tracking-wide">
+            inspired quiz phenomenal <span class="text-amber-400 font-bold">"who wants to be a millionare"</span> develop by <span class="text-amber-300 font-extrabold">D Ervan Fauzan, S.Sos</span>
+        </p>
+    </footer>
+
+    <!-- TOAST NOTIFIKASI RINGAN -->
+    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-slate-900 border border-amber-400 text-white text-sm font-semibold shadow-2xl flex items-center gap-2.5">
+        <i class="fa-solid fa-circle-info text-amber-400"></i>
+        <span id="toast-msg">Notifikasi</span>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. KONFIGURASI TANGGA HADIAH VERSI INDONESIA (15 TINGKAT + 2 TITIK AMAN)
+        // =========================================================================
+        const PRIZE_LADDER = [
+            { level: 1,  amount: 50000,      label: "Rp 50.000",        safe: false },
+            { level: 2,  amount: 125000,     label: "Rp 125.000",       safe: false },
+            { level: 3,  amount: 250000,     label: "Rp 250.000",       safe: false },
+            { level: 4,  amount: 500000,     label: "Rp 500.000",       safe: false },
+            { level: 5,  amount: 1000000,    label: "Rp 1.000.000",     safe: true  }, // TITIK AMAN 1
+            { level: 6,  amount: 2000000,    label: "Rp 2.000.000",     safe: false },
+            { level: 7,  amount: 4000000,    label: "Rp 4.000.000",     safe: false },
+            { level: 8,  amount: 8000000,    label: "Rp 8.000.000",     safe: false },
+            { level: 9,  amount: 16000000,   label: "Rp 16.000.000",    safe: false },
+            { level: 10, amount: 32000000,   label: "Rp 32.000.000",    safe: true  }, // TITIK AMAN 2
+            { level: 11, amount: 64000000,   label: "Rp 64.000.000",    safe: false },
+            { level: 12, amount: 125000000,  label: "Rp 125.000.000",   safe: false },
+            { level: 13, amount: 250000000,  label: "Rp 250.000.000",   safe: false },
+            { level: 14, amount: 500000000,  label: "Rp 500.000.000",   safe: false },
+            { level: 15, amount: 1000000000, label: "Rp 1.000.000.000", safe: true  }  // JUARA UTAMA
+        ];
+
+        // =========================================================================
+        // 2. BANK 90 SOAL (WAWASAN UMUM, FILM & SAINS) — 3 TIER KESULITAN
+        //    tier 1 = Level 1-5 (Mudah, 30 soal)
+        //    tier 2 = Level 6-10 (Menengah, 30 soal)
+        //    tier 3 = Level 11-15 (Sulit, 30 soal)
+        // =========================================================================
+        const QUESTION_BANK = [
+            // ==================== TIER 1: MUDAH (LEVEL 1 - 5) ====================
+            // Wawasan Umum (10 Soal)
+            { tier: 1, category: "Wawasan Umum", question: "Apa penulisan kata baku yang benar menurut KBBI dari kata 'APOTIK'?", options: ["Apotek", "Apoteker", "Apotik", "Apotheek"], answer: 0, clue: "Menggunakan huruf 'E' sebelum huruf terakhir 'K'." },
+            { tier: 1, category: "Wawasan Umum", question: "Gunung tertinggi di Pulau Jawa adalah...", options: ["Gunung Bromo", "Gunung Semeru", "Gunung Slamet", "Gunung Merapi"], answer: 1, clue: "Puncaknya dikenal dengan nama Mahameru." },
+            { tier: 1, category: "Wawasan Umum", question: "Lanjutkan peribahasa berikut: 'Bagai air di daun ...'", options: ["Pisang", "Talas", "Kelapa", "Jati"], answer: 1, clue: "Daun umbi-umbian berlapis lilin yang membuat butiran air langsung menggelinding." },
+            { tier: 1, category: "Wawasan Umum", question: "Di jalan manakah teks Proklamasi Kemerdekaan Indonesia dibacakan pada 17 Agustus 1945?", options: ["Jl. Imam Bonjol No. 1", "Jl. Pegangsaan Timur No. 56", "Jl. Merdeka Utara No. 10", "Jl. Diponegoro No. 25"], answer: 1, clue: "Kediaman Ir. Soekarno di Jakarta Pusat (sekarang Jl. Proklamasi)." },
+            { tier: 1, category: "Wawasan Umum", question: "Mata uang resmi negara Jepang adalah...", options: ["Won", "Yuan", "Yen", "Baht"], answer: 2, clue: "Dilambangkan dengan simbol ¥." },
+            { tier: 1, category: "Wawasan Umum", question: "Benua terluas di permukaan Bumi adalah...", options: ["Afrika", "Amerika", "Asia", "Eropa"], answer: 2, clue: "Benua tempat negara Indonesia berada." },
+            { tier: 1, category: "Wawasan Umum", question: "Alat musik tradisional angklung berasal dari provinsi...", options: ["Jawa Tengah", "Jawa Barat", "Bali", "Sumatra Barat"], answer: 1, clue: "Terbuat dari bambu dan dimainkan dengan cara digoyangkan." },
+            { tier: 1, category: "Wawasan Umum", question: "Hari Pendidikan Nasional di Indonesia diperingati setiap tanggal...", options: ["2 Mei", "20 Mei", "1 Juni", "17 Agustus"], answer: 0, clue: "Bertepatan dengan hari lahir Ki Hadjar Dewantara." },
+            { tier: 1, category: "Wawasan Umum", question: "Ibukota negara Australia adalah...", options: ["Sydney", "Melbourne", "Canberra", "Perth"], answer: 2, clue: "Bukan Sydney ataupun Melbourne, melainkan kota terencana di antara keduanya." },
+            { tier: 1, category: "Wawasan Umum", question: "Sila keempat Pancasila dilambangkan dengan gambar...", options: ["Bintang", "Rantai Emas", "Pohon Beringin", "Kepala Banteng"], answer: 3, clue: "Hewan sosial yang suka berkumpul, melambangkan musyawarah." },
+
+            // Film (10 Soal)
+            { tier: 1, category: "Film & Sinema", question: "Film Indonesia 'Laskar Pelangi' (2008) berlatar tempat di pulau...", options: ["Bangka", "Belitung", "Nias", "Madura"], answer: 1, clue: "Pulau penghasil timah yang terkenal dengan pantai berbatu granit besar." },
+            { tier: 1, category: "Film & Sinema", question: "Siapakah tokoh utama koboi mainan dalam film animasi 'Toy Story'?", options: ["Buzz Lightyear", "Sheriff Woody", "Mr. Potato Head", "Rex"], answer: 1, clue: "Memakai topi koboi cokelat dan rompi motif sapi." },
+            { tier: 1, category: "Film & Sinema", question: "Dalam film 'Finding Nemo', ikan jenis apakah Nemo dan ayahnya Marlin?", options: ["Ikan Badut", "Ikan Pari", "Ikan Hiu", "Ikan Cupang"], answer: 0, clue: "Ikan berwarna oranye dengan garis putih (Clownfish)." },
+            { tier: 1, category: "Film & Sinema", question: "Senjata ikonik berbentuk palu milik superhero Thor bernama...", options: ["Stormbreaker", "Mjolnir", "Excalibur", "Gungnir"], answer: 1, clue: "Hanya mereka yang layak yang dapat mengangkat palu ini." },
+            { tier: 1, category: "Film & Sinema", question: "Film 'Pengabdi Setan' (2017) disutradarai oleh...", options: ["Hanung Bramantyo", "Joko Anwar", "Riri Riza", "Garin Nugroho"], answer: 1, clue: "Sutradara Indonesia yang juga menggarap film 'Perempuan Tanah Jahanam'." },
+            { tier: 1, category: "Film & Sinema", question: "Siapakah nama putri dalam film Disney 'Frozen' yang memiliki kekuatan es?", options: ["Anna", "Elsa", "Rapunzel", "Moana"], answer: 1, clue: "Menyanyikan lagu ikonik 'Let It Go'." },
+            { tier: 1, category: "Film & Sinema", question: "Aktor yang memerankan tokoh Dilan dalam film 'Dilan 1990' adalah...", options: ["Jefri Nichol", "Iqbaal Ramadhan", "Adipati Dolken", "Angga Yunanda"], answer: 1, clue: "Mantan personel grup musik CJR." },
+            { tier: 1, category: "Film & Sinema", question: "Sekolah sihir tempat Harry Potter menimba ilmu bernama...", options: ["Beauxbatons", "Durmstrang", "Hogwarts", "Ilvermorny"], answer: 2, clue: "Terbagi menjadi 4 asrama: Gryffindor, Slytherin, Ravenclaw, dan Hufflepuff." },
+            { tier: 1, category: "Film & Sinema", question: "Dalam film 'Up' (2009), kakek Carl menerbangkan rumahnya menggunakan ribuan...", options: ["Layang-layang", "Balon warna-warni", "Baling-baling bambu", "Roket kecil"], answer: 1, clue: "Diisi gas ringan sehingga mengangkat seluruh bangunan rumah ke angkasa." },
+            { tier: 1, category: "Film & Sinema", question: "Siapakah sahabat setia Shrek yang berbentuk keledai dan sangat cerewet?", options: ["Puss in Boots", "Donkey", "Lord Farquaad", "Gingy"], answer: 1, clue: "Namanya dalam bahasa Inggris berarti 'keledai'." },
+
+            // Sains (10 Soal)
+            { tier: 1, category: "Sains & Alam", question: "Benda langit yang menjadi pusat tata surya kita adalah...", options: ["Bulan", "Matahari", "Bumi", "Jupiter"], answer: 1, clue: "Bintang terbesar yang menyinari Bumi pada siang hari." },
+            { tier: 1, category: "Sains & Alam", question: "Gas yang paling dibutuhkan manusia dan hewan untuk bernapas adalah...", options: ["Karbon dioksida", "Nitrogen", "Oksigen", "Hidrogen"], answer: 2, clue: "Memiliki rumus kimia O2." },
+            { tier: 1, category: "Sains & Alam", question: "Proses tumbuhan hijau membuat makanannya sendiri dengan bantuan cahaya matahari disebut...", options: ["Respirasi", "Fotosintesis", "Evaporasi", "Fermentasi"], answer: 1, clue: "Berlangsung pada bagian daun yang mengandung klorofil." },
+            { tier: 1, category: "Sains & Alam", question: "Pada tekanan udara normal, air murni mendidih pada suhu...", options: ["50°C", "80°C", "100°C", "120°C"], answer: 2, clue: "Titik didih standar dalam skala Celcius." },
+            { tier: 1, category: "Sains & Alam", question: "Hewan pemakan tumbuhan saja disebut...", options: ["Karnivora", "Herbivora", "Omnivora", "Insektivora"], answer: 1, clue: "Contohnya adalah sapi, kambing, dan kelinci." },
+            { tier: 1, category: "Sains & Alam", question: "Planet yang dijuluki sebagai 'Planet Merah' adalah...", options: ["Venus", "Mars", "Saturnus", "Merkurius"], answer: 1, clue: "Warnanya berasal dari kandungan besi oksida (karat) di permukaannya." },
+            { tier: 1, category: "Sains & Alam", question: "Bagian tumbuhan yang umumnya berfungsi menyerap air dan mineral dari dalam tanah adalah...", options: ["Daun", "Batang", "Akar", "Bunga"], answer: 2, clue: "Tumbuh ke arah bawah menembus tanah." },
+            { tier: 1, category: "Sains & Alam", question: "Perubahan wujud benda dari cair menjadi gas disebut...", options: ["Membeku", "Mencair", "Menguap", "Menyublim"], answer: 2, clue: "Terjadi saat air dipanaskan hingga muncul uap." },
+            { tier: 1, category: "Sains & Alam", question: "Alat yang digunakan untuk mengukur suhu tubuh atau ruangan adalah...", options: ["Barometer", "Termometer", "Speedometer", "Higrometer"], answer: 1, clue: "Menggunakan satuan Celcius, Fahrenheit, atau Kelvin." },
+            { tier: 1, category: "Sains & Alam", question: "Vitamin yang banyak terkandung pada buah jeruk dan bermanfaat menjaga daya tahan tubuh adalah...", options: ["Vitamin A", "Vitamin B12", "Vitamin C", "Vitamin K"], answer: 2, clue: "Dikenal juga sebagai asam askorbat." },
+
+            // ==================== TIER 2: MENENGAH (LEVEL 6 - 10) ====================
+            // Wawasan Umum (10 Soal)
+            { tier: 2, category: "Wawasan Umum", question: "Manakah di antara kata berikut yang merupakan bentuk BAKU dalam Bahasa Indonesia?", options: ["Resiko", "Risiko", "Resikoh", "Riziko"], answer: 1, clue: "Berasal dari kata serapan 'risk', menggunakan dua huruf 'i'." },
+            { tier: 2, category: "Wawasan Umum", question: "Selat manakah yang memisahkan Pulau Jawa dan Pulau Sumatra?", options: ["Selat Bali", "Selat Karimata", "Selat Sunda", "Selat Malaka"], answer: 2, clue: "Di selat inilah terletak Gunung Anak Krakatau." },
+            { tier: 2, category: "Wawasan Umum", question: "Siapakah sastrawan Indonesia pengarang novel legendaris 'Laskar Pelangi'?", options: ["Tere Liye", "Andrea Hirata", "Pramoedya Ananta Toer", "Habiburrahman El Shirazy"], answer: 1, clue: "Penulis kelahiran Belitung yang mengisahkan masa kecilnya di SD Muhammadiyah Gantong." },
+            { tier: 2, category: "Wawasan Umum", question: "Negara manakah di Asia Tenggara yang tidak pernah dijajah oleh bangsa Eropa?", options: ["Vietnam", "Thailand", "Filipina", "Laos"], answer: 1, clue: "Dahulu dikenal dengan nama Kerajaan Siam." },
+            { tier: 2, category: "Wawasan Umum", question: "Sungai terpanjang di Indonesia yang terletak di Pulau Kalimantan adalah...", options: ["Sungai Mahakam", "Sungai Kapuas", "Sungai Barito", "Sungai Musi"], answer: 1, clue: "Mengalir di Provinsi Kalimantan Barat dengan panjang sekitar 1.143 km." },
+            { tier: 2, category: "Wawasan Umum", question: "Siapakah pelukis maestro Indonesia yang terkenal dengan lukisan 'Perburuan Rusa' dan 'Penangkapan Pangeran Diponegoro'?", options: ["Affandi", "Raden Saleh", "Basuki Abdullah", "S. Sudjojono"], answer: 1, clue: "Pelopor seni lukis modern Indonesia pada abad ke-19." },
+            { tier: 2, category: "Wawasan Umum", question: "Organisasi PBB yang bergerak di bidang pendidikan, ilmu pengetahuan, dan kebudayaan adalah...", options: ["UNICEF", "UNESCO", "UNHCR", "WHO"], answer: 1, clue: "Lembaga yang menetapkan Batik dan Candi Borobudur sebagai warisan dunia." },
+            { tier: 2, category: "Wawasan Umum", question: "Tahun berapakah peristiwa Sumpah Pemuda diikrarkan?", options: ["1908", "1926", "1928", "1945"], answer: 2, clue: "Diperingati setiap tanggal 28 Oktober." },
+            { tier: 2, category: "Wawasan Umum", question: "Negara manakah yang memiliki garis pantai terpanjang di dunia?", options: ["Indonesia", "Rusia", "Kanada", "Australia"], answer: 2, clue: "Negara di Amerika Utara yang berbatasan langsung dengan Amerika Serikat dan Kutub Utara." },
+            { tier: 2, category: "Wawasan Umum", question: "Apa nama gedung ikonik di Bandung yang menjadi lokasi Konferensi Asia-Afrika tahun 1955?", options: ["Gedung Sate", "Gedung Merdeka", "Gedung Indonesia Menggugat", "Villa Isola"], answer: 1, clue: "Terletak di Jalan Asia Afrika, Bandung." },
+
+            // Film (10 Soal)
+            { tier: 2, category: "Film & Sinema", question: "Film asal Korea Selatan manakah yang memenangkan penghargaan Film Terbaik (Best Picture) Oscar 2020?", options: ["Train to Busan", "Parasite", "Oldboy", "Minari"], answer: 1, clue: "Disutradarai oleh Bong Joon-ho dan bercerita tentang keluarga Kim dan keluarga Park." },
+            { tier: 2, category: "Film & Sinema", question: "Siapakah sutradara di balik film epik fiksi ilmiah 'Inception' dan 'Interstellar'?", options: ["Steven Spielberg", "Christopher Nolan", "James Cameron", "Ridley Scott"], answer: 1, clue: "Juga menyutradarai trilogi 'The Dark Knight' dan film 'Oppenheimer'." },
+            { tier: 2, category: "Film & Sinema", question: "Dalam film 'The Matrix' (1999), pil warna apa yang dipilih Neo untuk mengetahui kebenaran dunia nyata?", options: ["Pil Biru", "Pil Merah", "Pil Hijau", "Pil Kuning"], answer: 1, clue: "Ditawarkan oleh Morpheus sebagai lawan dari pil biru yang membuat tetap tertidur." },
+            { tier: 2, category: "Film & Sinema", question: "Siapakah komposer musik legendaris yang menciptakan lagu tema 'Star Wars', 'Jurassic Park', dan 'Harry Potter'?", options: ["Hans Zimmer", "John Williams", "Ennio Morricone", "Howard Shore"], answer: 1, clue: "Peraih 5 Piala Oscar dan puluhan nominasi musik film." },
+            { tier: 2, category: "Film & Sinema", question: "Film animasi Jepang 'Spirited Away' diproduksi oleh studio ternama bernama...", options: ["Toei Animation", "Studio Ghibli", "Kyoto Animation", "Madhouse"], answer: 1, clue: "Didirikan oleh Hayao Miyazaki dan Isao Takahata." },
+            { tier: 2, category: "Film & Sinema", question: "Aktor manakah yang memerankan karakter Jack Dawson dalam film 'Titanic' (1997)?", options: ["Brad Pitt", "Leonardo DiCaprio", "Tom Cruise", "Matt Damon"], answer: 1, clue: "Beradu akting dengan Kate Winslet sebagai Rose." },
+            { tier: 2, category: "Film & Sinema", question: "Film Indonesia 'Warkop DKI Reborn: Jangkrik Boss! Part 1' (2016) dibintangi oleh Abimana Aryasatya, Vino G. Bastian, dan...", options: ["Tora Sudiro", "Indro Warkop", "Reza Rahadian", "Lukman Sardi"], answer: 0, clue: "Memerankan tokoh Indro muda." },
+            { tier: 2, category: "Film & Sinema", question: "Berapa jumlah batu keabadian (Infinity Stones) yang dikumpulkan Thanos dalam 'Avengers: Infinity War'?", options: ["4 batu", "5 batu", "6 batu", "7 batu"], answer: 2, clue: "Space, Mind, Reality, Power, Time, dan Soul." },
+            { tier: 2, category: "Film & Sinema", question: "Film 'The Lord of the Rings' melakukan sebagian besar proses syuting pemandangan alamnya di negara...", options: ["Irlandia", "Selandia Baru", "Skotlandia", "Islandia"], answer: 1, clue: "Negara di sebelah tenggara Australia yang memiliki desa Hobbiton." },
+            { tier: 2, category: "Film & Sinema", question: "Siapakah pemeran karakter ikonik 'Mr. Bean' dalam serial televisi dan film layar lebarnya?", options: ["Rowan Atkinson", "Hugh Laurie", "Ricky Gervais", "Stephen Fry"], answer: 0, clue: "Aktor dan komedian asal Inggris yang juga membintangi 'Johnny English'." },
+
+            // Sains (10 Soal)
+            { tier: 2, category: "Sains & Alam", question: "Unsur kimia yang memiliki lambang 'Au' pada tabel periodik adalah...", options: ["Perak", "Aluminium", "Emas", "Tembaga"], answer: 2, clue: "Berasal dari bahasa Latin 'Aurum' yang merupakan logam mulia berwarna kuning." },
+            { tier: 2, category: "Sains & Alam", question: "Planet manakah di tata surya kita yang memiliki cincin paling besar dan terlihat jelas?", options: ["Uranus", "Saturnus", "Neptunus", "Jupiter"], answer: 1, clue: "Planet keenam dari Matahari." },
+            { tier: 2, category: "Sains & Alam", question: "Organ tubuh manusia yang berfungsi menyaring racun dari darah dan menghasilkan empedu adalah...", options: ["Ginjal", "Hati (Liver)", "Limpa", "Pankreas"], answer: 1, clue: "Kelenjar terbesar di dalam tubuh manusia." },
+            { tier: 2, category: "Sains & Alam", question: "Siapakah ilmuwan yang merumuskan Hukum Gravitasi Universal setelah mengamati buah apel jatuh?", options: ["Galileo Galilei", "Isaac Newton", "Nikola Tesla", "Michael Faraday"], answer: 1, clue: "Ilmuwan asal Inggris yang menulis buku 'Principia Mathematica'." },
+            { tier: 2, category: "Sains & Alam", question: "Kecepatan cahaya di ruang hampa adalah sekitar...", options: ["300 km/detik", "3.000 km/detik", "300.000 km/detik", "3.000.000 km/detik"], answer: 2, clue: "Sekitar 3 x 10^8 meter per detik." },
+            { tier: 2, category: "Sains & Alam", question: "Kelompok hewan bertulang belakang disebut...", options: ["Invertebrata", "Vertebrata", "Arthropoda", "Moluska"], answer: 1, clue: "Mencakup ikan, amfibi, reptil, burung, dan mamalia." },
+            { tier: 2, category: "Sains & Alam", question: "Lapisan atmosfer Bumi yang berfungsi melindungi makhluk hidup dari radiasi sinar ultraviolet Matahari adalah...", options: ["Lapisan Ozon", "Troposfer", "Eksosfer", "Ionosfer"], answer: 0, clue: "Tersusun atas molekul gas O3 di lapisan stratosfer." },
+            { tier: 2, category: "Sains & Alam", question: "Golongan darah manusia yang dikenal sebagai 'donor universal' (sel darah merahnya dapat diberikan ke semua golongan ABO) adalah...", options: ["Golongan A", "Golongan B", "Golongan AB", "Golongan O negatif"], answer: 3, clue: "Tidak memiliki antigen A, B, maupun faktor Rhesus." },
+            { tier: 2, category: "Sains & Alam", question: "Dalam dunia komputer, singkatan 'CPU' merujuk pada...", options: ["Central Processing Unit", "Computer Personal Unit", "Control Program Utility", "Central Power Unit"], answer: 0, clue: "Otak utama komputer yang memproses seluruh instruksi program." },
+            { tier: 2, category: "Sains & Alam", question: "Logam manakah yang berwujud CAIR pada suhu ruang normal?", options: ["Timah", "Raksa (Merkuri)", "Seng", "Magnesium"], answer: 1, clue: "Dahulu sering digunakan sebagai pengisi tabung termometer klasik." },
+
+            // ==================== TIER 3: SULIT (LEVEL 11 - 15) ====================
+            // Wawasan Umum (10 Soal)
+            { tier: 3, category: "Wawasan Umum", question: "Perjanjian yang mengakhiri Perang Dunia I secara resmi pada tahun 1919 adalah Perjanjian...", options: ["Tordesillas", "Versailles", "Saragosa", "Postdam"], answer: 1, clue: "Ditandatangani di sebuah istana megah dekat Paris, Prancis." },
+            { tier: 3, category: "Wawasan Umum", question: "Kata 'Klandestin' dalam KBBI memiliki arti...", options: ["Secara terang-terangan", "Secara diam-diam atau rahasia", "Berlebihan dan mewah", "Sangat tergesa-gesa"], answer: 1, clue: "Sering digunakan untuk menggambarkan operasi intelijen atau gerakan bawah tanah." },
+            { tier: 3, category: "Wawasan Umum", question: "Siapakah penulis buku 'The Wealth of Nations' (1776) yang dijuluki Bapak Ilmu Ekonomi Modern?", options: ["Karl Marx", "Adam Smith", "John Maynard Keynes", "David Ricardo"], answer: 1, clue: "Filsuf dan ekonom asal Skotlandia yang memperkenalkan konsep 'Invisible Hand'." },
+            { tier: 3, category: "Wawasan Umum", question: "Selat sempit yang menghubungkan Laut Tengah (Mediterania) dengan Samudra Atlantik adalah...", options: ["Selat Bosporus", "Selat Gibraltar", "Selat Hormuz", "Selat Dover"], answer: 1, clue: "Memisahkan ujung selatan Spanyol dan bagian utara Maroko." },
+            { tier: 3, category: "Wawasan Umum", question: "Kerajaan bercorak Hindu tertua di Indonesia yang terletak di tepi Sungai Mahakam, Kalimantan Timur adalah...", options: ["Tarumanegara", "Kutai Martadipura", "Sriwijaya", "Mataram Kuno"], answer: 1, clue: "Peninggalannya berupa 7 buah prasasti Yupa dengan Raja terkenal bernama Mulawarman." },
+            { tier: 3, category: "Wawasan Umum", question: "Bahasa resmi yang digunakan di negara Brasil adalah...", options: ["Spanyol", "Portugis", "Prancis", "Inggris"], answer: 1, clue: "Satu-satunya negara di Amerika Selatan yang menjadi bekas koloni Portugal." },
+            { tier: 3, category: "Wawasan Umum", question: "Apa nama mata uang resmi negara Swiss?", options: ["Euro", "Franc Swiss", "Krona", "Mark"], answer: 1, clue: "Memiliki kode mata uang internasional CHF." },
+            { tier: 3, category: "Wawasan Umum", question: "Dalam mitologi Yunani, siapakah dewa yang dihukum memikul bola langit di atas bahunya selamanya?", options: ["Prometheus", "Atlas", "Sisyphus", "Cronus"], answer: 1, clue: "Namanya juga diabadikan menjadi istilah untuk buku kumpulan peta." },
+            { tier: 3, category: "Wawasan Umum", question: "Siapakah perempuan pertama yang menjabat sebagai Perdana Menteri di dunia (pada tahun 1960 di Sri Lanka)?", options: ["Indira Gandhi", "Sirimavo Bandaranaike", "Margaret Thatcher", "Golda Meir"], answer: 1, clue: "Memimpin pemerintahan di negara pulau di selatan India." },
+            { tier: 3, category: "Wawasan Umum", question: "Palung laut terdalam di dunia yang kedalamannya mencapai sekitar 10.994 meter adalah...", options: ["Palung Jawa", "Palung Mariana", "Palung Tonga", "Palung Puerto Riko"], answer: 1, clue: "Terletak di dasar Samudra Pasifik bagian barat, dekat Kepulauan Mariana." },
+
+            // Film (10 Soal)
+            { tier: 3, category: "Film & Sinema", question: "Film manakah yang menjadi film panjang pertama peraih Piala Oscar untuk kategori Best Animated Feature pada tahun 2002?", options: ["Monsters, Inc.", "Shrek", "Ice Age", "Finding Nemo"], answer: 1, clue: "Menceritakan ogre hijau pemarah yang tinggal di rawa bersama keledai." },
+            { tier: 3, category: "Film & Sinema", question: "Siapakah sutradara film klasik '2001: A Space Odyssey' (1968) dan 'The Shining' (1980)?", options: ["Alfred Hitchcock", "Stanley Kubrick", "Francis Ford Coppola", "Martin Scorsese"], answer: 1, clue: "Sutradara perfeksionis kelahiran New York yang berkarier lama di Inggris." },
+            { tier: 3, category: "Film & Sinema", question: "Dalam film 'The Godfather' (1972), siapakah nama tokoh kepala keluarga mafia Vito Corleone yang diperankan Marlon Brando?", options: ["Don Vito Corleone", "Don Michael Corleone", "Don Sonny Corleone", "Don Barzini"], answer: 0, clue: "Namanya sudah tertulis jelas dalam pertanyaan (Vito)." },
+            { tier: 3, category: "Film & Sinema", question: "Film Indonesia 'Marlina si Pembunuh dalam Empat Babak' (2017) berlatar keindahan alam di pulau...", options: ["Flores", "Sumba", "Lombok", "Alor"], answer: 1, clue: "Pulau di Nusa Tenggara Timur yang terkenal dengan padang sabana dan kuda sandelwood." },
+            { tier: 3, category: "Film & Sinema", question: "Tiga film dalam sejarah Oscar yang berhasil memenangkan 11 Piala Oscar sekaligus adalah Ben-Hur, Titanic, dan...", options: ["Avatar", "The Lord of the Rings: The Return of the King", "La La Land", "Schindler's List"], answer: 1, clue: "Film penutup trilogi karya sutradara Peter Jackson pada tahun 2003." },
+            { tier: 3, category: "Film & Sinema", question: "Siapakah sutradara film legendaris Jepang yang menggarap 'Seven Samurai' (1954) dan 'Rashomon' (1950)?", options: ["Yasujiro Ozu", "Akira Kurosawa", "Kenji Mizoguchi", "Takeshi Kitano"], answer: 1, clue: "Karyanya banyak menginspirasi pembuatan film Star Wars dan The Magnificent Seven." },
+            { tier: 3, category: "Film & Sinema", question: "Dalam film 'Interstellar' (2014), apa nama planet berair yang mengalami dilasi waktu ekstrem (1 jam di sana sama dengan 7 tahun di Bumi)?", options: ["Planet Mann", "Planet Miller", "Planet Edmunds", "Planet Gargantua"], answer: 1, clue: "Dinamai sesuai astronot wanita pertama yang mendarat di planet tersebut." },
+            { tier: 3, category: "Film & Sinema", question: "Aktor manakah yang memenangkan Piala Oscar Aktor Terbaik lewat perannya sebagai penemu bom atom di film 'Oppenheimer' (2023)?", options: ["Robert Downey Jr.", "Cillian Murphy", "Matt Damon", "Rami Malek"], answer: 1, clue: "Aktor asal Irlandia yang juga dikenal memerankan Thomas Shelby di serial Peaky Blinders." },
+            { tier: 3, category: "Film & Sinema", question: "Apa judul film bisu sains-fiksi legendaris tahun 1902 karya Georges Méliès yang menampilkan roket menancap di mata Bulan?", options: ["Metropolis", "A Trip to the Moon", "Nosferatu", "The Cabinet of Dr. Caligari"], answer: 1, clue: "Dalam bahasa Prancis berjudul 'Le Voyage dans la Lune'." },
+            { tier: 3, category: "Film & Sinema", question: "Dalam film 'Pulp Fiction' (1994) karya Quentin Tarantino, apa isi koper misterius yang selalu memancarkan cahaya emas saat dibuka?", options: ["Emas batangan", "Tidak pernah dijelaskan secara pasti", "Berlian curian", "Mahkota raja"], answer: 1, clue: "Merupakan contoh terkenal dari teknik cerita 'MacGuffin' yang dibiarkan menjadi misteri bagi penonton." },
+
+            // Sains (10 Soal)
+            { tier: 3, category: "Sains & Alam", question: "Planet manakah di tata surya kita yang memiliki waktu rotasi paling cepat (sekitar 9 jam 55 menit)?", options: ["Merkurius", "Saturnus", "Jupiter", "Neptunus"], answer: 2, clue: "Planet terbesar di tata surya yang memiliki Bintik Merah Raksasa." },
+            { tier: 3, category: "Sains & Alam", question: "Bagian mata manusia yang berfungsi mengatur banyaknya cahaya yang masuk ke pupil adalah...", options: ["Kornea", "Retina", "Iris", "Lensa"], answer: 2, clue: "Bagian yang memberikan warna pada bola mata (cokelat, hitam, biru, atau hijau)." },
+            { tier: 3, category: "Sains & Alam", question: "Siapakah ilmuwan peraih dua Hadiah Nobel dalam dua bidang sains berbeda (Fisika dan Kimia)?", options: ["Albert Einstein", "Marie Curie", "Linus Pauling", "Niels Bohr"], answer: 1, clue: "Ilmuwan wanita penemu unsur radioaktif Polonium dan Radium." },
+            { tier: 3, category: "Sains & Alam", question: "Partikel subatomik yang bermuatan listrik netral (tidak bermuatan) di dalam inti atom disebut...", options: ["Proton", "Elektron", "Neutron", "Positron"], answer: 2, clue: "Namanya berasal dari kata 'netral'." },
+            { tier: 3, category: "Sains & Alam", question: "Organel sel yang dijuluki sebagai 'The Powerhouse of the Cell' karena menghasilkan energi (ATP) adalah...", options: ["Ribosom", "Mitokondria", "Lisosom", "Badan Golgi"], answer: 1, clue: "Tempat berlangsungnya respirasi seluler." },
+            { tier: 3, category: "Sains & Alam", question: "Skala yang digunakan untuk mengukur tingkat kekerasan mineral dari 1 (Talk) hingga 10 (Intan) adalah...", options: ["Skala Richter", "Skala Mohs", "Skala Beaufort", "Skala Kelvin"], answer: 1, clue: "Diciptakan oleh ahli mineralogi Jerman bernama Friedrich Mohs pada tahun 1812." },
+            { tier: 3, category: "Sains & Alam", question: "Unsur kimia paling melimpah di alam semesta yang menyusun sekitar 75% massa normal semesta adalah...", options: ["Oksigen", "Karbon", "Hidrogen", "Helium"], answer: 2, clue: "Unsur nomor 1 pada tabel periodik dengan lambang H." },
+            { tier: 3, category: "Sains & Alam", question: "Fenomena pembelokan gelombang cahaya saat melewati medium dengan kerapatan optik berbeda disebut...", options: ["Refleksi", "Refraksi (Pembiasan)", "Difraksi", "Interferensi"], answer: 1, clue: "Menyebabkan sedotan terlihat bengkok saat dimasukkan ke dalam gelas berisi air." },
+            { tier: 3, category: "Sains & Alam", question: "Siapakah ilmuwan yang pertama kali menemukan antibiotik Penisilin pada tahun 1928?", options: ["Louis Pasteur", "Alexander Fleming", "Robert Koch", "Edward Jenner"], answer: 1, clue: "Ilmuwan asal Skotlandia yang menemukannya dari jamur Penicillium notatum." },
+            { tier: 3, category: "Sains & Alam", question: "Dalam astronomi, batas di sekitar lubang hitam (black hole) di mana cahaya sekalipun tidak dapat meloloskan diri disebut...", options: ["Singularity", "Event Horizon", "Accretion Disk", "Pulsar"], answer: 1, clue: "Dalam bahasa Indonesia sering diterjemahkan sebagai 'Horizon Peristiwa'." }
+        ];
+
+        // Fungsi mengacak dan memilih 15 soal unik berdasarkan tingkatan level (5 Mudah, 5 Menengah, 5 Sulit)
+        function generateRandomizedSessionQuestions(bank) {
+            const shuffle = (arr) => {
+                const copy = [...arr];
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [copy[i], copy[j]] = [copy[j], copy[i]];
+                }
+                return copy;
+            };
+
+            const tier1 = shuffle(bank.filter(q => q.tier === 1)).slice(0, 5);
+            const tier2 = shuffle(bank.filter(q => q.tier === 2)).slice(0, 5);
+            const tier3 = shuffle(bank.filter(q => q.tier === 3)).slice(0, 5);
+
+            return [...tier1, ...tier2, ...tier3];
+        }
+
+        // =========================================================================
+        // 3. STATE PERMAINAN
+        // =========================================================================
+        let fullBank = JSON.parse(localStorage.getItem('ervan_millionaire_bank_90')) || JSON.parse(JSON.stringify(QUESTION_BANK));
+        let questions = generateRandomizedSessionQuestions(fullBank);
+        let currentIdx = 0;
+        let playerName = "Peserta Hebat";
+        let isLocked = false;
+        let soundEnabled = true;
+        let eliminatedOptions = [];
+
+        // Variabel Timer 30 Detik
+        const QUESTION_TIME_LIMIT = 30;
+        let timerEnabled = true;
+        let timeLeft = QUESTION_TIME_LIMIT;
+        let timerInterval = null;
+        let isTimerPaused = false;
+
+        let lifelines = {
+            fiftyFifty: true,
+            clue: true,
+            wa: true
+        };
+
+        // =========================================================================
+        // 4. EFEK SUARA SINTETIS (TONE.JS)
+        // =========================================================================
+        let synth = null;
+
+        async function initAudio() {
+            if (!soundEnabled) return;
+            if (Tone.context.state !== 'running') {
+                await Tone.start();
+            }
+            if (!synth) {
+                synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "triangle" },
+                    envelope: { attack: 0.02, decay: 0.2, sustain: 0.2, release: 0.8 }
+                }).toDestination();
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            initAudio().then(() => {
+                const now = Tone.now();
+                if (type === 'start') {
+                    synth.triggerAttackRelease(["C4", "E4", "G4", "C5"], "0.3", now);
+                } else if (type === 'lock') {
+                    synth.triggerAttackRelease(["D3", "A3"], "0.4", now);
+                } else if (type === 'correct') {
+                    synth.triggerAttackRelease("C5", "0.15", now);
+                    synth.triggerAttackRelease("E5", "0.15", now + 0.12);
+                    synth.triggerAttackRelease("G5", "0.35", now + 0.24);
+                } else if (type === 'safe') {
+                    synth.triggerAttackRelease(["C4", "E4", "G4", "B4", "C5"], "0.6", now);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease(["C3", "F#2"], "0.7", now);
+                } else if (type === 'lifeline') {
+                    synth.triggerAttackRelease(["A4", "E5"], "0.2", now);
+                } else if (type === 'win') {
+                    const notes = ["C4", "E4", "G4", "C5", "E5", "G5"];
+                    notes.forEach((n, i) => synth.triggerAttackRelease(n, "0.25", now + i * 0.1));
+                }
+            }).catch(() => {});
+        }
+
+        // Efek suara tegang khusus 10 detik terakhir (detak jantung rendah + denting waktu tinggi)
+        function playTenseTick(secLeft) {
+            if (!soundEnabled) return;
+            initAudio().then(() => {
+                const now = Tone.now();
+                // Denting waktu tegang (pitch makin tinggi mendekati 1 detik)
+                const pitchMap = {
+                    10: "G4", 9: "G4", 8: "G#4", 7: "G#4",
+                    6: "A4", 5: "A4", 4: "A#4", 3: "B4",
+                    2: "C5", 1: "D5"
+                };
+                const note = pitchMap[secLeft] || "G4";
+                synth.triggerAttackRelease(note, "0.08", now);
+
+                // Detak bass rendah (heartbeat thump)
+                synth.triggerAttackRelease(["C2", "G2"], "0.14", now);
+                if (secLeft <= 5) {
+                    // Detak ganda saat 5 detik terakhir!
+                    synth.triggerAttackRelease(["C2", "G2"], "0.10", now + 0.22);
+                }
+            }).catch(() => {});
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('icon-sound');
+            icon.className = soundEnabled ? "fa-solid fa-volume-high text-sm" : "fa-solid fa-volume-xmark text-sm text-rose-400";
+            showToast(soundEnabled ? "Efek suara diaktifkan" : "Efek suara dimatikan");
+        }
+
+        // =========================================================================
+        // 4A. DARK / LIGHT MODE & FULLSCREEN TOGGLE
+        // =========================================================================
+        let isLightMode = false;
+
+        function toggleTheme() {
+            isLightMode = !isLightMode;
+            document.body.classList.toggle('light-mode', isLightMode);
+            const icon = document.getElementById('icon-theme');
+            icon.className = isLightMode ? "fa-solid fa-moon text-sm text-indigo-400" : "fa-solid fa-sun text-sm text-amber-300";
+            showToast(isLightMode ? "Mode Terang (Light Mode) aktif" : "Mode Gelap (Dark Mode) aktif");
+        }
+
+        function toggleFullscreen() {
+            const icon = document.getElementById('icon-fullscreen');
+            try {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen().then(() => {
+                        icon.className = "fa-solid fa-compress text-sm text-amber-300";
+                    }).catch(() => {
+                        showToast("Browser membatasi mode layar penuh pada jendela ini.");
+                    });
+                } else {
+                    document.exitFullscreen().then(() => {
+                        icon.className = "fa-solid fa-expand text-sm";
+                    }).catch(() => {});
+                }
+            } catch (err) {
+                showToast("Mode layar penuh tidak didukung pada perangkat ini.");
+            }
+        }
+
+        document.addEventListener('fullscreenchange', () => {
+            const icon = document.getElementById('icon-fullscreen');
+            if (icon) {
+                icon.className = document.fullscreenElement ? "fa-solid fa-compress text-sm text-amber-300" : "fa-solid fa-expand text-sm";
+            }
+        });
+
+        // =========================================================================
+        // 4B. LOGIKA TIMER 30 DETIK (ON / OFF)
+        // =========================================================================
+        function toggleTimerMode() {
+            timerEnabled = !timerEnabled;
+            const btn = document.getElementById('btn-timer-toggle');
+            const icon = document.getElementById('icon-timer');
+            const label = document.getElementById('label-timer');
+            const timerBox = document.getElementById('timer-box');
+
+            if (timerEnabled) {
+                btn.className = "px-2.5 sm:px-3 py-2 rounded-xl bg-blue-950/80 border border-emerald-500/60 text-xs sm:text-sm font-bold text-emerald-300 hover:border-amber-400 transition flex items-center gap-1.5 cursor-pointer";
+                icon.className = "fa-solid fa-stopwatch text-emerald-400";
+                label.textContent = "Timer: ON";
+                timerBox.classList.remove('hidden');
+                showToast("Timer 30 detik diaktifkan");
+
+                // Jika sedang dalam layar permainan dan soal belum dikunci, mulai ulang timer
+                if (!document.getElementById('screen-game').classList.contains('hidden') && !isLocked) {
+                    startQuestionTimer();
+                }
+            } else {
+                btn.className = "px-2.5 sm:px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-600 text-xs sm:text-sm font-bold text-slate-400 hover:border-amber-400 transition flex items-center gap-1.5 cursor-pointer";
+                icon.className = "fa-solid fa-stopwatch text-slate-500";
+                label.textContent = "Timer: OFF";
+                stopQuestionTimer();
+                timerBox.classList.add('hidden');
+                showToast("Timer dimatikan (Waktu bebas)");
+            }
+        }
+
+        function startQuestionTimer() {
+            stopQuestionTimer();
+            const timerBox = document.getElementById('timer-box');
+
+            if (!timerEnabled) {
+                timerBox.classList.add('hidden');
+                return;
+            }
+
+            timerBox.classList.remove('hidden');
+            timeLeft = QUESTION_TIME_LIMIT;
+            isTimerPaused = false;
+            updateTimerUI();
+
+            timerInterval = setInterval(() => {
+                if (isTimerPaused || isLocked) return;
+
+                timeLeft--;
+                updateTimerUI();
+
+                // Bunyikan efek tegang saat memasuki 10 detik terakhir (10..1)
+                if (timeLeft <= 10 && timeLeft > 0) {
+                    playTenseTick(timeLeft);
+                }
+
+                if (timeLeft <= 0) {
+                    stopQuestionTimer();
+                    handleTimeOut();
+                }
+            }, 1000);
+        }
+
+        function stopQuestionTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            const timerBox = document.getElementById('timer-box');
+            if (timerBox) {
+                timerBox.classList.remove('timer-urgent');
+            }
+        }
+
+        function updateTimerUI() {
+            const secEl = document.getElementById('timer-seconds');
+            const ringEl = document.getElementById('timer-ring');
+            const boxEl = document.getElementById('timer-box');
+            const statusEl = document.getElementById('timer-status-text');
+
+            secEl.textContent = timeLeft;
+
+            // Keliling lingkaran r=15 -> 2 * PI * 15 = 94.25
+            const circumference = 94.25;
+            const offset = circumference - (timeLeft / QUESTION_TIME_LIMIT) * circumference;
+            ringEl.style.strokeDashoffset = offset;
+
+            if (timeLeft <= 10) {
+                ringEl.setAttribute('stroke', '#ef4444');
+                secEl.className = "absolute text-xs sm:text-sm font-black text-rose-400 tabular-nums";
+                boxEl.classList.add('timer-urgent');
+                statusEl.textContent = "KRITIS!";
+                statusEl.className = "text-xs font-extrabold text-rose-400";
+            } else if (timeLeft <= 15) {
+                ringEl.setAttribute('stroke', '#f59e0b');
+                secEl.className = "absolute text-xs sm:text-sm font-black text-amber-300 tabular-nums";
+                boxEl.classList.remove('timer-urgent');
+                statusEl.textContent = "Detik";
+                statusEl.className = "text-xs font-bold text-amber-300";
+            } else {
+                ringEl.setAttribute('stroke', '#38bdf8');
+                secEl.className = "absolute text-xs sm:text-sm font-black text-white tabular-nums";
+                boxEl.classList.remove('timer-urgent');
+                statusEl.textContent = "Detik";
+                statusEl.className = "text-xs font-bold text-white";
+            }
+        }
+
+        function handleTimeOut() {
+            if (isLocked) return;
+            isLocked = true;
+
+            for (let i = 0; i < 4; i++) {
+                document.getElementById(`opt-${i}`).disabled = true;
+            }
+
+            const correctIndex = questions[currentIdx].answer;
+            document.getElementById(`opt-${correctIndex}`).classList.add('answer-correct');
+            playSound('wrong');
+            showToast("Waktu habis! Anda gagal menjawab dalam 30 detik.");
+
+            const safeHaven = getLastSafeHaven();
+            setTimeout(() => {
+                finishGame('timeout', safeHaven.label, currentIdx);
+            }, 2200);
+        }
+
+        // =========================================================================
+        // 5. FUNGSI LOGIKA PERMAINAN UTAMA
+        // =========================================================================
+        function startGame() {
+            const nameInput = document.getElementById('player-name').value.trim();
+            playerName = nameInput || "Peserta Hebat";
+
+            // Acak ulang 15 soal baru dari bank 90 soal setiap mulai permainan
+            questions = generateRandomizedSessionQuestions(fullBank);
+
+            currentIdx = 0;
+            isLocked = false;
+            lifelines = { fiftyFifty: true, clue: true, wa: true };
+
+            // Reset tombol bantuan
+            ['life-5050', 'life-clue', 'life-wa'].forEach(id => {
+                document.getElementById(id).disabled = false;
+            });
+
+            document.getElementById('screen-start').classList.add('hidden');
+            document.getElementById('screen-end').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+
+            playSound('start');
+            renderPrizeLadders();
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            isLocked = false;
+            eliminatedOptions = [];
+            const q = questions[currentIdx];
+            const currentPrize = PRIZE_LADDER[currentIdx];
+
+            // Sembunyikan banner clue dari soal sebelumnya
+            document.getElementById('clue-banner').classList.add('hidden');
+
+            // Update HUD
+            document.getElementById('hud-q-number').textContent = `${currentIdx + 1} / 15`;
+            document.getElementById('hud-current-prize').textContent = currentPrize.label;
+            document.getElementById('question-category').textContent = `Soal #${currentIdx + 1} • ${q.category}`;
+            document.getElementById('question-text').textContent = q.question;
+
+            // Hitung hadiah yang sudah diamankan saat ini (jika Walk Away)
+            const earnedNow = currentIdx === 0 ? "Rp 0" : PRIZE_LADDER[currentIdx - 1].label;
+            document.getElementById('walk-away-amount').textContent = earnedNow;
+            document.getElementById('hud-safe-haven').textContent = getLastSafeHaven().label;
+
+            // Reset tampilan 4 tombol pilihan
+            for (let i = 0; i < 4; i++) {
+                const btn = document.getElementById(`opt-${i}`);
+                btn.disabled = false;
+                btn.className = "answer-btn rounded-2xl p-4 sm:p-5 text-left flex items-center gap-3.5 cursor-pointer opacity-100";
+                document.getElementById(`opt-text-${i}`).textContent = q.options[i];
+            }
+
+            renderPrizeLadders();
+            startQuestionTimer();
+        }
+
+        function selectAnswer(selectedIndex) {
+            if (isLocked || eliminatedOptions.includes(selectedIndex)) return;
+            isLocked = true;
+            stopQuestionTimer();
+
+            // Nonaktifkan semua tombol pilihan sementara
+            for (let i = 0; i < 4; i++) {
+                document.getElementById(`opt-${i}`).disabled = true;
+            }
+
+            const selectedBtn = document.getElementById(`opt-${selectedIndex}`);
+            selectedBtn.classList.add('answer-locked');
+            playSound('lock');
+
+            // Jeda dramatis sebelum membuka jawaban benar
+            setTimeout(() => {
+                const correctIndex = questions[currentIdx].answer;
+                selectedBtn.classList.remove('answer-locked');
+
+                if (selectedIndex === correctIndex) {
+                    // JAWABAN BENAR
+                    selectedBtn.classList.add('answer-correct');
+                    const reachedSafe = PRIZE_LADDER[currentIdx].safe;
+
+                    if (currentIdx === 14) {
+                        // MENANG RP 1 MILIAR!
+                        playSound('win');
+                        setTimeout(() => {
+                            finishGame('win', PRIZE_LADDER[14].label, 15);
+                        }, 1800);
+                    } else {
+                        playSound(reachedSafe ? 'safe' : 'correct');
+                        if (reachedSafe) {
+                            showToast(`Selamat! Anda mencapai Titik Aman (${PRIZE_LADDER[currentIdx].label})!`);
+                        }
+                        setTimeout(() => {
+                            currentIdx++;
+                            loadQuestion();
+                        }, 1600);
+                    }
+                } else {
+                    // JAWABAN SALAH
+                    selectedBtn.classList.add('answer-wrong');
+                    document.getElementById(`opt-${correctIndex}`).classList.add('answer-correct');
+                    playSound('wrong');
+
+                    const safeHaven = getLastSafeHaven();
+                    setTimeout(() => {
+                        finishGame('wrong', safeHaven.label, currentIdx);
+                    }, 2200);
+                }
+            }, 1400);
+        }
+
+        // Mendapatkan titik aman terakhir yang telah dilampaui (Soal ke-5 = index 4, Soal ke-10 = index 9)
+        function getLastSafeHaven() {
+            if (currentIdx >= 10) {
+                return PRIZE_LADDER[9]; // Rp 32.000.000
+            } else if (currentIdx >= 5) {
+                return PRIZE_LADDER[4]; // Rp 1.000.000
+            }
+            return { amount: 0, label: "Rp 0" };
+        }
+
+        // =========================================================================
+        // 6. FITUR 3 BANTUAN (50:50, CLUE, ASK FRIENDS WHATSAPP)
+        // =========================================================================
+        function useFiftyFifty() {
+            if (!lifelines.fiftyFifty || isLocked) return;
+            lifelines.fiftyFifty = false;
+            document.getElementById('life-5050').disabled = true;
+            playSound('lifeline');
+
+            const correctIndex = questions[currentIdx].answer;
+            const wrongIndices = [0, 1, 2, 3].filter(idx => idx !== correctIndex);
+
+            // Acak dan ambil 2 jawaban salah untuk dihilangkan
+            wrongIndices.sort(() => Math.random() - 0.5);
+            eliminatedOptions = wrongIndices.slice(0, 2);
+
+            eliminatedOptions.forEach(idx => {
+                const btn = document.getElementById(`opt-${idx}`);
+                btn.disabled = true;
+                btn.classList.add('opacity-20', 'pointer-events-none');
+                document.getElementById(`opt-text-${idx}`).textContent = "—";
+            });
+
+            showToast("Bantuan 50:50 digunakan! Dua jawaban salah dihilangkan.");
+        }
+
+        function useClue() {
+            if (!lifelines.clue || isLocked) return;
+            lifelines.clue = false;
+            document.getElementById('life-clue').disabled = true;
+            playSound('lifeline');
+
+            const clueText = questions[currentIdx].clue || "Perhatikan kata kunci pada pertanyaan dengan saksama!";
+            document.getElementById('clue-text').textContent = clueText;
+            document.getElementById('clue-banner').classList.remove('hidden');
+        }
+
+        function openWhatsAppModal() {
+            if (!lifelines.wa || isLocked) return;
+            isTimerPaused = true;
+
+            const q = questions[currentIdx];
+            const labels = ["A", "B", "C", "D"];
+            let optionsText = "";
+
+            for (let i = 0; i < 4; i++) {
+                if (!eliminatedOptions.includes(i)) {
+                    optionsText += `${labels[i]}. ${q.options[i]}\n`;
+                }
+            }
+
+            const message =
+                `Halo! Saya *${playerName}* sedang bermain *Who Wants To Be a Millionaire* untuk hadiah *${PRIZE_LADDER[currentIdx].label}*.\n\n` +
+                `Mohon bantuannya untuk soal ke-${currentIdx + 1} ini:\n` +
+                `*"${q.question}"*\n\n` +
+                `Pilihan jawaban:\n${optionsText}\n` +
+                `Kira-kira jawabannya yang mana ya? Terima kasih!`;
+
+            document.getElementById('wa-preview').value = message;
+            document.getElementById('wa-error').classList.add('hidden');
+            document.getElementById('modal-wa').classList.remove('hidden');
+        }
+
+        function sendWhatsAppHelp() {
+            const rawPhone = document.getElementById('wa-phone').value.replace(/\D/g, '');
+            if (rawPhone.length < 9) {
+                document.getElementById('wa-error').classList.remove('hidden');
+                return;
+            }
+
+            // Format awalan nomor Indonesia (08xxx -> 628xxx)
+            let formattedPhone = rawPhone;
+            if (formattedPhone.startsWith('0')) {
+                formattedPhone = '62' + formattedPhone.substring(1);
+            }
+
+            const text = encodeURIComponent(document.getElementById('wa-preview').value);
+            const waUrl = `https://wa.me/${formattedPhone}?text=${text}`;
+
+            // Tandai bantuan sudah digunakan
+            lifelines.wa = false;
+            document.getElementById('life-wa').disabled = true;
+            playSound('lifeline');
+
+            closeModal('modal-wa');
+            window.open(waUrl, '_blank', 'noopener,noreferrer');
+            showToast("Membuka WhatsApp untuk menghubungi teman Anda...");
+        }
+
+        // =========================================================================
+        // 7. WALK AWAY & AKHIR PERMAINAN
+        // =========================================================================
+        function openWalkAwayModal() {
+            if (isLocked) return;
+            isTimerPaused = true;
+            const currentEarned = currentIdx === 0 ? "Rp 0" : PRIZE_LADDER[currentIdx - 1].label;
+            document.getElementById('modal-walk-prize').textContent = currentEarned;
+            document.getElementById('modal-walk').classList.remove('hidden');
+        }
+
+        function confirmWalkAway() {
+            stopQuestionTimer();
+            closeModal('modal-walk');
+            const currentEarned = currentIdx === 0 ? "Rp 0" : PRIZE_LADDER[currentIdx - 1].label;
+            playSound('safe');
+            finishGame('walk', currentEarned, currentIdx);
+        }
+
+        function finishGame(status, finalPrize, solvedCount) {
+            stopQuestionTimer();
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-end').classList.remove('hidden');
+
+            const titleEl = document.getElementById('end-title');
+            const subEl = document.getElementById('end-subtitle');
+            const iconEl = document.getElementById('end-icon');
+
+            if (status === 'win') {
+                titleEl.textContent = `SELAMAT, ${playerName.toUpperCase()}!`;
+                subEl.textContent = "Luar biasa! Anda berhasil menaklukkan seluruh 15 soal dan menjadi Miliarder!";
+                iconEl.className = "fa-solid fa-crown text-4xl text-amber-400";
+            } else if (status === 'walk') {
+                titleEl.textContent = "Keputusan Cerdas!";
+                subEl.textContent = `${playerName} memilih berhenti dengan aman dan mengamankan hadiah yang telah diraih.`;
+                iconEl.className = "fa-solid fa-hand-holding-dollar text-4xl text-emerald-400";
+            } else if (status === 'timeout') {
+                titleEl.textContent = "Waktu Habis!";
+                subEl.textContent = `Waktu 30 detik telah berakhir, ${playerName}. Hadiah Anda disesuaikan dengan Titik Aman terakhir.`;
+                iconEl.className = "fa-solid fa-hourglass-end text-4xl text-rose-400";
+            } else {
+                titleEl.textContent = "Permainan Berakhir!";
+                subEl.textContent = `Jawaban kurang tepat, ${playerName}. Hadiah Anda disesuaikan dengan Titik Aman terakhir.`;
+                iconEl.className = "fa-solid fa-shield-halved text-4xl text-sky-400";
+            }
+
+            document.getElementById('end-prize').textContent = finalPrize;
+            document.getElementById('end-stats').textContent = `Berhasil menjawab ${solvedCount} dari 15 pertanyaan`;
+        }
+
+        function resetToStart() {
+            document.getElementById('screen-end').classList.add('hidden');
+            document.getElementById('screen-start').classList.remove('hidden');
+        }
+
+        function shareResultWhatsApp() {
+            const prize = document.getElementById('end-prize').textContent;
+            const stats = document.getElementById('end-stats').textContent;
+            const text = encodeURIComponent(
+                `Saya (*${playerName}*) baru saja bermain *Who Wants To Be a Millionaire*!\n` +
+                `Hasil: *${stats}*\n` +
+                `Total Hadiah: *${prize}* 🏆`
+            );
+            window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
+        }
+
+        // =========================================================================
+        // 8. RENDER TANGGA HADIAH (DESKTOP & MOBILE)
+        // =========================================================================
+        function renderPrizeLadders() {
+            const desktopUl = document.getElementById('prize-ladder-desktop');
+            const mobileUl = document.getElementById('prize-ladder-mobile');
+            desktopUl.innerHTML = "";
+            mobileUl.innerHTML = "";
+
+            // Render dari tingkat tertinggi (15) ke terendah (1)
+            for (let i = PRIZE_LADDER.length - 1; i >= 0; i--) {
+                const item = PRIZE_LADDER[i];
+                const isCurrent = i === currentIdx;
+                const isPassed = i < currentIdx;
+
+                let rowClass = "flex items-center justify-between px-3.5 py-2 rounded-xl transition tabular-nums ";
+                let amountClass = "font-extrabold tracking-wide ";
+
+                if (isCurrent) {
+                    rowClass += "bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-500 text-slate-950 shadow-[0_0_18px_rgba(251,191,36,0.65)] scale-[1.03] border border-yellow-100";
+                    amountClass += "text-sm sm:text-base font-black text-slate-950";
+                } else if (isPassed) {
+                    rowClass += "bg-emerald-950/75 text-emerald-300 border border-emerald-500/40";
+                    amountClass += "text-xs sm:text-sm text-emerald-300";
+                } else if (item.safe) {
+                    rowClass += "bg-gradient-to-r from-blue-950 to-indigo-950 text-white border border-amber-400/70 shadow-sm";
+                    amountClass += "text-xs sm:text-sm text-amber-200 font-black";
+                } else {
+                    rowClass += "text-amber-300/90 hover:bg-blue-950/40";
+                    amountClass += "text-xs sm:text-sm text-amber-300";
+                }
+
+                const badge = item.safe
+                    ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-md ${isCurrent ? 'bg-slate-950 text-amber-300' : 'bg-amber-400/20 text-amber-300 border border-amber-400/40'}">${item.level === 15 ? '👑 JUARA' : '🛡️ AMAN'}</span>`
+                    : (isPassed ? `<i class="fa-solid fa-circle-check text-emerald-400 text-xs"></i>` : "");
+
+                const html = `
+                    <li class="${rowClass}">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-5 text-right text-xs font-bold opacity-80">${item.level}</span>
+                            <span class="${amountClass}">${item.label}</span>
+                        </div>
+                        ${badge}
+                    </li>
+                `;
+                desktopUl.insertAdjacentHTML('beforeend', html);
+                mobileUl.insertAdjacentHTML('beforeend', html);
+            }
+        }
+
+        function openLadderModal() {
+            renderPrizeLadders();
+            document.getElementById('modal-ladder').classList.remove('hidden');
+        }
+
+        function openWikiInfoModal() {
+            document.getElementById('modal-wiki').classList.remove('hidden');
+        }
+
+        // =========================================================================
+        // 9. UTILITAS MODAL & TOAST
+        // =========================================================================
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+            // Lanjutkan timer jika modal ditutup dan permainan masih berlangsung
+            if (!isLocked && !document.getElementById('screen-game').classList.contains('hidden')) {
+                isTimerPaused = false;
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3200);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        // =========================================================================
+        // 10. ANIMASI LATAR BELAKANG LOGO MATA UANG INTERAKTIF MENGIKUTI MOUSE
+        // =========================================================================
+        (function initCurrencyBackground() {
+            const canvas = document.getElementById('bg-currency-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            const SYMBOLS = ['Rp', '$', '€', '¥', '£', 'Rp', '₩', '₿'];
+            let particles = [];
+            let width = 0;
+            let height = 0;
+
+            const mouse = {
+                x: null,
+                y: null,
+                targetX: null,
+                targetY: null,
+                radius: 210
+            };
+
+            function resizeCanvas() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+                createParticles();
+            }
+
+            function createParticles() {
+                const count = Math.min(55, Math.max(24, Math.floor((width * height) / 24000)));
+                particles = [];
+                for (let i = 0; i < count; i++) {
+                    const size = Math.random() * 18 + 14;
+                    particles.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        vx: (Math.random() - 0.5) * 0.65,
+                        vy: -Math.random() * 0.45 - 0.15,
+                        size: size,
+                        symbol: SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)],
+                        angle: Math.random() * Math.PI * 2,
+                        spin: (Math.random() - 0.5) * 0.012,
+                        alpha: Math.random() * 0.35 + 0.14,
+                        pulseOffset: Math.random() * Math.PI * 2,
+                        isGold: Math.random() > 0.35
+                    });
+                }
+            }
+
+            window.addEventListener('mousemove', (e) => {
+                mouse.targetX = e.clientX;
+                mouse.targetY = e.clientY;
+            });
+
+            window.addEventListener('touchmove', (e) => {
+                if (e.touches && e.touches.length > 0) {
+                    mouse.targetX = e.touches[0].clientX;
+                    mouse.targetY = e.touches[0].clientY;
+                }
+            }, { passive: true });
+
+            window.addEventListener('mouseleave', () => {
+                mouse.targetX = null;
+                mouse.targetY = null;
+            });
+
+            window.addEventListener('resize', resizeCanvas);
+
+            function animateCurrency(time) {
+                ctx.clearRect(0, 0, width, height);
+
+                // Interpolasi halus posisi kursor
+                if (mouse.targetX !== null && mouse.targetY !== null) {
+                    if (mouse.x === null) {
+                        mouse.x = mouse.targetX;
+                        mouse.y = mouse.targetY;
+                    } else {
+                        mouse.x += (mouse.targetX - mouse.x) * 0.08;
+                        mouse.y += (mouse.targetY - mouse.y) * 0.08;
+                    }
+
+                    // Cahaya lembut mengikuti kursor
+                    const glow = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, mouse.radius);
+                    if (isLightMode) {
+                        glow.addColorStop(0, 'rgba(245, 158, 11, 0.14)');
+                        glow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+                    } else {
+                        glow.addColorStop(0, 'rgba(251, 191, 36, 0.16)');
+                        glow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+                    }
+                    ctx.fillStyle = glow;
+                    ctx.beginPath();
+                    ctx.arc(mouse.x, mouse.y, mouse.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    mouse.x = null;
+                    mouse.y = null;
+                }
+
+                const t = time * 0.002;
+
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+
+                    // Gerakan alami mengambang
+                    p.x += p.vx + Math.sin(t + p.pulseOffset) * 0.25;
+                    p.y += p.vy;
+                    p.angle += p.spin;
+
+                    let boostScale = 1;
+                    let boostAlpha = 0;
+
+                    // Interaksi hidup mengikuti mouse (tarikan orbital + pembesaran kilau)
+                    if (mouse.x !== null && mouse.y !== null) {
+                        const dx = mouse.x - p.x;
+                        const dy = mouse.y - p.y;
+                        const dist = Math.hypot(dx, dy);
+
+                        if (dist < mouse.radius && dist > 1) {
+                            const force = (mouse.radius - dist) / mouse.radius;
+                            // Tarik lembut menuju area kursor sekaligus berputar mengelilinginya
+                            p.x += (dx / dist) * force * 1.45 - (dy / dist) * force * 0.75;
+                            p.y += (dy / dist) * force * 1.45 + (dx / dist) * force * 0.75;
+                            p.angle += force * 0.04;
+                            boostScale = 1 + force * 0.45;
+                            boostAlpha = force * 0.45;
+                        }
+                    }
+
+                    // Bungkus posisi jika keluar layar
+                    if (p.y < -40) { p.y = height + 40; p.x = Math.random() * width; }
+                    if (p.y > height + 40) { p.y = -40; }
+                    if (p.x < -40) { p.x = width + 40; }
+                    if (p.x > width + 40) { p.x = -40; }
+
+                    const finalAlpha = Math.min(0.92, p.alpha + boostAlpha + Math.sin(t * 1.5 + p.pulseOffset) * 0.06);
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.angle);
+                    ctx.scale(boostScale, boostScale);
+
+                    // Lingkaran koin tipis di belakang simbol
+                    ctx.beginPath();
+                    ctx.arc(0, 0, p.size * 0.85, 0, Math.PI * 2);
+                    if (isLightMode) {
+                        ctx.strokeStyle = p.isGold
+                            ? `rgba(217, 119, 6, ${finalAlpha * 0.55})`
+                            : `rgba(2, 132, 199, ${finalAlpha * 0.45})`;
+                    } else {
+                        ctx.strokeStyle = p.isGold
+                            ? `rgba(251, 191, 36, ${finalAlpha * 0.5})`
+                            : `rgba(56, 189, 248, ${finalAlpha * 0.45})`;
+                    }
+                    ctx.lineWidth = 1.2;
+                    ctx.stroke();
+
+                    // Teks logo mata uang
+                    ctx.font = `800 ${Math.round(p.size)}px "Plus Jakarta Sans", sans-serif`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+
+                    if (isLightMode) {
+                        ctx.fillStyle = p.isGold
+                            ? `rgba(180, 83, 9, ${finalAlpha})`
+                            : `rgba(3, 105, 161, ${finalAlpha})`;
+                    } else {
+                        ctx.fillStyle = p.isGold
+                            ? `rgba(253, 224, 71, ${finalAlpha})`
+                            : `rgba(125, 211, 252, ${finalAlpha})`;
+                        if (boostAlpha > 0.1) {
+                            ctx.shadowColor = 'rgba(251, 191, 36, 0.8)';
+                            ctx.shadowBlur = 12;
+                        }
+                    }
+
+                    ctx.fillText(p.symbol, 0, 1);
+                    ctx.restore();
+                }
+
+                requestAnimationFrame(animateCurrency);
+            }
+
+            resizeCanvas();
+            requestAnimationFrame(animateCurrency);
+        })();
+    </script>
+</body>
+</html>
