@@ -1,0 +1,3062 @@
+<!DOCTYPE html>
+<html lang="id" class="light-theme">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ULAR TANGGA KUIS - SMKS Jamiyatul Aulad</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: radial-gradient(circle at top left, #064e3b 0%, #0f172a 48%, #020617 100%);
+      color: #f8fafc;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    html.light-theme, html.light-theme body {
+      background: radial-gradient(circle at top left, #d1fae5 0%, #e0f2fe 50%, #f1f5f9 100%);
+      color: #0f172a;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #1e293b; border-radius: 8px; }
+    ::-webkit-scrollbar-thumb { background: #475569; border-radius: 8px; }
+    html.light-theme ::-webkit-scrollbar-track { background: #e2e8f0; }
+    html.light-theme ::-webkit-scrollbar-thumb { background: #94a3b8; }
+
+    /* Sinkronisasi Light Mode Global untuk seluruh kartu, modal, papan, dan keyboard */
+    html.light-theme header,
+    html.light-theme #lobbyScreen > div,
+    html.light-theme #playScreen aside,
+    html.light-theme #quizModal > div,
+    html.light-theme #snlPopupCard,
+    html.light-theme #rulesModal > div,
+    html.light-theme #bankModal > div,
+    html.light-theme #winnerModal > div,
+    html.light-theme #nameKbModal > div,
+    html.light-theme #rouletteModal > div {
+      background-color: rgba(255, 255, 255, 0.96) !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14) !important;
+    }
+
+    /* Animasi jarum penunjuk roulette */
+    @keyframes pointerBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(4px); }
+    }
+    .roulette-pointer-anim {
+      animation: pointerBounce 0.35s infinite ease-in-out;
+    }
+
+    html.light-theme .board-wrapper {
+      background: rgba(255, 255, 255, 0.96);
+      border-color: #38bdf8;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14), inset 0 0 18px rgba(148, 163, 184, 0.25);
+    }
+
+    html.light-theme .board-watermark {
+      color: rgba(15, 23, 42, 0.065);
+    }
+
+    html.light-theme .cell-even {
+      background: linear-gradient(145deg, #f8fafc 0%, #e2e8f0 100%);
+      border-color: #cbd5e1;
+      color: #0f172a;
+    }
+
+    html.light-theme .cell-odd {
+      background: linear-gradient(145deg, #eff6ff 0%, #dbeafe 100%);
+      border-color: #bfdbfe;
+      color: #0f172a;
+    }
+
+    html.light-theme .cell-even .text-white\/95,
+    html.light-theme .cell-odd .text-white\/95 {
+      color: #0f172a !important;
+    }
+
+    html.light-theme .cell-ladder {
+      background: linear-gradient(145deg, #a7f3d0 0%, #6ee7b7 100%);
+      border-color: #10b981;
+    }
+
+    html.light-theme .cell-snake {
+      background: linear-gradient(145deg, #fecdd3 0%, #fda4af 100%);
+      border-color: #f43f5e;
+    }
+
+    html.light-theme .cell-ladder .text-white\/95,
+    html.light-theme .cell-snake .text-white\/95 {
+      color: #0f172a !important;
+    }
+
+    /* Penyesuaian permukaan panel internal pada Light Mode */
+    html.light-theme .bg-slate-800\/80,
+    html.light-theme .bg-slate-800\/85,
+    html.light-theme .bg-slate-800\/95,
+    html.light-theme .bg-slate-800,
+    html.light-theme .bg-slate-900\/95,
+    html.light-theme .bg-slate-900\/80,
+    html.light-theme .bg-slate-900\/75,
+    html.light-theme .bg-slate-900,
+    html.light-theme .bg-slate-950\/65,
+    html.light-theme .bg-slate-950\/85 {
+      background-color: #f1f5f9 !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+
+    html.light-theme .bg-slate-700 {
+      background-color: #e2e8f0 !important;
+      border-color: #94a3b8 !important;
+      color: #1e293b !important;
+    }
+
+    html.light-theme .text-white,
+    html.light-theme .text-slate-100,
+    html.light-theme .text-slate-200 {
+      color: #0f172a !important;
+    }
+
+    html.light-theme .text-slate-300,
+    html.light-theme .text-slate-400 {
+      color: #475569 !important;
+    }
+
+    html.light-theme .text-amber-300,
+    html.light-theme .text-yellow-300 {
+      color: #b45309 !important;
+    }
+
+    html.light-theme .text-emerald-300,
+    html.light-theme .text-emerald-400 {
+      color: #047857 !important;
+    }
+
+    html.light-theme .text-sky-300 {
+      color: #0369a1 !important;
+    }
+
+    html.light-theme .border-slate-800,
+    html.light-theme .border-slate-700,
+    html.light-theme .border-slate-700\/80,
+    html.light-theme .border-slate-700\/90 {
+      border-color: #cbd5e1 !important;
+    }
+
+    html.light-theme .letter-slot {
+      background: #ffffff;
+      border-color: #94a3b8;
+      color: #0f172a;
+    }
+    html.light-theme .letter-slot-hint {
+      background: linear-gradient(145deg, #10b981 0%, #059669 100%);
+      border-color: #047857;
+      color: #ffffff;
+    }
+    html.light-theme .letter-slot-filled {
+      background: linear-gradient(145deg, #3b82f6 0%, #2563eb 100%);
+      border-color: #1d4ed8;
+      color: #ffffff;
+    }
+
+    html.light-theme .qwerty-key {
+      background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+      border-color: #94a3b8;
+      color: #0f172a;
+      box-shadow: 0 4px 0 #94a3b8;
+    }
+    html.light-theme .qwerty-key-used {
+      background: #cbd5e1;
+      border-color: #94a3b8;
+      color: #64748b;
+    }
+
+    html.light-theme .bg-emerald-600.text-white,
+    html.light-theme .bg-sky-600.text-white,
+    html.light-theme .bg-indigo-600.text-white,
+    html.light-theme .bg-rose-600.text-white,
+    html.light-theme .bg-blue-600.text-white {
+      color: #ffffff !important;
+    }
+
+    /* Tombol Taktil Ramah Sentuhan IFP */
+    .btn-tactile {
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.12s ease;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.48);
+    }
+    .btn-tactile:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.48);
+    }
+
+    .btn-cta-glow {
+      animation: ctaPulse 1.8s infinite ease-in-out;
+    }
+    @keyframes ctaPulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 6px 0 #065f46, 0 0 24px rgba(16, 185, 129, 0.6);
+      }
+      50% {
+        transform: scale(1.015);
+        box-shadow: 0 6px 0 #065f46, 0 0 38px rgba(250, 204, 21, 0.85);
+      }
+    }
+
+    /* Papan Ular Tangga */
+    .board-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 22px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 3px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65), inset 0 0 25px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+    }
+
+    .board-watermark {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 5;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: clamp(2.1rem, 4.8vw, 4.6rem);
+      letter-spacing: 0.14em;
+      color: rgba(255, 255, 255, 0.045);
+      transform: rotate(-16deg);
+      text-align: center;
+      line-height: 1.1;
+      text-transform: uppercase;
+    }
+
+    .board-cells-grid {
+      position: relative;
+      z-index: 10;
+      display: grid;
+      width: 100%;
+      height: 100%;
+      gap: 4px;
+      padding: 6px;
+    }
+
+    .snl-cell {
+      position: relative;
+      border-radius: 12px;
+      padding: 4px 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1.5px solid rgba(255, 255, 255, 0.13);
+      overflow: hidden;
+    }
+
+    .cell-even   { background: linear-gradient(145deg, rgba(30, 41, 59, 0.88) 0%, rgba(15, 23, 42, 0.92) 100%); }
+    .cell-odd    { background: linear-gradient(145deg, rgba(23, 37, 84, 0.88) 0%, rgba(30, 27, 75, 0.92) 100%); }
+    .cell-start  { background: linear-gradient(135deg, #059669 0%, #10b981 100%); border-color: #6ee7b7; }
+    .cell-finish { background: linear-gradient(135deg, #d97706 0%, #facc15 100%); border-color: #fef08a; color: #0f172a; }
+    .cell-ladder { background: linear-gradient(145deg, rgba(6, 95, 70, 0.92) 0%, rgba(4, 120, 87, 0.92) 100%); border-color: #34d399; }
+    .cell-snake  { background: linear-gradient(145deg, rgba(136, 19, 55, 0.92) 0%, rgba(190, 18, 60, 0.92) 100%); border-color: #fda4af; }
+
+    #snlSvgOverlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 16;
+    }
+
+    #pawnsFloatingLayer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    .player-pawn {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      border-radius: 9999px;
+      border: 3px solid #ffffff;
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.85), 0 0 12px rgba(255, 255, 255, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+      transform: translate(-50%, -50%);
+      transition: left 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), top 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.25s ease;
+    }
+
+    .pawn-turn-active {
+      z-index: 35;
+      animation: pawnFloat 0.72s infinite alternate ease-in-out;
+      box-shadow: 0 0 22px #fde047, 0 6px 14px rgba(0, 0, 0, 0.9);
+    }
+
+    @keyframes pawnFloat {
+      from { transform: translate(-50%, -50%) scale(1.06); }
+      to   { transform: translate(-50%, -68%) scale(1.24); }
+    }
+
+    /* Dadu 3D */
+    .dice-3d-box {
+      width: 104px;
+      height: 104px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, #ffffff 0%, #e2e8f0 100%);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65), inset 0 -6px 0 #cbd5e1, 0 0 0 3px rgba(250, 204, 21, 0.45);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 15px;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+    .dice-3d-box:active { transform: scale(0.92); }
+    .dice-shaking { animation: diceWobble 0.34s infinite linear; }
+
+    @keyframes diceWobble {
+      0%   { transform: rotate(0deg) scale(1.06); }
+      25%  { transform: rotate(14deg) scale(1.12); }
+      50%  { transform: rotate(0deg) scale(1.06); }
+      75%  { transform: rotate(-14deg) scale(1.12); }
+      100% { transform: rotate(0deg) scale(1.06); }
+    }
+
+    .dot {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #0f172a;
+      box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.6);
+    }
+    .dot-accent { background: #dc2626; }
+
+    /* Kotak Huruf Tebak Kata */
+    .letter-slot {
+      width: clamp(34px, 4.3vw, 56px);
+      height: clamp(42px, 5vw, 64px);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.25rem, 2.3vw, 2rem);
+      border: 2.5px solid #475569;
+      background: #0f172a;
+      color: #ffffff;
+      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.4);
+      transition: all 0.15s ease;
+    }
+    .letter-slot-hint {
+      background: linear-gradient(145deg, #065f46 0%, #047857 100%);
+      border-color: #34d399;
+      color: #fef08a;
+    }
+    .letter-slot-filled {
+      background: linear-gradient(145deg, #1e3a8a 0%, #1d4ed8 100%);
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+    .letter-slot-cursor {
+      border-color: #facc15;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.65);
+      transform: scale(1.05);
+    }
+    .letter-space {
+      width: clamp(14px, 2vw, 28px);
+      height: 44px;
+    }
+
+    /* Tombol Keyboard QWERTY Anti-Overlap */
+    .qwerty-key {
+      min-width: 0;
+      flex: 1 1 0%;
+      height: clamp(44px, 5.6vh, 58px);
+      border-radius: 11px;
+      background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+      border: 1.5px solid #64748b;
+      color: #f8fafc;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1rem, 1.8vw, 1.45rem);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #020617;
+      transition: transform 0.08s ease, background 0.12s ease;
+    }
+    .qwerty-key:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #020617;
+    }
+    .qwerty-key-used {
+      background: #0f172a;
+      border-color: #334155;
+      color: #94a3b8;
+    }
+
+    .score-card-active {
+      border-width: 3px !important;
+      transform: scale(1.02);
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.55);
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 95;
+    }
+  </style>
+</head>
+<body class="flex flex-col justify-between p-2 sm:p-2.5 select-none">
+
+  <!-- ==================== TOP BAR NAVIGASI ==================== -->
+  <header class="flex items-center justify-between px-3.5 py-1.5 bg-slate-900/95 border border-slate-700/80 rounded-2xl shadow-lg z-30 shrink-0">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-emerald-400 via-yellow-400 to-sky-500 flex items-center justify-center text-xl sm:text-2xl shadow shrink-0">
+        🐍
+      </div>
+      <div class="truncate">
+        <h1 class="font-display text-base sm:text-xl md:text-2xl font-bold tracking-wide bg-gradient-to-r from-emerald-300 via-yellow-300 to-sky-400 bg-clip-text text-transparent leading-tight truncate">
+          ULAR TANGGA KUIS
+        </h1>
+        <p id="topSubtitle" class="text-[11px] sm:text-xs text-slate-300 font-semibold truncate">
+          Siapa Poinnya Besar, Dialah Paling Jauh! • SMKS Jamiyatul Aulad
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <button id="btnRulesTop" type="button" class="btn-tactile px-2.5 sm:px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs sm:text-sm flex items-center gap-1 border border-sky-400/40">
+        <span>📖</span> <span class="hidden md:inline">Aturan</span>
+      </button>
+      <button id="btnRouletteTop" type="button" class="btn-tactile px-2.5 sm:px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center gap-1 border border-amber-300" title="Acak Kategori Soal dengan Roulette">
+        <span>🎰</span> <span class="hidden md:inline">Roulette</span>
+      </button>
+      <button id="btnBankTop" type="button" class="btn-tactile px-2.5 sm:px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm flex items-center gap-1 border border-indigo-400/40">
+        <span>✏️</span> <span class="hidden md:inline">Bank Soal</span>
+      </button>
+      <button id="btnThemeTop" type="button" class="btn-tactile px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs sm:text-sm flex items-center gap-1 border border-slate-600" title="Ganti Tema Gelap / Terang">
+        <span>☀️</span> <span class="hidden lg:inline">Terang</span>
+      </button>
+      <button id="btnSoundTop" type="button" class="btn-tactile px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs sm:text-sm border border-slate-600">
+        🔊 <span class="hidden lg:inline">Suara ON</span>
+      </button>
+      <button id="btnFullscreenTop" type="button" class="btn-tactile px-2.5 sm:px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm flex items-center gap-1 border border-emerald-400/40">
+        <span>⛶</span> <span class="hidden lg:inline">Layar Penuh</span>
+      </button>
+      <button id="btnResetTop" type="button" class="hidden btn-tactile px-2.5 sm:px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs sm:text-sm flex items-center gap-1 border border-rose-400/40">
+        <span>🔄</span> <span class="hidden md:inline">Reset / Lobby</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== 1. LAYAR LOBBY AWAL ==================== -->
+  <main id="lobbyScreen" class="flex-1 my-1.5 flex items-center justify-center overflow-hidden">
+    <div class="w-full max-w-7xl bg-slate-900/95 border-2 border-emerald-500/40 rounded-3xl p-3.5 sm:p-5 shadow-2xl flex flex-col justify-between gap-2.5 max-h-full overflow-y-auto">
+      
+      <!-- Header Identitas Lobby -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 border-b border-slate-800 pb-2">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-extrabold text-[10px] sm:text-xs uppercase tracking-wider">
+            IFP 75 Inci Edition • Multi-Kategori Kuis
+          </span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold bg-gradient-to-r from-emerald-300 via-yellow-300 to-sky-400 bg-clip-text text-transparent">
+            ULAR TANGGA KUIS
+          </h2>
+        </div>
+        <div class="text-left sm:text-right text-xs text-slate-300">
+          <div class="font-extrabold text-amber-300 text-sm">"Siapa Poinnya Besar, Dialah Paling Jauh"</div>
+          <div>By <span class="text-emerald-300 font-bold">D. Ervan Fauzan, S.Sos., Gr.</span> — <span class="text-sky-300 font-bold">SMKS Jamiyatul Aulad</span></div>
+        </div>
+      </div>
+
+      <!-- Grid Pengaturan Utama -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+        
+        <!-- Kolom Kiri (5 Kolom): Pemain, Kesulitan, Timer, Ukuran Papan -->
+        <div class="lg:col-span-5 bg-slate-800/80 border border-slate-700 rounded-2xl p-3 flex flex-col justify-between gap-2.5">
+          <!-- Jumlah Pemain -->
+          <div>
+            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-emerald-300 mb-1">
+              1. Jumlah Pemain & Nama Tim
+            </label>
+            <div class="grid grid-cols-3 gap-1.5 mb-2">
+              <button id="btnPCount2" type="button" class="btn-tactile py-2 rounded-xl font-extrabold text-xs sm:text-sm border-2 border-slate-600 bg-slate-700 text-slate-200">2 Pemain</button>
+              <button id="btnPCount3" type="button" class="btn-tactile py-2 rounded-xl font-extrabold text-xs sm:text-sm border-2 border-slate-600 bg-slate-700 text-slate-200">3 Pemain</button>
+              <button id="btnPCount4" type="button" class="btn-tactile py-2 rounded-xl font-extrabold text-xs sm:text-sm border-2 border-emerald-400 bg-emerald-600 text-white">4 Pemain</button>
+            </div>
+            <div id="lobbyTeamInputs" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+          </div>
+
+          <!-- Tingkat Kesulitan Tebak Kata -->
+          <div>
+            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-amber-300 mb-1">
+              2. Kesulitan Tebak Kata (Huruf Petunjuk Awal)
+            </label>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button id="btnDiffEASY" type="button" class="btn-tactile py-2 px-1.5 rounded-xl font-bold text-xs border-2 border-slate-600 bg-slate-700 text-slate-200 leading-tight">
+                😊 Mudah<br><span class="text-[10px] font-normal text-emerald-300">3 Huruf Buka</span>
+              </button>
+              <button id="btnDiffMEDIUM" type="button" class="btn-tactile py-2 px-1.5 rounded-xl font-bold text-xs border-2 border-amber-400 bg-amber-500/25 text-white leading-tight">
+                😎 Menengah<br><span class="text-[10px] font-normal text-amber-200">2 Huruf Buka</span>
+              </button>
+              <button id="btnDiffHARD" type="button" class="btn-tactile py-2 px-1.5 rounded-xl font-bold text-xs border-2 border-slate-600 bg-slate-700 text-slate-200 leading-tight">
+                🔥 Susah Beut<br><span class="text-[10px] font-normal text-rose-300">1 Huruf Buka</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Info Papan Standar -->
+          <div class="bg-slate-900/75 border border-slate-700/80 rounded-xl px-3 py-2 flex items-center justify-between text-xs">
+            <span class="font-extrabold uppercase tracking-wider text-sky-300">3. Papan Permainan</span>
+            <span class="font-bold text-emerald-300">🎯 36 Petak Klasik • Tanpa Batas Waktu</span>
+          </div>
+        </div>
+
+        <!-- Kolom Kanan (7 Kolom): Pemilihan Kategori Spesifik & Roulette -->
+        <div class="lg:col-span-7 bg-slate-800/80 border border-slate-700 rounded-2xl p-3 flex flex-col justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <label class="text-xs font-extrabold uppercase tracking-wider text-yellow-300">
+              5. Pilih Kategori Soal Spesifik (1 Kategori Terkunci)
+            </label>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span id="selectedCatCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300">
+                🎲 Campuran Semua (185+ Soal)
+              </span>
+              <button id="btnMixAllCats" type="button" class="btn-tactile px-2.5 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs">
+                🎲 Campuran
+              </button>
+              <button id="btnOpenRouletteLobby" type="button" class="btn-tactile px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs flex items-center gap-1">
+                <span>🎰</span> <span>Acak Roulette</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="categoryChipsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 my-auto">
+            <!-- 11 Tombol Kategori Spesifik dirender oleh JS -->
+          </div>
+
+          <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl px-3 py-2 text-[11px] text-slate-300 flex flex-wrap items-center justify-between gap-2">
+            <span>🎯 <b>Spesifik:</b> Soal 100% sesuai kategori terpilih</span>
+            <span>✅ <b>Benar:</b> +100 Poin & Maju +2 Petak</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tombol Raksasa MULAI MAIN SEKARANG -->
+      <div>
+        <button id="btnStartMainNow" type="button"
+          class="btn-cta-glow btn-tactile w-full py-3.5 sm:py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-400 via-yellow-300 to-sky-400 hover:brightness-105 text-slate-950 font-display font-bold text-2xl sm:text-3xl tracking-wide border-2 border-white flex items-center justify-center gap-3 shadow-2xl">
+          <span>▶ MULAI MAIN SEKARANG!</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== 2. LAYAR PERMAINAN PAPAN ULAR TANGGA ==================== -->
+  <main id="playScreen" class="hidden flex-1 my-1.5 overflow-hidden">
+    <div class="w-full h-full grid grid-cols-1 lg:grid-cols-12 gap-2.5">
+      
+      <!-- Kiri (8 Kolom): Papan Zigzag + Watermark + SVG Tangga/Ular + Pion -->
+      <section class="lg:col-span-8 h-full min-h-0 flex flex-col">
+        <div class="board-wrapper flex-1">
+          <div class="board-watermark">SMKS JAMIYATUL AULAD</div>
+          <div id="boardCellsGrid" class="board-cells-grid"></div>
+          <svg id="snlSvgOverlay" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div id="pawnsFloatingLayer"></div>
+        </div>
+      </section>
+
+      <!-- Kanan (4 Kolom): Panel Klasemen Live & Kontrol Kanan Bawah -->
+      <aside class="lg:col-span-4 h-full min-h-0 bg-slate-900/95 border-2 border-slate-700/90 rounded-3xl p-3 sm:p-3.5 flex flex-col justify-between gap-2 shadow-2xl">
+        
+        <!-- Klasemen Live Real-Time -->
+        <div class="flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-sky-300">🏆 Klasemen Live</span>
+            <span id="boardFinishTag" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-amber-300 border border-slate-700">
+              Finish: Petak 36
+            </span>
+          </div>
+          <div id="liveStandingsBox" class="grid grid-cols-2 lg:grid-cols-1 gap-1.5"></div>
+        </div>
+
+        <!-- Status Giliran & Ticker Log -->
+        <div class="bg-slate-800/85 border border-slate-700 rounded-2xl p-2.5 text-center flex flex-col gap-1">
+          <div id="turnBannerTag" class="inline-block mx-auto px-4 py-1 rounded-full bg-amber-400/20 border-2 border-amber-400 text-amber-300 font-display font-bold text-base sm:text-lg">
+            GILIRAN: TIM MERAH
+          </div>
+          <p id="gameTickerLog" class="text-xs sm:text-sm text-slate-200 font-semibold leading-snug min-h-[36px] flex items-center justify-center">
+            Sentuh tombol KOCOK DADU di bawah untuk melangkah!
+          </p>
+        </div>
+
+        <!-- Zona Jangkauan Tangan IFP (Kanan Bawah): Dadu 3D & Tombol Kocok Dadu -->
+        <div class="bg-gradient-to-b from-slate-800/90 to-slate-950 border-2 border-emerald-500/40 rounded-2xl p-2.5 sm:p-3 flex flex-col items-center gap-2">
+          <div class="flex items-center justify-center gap-3.5 w-full">
+            <div id="dice3dBox" class="dice-3d-box shrink-0" title="Sentuh Dadu!"></div>
+            <button id="btnRollDice" type="button"
+              class="btn-tactile flex-1 py-4 sm:py-5 px-3 rounded-2xl bg-gradient-to-b from-emerald-400 via-teal-400 to-emerald-600 hover:brightness-105 text-slate-950 font-display font-bold text-xl sm:text-2xl border-2 border-emerald-200 shadow-xl flex flex-col items-center justify-center">
+              <span>🎲 KOCOK DADU</span>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider opacity-85 mt-0.5">Sentuh untuk Jalan</span>
+            </button>
+          </div>
+          <div class="w-full text-center text-[10px] text-slate-400 font-semibold border-t border-slate-800 pt-1">
+            SMKS Jamiyatul Aulad • By D. Ervan Fauzan, S.Sos., Gr.
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ==================== 3. MODAL KUIS DUAL-MODE (MATEMATIKA & TEBAK KATA) ==================== -->
+  <div id="quizModal" class="hidden fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
+    <div class="w-full max-w-5xl max-h-[96vh] bg-slate-900 border-2 border-sky-400 rounded-3xl p-3.5 sm:p-5 shadow-2xl flex flex-col justify-between gap-2.5 overflow-y-auto">
+      
+      <!-- Header Modal Kuis -->
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-2">
+        <div class="flex items-center gap-2">
+          <span id="quizCatLabel" class="px-3 py-1 rounded-xl font-extrabold text-xs sm:text-sm bg-blue-600 text-white uppercase">
+            🧮 MATEMATIKA CEPAT
+          </span>
+          <span class="px-2.5 py-1 rounded-xl font-extrabold text-xs bg-emerald-500/20 border border-emerald-400 text-emerald-300">
+            Benar: +100 Poin & Maju +2
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span id="quizPlayerBadge" class="px-3 py-1 rounded-xl font-extrabold text-xs sm:text-sm bg-slate-800 border-2 border-red-500 text-white">
+            🚀 Tim Merah
+          </span>
+        </div>
+      </div>
+
+      <!-- Kotak Pertanyaan / Clue -->
+      <div class="bg-slate-800/95 border border-slate-700 rounded-2xl p-3.5 sm:p-5 flex items-center justify-center text-center min-h-[86px]">
+        <p id="quizClueOrQuestion" class="text-lg sm:text-2xl md:text-3xl font-extrabold text-white leading-snug">
+          Pertanyaan atau clue muncul di sini...
+        </p>
+      </div>
+
+      <!-- MODE A: PILIHAN GANDA RAKSASA (MATEMATIKA CEPAT) -->
+      <div id="mathOptionsArea" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 my-1">
+        <!-- 4 Tombol A, B, C, D dirender JS -->
+      </div>
+
+      <!-- MODE B: TEBAK KATA + KOTAK HURUF + KEYBOARD QWERTY ANTI-OVERLAP -->
+      <div id="wordGuessArea" class="hidden flex flex-col gap-2.5">
+        <!-- Deretan Kotak Huruf di Tengah -->
+        <div id="wordSlotsWrapper" class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 py-2 px-2 bg-slate-950/65 rounded-2xl border border-slate-800 min-h-[68px]">
+          <!-- Kotak huruf dirender JS -->
+        </div>
+
+        <!-- Baris Tombol Bantuan & Kontrol di Atas Keyboard (Tanpa Overlap) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+          <button id="btnWordHint" type="button" class="btn-tactile px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center gap-1.5">
+            <span>💡 Buka 1 Huruf</span>
+          </button>
+
+          <div class="flex items-center gap-2">
+            <button id="btnWordBackspace" type="button" class="btn-tactile px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs sm:text-sm">
+              ⌫ Hapus
+            </button>
+            <button id="btnWordSkip" type="button" class="btn-tactile px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 font-extrabold text-xs sm:text-sm border border-slate-500">
+              ⏭️ Lewati
+            </button>
+          </div>
+        </div>
+
+        <!-- Papan Ketik QWERTY Layar Sentuh Besar di Bagian Bawah -->
+        <div id="wordQwertyPad" class="bg-slate-950/85 border border-slate-800 rounded-2xl p-2 flex flex-col gap-1.5">
+          <!-- 3 Baris QWERTY dirender JS -->
+        </div>
+      </div>
+
+      <!-- Kotak Hasil Jawaban & Penjelasan -->
+      <div id="quizOutcomeBox" class="hidden rounded-2xl p-3.5 sm:p-4 border-2 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex-1 text-center sm:text-left">
+          <h4 id="quizOutcomeTitle" class="font-display font-bold text-lg sm:text-xl">Jawaban Benar!</h4>
+          <p id="quizOutcomeDesc" class="text-xs sm:text-sm text-slate-200 mt-0.5">Penjelasan singkat.</p>
+        </div>
+        <button id="btnQuizNextStep" type="button" class="w-full sm:w-auto btn-tactile px-6 py-3 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-display font-bold text-base sm:text-lg shrink-0">
+          Lanjutkan Langkah ➡️
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. MODAL KEJUTAN TANGGA / ULAR ==================== -->
+  <div id="snlPopupModal" class="hidden fixed inset-0 z-50 bg-slate-950/88 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="snlPopupCard" class="w-full max-w-lg bg-slate-900 border-2 border-emerald-400 rounded-3xl p-6 shadow-2xl text-center flex flex-col items-center gap-3.5">
+      <div id="snlPopupEmoji" class="w-20 h-20 rounded-2xl bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center text-5xl">
+        🪜
+      </div>
+      <h3 id="snlPopupTitle" class="font-display text-2xl sm:text-3xl font-bold text-emerald-300">
+        NAIK TANGGA!
+      </h3>
+      <p id="snlPopupText" class="text-base sm:text-lg text-slate-100 font-semibold">
+        Pion naik ke petak atas dan memperoleh +50 Poin!
+      </p>
+      <button id="btnSnlPopupOk" type="button" class="w-full btn-tactile py-3.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-sky-400 text-slate-950 font-display font-bold text-xl">
+        Lanjut Giliran ➡️
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 5. MODAL ATURAN MAIN ==================== -->
+  <div id="rulesModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl bg-slate-900 border-2 border-sky-400 rounded-3xl p-6 shadow-2xl flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h3 class="font-display text-2xl font-bold text-sky-300">📖 Aturan Main Ular Tangga Kuis</h3>
+        <button id="btnCloseRules" type="button" class="btn-tactile px-4 py-2 rounded-xl bg-rose-600 text-white font-bold text-sm">✕ Tutup</button>
+      </div>
+      <div class="space-y-2.5 text-sm sm:text-base text-slate-200 leading-relaxed">
+        <p><b class="text-emerald-400">1. Kocok Dadu & Jalankan Pion:</b> Pada gilirannya, tim menekan tombol <b>🎲 KOCOK DADU</b>. Pion melangkah maju di papan <b>36 Petak</b> sesuai angka dadu.</p>
+        <p><b class="text-amber-400">2. Efek Tangga & Ular (Langsung Beraksi!):</b></p>
+        <ul class="list-disc pl-5 space-y-1 text-sm">
+          <li><b>Berhenti di Tangga (🪜):</b> Pion otomatis naik ke puncak tangga dan poin bertambah <b>+50 Poin</b>!</li>
+          <li><b>Berhenti di Ular (🐍):</b> Pion otomatis meluncur turun ke ekor ular dan poin berkurang <b>-30 Poin</b>!</li>
+          <li><b>Jawab Kuis Benar:</b> Setelah melangkah, tim menjawab kuis untuk meraih <b>+100 Poin</b> (atau <b>+125 Poin</b> jika kilat &lt; 5 detik) serta bonus maju <b>+2 Petak</b>.</li>
+          <li><b>Jawaban Salah / Waktu Habis:</b> Mendapat 0 Poin dan pion <b>mundur 1 petak</b> (minimal petak 1).</li>
+        </ul>
+        <p><b class="text-sky-400">3. Penentuan Juara:</b> Pemain pertama yang mencapai <b>Petak 36</b> meraih <b>+150 Poin Bonus Finis</b> dan mengakhiri permainan. Juara ditentukan dari <b>Total Poin Tertinggi</b>!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 6. MODAL BANK SOAL & EDITOR KUSTOM PER KATEGORI ==================== -->
+  <div id="bankModal" class="hidden fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="w-full max-w-5xl max-h-[92vh] bg-slate-900 border-2 border-indigo-400 rounded-3xl p-4 sm:p-5 shadow-2xl flex flex-col gap-3 overflow-hidden">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-2.5">
+        <div>
+          <h3 class="font-display text-xl sm:text-2xl font-bold text-white">✏️ Bank Soal & Tambah Soal Per Kategori</h3>
+          <p class="text-xs text-slate-400">Lihat daftar soal bawaan atau tambahkan soal kustom untuk kategori pilihan Anda.</p>
+        </div>
+        <button id="btnCloseBank" type="button" class="btn-tactile px-4 py-2 rounded-xl bg-rose-600 text-white font-bold text-sm">✕ Tutup</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 overflow-y-auto pr-1">
+        <!-- Form Tambah Soal Kustom (5 Kolom) -->
+        <div class="lg:col-span-5 bg-slate-800/85 border border-slate-700 rounded-2xl p-3.5 flex flex-col gap-2">
+          <h4 class="font-bold text-xs text-indigo-300 uppercase">Tambah Soal Baru</h4>
+          <select id="bankAddCat" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-600 text-white font-bold text-xs sm:text-sm"></select>
+          
+          <textarea id="bankAddPrompt" rows="2" placeholder="Tulis pertanyaan atau clue tebak kata..." class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-600 text-white text-sm"></textarea>
+
+          <!-- Input Khusus Matematika (Pilihan Ganda) -->
+          <div id="bankMathFields" class="grid grid-cols-2 gap-1.5">
+            <input id="bankOpt0" type="text" placeholder="Pilihan A" class="p-2 rounded-xl bg-slate-900 border border-slate-600 text-white text-xs">
+            <input id="bankOpt1" type="text" placeholder="Pilihan B" class="p-2 rounded-xl bg-slate-900 border border-slate-600 text-white text-xs">
+            <input id="bankOpt2" type="text" placeholder="Pilihan C" class="p-2 rounded-xl bg-slate-900 border border-slate-600 text-white text-xs">
+            <input id="bankOpt3" type="text" placeholder="Pilihan D" class="p-2 rounded-xl bg-slate-900 border border-slate-600 text-white text-xs">
+            <select id="bankAnsIdx" class="col-span-2 p-2 rounded-xl bg-slate-900 border border-emerald-500/60 text-emerald-300 font-bold text-xs">
+              <option value="0">Kunci Jawaban: Pilihan A</option>
+              <option value="1">Kunci Jawaban: Pilihan B</option>
+              <option value="2">Kunci Jawaban: Pilihan C</option>
+              <option value="3">Kunci Jawaban: Pilihan D</option>
+            </select>
+          </div>
+
+          <!-- Input Khusus Tebak Kata (Jawaban Kata) -->
+          <div id="bankWordFields" class="hidden">
+            <input id="bankWordAnswer" type="text" maxlength="22" placeholder="Kata Jawaban (misal: BANDUNG)" class="w-full p-2.5 rounded-xl bg-slate-900 border border-emerald-500/60 text-emerald-300 font-bold text-sm uppercase">
+          </div>
+
+          <input id="bankAddExp" type="text" placeholder="Penjelasan singkat (opsional)..." class="w-full p-2 rounded-xl bg-slate-900 border border-slate-600 text-white text-xs">
+
+          <button id="btnSaveBankQuestion" type="button" class="btn-tactile py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-sm mt-1">
+            ➕ Simpan ke Bank Soal
+          </button>
+          <p id="bankStatusNotice" class="text-xs font-bold text-amber-300 hidden"></p>
+        </div>
+
+        <!-- Daftar Soal Per Kategori (7 Kolom) -->
+        <div class="lg:col-span-7 bg-slate-800/85 border border-slate-700 rounded-2xl p-3.5 flex flex-col gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <select id="bankFilterCat" class="p-2 rounded-xl bg-slate-900 border border-slate-600 text-amber-300 font-bold text-xs sm:text-sm"></select>
+            <button id="btnResetCustomBank" type="button" class="text-xs text-rose-400 hover:underline font-bold">
+              Hapus Soal Kustom
+            </button>
+          </div>
+          <div id="bankPreviewList" class="flex-1 overflow-y-auto space-y-1.5 max-h-72 pr-1 text-xs"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 7. MODAL PODIUM JUARA ==================== -->
+  <div id="winnerModal" class="hidden fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-4xl bg-slate-900 border-2 border-amber-400 rounded-3xl p-6 sm:p-8 shadow-2xl text-center flex flex-col items-center gap-5 relative z-10">
+      <div class="text-6xl animate-bounce">🏆</div>
+      <div>
+        <span class="px-4 py-1 rounded-full bg-amber-400/20 text-amber-300 font-extrabold text-xs uppercase tracking-widest">
+          PERMAINAN SELESAI • PETAK FINIS TERCAPAI!
+        </span>
+        <h2 id="winnerMainTitle" class="font-display text-3xl sm:text-4xl font-bold text-white mt-1">
+          Tim Merah Juara Ular Tangga Kuis!
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-300 mt-1">Peringkat ditentukan dari Total Poin Tertinggi (dan posisi terjauh jika seri)</p>
+      </div>
+
+      <div id="winnerPodiumBox" class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3 w-full">
+        <button id="btnPlayRematch" type="button" class="btn-tactile px-6 py-3.5 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-display font-bold text-lg">
+          🔄 Main Lagi
+        </button>
+        <button id="btnWinnerToLobby" type="button" class="btn-tactile px-6 py-3.5 rounded-2xl bg-slate-700 hover:bg-slate-600 text-white font-display font-bold text-lg">
+          🏠 Kembali ke Lobby
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 8. KEYBOARD SENTUH ON-SCREEN NAMA TIM ==================== -->
+  <div id="nameKbModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 flex items-end justify-center p-3">
+    <div class="w-full max-w-3xl bg-slate-900 border-2 border-sky-400 rounded-3xl p-4 shadow-2xl flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-bold text-sky-300">Ketik Nama Tim (Layar Sentuh IFP)</span>
+        <button id="btnNameKbDone" type="button" class="px-4 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-sm">
+          Selesai ✓
+        </button>
+      </div>
+      <input id="nameKbInput" type="text" maxlength="16" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-600 text-white font-bold text-xl text-center" readonly>
+      <div id="nameKbKeys" class="flex flex-col gap-1.5"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 9. POP-UP RODA ROULETTE KATEGORI SOAL ==================== -->
+  <div id="rouletteModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="w-full max-w-xl bg-slate-900 border-2 border-amber-400 rounded-3xl p-4 sm:p-6 shadow-2xl flex flex-col items-center gap-3 text-center">
+      <div class="w-full flex items-center justify-between border-b border-slate-700 pb-2">
+        <div class="text-left">
+          <h3 class="font-display text-xl sm:text-2xl font-bold text-amber-300 flex items-center gap-2">
+            <span>🎰</span> <span>ROULETTE KATEGORI SOAL</span>
+          </h3>
+          <p class="text-xs text-slate-300">Putar roda untuk memilih 1 kategori soal secara acak & spesifik!</p>
+        </div>
+        <button id="btnCloseRoulette" type="button" class="btn-tactile px-3.5 py-2 rounded-xl bg-rose-600 text-white font-bold text-xs sm:text-sm">
+          ✕ Tutup
+        </button>
+      </div>
+
+      <!-- Area Roda Putar SVG + Jarum Penunjuk Atas -->
+      <div class="relative flex items-center justify-center my-1">
+        <!-- Jarum Penunjuk Segitiga Atas -->
+        <div class="absolute -top-3 z-20 roulette-pointer-anim drop-shadow-lg">
+          <svg width="36" height="32" viewBox="0 0 36 32">
+            <polygon points="18,32 2,4 34,4" fill="#facc15" stroke="#0f172a" stroke-width="3"/>
+          </svg>
+        </div>
+
+        <!-- Roda SVG 11 Kategori -->
+        <div class="w-[270px] h-[270px] sm:w-[320px] sm:h-[320px] rounded-full p-1.5 bg-gradient-to-tr from-amber-400 via-emerald-400 to-sky-400 shadow-2xl">
+          <svg id="rouletteWheelSvg" viewBox="0 0 400 400" class="w-full h-full rounded-full bg-slate-950"></svg>
+        </div>
+      </div>
+
+      <!-- Hasil Undian Roulette -->
+      <div id="rouletteResultBanner" class="w-full py-2.5 px-4 rounded-2xl bg-slate-800/90 border border-slate-700 font-display font-bold text-base sm:text-xl text-emerald-300">
+        Sentuh tombol PUTAR ROULETTE di bawah!
+      </div>
+
+      <!-- Tombol Putar & Terapkan -->
+      <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <button id="btnSpinRouletteNow" type="button" class="btn-tactile py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-orange-400 text-slate-950 font-display font-bold text-lg sm:text-xl border-2 border-white">
+          🎰 PUTAR ROULETTE!
+        </button>
+        <button id="btnApplyRouletteCat" type="button" class="btn-tactile py-3.5 px-5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-bold text-lg sm:text-xl border-2 border-emerald-200">
+          ✅ Gunakan Kategori Ini
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- ==================== JAVASCRIPT ENGINE ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -----------------------------------------------------------------------
+         1. WEB AUDIO API SOUND EFFECTS
+         ----------------------------------------------------------------------- */
+      let audioCtx = null;
+      let isAudioEnabled = true;
+
+      function initAudio() {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(function () {});
+          }
+          return audioCtx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function playTone(freq, type, duration, delay, vol) {
+        if (!isAudioEnabled) return;
+        try {
+          const ctx = initAudio();
+          if (!ctx) return;
+          const now = ctx.currentTime + (delay || 0);
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(vol || 0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {}
+      }
+
+      const SFX = {
+        tap: function () { playTone(560, 'sine', 0.07, 0, 0.12); },
+        key: function () { playTone(660, 'triangle', 0.06, 0, 0.11); },
+        dice: function () { playTone(260 + Math.random() * 220, 'triangle', 0.05, 0, 0.13); },
+        step: function () { playTone(480, 'sine', 0.09, 0, 0.16); },
+        hint: function () {
+          playTone(740, 'sine', 0.1, 0, 0.15);
+          playTone(987, 'sine', 0.14, 0.08, 0.15);
+        },
+        correct: function () {
+          playTone(523.25, 'sine', 0.12, 0, 0.22);
+          playTone(659.25, 'sine', 0.12, 0.09, 0.22);
+          playTone(783.99, 'sine', 0.12, 0.18, 0.22);
+          playTone(1046.5, 'sine', 0.3, 0.27, 0.25);
+        },
+        wrong: function () {
+          playTone(280, 'sawtooth', 0.18, 0, 0.14);
+          playTone(195, 'sawtooth', 0.32, 0.15, 0.14);
+        },
+        ladder: function () {
+          [392, 440, 493.88, 587.33, 659.25, 783.99].forEach(function (f, i) {
+            playTone(f, 'triangle', 0.12, i * 0.07, 0.22);
+          });
+        },
+        snake: function () {
+          [600, 500, 410, 320, 240, 175].forEach(function (f, i) {
+            playTone(f, 'sawtooth', 0.13, i * 0.08, 0.16);
+          });
+        },
+        win: function () {
+          [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5].forEach(function (f, i) {
+            playTone(f, 'triangle', 0.22, i * 0.14, 0.25);
+          });
+        }
+      };
+
+      /* -----------------------------------------------------------------------
+         2. DEFINISI 12 KATEGORI SOAL & BANK 200+ SOAL LENGKAP
+         ----------------------------------------------------------------------- */
+      const CATEGORIES = [
+        { id: 'MATH',       label: 'Matematika Cepat',     icon: '🧮', mode: 'MATH' },
+        { id: 'PERBANKAN',  label: 'Perbankan & Keuangan', icon: '🏦', mode: 'WORD' },
+        { id: 'PELESETAN',  label: 'Pelesetan Kocak',      icon: '😂', mode: 'WORD' },
+        { id: 'NEGARA',     label: 'Nama Negara',          icon: '🌍', mode: 'WORD' },
+        { id: 'KOTA',       label: 'Kota di Indonesia',    icon: '🏙️', mode: 'WORD' },
+        { id: 'MAKANAN',    label: 'Makanan Nusantara',    icon: '🍜', mode: 'WORD' },
+        { id: 'SAINS',      label: 'Sains & Alam',         icon: '🔬', mode: 'WORD' },
+        { id: 'DUNIA',      label: 'Pengetahuan Dunia',    icon: '🗽', mode: 'WORD' },
+        { id: 'PERIBAHASA', label: 'Peribahasa & Kiasan',  icon: '📜', mode: 'WORD' },
+        { id: 'TEKNOLOGI',  label: 'Teknologi & RPL',      icon: '💻', mode: 'WORD' },
+        { id: 'HEWAN',      label: 'Hewan & Tumbuhan',     icon: '🦁', mode: 'WORD' },
+        { id: 'BUDAYA',     label: 'Budaya & Nusantara',   icon: '🎭', mode: 'WORD' }
+      ];
+
+      const DEFAULT_BANK = {
+        MATH: [
+          { q: "Berapakah hasil dari 15 × 6 + 10?", opts: ["90", "100", "110", "120"], ans: 1, exp: "15 × 6 = 90, ditambah 10 = 100." },
+          { q: "Jika 3x + 4 = 25, berapakah nilai x?", opts: ["6", "7", "8", "9"], ans: 1, exp: "3x = 21, maka x = 7." },
+          { q: "Berapakah 25% dari 240?", opts: ["40", "50", "60", "80"], ans: 2, exp: "1/4 dari 240 = 60." },
+          { q: "Luas persegi 144 cm². Panjang sisinya adalah...", opts: ["11 cm", "12 cm", "13 cm", "14 cm"], ans: 1, exp: "12 × 12 = 144 cm²." },
+          { q: "Lanjutkan pola bilangan: 3, 6, 12, 24, ...", opts: ["36", "42", "48", "60"], ans: 2, exp: "Setiap bilangan dikali 2 = 48." },
+          { q: "Hasil dari 1/2 + 1/4 adalah...", opts: ["2/6", "3/4", "2/4", "1/6"], ans: 1, exp: "2/4 + 1/4 = 3/4." },
+          { q: "Harga sepatu Rp200.000 diskon 25%. Harga bayarnya adalah...", opts: ["Rp140.000", "Rp150.000", "Rp160.000", "Rp175.000"], ans: 1, exp: "Diskon Rp50.000, bayar Rp150.000." },
+          { q: "Berapakah nilai dari 2⁵ (2 pangkat 5)?", opts: ["10", "16", "32", "64"], ans: 2, exp: "2×2×2×2×2 = 32." },
+          { q: "Total besar ketiga sudut dalam segitiga adalah...", opts: ["90°", "180°", "270°", "360°"], ans: 1, exp: "Jumlah sudut segitiga selalu 180°." },
+          { q: "Motor melaju 60 km/jam selama 2,5 jam. Jarak tempuhnya adalah...", opts: ["120 km", "140 km", "150 km", "180 km"], ans: 2, exp: "60 × 2,5 = 150 km." },
+          { q: "Hasil dari (-12) + 20 - (-4) adalah...", opts: ["4", "8", "12", "16"], ans: 2, exp: "8 + 4 = 12." },
+          { q: "FPB dari 12 dan 18 adalah...", opts: ["3", "6", "9", "12"], ans: 1, exp: "Faktor persekutuan terbesarnya 6." },
+          { q: "KPK dari 6 dan 8 adalah...", opts: ["14", "24", "36", "48"], ans: 1, exp: "Kelipatan persekutuan terkecilnya 24." },
+          { q: "Sebuah dadu dilempar 1 kali. Peluang muncul angka genap adalah...", opts: ["1/6", "1/3", "1/2", "2/3"], ans: 2, exp: "3 dari 6 sisi = 1/2." },
+          { q: "Akar kuadrat dari 225 adalah...", opts: ["13", "14", "15", "25"], ans: 2, exp: "15 × 15 = 225." },
+          { q: "Perbandingan uang Ani dan Budi 2 : 3. Jika jumlahnya Rp50.000, uang Budi adalah...", opts: ["Rp20.000", "Rp25.000", "Rp30.000", "Rp35.000"], ans: 2, exp: "3/5 × 50.000 = Rp30.000." },
+          { q: "Hasil dari 100 ÷ 5 × 4 adalah...", opts: ["5", "40", "80", "100"], ans: 2, exp: "20 × 4 = 80." },
+          { q: "Volume kubus dengan panjang rusuk 5 cm adalah...", opts: ["25 cm³", "75 cm³", "125 cm³", "150 cm³"], ans: 2, exp: "5 × 5 × 5 = 125 cm³." },
+          { q: "Lanjutkan deret kuadrat: 1, 4, 9, 16, 25, ...", opts: ["30", "35", "36", "49"], ans: 2, exp: "6² = 36." },
+          { q: "Jika 2y - 6 = 14, maka nilai y adalah...", opts: ["4", "8", "10", "20"], ans: 2, exp: "2y = 20, y = 10." }
+        ],
+        PERBANKAN: [
+          { word: "DEPOSITO", clue: "Simpanan berjangka di bank yang penarikannya hanya dapat dilakukan pada waktu tertentu", exp: "Simpanan berjangka dengan bunga lebih tinggi." },
+          { word: "TELLER", clue: "Petugas bank di meja pelayanan depan yang melayani setor dan tarik tunai nasabah", exp: "Garda terdepan transaksi tunai perbankan." },
+          { word: "KREDIT", clue: "Penyediaan uang atau tagihan dari bank kepada peminjam yang wajib dilunasi beserta bunganya", exp: "Pinjaman perbankan kepada nasabah." },
+          { word: "NASABAH", clue: "Pihak atau masyarakat yang menggunakan jasa layanan perbankan", exp: "Pelanggan resmi bank." },
+          { word: "REKENING", clue: "Catatan pembukuan transaksi simpanan dana milik nasabah di bank", exp: "Identitas simpanan dana nasabah." },
+          { word: "AGUNAN", clue: "Jaminan aset berharga seperti sertifikat tanah atau BPKB yang diserahkan saat mengajukan pinjaman", exp: "Jaminan tambahan dalam pemberian kredit." },
+          { word: "VALUTA ASING", clue: "Mata uang negara lain seperti Dolar AS atau Yen Jepang yang diperjualbelikan di bank", exp: "Sering disingkat Valas." },
+          { word: "KLIRING", clue: "Proses penyelesaian transaksi cek atau bilyet giro antarbank melalui Bank Indonesia", exp: "Lalu lintas pembayaran giral antarbank." },
+          { word: "BILYET GIRO", clue: "Surat perintah pemindahbukuan dana dari rekening nasabah kepada rekening penerima", exp: "Alat pembayaran non-tunai perbankan." },
+          { word: "MUDHARABAH", clue: "Akad kerja sama bagi hasil dalam perbankan syariah antara pemilik modal dan pengelola", exp: "Prinsip utama perbankan syariah." },
+          { word: "INFLASI", clue: "Kenaikan harga barang dan jasa secara umum dan terus-menerus yang menurunkan nilai mata uang", exp: "Dipantau ketat oleh Bank Sentral." },
+          { word: "LIKUIDITAS", clue: "Kemampuan bank dalam memenuhi kewajiban jangka pendek atau penarikan dana nasabah tepat waktu", exp: "Tingkat kelancaran kas bank." },
+          { word: "OTORITAS JASA KEUANGAN", clue: "Lembaga negara independen yang mengawasi sektor perbankan, pasar modal, dan asuransi di Indonesia", exp: "Disingkat OJK." },
+          { word: "TRANSFER", clue: "Kegiatan pengiriman sejumlah dana secara elektronik dari satu rekening ke rekening tujuan", exp: "Layanan pemindahan dana bank." },
+          { word: "BUNGA BANK", clue: "Balas jasa yang diberikan bank kepada nasabah penabung atau dibayarkan peminjam", exp: "Imbal jasa simpanan atau pinjaman konvensional." },
+          { word: "CUSTOMER SERVICE", clue: "Petugas bank yang melayani pembukaan rekening baru, keluhan, serta informasi produk bank", exp: "Pelayanan informasi dan administrasi nasabah." }
+        ],
+        PELESETAN: [
+          { word: "KONYOL", clue: "Kopi yang dicampur dengan minyak tanah (Kopi...)", exp: "Kopi + Oil = Konyol!" },
+          { word: "KANTOR", clue: "Tempat kerja yang kalau dibalik tetap bikin pusing", exp: "Kantor tempat mencari nafkah!" },
+          { word: "KONTRA", clue: "Lawan kata dari 'Pro' dalam debat kelas", exp: "Pro dan Kontra!" },
+          { word: "KONVOI", clue: "Rombongan kendaraan yang jalan beriringan di jalan raya", exp: "Konvoi iring-iringan!" },
+          { word: "BENTOL", clue: "Benjolan kecil merah di kulit gara-gara digigit nyamuk", exp: "Bentol digigit nyamuk!" },
+          { word: "KOMPOR", clue: "Alat dapur untuk memasak yang juga suka memanaskan suasana", exp: "Kompor gas / tukang kompor!" },
+          { word: "KUNTUL", clue: "Burung bangau putih berleher panjang yang sering di sawah", exp: "Burung kuntul!" },
+          { word: "BAYAM", clue: "Sayuran hijau kesukaan Popeye si pelaut", exp: "Sayur bayam!" },
+          { word: "KUTU", clue: "Hewan super kecil yang suka bikin kepala gatal", exp: "Kutu rambut!" },
+          { word: "AYAM SEMESTA", clue: "Jagat raya beserta seluruh isinya versi unggas berkokok", exp: "Pelesetan dari Alam Semesta!" },
+          { word: "KASUR RUSAK", clue: "Tempat tidur empuk yang per-nya sudah jebol semua", exp: "Jika dibaca terbalik tetap KASUR RUSAK!" },
+          { word: "KATAK BERADIK", clue: "Hewan amfibi yang paling bersaudara dan kompak", exp: "Pelesetan dari Kakak Beradik!" },
+          { word: "KEMBANG KOL", clue: "Sayuran putih yang paling dingin dan bikin menggigil", exp: "Pelesetan dari Kembang Cold!" },
+          { word: "LEMA RIBUAN", clue: "Lemari ajaib yang bisa dilipat masuk ke saku celana", exp: "Pelesetan dari Lima Ribuan!" },
+          { word: "MELON KUNDANG", clue: "Buah bundar hijau yang paling durhaka kepada ibunya", exp: "Pelesetan dari Malin Kundang!" },
+          { word: "BOLA EMON", clue: "Benda bundar ditendang yang mirip kucing robot dari masa depan", exp: "Pelesetan dari Doraemon!" },
+          { word: "LELELAWAR", clue: "Ikan berkumis yang bisa terbang di malam hari", exp: "Pelesetan dari Kelelawar!" },
+          { word: "SATE LITE", clue: "Tusukan daging bakar yang mengorbit di luar angkasa", exp: "Pelesetan dari Satelit!" }
+        ],
+        NEGARA: [
+          { word: "SWEDIA", clue: "Negara Skandinavia asal merek furnitur IKEA & peraih Nobel", exp: "Ibu kotanya Stockholm." },
+          { word: "INDONESIA", clue: "Negara kepulauan terbesar di dunia dengan semboyan Bhinneka Tunggal Ika", exp: "Tanah Air kita tercinta!" },
+          { word: "JEPANG", clue: "Negeri Matahari Terbit yang terkenal dengan Gunung Fuji dan kereta Shinkansen", exp: "Ibu kotanya Tokyo." },
+          { word: "BRASIL", clue: "Negara Amerika Selatan pemenang Piala Dunia terbanyak dan hutan Amazon", exp: "Ibu kotanya Brasilia." },
+          { word: "MESIR", clue: "Negeri Piramida Giza dan Sungai Nil di Afrika Utara", exp: "Ibu kotanya Kairo." },
+          { word: "SWISS", clue: "Negara netral di Pegunungan Alpen yang terkenal dengan jam tangan dan cokelat", exp: "Ibu kotanya Bern." },
+          { word: "ITALIA", clue: "Negara berbentuk sepatu bot di Eropa yang terkenal dengan Pizza dan Colosseum", exp: "Ibu kotanya Roma." },
+          { word: "AUSTRALIA", clue: "Benua sekaligus negara habitat asli Kanguru dan Koala", exp: "Ibu kotanya Canberra." },
+          { word: "KOREA SELATAN", clue: "Negeri Ginseng yang populer dengan budaya K-Pop dan teknologi Samsung", exp: "Ibu kotanya Seoul." },
+          { word: "BELANDA", clue: "Negeri Kincir Angin dan bunga Tulip di Eropa Barat", exp: "Ibu kotanya Amsterdam." },
+          { word: "ARAB SAUDI", clue: "Negara di Timur Tengah tempat berdirinya Masjidil Haram di Mekkah", exp: "Ibu kotanya Riyadh." },
+          { word: "TURKI", clue: "Negara unik yang wilayahnya terletak di dua benua: Asia dan Eropa", exp: "Ibu kotanya Ankara." },
+          { word: "KANADA", clue: "Negara luas di Amerika Utara dengan lambang daun Maple di benderanya", exp: "Ibu kotanya Ottawa." },
+          { word: "THAILAND", clue: "Negara Gajah Putih di Asia Tenggara yang tidak pernah dijajah Eropa", exp: "Ibu kotanya Bangkok." },
+          { word: "MAROKO", clue: "Negara di ujung barat laut Afrika yang terkenal dengan kota Casablanca", exp: "Ibu kotanya Rabat." },
+          { word: "JERMAN", clue: "Negara industri otomotif di Eropa asal merek BMW dan Mercedes-Benz", exp: "Ibu kotanya Berlin." }
+        ],
+        KOTA: [
+          { word: "PALABUHANRATU", clue: "Ibu kota Kabupaten Sukabumi yang terkenal dengan pantai selatan dan Geopark Ciletuh", exp: "Kota pesisir selatan Kabupaten Sukabumi!" },
+          { word: "SUKABUMI", clue: "Kota di kaki Gunung Gede Pangrango yang terkenal dengan kue Mochi", exp: "Kota Mochi di Jawa Barat!" },
+          { word: "PURWODADI", clue: "Ibu kota Kabupaten Grobogan di Jawa Tengah yang terkenal dengan Swike dan Bledug Kuwu", exp: "Kota pusat Kabupaten Grobogan." },
+          { word: "BANDUNG", clue: "Kota Kembang sekaligus ibu kota Provinsi Jawa Barat", exp: "Julukannya Paris van Java." },
+          { word: "YOGYAKARTA", clue: "Kota Pelajar dan Kota Gudeg yang dipimpin oleh seorang Sultan", exp: "Daerah Istimewa Yogyakarta." },
+          { word: "MAKASSAR", clue: "Kota Anging Mammiri sekaligus ibu kota Provinsi Sulawesi Selatan", exp: "Terkenal dengan Pantai Losari." },
+          { word: "SURABAYA", clue: "Kota Pahlawan di Jawa Timur dengan ikon patung Hiu dan Buaya", exp: "Ibu kota Provinsi Jawa Timur." },
+          { word: "PALEMBANG", clue: "Kota Pempek di Sumatra Selatan yang dibelah Sungai Musi dan Jembatan Ampera", exp: "Ibu kota Sumatra Selatan." },
+          { word: "MEDAN", clue: "Kota metropolitan terbesar di Pulau Sumatra yang terkenal dengan Bika Ambon", exp: "Ibu kota Sumatra Utara." },
+          { word: "DENPASAR", clue: "Ibu kota Provinsi Bali yang menjadi pusat pemerintahan Pulau Dewata", exp: "Ibu kota Provinsi Bali." },
+          { word: "PONTIANAK", clue: "Kota Khatulistiwa di Kalimantan Barat yang dilalui garis lintang 0 derajat", exp: "Ibu kota Kalimantan Barat." },
+          { word: "BOGOR", clue: "Kota Hujan yang memiliki Kebun Raya dan Istana Kepresidenan", exp: "Terletak di selatan Jakarta." },
+          { word: "MALANG", clue: "Kota Apel berhawa sejuk di dataran tinggi Jawa Timur", exp: "Terkenal dengan wisata Batu & Bromo." },
+          { word: "PADANG", clue: "Ibu kota Sumatra Barat yang terkenal dengan legenda Siti Nurbaya dan Pantai Air Manis", exp: "Ibu kota Sumatra Barat." },
+          { word: "JAYAPURA", clue: "Ibu kota Provinsi Papua yang berada di tepi Teluk Yos Sudarso", exp: "Kota paling timur di Indonesia." }
+        ],
+        MAKANAN: [
+          { word: "RENDANG", clue: "Olahan daging sapi bersantan khas Minangkabau yang dinobatkan makanan terenak dunia", exp: "Masakan khas Sumatra Barat." },
+          { word: "PEMPEK", clue: "Makanan khas Palembang berbahan ikan dan sagu yang disajikan dengan kuah cuko", exp: "Kuliner kebanggaan Palembang." },
+          { word: "GUDEG", clue: "Olahan nangka muda manis khas Yogyakarta yang dimasak berjam-jam", exp: "Ikon kuliner Yogyakarta." },
+          { word: "PAPEDA", clue: "Bubur sagu lengket khas Papua dan Maluku yang disantap dengan ikan kuah kuning", exp: "Makanan pokok tradisional Papua." },
+          { word: "KERAK TELOR", clue: "Jajanan legendaris Betawi dari beras ketan putih, telur bebek, dan serundeng", exp: "Kuliner khas Jakarta." },
+          { word: "NASI TEMPONG", clue: "Nasi khas Banyuwangi dengan sambal super pedas seperti ditampar", exp: "Tempong artinya tampar dalam bahasa Osing." },
+          { word: "RAWON", clue: "Sup daging berkuah hitam pekat khas Jawa Timur karena bumbu kluwek", exp: "Khas Surabaya dan sekitarnya." },
+          { word: "SOTO BETAWI", clue: "Soto khas Jakarta berkuah santan atau susu yang gurih dengan isian daging sapi", exp: "Kuliner khas Betawi." },
+          { word: "AYAM BETUTU", clue: "Ayam utuh berbumbu rempah lengkap khas Bali yang dimasak hingga empuk", exp: "Masakan tradisional Bali." },
+          { word: "BIKA AMBON", clue: "Kue bersarang warna kuning harum khas Medan meski namanya kota di Maluku", exp: "Oleh-oleh wajib dari Medan." },
+          { word: "COTO MAKASSAR", clue: "Sup jeroan dan daging sapi khas Sulawesi Selatan dengan kuah kacang tanah sangrai", exp: "Disantap bersama ketupat." },
+          { word: "SEBLAK", clue: "Makanan pedas khas Bandung berbahan kerupuk basah dengan bumbu kencur", exp: "Populer di seluruh Jawa Barat." },
+          { word: "MIE ACEH", clue: "Mie kuning tebal pedas kaya rempah kari khas ujung barat Indonesia", exp: "Kuliner khas Provinsi Aceh." },
+          { word: "SERABI", clue: "Kue tradisional dari tepung beras yang dipanggang di atas tungku tanah liat", exp: "Terkenal di Solo dan Bandung." },
+          { word: "KAREDOK", clue: "Makanan khas Sunda berisi sayuran mentah segar yang disiram bumbu kacang kencur", exp: "Kuliner sehat khas Jawa Barat." }
+        ],
+        SAINS: [
+          { word: "FOTOSINTESIS", clue: "Proses tumbuhan hijau mengubah cahaya matahari menjadi makanan dan oksigen", exp: "Terjadi pada klorofil daun." },
+          { word: "GRAVITASI", clue: "Gaya tarik bumi yang membuat semua benda jatuh ke bawah", exp: "Dirumuskan oleh Isaac Newton." },
+          { word: "ATMOSFER", clue: "Lapisan gas pelindung yang menyelimuti planet Bumi", exp: "Melindungi Bumi dari meteor dan sinar UV." },
+          { word: "EKOSISTEM", clue: "Hubungan timbal balik antara makhluk hidup dan lingkungannya", exp: "Terdiri dari komponen biotik dan abiotik." },
+          { word: "TATA SURYA", clue: "Susunan benda langit yang berpusat pada Matahari sebagai bintang induknya", exp: "Terdiri dari 8 planet termasuk Bumi." },
+          { word: "METAMORFOSIS", clue: "Perubahan bentuk tubuh hewan secara bertahap seperti ulat menjadi kupu-kupu", exp: "Daur hidup serangga dan amfibi." },
+          { word: "EVAPORASI", clue: "Proses penguapan air laut menjadi uap air akibat panas matahari", exp: "Tahap awal siklus hujan." },
+          { word: "KONDUKTOR", clue: "Benda seperti besi dan tembaga yang dapat menghantarkan panas dan listrik dengan baik", exp: "Kebalikan dari isolator." },
+          { word: "KLOROFIL", clue: "Zat hijau daun yang berperan menangkap energi cahaya matahari", exp: "Pigmen hijau pada tumbuhan." },
+          { word: "GERHANA BULAN", clue: "Peristiwa terhalangnya cahaya matahari ke bulan oleh bayangan Bumi", exp: "Terjadi saat fase bulan purnama." },
+          { word: "TERMOMETER", clue: "Alat ukur ilmiah untuk mengetahui suhu panas atau dingin suatu benda", exp: "Satuannya Celcius, Kelvin, Fahrenheit." },
+          { word: "OMNIVORA", clue: "Kelompok hewan pemakan segala, baik tumbuhan maupun daging", exp: "Contohnya ayam, beruang, dan tikus." },
+          { word: "HIBERNASI", clue: "Tidur panjang hewan selama musim dingin untuk menghemat energi", exp: "Dilakukan beruang kutub dan landak." },
+          { word: "MAGNET", clue: "Benda yang memiliki kutub utara dan selatan serta mampu menarik logam besi", exp: "Kutub senama tolak-menolak." },
+          { word: "OMBAK TSUNAMI", clue: "Gelombang laut raksasa akibat gempa tektonik di dasar samudra", exp: "Berasal dari bahasa Jepang." }
+        ],
+        DUNIA: [
+          { word: "MENARA EIFFEL", clue: "Ikon menara besi terkenal di Kota Paris, Prancis", exp: "Dibangun oleh Gustave Eiffel tahun 1889." },
+          { word: "SUNGAI NIL", clue: "Sungai terpanjang di dunia yang mengalir membelah Benua Afrika hingga Mesir", exp: "Panjangnya sekitar 6.650 km." },
+          { word: "GUNUNG EVEREST", clue: "Puncak gunung tertinggi di dunia yang terletak di Pegunungan Himalaya", exp: "Tingginya 8.848 meter mdpl." },
+          { word: "PIRAMIDA", clue: "Bangunan makam batu raksasa berbentuk limas peninggalan Mesir Kuno", exp: "Salah satu keajaiban dunia kuno." },
+          { word: "TEMBOK BESAR", clue: "Benteng pertahanan terpanjang di dunia yang dibangun di Tiongkok", exp: "Panjangnya lebih dari 21.000 km." },
+          { word: "SAMUDRA PASIFIK", clue: "Samudra terluas dan terdalam di permukaan planet Bumi", exp: "Mencakup sepertiga luas permukaan Bumi." },
+          { word: "GURUN SAHARA", clue: "Gurun pasir panas terluas di dunia yang berada di Afrika Utara", exp: "Luasnya hampir seluas Amerika Serikat." },
+          { word: "PATUNG LIBERTY", clue: "Monumen patung wanita memegang obor di pelabuhan Kota New York", exp: "Hadiah dari Prancis untuk AS." },
+          { word: "MENARA PISA", clue: "Menara lonceng terkenal di Italia yang berdiri miring", exp: "Terletak di Kota Pisa, Italia." },
+          { word: "TAJ MAHAL", clue: "Monumen marmer putih megah di Agra, India, simbol cinta Kaisar Shah Jahan", exp: "Salah satu Tujuh Keajaiban Dunia Baru." },
+          { word: "TERUSAN SUEZ", clue: "Jalur pelayaran buatan di Mesir yang menghubungkan Laut Tengah dan Laut Merah", exp: "Mempersingkat rute kapal Eropa-Asia." },
+          { word: "ANTARTIKA", clue: "Benua paling dingin di Kutub Selatan yang tertutup lapisan es abadi", exp: "Habitat alami penguin." },
+          { word: "COLOSSEUM", clue: "Stadion pertunjukan gladiator peninggalan Romawi Kuno di Kota Roma", exp: "Amfiteater terbesar di dunia." },
+          { word: "BOROBUDUR", clue: "Candi Buddha terbesar di dunia yang terletak di Magelang, Jawa Tengah", exp: "Warisan budaya dunia UNESCO dari Indonesia." },
+          { word: "AMAZON", clue: "Hutan hujan tropis terbesar di dunia yang menjadi paru-paru Bumi", exp: "Terletak di Amerika Selatan." }
+        ],
+        PERIBAHASA: [
+          { word: "BATU LONCATAN", clue: "Kiasan untuk pekerjaan atau langkah awal demi mencapai tujuan lebih tinggi", exp: "Sarana untuk maju lebih jauh." },
+          { word: "MUKA DUA", clue: "Kiasan bagi orang yang bersikap tidak jujur dan berpura-pura baik di depan saja", exp: "Bermuka dua / munafik." },
+          { word: "DARAH DAGING", clue: "Kiasan untuk anak kandung atau keluarga sedarah yang sangat dekat", exp: "Bagian tak terpisahkan dari keluarga." },
+          { word: "KAMBING HITAM", clue: "Kiasan bagi orang yang disalahkan atas kesalahan yang sebenarnya dibuat orang lain", exp: "Pihak yang dijadikan tumpuan kesalahan." },
+          { word: "OTAK UDANG", clue: "Kiasan untuk menggambarkan seseorang yang sangat lambat berpikir atau bodoh", exp: "Ungkapan kiasan tradisional." },
+          { word: "BUAH TANGAN", clue: "Kiasan untuk oleh-oleh yang dibawa pulang setelah bepergian jauh", exp: "Hadiah atau cenderamata." },
+          { word: "RINGAN TANGAN", clue: "Kiasan bagi orang yang suka menolong dan rajin membantu sesama", exp: "Sifat dermawan dan suka membantu." },
+          { word: "BESAR KEPALA", clue: "Kiasan untuk orang yang sombong dan merasa dirinya paling hebat", exp: "Sombong / angkuh." },
+          { word: "PANJANG TANGAN", clue: "Kiasan halus untuk orang yang suka mencuri barang milik orang lain", exp: "Suka mengambil hak orang lain." },
+          { word: "GULUNG TIKAR", clue: "Kiasan bagi usaha atau perusahaan yang bangkrut dan terpaksa tutup", exp: "Mengalami kerugian total." },
+          { word: "NAIK DARAH", clue: "Kiasan untuk menggambarkan perasaan marah dan emosi yang memuncak", exp: "Marah besar." },
+          { word: "TULANG PUNGGUNG", clue: "Kiasan untuk orang yang menjadi sandaran utama pencari nafkah keluarga", exp: "Penopang utama keluarga." },
+          { word: "KABAR ANGIN", clue: "Kiasan untuk berita atau gosip yang belum tentu benar sumbernya", exp: "Desas-desus / rumor." },
+          { word: "BANTING TULANG", clue: "Kiasan untuk bekerja sangat keras tanpa mengenal lelah demi keluarga", exp: "Bekerja keras sekuat tenaga." },
+          { word: "LAPANG DADA", clue: "Kiasan untuk sikap sabar, ikhlas, dan tabah menerima kenyataan", exp: "Sabar dan ikhlas." }
+        ],
+        TEKNOLOGI: [
+          { word: "ALGORITMA", clue: "Urutan langkah-langkah logis dan sistematis untuk menyelesaikan masalah pemrograman", exp: "Fondasi utama ilmu komputer & RPL." },
+          { word: "DATABASE", clue: "Kumpulan data terstruktur yang disimpan dan dikelola secara elektronik di komputer", exp: "Contohnya MySQL dan PostgreSQL." },
+          { word: "HTML", clue: "Bahasa markah standar untuk membuat struktur halaman website", exp: "HyperText Markup Language." },
+          { word: "PROSESOR", clue: "Komponen chip utama yang menjadi otak pemrosesan seluruh perintah komputer", exp: "Sering disebut CPU." },
+          { word: "ENKRIPSI", clue: "Proses mengacak data menjadi kode rahasia agar aman dari peretas", exp: "Keamanan siber (Cyber Security)." },
+          { word: "FIREWALL", clue: "Sistem keamanan jaringan yang menyaring lalu lintas data masuk dan keluar", exp: "Dinding api pelindung jaringan." },
+          { word: "BANDWIDTH", clue: "Kapasitas maksimum jalur pengiriman data dalam koneksi internet", exp: "Diukur dalam Mbps atau Gbps." },
+          { word: "BROWSER", clue: "Aplikasi seperti Chrome atau Firefox untuk menjelajahi halaman internet", exp: "Peramban web." },
+          { word: "HARDDISK", clue: "Perangkat penyimpanan data permanen berkapasitas besar di komputer", exp: "Media penyimpanan sekunder." },
+          { word: "JAVASCRIPT", clue: "Bahasa pemrograman populer yang membuat halaman web menjadi interaktif", exp: "Digunakan juga untuk membuat game ini!" },
+          { word: "ROUTER", clue: "Perangkat jaringan yang menghubungkan beberapa jaringan dan membagikan Wi-Fi", exp: "Pengatur rute paket data." },
+          { word: "CLOUD COMPUTING", clue: "Teknologi penyimpanan dan komputasi data secara daring melalui server internet", exp: "Contohnya Google Drive." },
+          { word: "OPEN SOURCE", clue: "Perangkat lunak yang kode sumbernya terbuka dan bebas dikembangkan publik", exp: "Contohnya sistem operasi Linux." },
+          { word: "PIXEL", clue: "Titik elemen gambar terkecil penyusun tampilan layar monitor atau kamera", exp: "Singkatan dari Picture Element." },
+          { word: "BACKUP", clue: "Proses menyalin cadangan data penting agar tidak hilang jika terjadi kerusakan", exp: "Pencadangan data." }
+        ],
+        HEWAN: [
+          { word: "KOMODO", clue: "Kadal purba raksasa endemik Indonesia yang hidup di Nusa Tenggara Timur", exp: "Reptil terbesar yang masih hidup." },
+          { word: "RAFFLESIA", clue: "Bunga raksasa langka dari Bengkulu yang mengeluarkan aroma menyengat", exp: "Puspa Langka Indonesia." },
+          { word: "CENDRAWASIH", clue: "Burung surga berbulu sangat indah yang berasal dari tanah Papua", exp: "Ikon fauna Papua." },
+          { word: "BUNGLON", clue: "Reptil unik yang mampu mengubah warna kulitnya sesuai lingkungan sekitar", exp: "Kemampuan mimikri." },
+          { word: "KANTONG SEMAR", clue: "Tumbuhan karnivora unik berbentuk piala yang memangsa serangga", exp: "Tumbuhan pemakan serangga." },
+          { word: "ORANGUTAN", clue: "Kera besar berambut kemerahan cerdas yang hidup di hutan Kalimantan dan Sumatra", exp: "Primata asli Indonesia." },
+          { word: "KELELAWAR", clue: "Satu-satunya mamalia yang mampu terbang dan aktif mencari makan di malam hari", exp: "Menggunakan ekolokasi." },
+          { word: "LUMBA LUMBA", clue: "Mamalia laut cerdas yang ramah dan berkomunikasi menggunakan gelombang sonar", exp: "Bernapas dengan paru-paru." },
+          { word: "TREnggiling", clue: "Mamalia bersisik keras yang menggulungkan tubuhnya seperti bola saat terancam", exp: "Pemakan semut dan rayap." },
+          { word: "ANGGREK HITAM", clue: "Tanaman bunga eksotis langka berlidah hitam yang berasal dari Kalimantan", exp: "Maskot flora Kalimantan Timur." },
+          { word: "PAUS BIRU", clue: "Hewan mamalia laut terbesar yang pernah hidup di planet Bumi", exp: "Panjangnya bisa mencapai 30 meter." },
+          { word: "KAKTUS", clue: "Tumbuhan gurun berduri yang menyimpan cadangan air di dalam batangnya", exp: "Beradaptasi di lingkungan kering." },
+          { word: "CUMI CUMI", clue: "Hewan laut bertentakel yang menyemprotkan tinta hitam untuk mengelabui musuh", exp: "Kelompok Cephalopoda." },
+          { word: "ANOA", clue: "Hewan endemik Sulawesi yang bentuknya mirip kerbau kerdil", exp: "Satwa khas Pulau Sulawesi." },
+          { word: "TERATAI", clue: "Tumbuhan air berdaun lebar bundar yang bunganya mekar indah di permukaan kolam", exp: "Berakar di dasar air." }
+        ],
+        BUDAYA: [
+          { word: "ANGKLUNG", clue: "Alat musik tradisional dari bambu asal Jawa Barat yang dimainkan dengan digoyangkan", exp: "Diakui UNESCO sebagai warisan dunia." },
+          { word: "WAYANG KULIT", clue: "Seni pertunjukan bayangan boneka kulit yang dimainkan oleh seorang Dalang", exp: "Seni tradisi Jawa." },
+          { word: "BATIK", clue: "Kain tradisional Indonesia yang dilukis menggunakan malam panas dan canting", exp: "Hari Batik Nasional setiap 2 Oktober." },
+          { word: "TARI SAMAN", clue: "Tarian seribu tangan super kompak asal Aceh yang dimainkan sambil duduk berbanjar", exp: "Tari tradisional Suku Gayo, Aceh." },
+          { word: "RUMAH GADANG", clue: "Rumah adat Minangkabau di Sumatra Barat dengan atap melengkung runcing bagonjong", exp: "Arsitektur khas Sumatra Barat." },
+          { word: "TARI KECAK", clue: "Tari tradisional Bali yang diiringi paduan suara puluhan penari pria berseru 'cak'", exp: "Dipentaskan di Uluwatu Bali." },
+          { word: "GAMELAN", clue: "Ensembel alat musik pukul tradisional Jawa dan Bali seperti gong, bonang, dan saron", exp: "Orkestra tradisional Nusantara." },
+          { word: "REOG PONOROGO", clue: "Seni tari tradisional Jawa Timur dengan topeng Singa Barong berhias bulu merak raksasa", exp: "Berasal dari Kabupaten Ponorogo." },
+          { word: "KERIS", clue: "Senjata tikam tradisional berbilah berkelok yang menjadi warisan budaya Nusantara", exp: "Pusaka tradisional Indonesia." },
+          { word: "HONAI", clue: "Rumah adat tradisional masyarakat pegunungan Papua berbentuk bundar beratap jerami", exp: "Tahan terhadap udara dingin pegunungan." },
+          { word: "TARI PIRING", clue: "Tari tradisional Minangkabau yang para penarinya mengayunkan piring di telapak tangan", exp: "Tarian energik khas Sumatra Barat." },
+          { word: "SONGKEt", clue: "Kain tenun mewah khas Palembang dan Melayu yang ditenun dengan benang emas atau perak", exp: "Kain tradisional bangsawan." },
+          { word: "SASANDO", clue: "Alat musik petik tradisional berdawai dari Pulau Rote, Nusa Tenggara Timur", exp: "Wadah resonansinya dari daun lontar." },
+          { word: "TONGKONAN", clue: "Rumah adat masyarakat Tana Toraja dengan atap melengkung menyerupai perahu", exp: "Warisan arsitektur Sulawesi Selatan." },
+          { word: "KARAPAN SAPI", clue: "Tradisi perlombaan pacuan sapi khas Pulau Madura, Jawa Timur", exp: "Pesta rakyat kebanggaan Madura." }
+        ]
+      };
+
+      // Normalisasi huruf besar untuk seluruh word bank
+      Object.keys(DEFAULT_BANK).forEach(function (catKey) {
+        DEFAULT_BANK[catKey].forEach(function (item) {
+          if (item.word) item.word = item.word.toUpperCase();
+        });
+      });
+
+      /* -----------------------------------------------------------------------
+         3. KONFIGURASI PEMAIN, TANGGA & ULAR
+         ----------------------------------------------------------------------- */
+      const TEAM_STYLES = [
+        { id: 0, name: 'Tim Merah',  icon: '🚀', color: '#ef4444' },
+        { id: 1, name: 'Tim Biru',   icon: '🦈', color: '#3b82f6' },
+        { id: 2, name: 'Tim Hijau',  icon: '🐉', color: '#10b981' },
+        { id: 3, name: 'Tim Kuning', icon: '⚡', color: '#eab308' }
+      ];
+
+      const BOARD_36 = {
+        total: 36,
+        rows: 6,
+        cols: 6,
+        ladders: { 3: 15, 8: 20, 14: 26, 21: 33 },
+        snakes:  { 17: 5, 24: 11, 31: 19, 35: 22 }
+      };
+
+      const BOARD_30 = {
+        total: 30,
+        rows: 5,
+        cols: 6,
+        ladders: { 3: 14, 9: 21, 16: 27 },
+        snakes:  { 13: 4, 23: 11, 29: 18 }
+      };
+
+      const lobby = {
+        playerCount: 4,
+        names: ['Tim Merah', 'Tim Biru', 'Tim Hijau', 'Tim Kuning'],
+        difficulty: 'MEDIUM', // 'EASY' (3) | 'MEDIUM' (2) | 'HARD' (1)
+        timerSeconds: 0,      // Timer dinonaktifkan
+        boardSize: 36,        // 30 | 36
+        selectedCat: 'ALL'    // 'ALL' (Campuran Semua) atau ID kategori spesifik (mis. 'PELESETAN', 'MATH', dll)
+      };
+
+      const state = {
+        board: BOARD_36,
+        players: [],
+        turn: 0,
+        busy: false,
+        dice: 6,
+        decks: {},
+        customBank: [],
+        activeQuiz: null,
+        quizStartTime: 0,
+        timerId: null,
+        timeLeft: 0,
+        answered: false,
+        lastCorrect: false,
+        isLightMode: false,
+        wordState: {
+          target: '',
+          chars: [],       // Array karakter target (' ' untuk spasi)
+          revealed: [],    // Boolean[] huruf yang terkunci sebagai petunjuk
+          userInput: [],   // String[] huruf yang diketik pemain
+          usedLetters: {}  // Huruf yang sudah diklik
+        }
+      };
+
+      /* -----------------------------------------------------------------------
+         4. STORAGE AMAN & PENGATURAN TEMA (DARK / LIGHT MODE)
+         ----------------------------------------------------------------------- */
+      function applyThemeMode(isLight, persist) {
+        state.isLightMode = !!isLight;
+        const root = document.documentElement;
+        const themeBtn = document.getElementById('btnThemeTop');
+
+        if (state.isLightMode) {
+          root.classList.remove('dark');
+          root.classList.add('light-theme');
+          if (themeBtn) {
+            themeBtn.innerHTML = '<span>☀️</span> <span class="hidden lg:inline">Terang</span>';
+          }
+        } else {
+          root.classList.add('dark');
+          root.classList.remove('light-theme');
+          if (themeBtn) {
+            themeBtn.innerHTML = '<span>🌙</span> <span class="hidden lg:inline">Gelap</span>';
+          }
+        }
+
+        if (persist) {
+          try {
+            if (window.localStorage) {
+              localStorage.setItem('snl_theme_mode_v1', state.isLightMode ? 'light' : 'dark');
+            }
+          } catch (e) {}
+        }
+      }
+
+      function loadThemePreference() {
+        try {
+          const savedTheme = window.localStorage ? localStorage.getItem('snl_theme_mode_v1') : null;
+          if (savedTheme === 'dark') {
+            applyThemeMode(false, false);
+          } else {
+            applyThemeMode(true, false);
+          }
+        } catch (e) {
+          applyThemeMode(true, false);
+        }
+      }
+
+      function loadCustomStorage() {
+        try {
+          const raw = window.localStorage ? localStorage.getItem('snl_multicat_v1') : null;
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) state.customBank = parsed;
+          }
+        } catch (e) {
+          state.customBank = [];
+        }
+      }
+
+      function saveCustomStorage() {
+        try {
+          if (window.localStorage) {
+            localStorage.setItem('snl_multicat_v1', JSON.stringify(state.customBank));
+          }
+        } catch (e) {}
+      }
+
+      /* -----------------------------------------------------------------------
+         5. RENDER LOBBY & PENGATURAN MULTI-KATEGORI
+         ----------------------------------------------------------------------- */
+      function renderLobbyTeams() {
+        const box = document.getElementById('lobbyTeamInputs');
+        if (!box) return;
+        box.innerHTML = '';
+
+        for (let i = 0; i < lobby.playerCount; i++) {
+          const st = TEAM_STYLES[i];
+          const wrap = document.createElement('div');
+          wrap.className = 'flex items-center gap-1.5 p-1.5 rounded-xl bg-slate-900/95 border border-slate-700';
+
+          const badge = document.createElement('div');
+          badge.className = 'w-8 h-8 rounded-full flex items-center justify-center text-sm font-extrabold text-white shrink-0 shadow';
+          badge.style.backgroundColor = st.color;
+          badge.style.border = '2px solid #fff';
+          badge.textContent = st.icon;
+
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          inp.maxLength = 16;
+          inp.value = lobby.names[i];
+          inp.className = 'w-full bg-transparent text-white font-bold text-xs sm:text-sm focus:outline-none border-b border-slate-700 focus:border-emerald-400 px-1';
+          inp.addEventListener('input', function () {
+            lobby.names[i] = inp.value.trim() || st.name;
+          });
+
+          const kbBtn = document.createElement('button');
+          kbBtn.type = 'button';
+          kbBtn.className = 'px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-sky-300 border border-slate-600 shrink-0';
+          kbBtn.textContent = '⌨️';
+          kbBtn.addEventListener('click', function () { openNameKb(i); });
+
+          wrap.appendChild(badge);
+          wrap.appendChild(inp);
+          wrap.appendChild(kbBtn);
+          box.appendChild(wrap);
+        }
+      }
+
+      function renderCategoryChips() {
+        const grid = document.getElementById('categoryChipsGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        let totalAllQuestions = 0;
+        let activeQuestionsCount = 0;
+
+        CATEGORIES.forEach(function (cat) {
+          const isSelected = lobby.selectedCat === cat.id;
+          const customCount = state.customBank.filter(function (x) { return x.cat === cat.id; }).length;
+          const qCount = DEFAULT_BANK[cat.id].length + customCount;
+          totalAllQuestions += qCount;
+          if (isSelected) activeQuestionsCount = qCount;
+
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'btn-tactile p-2 rounded-xl border-2 text-left flex items-center justify-between gap-1.5 transition-all ' +
+            (isSelected
+              ? 'border-emerald-400 bg-emerald-500/25 text-white shadow-md'
+              : 'border-slate-700 bg-slate-900/75 text-slate-300 hover:border-slate-500');
+
+          chip.innerHTML =
+            '<div class="flex items-center gap-1.5 min-w-0">' +
+              '<span class="text-base sm:text-lg shrink-0">' + cat.icon + '</span>' +
+              '<div class="truncate">' +
+                '<div class="font-extrabold text-[11px] sm:text-xs leading-tight truncate">' + cat.label + '</div>' +
+                '<div class="text-[10px] opacity-80">' + qCount + ' soal</div>' +
+              '</div>' +
+            '</div>' +
+            '<span class="text-xs font-extrabold shrink-0 ' + (isSelected ? 'text-emerald-300' : 'text-slate-600') + '">' +
+              (isSelected ? '🎯' : '○') +
+            '</span>';
+
+          // Klik kategori akan mengunci HANYA kategori spesifik tersebut
+          chip.addEventListener('click', function () {
+            SFX.tap();
+            lobby.selectedCat = cat.id;
+            renderCategoryChips();
+            updateActiveCategoryHeaderText();
+          });
+
+          grid.appendChild(chip);
+        });
+
+        const mixBtn = document.getElementById('btnMixAllCats');
+        if (mixBtn) {
+          mixBtn.className = lobby.selectedCat === 'ALL'
+            ? 'btn-tactile px-2.5 py-1 rounded-lg bg-emerald-400 text-slate-950 font-extrabold text-xs ring-2 ring-white'
+            : 'btn-tactile px-2.5 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs';
+        }
+
+        const badge = document.getElementById('selectedCatCountBadge');
+        if (badge) {
+          if (lobby.selectedCat === 'ALL') {
+            badge.textContent = '🎲 Campuran Semua (' + totalAllQuestions + ' Soal)';
+          } else {
+            const meta = CATEGORIES.find(function (c) { return c.id === lobby.selectedCat; });
+            badge.textContent = '🎯 Khusus: ' + (meta ? meta.label : '') + ' (' + activeQuestionsCount + ' Soal)';
+          }
+        }
+      }
+
+      function getSelectedCategoryDisplayText() {
+        if (lobby.selectedCat === 'ALL') return '🎲 Campuran Semua';
+        const meta = CATEGORIES.find(function (c) { return c.id === lobby.selectedCat; });
+        return meta ? (meta.icon + ' ' + meta.label) : '🎯 Kategori Spesifik';
+      }
+
+      function updateActiveCategoryHeaderText() {
+        const playScreenVisible = !document.getElementById('playScreen').classList.contains('hidden');
+        if (playScreenVisible) {
+          const diffText = lobby.difficulty === 'EASY' ? 'Mudah' : (lobby.difficulty === 'MEDIUM' ? 'Menengah' : 'Susah Beut');
+          document.getElementById('topSubtitle').textContent =
+            getSelectedCategoryDisplayText() + ' • Level ' + diffText + ' • Papan ' + state.board.total + ' Petak';
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         5B. ENGINE POP-UP ROULETTE KATEGORI SOAL
+         ----------------------------------------------------------------------- */
+      let rouletteAngle = 0;
+      let isRouletteSpinning = false;
+      let roulettePickedCatId = null;
+
+      function buildRouletteWheelSVG() {
+        const svg = document.getElementById('rouletteWheelSvg');
+        if (!svg) return;
+        svg.innerHTML = '';
+
+        const cx = 200;
+        const cy = 200;
+        const radius = 194;
+        const count = CATEGORIES.length;
+        const sliceDeg = 360 / count;
+        const sliceColors = [
+          '#ef4444', '#f97316', '#eab308', '#22c55e', '#10b981', '#14b8a6',
+          '#06b6d4', '#3b82f6', '#6366f1', '#8b5cf6', '#ec4899', '#f43f5e'
+        ];
+
+        const wheelGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        wheelGroup.id = 'rouletteWheelRotor';
+        wheelGroup.style.transformOrigin = '200px 200px';
+        wheelGroup.style.transform = 'rotate(' + rouletteAngle + 'deg)';
+
+        CATEGORIES.forEach(function (cat, i) {
+          const startDeg = i * sliceDeg - 90;
+          const endDeg = startDeg + sliceDeg;
+          const startRad = (startDeg * Math.PI) / 180;
+          const endRad = (endDeg * Math.PI) / 180;
+
+          const x1 = cx + radius * Math.cos(startRad);
+          const y1 = cy + radius * Math.sin(startRad);
+          const x2 = cx + radius * Math.cos(endRad);
+          const y2 = cy + radius * Math.sin(endRad);
+
+          const pathData = [
+            'M', cx, cy,
+            'L', x1, y1,
+            'A', radius, radius, 0, 0, 1, x2, y2,
+            'Z'
+          ].join(' ');
+
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path.setAttribute('d', pathData);
+          path.setAttribute('fill', sliceColors[i % sliceColors.length]);
+          path.setAttribute('stroke', '#0f172a');
+          path.setAttribute('stroke-width', '2.5');
+          wheelGroup.appendChild(path);
+
+          // Label Ikon + Nama Singkat Kategori pada Jari-Jari Segmen
+          const midDeg = startDeg + sliceDeg / 2;
+          const textG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          textG.setAttribute('transform', 'translate(' + cx + ',' + cy + ') rotate(' + midDeg + ')');
+
+          const shortName = cat.label.split(' ')[0].toUpperCase();
+          const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          label.setAttribute('x', '118');
+          label.setAttribute('y', '4');
+          label.setAttribute('fill', '#ffffff');
+          label.setAttribute('font-size', '11.5');
+          label.setAttribute('font-weight', '800');
+          label.setAttribute('text-anchor', 'middle');
+          label.setAttribute('style', 'text-shadow: 0 1px 3px rgba(0,0,0,0.85);');
+          label.textContent = cat.icon + ' ' + shortName;
+
+          textG.appendChild(label);
+          wheelGroup.appendChild(textG);
+        });
+
+        svg.appendChild(wheelGroup);
+
+        // Poros Tengah Roda
+        const hubOuter = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        hubOuter.setAttribute('cx', cx);
+        hubOuter.setAttribute('cy', cy);
+        hubOuter.setAttribute('r', '26');
+        hubOuter.setAttribute('fill', '#0f172a');
+        hubOuter.setAttribute('stroke', '#facc15');
+        hubOuter.setAttribute('stroke-width', '4');
+        svg.appendChild(hubOuter);
+
+        const hubText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        hubText.setAttribute('x', cx);
+        hubText.setAttribute('y', cy + 6);
+        hubText.setAttribute('text-anchor', 'middle');
+        hubText.setAttribute('font-size', '18');
+        hubText.textContent = '🎯';
+        svg.appendChild(hubText);
+      }
+
+      function openRouletteModal() {
+        SFX.tap();
+        buildRouletteWheelSVG();
+        roulettePickedCatId = lobby.selectedCat !== 'ALL' ? lobby.selectedCat : null;
+
+        const banner = document.getElementById('rouletteResultBanner');
+        if (roulettePickedCatId) {
+          const meta = CATEGORIES.find(function (c) { return c.id === roulettePickedCatId; });
+          banner.textContent = 'Kategori Aktif: ' + (meta ? meta.icon + ' ' + meta.label : '');
+        } else {
+          banner.textContent = 'Sentuh tombol PUTAR ROULETTE di bawah!';
+        }
+        document.getElementById('rouletteModal').classList.remove('hidden');
+      }
+
+      function spinRouletteWheel() {
+        if (isRouletteSpinning) return;
+        initAudio();
+        isRouletteSpinning = true;
+
+        const spinBtn = document.getElementById('btnSpinRouletteNow');
+        const applyBtn = document.getElementById('btnApplyRouletteCat');
+        const banner = document.getElementById('rouletteResultBanner');
+        spinBtn.classList.add('opacity-50', 'pointer-events-none');
+        applyBtn.classList.add('opacity-50', 'pointer-events-none');
+        banner.textContent = '🎡 Roda berputar mengacak kategori...';
+
+        const count = CATEGORIES.length;
+        const sliceDeg = 360 / count;
+        const chosenIndex = Math.floor(Math.random() * count);
+
+        // Jarum berada di posisi atas (12 jam / -90 deg). Segmen i berpusat di sudut (i + 0.5) * sliceDeg - 90.
+        // Agar pusat segmen chosenIndex tepat di atas, rotasi akhir modulo 360 harus = (360 - (chosenIndex + 0.5) * sliceDeg) % 360
+        const targetMod = (360 - ((chosenIndex + 0.5) * sliceDeg) % 360 + 360) % 360;
+        const currentMod = ((rouletteAngle % 360) + 360) % 360;
+        const deltaMod = (targetMod - currentMod + 360) % 360;
+        const extraSpins = (5 + Math.floor(Math.random() * 3)) * 360;
+        const startAngle = rouletteAngle;
+        const totalDelta = extraSpins + deltaMod;
+        const durationMs = 3400;
+        const startTime = performance.now();
+        let lastTickSlice = -1;
+
+        function animateWheel(now) {
+          const elapsed = now - startTime;
+          const t = Math.min(1, elapsed / durationMs);
+          // Ease-out quintic agar perlambatan di akhir terasa dramatis
+          const easeOut = 1 - Math.pow(1 - t, 4);
+          rouletteAngle = startAngle + totalDelta * easeOut;
+
+          const rotor = document.getElementById('rouletteWheelRotor');
+          if (rotor) {
+            rotor.style.transform = 'rotate(' + rouletteAngle + 'deg)';
+          }
+
+          const tickSlice = Math.floor((((rouletteAngle % 360) + 360) % 360) / sliceDeg);
+          if (tickSlice !== lastTickSlice) {
+            lastTickSlice = tickSlice;
+            playTone(520 + (tickSlice % 4) * 55, 'triangle', 0.04, 0, 0.11);
+          }
+
+          if (t < 1) {
+            requestAnimationFrame(animateWheel);
+          } else {
+            isRouletteSpinning = false;
+            spinBtn.classList.remove('opacity-50', 'pointer-events-none');
+            applyBtn.classList.remove('opacity-50', 'pointer-events-none');
+
+            const pickedCat = CATEGORIES[chosenIndex];
+            roulettePickedCatId = pickedCat.id;
+            lobby.selectedCat = pickedCat.id;
+
+            SFX.correct();
+            banner.innerHTML = '🎉 TERPILIH: <span class="text-amber-300 underline">' + pickedCat.icon + ' ' + pickedCat.label.toUpperCase() + '</span>';
+
+            renderCategoryChips();
+            updateActiveCategoryHeaderText();
+            if (!document.getElementById('playScreen').classList.contains('hidden')) {
+              setTickerLog('🎰 Hasil Roulette: Kategori soal dikunci ke <b>' + pickedCat.icon + ' ' + pickedCat.label + '</b>!');
+            }
+          }
+        }
+
+        requestAnimationFrame(animateWheel);
+      }
+
+      /* Keyboard On-Screen untuk Edit Nama Tim */
+      let activeTeamKbIdx = 0;
+      let pendingSnlCallback = null;
+      function initNameKeyboard() {
+        const rows = [
+          ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+          ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
+          ['Z', 'X', 'C', 'V', 'B', 'N', 'M', '1', '2', '3', '4']
+        ];
+        const box = document.getElementById('nameKbKeys');
+        if (!box) return;
+        box.innerHTML = '';
+
+        rows.forEach(function (r) {
+          const rDiv = document.createElement('div');
+          rDiv.className = 'flex justify-center gap-1.5';
+          r.forEach(function (ch) {
+            const k = document.createElement('button');
+            k.type = 'button';
+            k.textContent = ch;
+            k.className = 'qwerty-key max-w-[54px]';
+            k.addEventListener('click', function () {
+              SFX.key();
+              const inp = document.getElementById('nameKbInput');
+              if (inp.value.length < 16) inp.value += ch;
+            });
+            rDiv.appendChild(k);
+          });
+          box.appendChild(rDiv);
+        });
+
+        const ctrl = document.createElement('div');
+        ctrl.className = 'flex justify-center gap-2 mt-1';
+
+        const bClear = document.createElement('button');
+        bClear.type = 'button';
+        bClear.textContent = 'Kosongkan';
+        bClear.className = 'btn-tactile px-4 py-2.5 rounded-xl bg-rose-700 text-white font-bold text-sm';
+        bClear.addEventListener('click', function () { SFX.tap(); document.getElementById('nameKbInput').value = ''; });
+
+        const bSpace = document.createElement('button');
+        bSpace.type = 'button';
+        bSpace.textContent = 'SPASI';
+        bSpace.className = 'btn-tactile flex-1 max-w-xs py-2.5 rounded-xl bg-slate-700 text-white font-bold text-sm';
+        bSpace.addEventListener('click', function () {
+          SFX.tap();
+          const inp = document.getElementById('nameKbInput');
+          if (inp.value.length < 16) inp.value += ' ';
+        });
+
+        const bDel = document.createElement('button');
+        bDel.type = 'button';
+        bDel.textContent = '⌫ Hapus';
+        bDel.className = 'btn-tactile px-4 py-2.5 rounded-xl bg-amber-600 text-white font-bold text-sm';
+        bDel.addEventListener('click', function () {
+          SFX.tap();
+          const inp = document.getElementById('nameKbInput');
+          inp.value = inp.value.slice(0, -1);
+        });
+
+        ctrl.appendChild(bClear);
+        ctrl.appendChild(bSpace);
+        ctrl.appendChild(bDel);
+        box.appendChild(ctrl);
+      }
+
+      function openNameKb(idx) {
+        SFX.tap();
+        activeTeamKbIdx = idx;
+        document.getElementById('nameKbInput').value = lobby.names[idx];
+        document.getElementById('nameKbModal').classList.remove('hidden');
+      }
+
+      function closeNameKb() {
+        SFX.tap();
+        const val = document.getElementById('nameKbInput').value.trim();
+        lobby.names[activeTeamKbIdx] = val || TEAM_STYLES[activeTeamKbIdx].name;
+        document.getElementById('nameKbModal').classList.add('hidden');
+        renderLobbyTeams();
+      }
+
+      /* -----------------------------------------------------------------------
+         6. PENGACAKAN FISHER-YATES & PENYIAPAN DEK SOAL PER KATEGORI
+         ----------------------------------------------------------------------- */
+      function fisherYatesShuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const temp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = temp;
+        }
+        return copy;
+      }
+
+      function buildShuffledDecks() {
+        state.decks = {};
+        CATEGORIES.forEach(function (cat) {
+          const customs = state.customBank.filter(function (x) { return x.cat === cat.id; });
+          const combined = customs.concat(DEFAULT_BANK[cat.id]);
+          state.decks[cat.id] = fisherYatesShuffle(combined);
+        });
+      }
+
+      function drawNextQuizItem() {
+        let chosenCatId = lobby.selectedCat;
+        if (!chosenCatId || chosenCatId === 'ALL') {
+          const allIds = CATEGORIES.map(function (c) { return c.id; });
+          chosenCatId = allIds[Math.floor(Math.random() * allIds.length)];
+        }
+        const catMeta = CATEGORIES.find(function (c) { return c.id === chosenCatId; }) || CATEGORIES[0];
+
+        if (!state.decks[chosenCatId] || state.decks[chosenCatId].length === 0) {
+          const customs = state.customBank.filter(function (x) { return x.cat === chosenCatId; });
+          state.decks[chosenCatId] = fisherYatesShuffle(customs.concat(DEFAULT_BANK[chosenCatId]));
+        }
+
+        const item = state.decks[chosenCatId].pop();
+        return {
+          catId: chosenCatId,
+          catLabel: catMeta.icon + ' ' + catMeta.label,
+          mode: catMeta.mode,
+          data: item
+        };
+      }
+
+      /* -----------------------------------------------------------------------
+         7. PAPAN ULAR TANGGA ZIGZAG & VEKTOR SVG TANGGA / ULAR
+         ----------------------------------------------------------------------- */
+      function getRowColForTile(num, rows, cols) {
+        const idx = num - 1;
+        const rowFromBottom = Math.floor(idx / cols);
+        const colInRow = idx % cols;
+        const visualRow = (rows - 1) - rowFromBottom;
+        const visualCol = (rowFromBottom % 2 === 0) ? colInRow : (cols - 1 - colInRow);
+        return { r: visualRow, c: visualCol };
+      }
+
+      function getTileCenterPct(num) {
+        const rows = state.board.rows;
+        const cols = state.board.cols;
+        const rc = getRowColForTile(num, rows, cols);
+        return {
+          x: ((rc.c + 0.5) / cols) * 100,
+          y: ((rc.r + 0.5) / rows) * 100
+        };
+      }
+
+      function renderBoardGrid() {
+        const grid = document.getElementById('boardCellsGrid');
+        const rows = state.board.rows;
+        const cols = state.board.cols;
+        const total = state.board.total;
+
+        grid.style.gridTemplateColumns = 'repeat(' + cols + ', minmax(0, 1fr))';
+        grid.style.gridTemplateRows = 'repeat(' + rows + ', minmax(0, 1fr))';
+        grid.innerHTML = '';
+
+        const matrix = Array.from({ length: rows }, function () { return Array(cols).fill(1); });
+        for (let n = 1; n <= total; n++) {
+          const rc = getRowColForTile(n, rows, cols);
+          matrix[rc.r][rc.c] = n;
+        }
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const num = matrix[r][c];
+            const cell = document.createElement('div');
+            const isStart = num === 1;
+            const isFinish = num === total;
+            const ladderTo = state.board.ladders[num];
+            const snakeTo = state.board.snakes[num];
+
+            let cls = 'snl-cell ' + (num % 2 === 0 ? 'cell-even' : 'cell-odd');
+            if (isStart) cls = 'snl-cell cell-start';
+            else if (isFinish) cls = 'snl-cell cell-finish';
+            else if (ladderTo) cls = 'snl-cell cell-ladder';
+            else if (snakeTo) cls = 'snl-cell cell-snake';
+
+            cell.className = cls;
+
+            let badge = '';
+            if (isStart) {
+              badge = '<span class="text-[10px] font-extrabold uppercase bg-black/35 text-white px-1.5 py-0.5 rounded">START</span>';
+            } else if (isFinish) {
+              badge = '<span class="text-[10px] font-extrabold uppercase bg-slate-950 text-amber-300 px-1.5 py-0.5 rounded">🏆 FINIS</span>';
+            } else if (ladderTo) {
+              badge = '<span class="text-[10px] font-extrabold bg-emerald-950/85 text-emerald-300 px-1.5 py-0.5 rounded">🪜 → ' + ladderTo + '</span>';
+            } else if (snakeTo) {
+              badge = '<span class="text-[10px] font-extrabold bg-rose-950/85 text-rose-200 px-1.5 py-0.5 rounded">🐍 → ' + snakeTo + '</span>';
+            }
+
+            const numColor = isFinish ? 'text-slate-950' : 'text-white/95';
+            cell.innerHTML =
+              '<div class="flex items-start justify-between w-full">' +
+                '<span class="font-display font-bold text-sm sm:text-lg leading-none ' + numColor + '">' + num + '</span>' +
+                badge +
+              '</div>';
+
+            grid.appendChild(cell);
+          }
+        }
+
+        renderSvgSnakesAndLadders();
+      }
+
+      function renderSvgSnakesAndLadders() {
+        const svg = document.getElementById('snlSvgOverlay');
+        if (!svg) return;
+        svg.setAttribute('viewBox', '0 0 1000 1000');
+        svg.setAttribute('preserveAspectRatio', 'none');
+        svg.innerHTML = '';
+
+        // 1. Vektor Tangga Emas/Hijau Bercahaya
+        Object.keys(state.board.ladders).forEach(function (fromStr) {
+          const from = parseInt(fromStr, 10);
+          const to = state.board.ladders[from];
+          const p1 = getTileCenterPct(from);
+          const p2 = getTileCenterPct(to);
+
+          const x1 = p1.x * 10, y1 = p1.y * 10;
+          const x2 = p2.x * 10, y2 = p2.y * 10;
+          const dx = x2 - x1;
+          const dy = y2 - y1;
+          const len = Math.hypot(dx, dy) || 1;
+          const nx = (-dy / len) * 16;
+          const ny = (dx / len) * 16;
+
+          const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          g.setAttribute('opacity', '0.92');
+
+          [1, -1].forEach(function (side) {
+            const rail = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            rail.setAttribute('x1', x1 + nx * side);
+            rail.setAttribute('y1', y1 + ny * side);
+            rail.setAttribute('x2', x2 + nx * side);
+            rail.setAttribute('y2', y2 + ny * side);
+            rail.setAttribute('stroke', '#facc15');
+            rail.setAttribute('stroke-width', '8');
+            rail.setAttribute('stroke-linecap', 'round');
+            g.appendChild(rail);
+          });
+
+          const steps = Math.max(4, Math.floor(len / 42));
+          for (let i = 1; i < steps; i++) {
+            const t = i / steps;
+            const rx = x1 + dx * t;
+            const ry = y1 + dy * t;
+            const rung = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            rung.setAttribute('x1', rx - nx);
+            rung.setAttribute('y1', ry - ny);
+            rung.setAttribute('x2', rx + nx);
+            rung.setAttribute('y2', ry + ny);
+            rung.setAttribute('stroke', '#6ee7b7');
+            rung.setAttribute('stroke-width', '6');
+            rung.setAttribute('stroke-linecap', 'round');
+            g.appendChild(rung);
+          }
+
+          svg.appendChild(g);
+        });
+
+        // 2. Vektor Ular Merah/Ungu Berlekuk Mulus
+        const snakePalette = ['#f43f5e', '#a855f7', '#ec4899', '#e11d48'];
+        Object.keys(state.board.snakes).forEach(function (headStr, idx) {
+          const head = parseInt(headStr, 10);
+          const tail = state.board.snakes[head];
+          const pHead = getTileCenterPct(head);
+          const pTail = getTileCenterPct(tail);
+
+          const x1 = pHead.x * 10, y1 = pHead.y * 10;
+          const x2 = pTail.x * 10, y2 = pTail.y * 10;
+          const mx1 = x1 + (x2 - x1) * 0.33 + 68;
+          const my1 = y1 + (y2 - y1) * 0.33;
+          const mx2 = x1 + (x2 - x1) * 0.66 - 68;
+          const my2 = y1 + (y2 - y1) * 0.66;
+
+          const d = 'M ' + x1 + ' ' + y1 + ' C ' + mx1 + ' ' + my1 + ', ' + mx2 + ' ' + my2 + ', ' + x2 + ' ' + y2;
+          const col = snakePalette[idx % snakePalette.length];
+
+          const body = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          body.setAttribute('d', d);
+          body.setAttribute('fill', 'none');
+          body.setAttribute('stroke', col);
+          body.setAttribute('stroke-width', '15');
+          body.setAttribute('stroke-linecap', 'round');
+          body.setAttribute('opacity', '0.88');
+          svg.appendChild(body);
+
+          const pattern = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          pattern.setAttribute('d', d);
+          pattern.setAttribute('fill', 'none');
+          pattern.setAttribute('stroke', '#fde047');
+          pattern.setAttribute('stroke-width', '5');
+          pattern.setAttribute('stroke-dasharray', '12 16');
+          pattern.setAttribute('stroke-linecap', 'round');
+          svg.appendChild(pattern);
+
+          const headDot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          headDot.setAttribute('cx', x1);
+          headDot.setAttribute('cy', y1);
+          headDot.setAttribute('r', '17');
+          headDot.setAttribute('fill', col);
+          headDot.setAttribute('stroke', '#ffffff');
+          headDot.setAttribute('stroke-width', '4');
+          svg.appendChild(headDot);
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         8. PION PEMAIN & PANEL KLASEMEN LIVE
+         ----------------------------------------------------------------------- */
+      function createPlayerPawns() {
+        const layer = document.getElementById('pawnsFloatingLayer');
+        layer.innerHTML = '';
+
+        state.players.forEach(function (p) {
+          const el = document.createElement('div');
+          el.id = 'pawn-node-' + p.id;
+          el.className = 'player-pawn';
+          el.style.backgroundColor = p.color;
+          el.textContent = p.icon;
+          layer.appendChild(el);
+        });
+        syncPawnPositions();
+      }
+
+      function syncPawnPositions() {
+        const offsets = [
+          { dx: -1.6, dy: -1.4 },
+          { dx:  1.6, dy: -1.4 },
+          { dx: -1.6, dy:  1.6 },
+          { dx:  1.6, dy:  1.6 }
+        ];
+
+        state.players.forEach(function (p, i) {
+          const el = document.getElementById('pawn-node-' + p.id);
+          if (!el) return;
+          const pos = getTileCenterPct(p.pos);
+          const off = offsets[i] || { dx: 0, dy: 0 };
+          el.style.left = (pos.x + off.dx) + '%';
+          el.style.top = (pos.y + off.dy) + '%';
+
+          if (p.id === state.turn) {
+            el.classList.add('pawn-turn-active');
+          } else {
+            el.classList.remove('pawn-turn-active');
+          }
+        });
+      }
+
+      function renderStandingsAndTurnUI() {
+        const box = document.getElementById('liveStandingsBox');
+        box.innerHTML = '';
+
+        state.players.forEach(function (p) {
+          const isTurn = p.id === state.turn;
+          const card = document.createElement('div');
+          card.className = 'p-2 rounded-2xl bg-slate-800/95 border-2 flex items-center justify-between transition-all ' +
+            (isTurn ? 'score-card-active bg-slate-800' : 'border-slate-700');
+          card.style.borderColor = isTurn ? p.color : '#334155';
+
+          card.innerHTML =
+            '<div class="flex items-center gap-2 min-w-0">' +
+              '<div class="w-9 h-9 rounded-full flex items-center justify-center text-base font-extrabold text-white shrink-0 shadow" style="background:' + p.color + '; border:2px solid #fff;">' +
+                p.icon +
+              '</div>' +
+              '<div class="truncate">' +
+                '<div class="font-extrabold text-xs sm:text-sm text-white truncate">' + p.name + '</div>' +
+                '<div class="text-[11px] font-bold text-sky-300">Petak ' + p.pos + ' / ' + state.board.total + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="text-right shrink-0 pl-2">' +
+              '<div class="font-display font-bold text-lg sm:text-xl text-amber-300 leading-none">' + p.score + '</div>' +
+              '<div class="text-[9px] font-bold text-slate-400">POIN</div>' +
+            '</div>';
+
+          box.appendChild(card);
+        });
+
+        const cur = state.players[state.turn];
+        const banner = document.getElementById('turnBannerTag');
+        banner.textContent = 'GILIRAN: ' + cur.icon + ' ' + cur.name.toUpperCase();
+        banner.style.borderColor = cur.color;
+
+        const rollBtn = document.getElementById('btnRollDice');
+        if (state.busy) {
+          rollBtn.classList.add('opacity-50', 'pointer-events-none');
+        } else {
+          rollBtn.classList.remove('opacity-50', 'pointer-events-none');
+        }
+      }
+
+      function setTickerLog(html) {
+        const el = document.getElementById('gameTickerLog');
+        if (el) el.innerHTML = html;
+      }
+
+      function renderDiceFace(val) {
+        const box = document.getElementById('dice3dBox');
+        if (!box) return;
+        const faces = {
+          1: [4],
+          2: [2, 6],
+          3: [2, 4, 6],
+          4: [0, 2, 6, 8],
+          5: [0, 2, 4, 6, 8],
+          6: [0, 2, 3, 5, 6, 8]
+        };
+        const active = faces[val] || [4];
+        box.innerHTML = '';
+        for (let i = 0; i < 9; i++) {
+          const dot = document.createElement('div');
+          if (active.indexOf(i) !== -1) {
+            dot.className = 'dot' + (val === 1 || val === 6 ? ' dot-accent' : '');
+          }
+          box.appendChild(dot);
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         9. MULAI PERMAINAN & KOCOK DADU
+         ----------------------------------------------------------------------- */
+      function startNewSession() {
+        initAudio();
+        SFX.ladder();
+
+        state.board = lobby.boardSize === 30 ? BOARD_30 : BOARD_36;
+        state.players = [];
+        for (let i = 0; i < lobby.playerCount; i++) {
+          const st = TEAM_STYLES[i];
+          state.players.push({
+            id: i,
+            name: lobby.names[i] || st.name,
+            icon: st.icon,
+            color: st.color,
+            pos: 1,
+            score: 0
+          });
+        }
+
+        state.turn = 0;
+        state.busy = false;
+        state.dice = 6;
+        buildShuffledDecks();
+
+        const diffText = lobby.difficulty === 'EASY' ? 'Mudah' : (lobby.difficulty === 'MEDIUM' ? 'Menengah' : 'Susah Beut');
+        document.getElementById('topSubtitle').textContent =
+          getSelectedCategoryDisplayText() + ' • Level ' + diffText + ' • Papan ' + state.board.total + ' Petak';
+        document.getElementById('boardFinishTag').textContent = 'Finish: Petak ' + state.board.total;
+
+        document.getElementById('lobbyScreen').classList.add('hidden');
+        document.getElementById('playScreen').classList.remove('hidden');
+        document.getElementById('btnResetTop').classList.remove('hidden');
+
+        renderBoardGrid();
+        createPlayerPawns();
+        renderDiceFace(6);
+        renderStandingsAndTurnUI();
+        setTickerLog('✨ Sentuh tombol <b>KOCOK DADU</b> untuk mulai melangkah!');
+      }
+
+      function handleRollDice() {
+        if (state.busy) return;
+        initAudio();
+        state.busy = true;
+        renderStandingsAndTurnUI();
+
+        const player = state.players[state.turn];
+        const diceEl = document.getElementById('dice3dBox');
+        diceEl.classList.add('dice-shaking');
+        setTickerLog('🎲 <b>' + player.name + '</b> mengocok dadu...');
+
+        let ticks = 0;
+        const iv = setInterval(function () {
+          const rnd = Math.floor(Math.random() * 6) + 1;
+          renderDiceFace(rnd);
+          SFX.dice();
+          ticks++;
+
+          if (ticks >= 11) {
+            clearInterval(iv);
+            diceEl.classList.remove('dice-shaking');
+            const finalNum = Math.floor(Math.random() * 6) + 1;
+            state.dice = finalNum;
+            renderDiceFace(finalNum);
+            setTickerLog('🎲 Dadu angka <b>' + finalNum + '</b>! Pion <b>' + player.name + '</b> melangkah maju...');
+
+            movePawnSteps(player, finalNum, function () {
+              if (player.pos >= state.board.total) {
+                endGameAndShowPodium(player);
+              } else {
+                // Cek Tangga / Ular terlebih dahulu saat pion mendarat dari dadu, lalu lanjut kuis
+                evaluateSnakeOrLadder(player, function () {
+                  if (player.pos >= state.board.total) {
+                    endGameAndShowPodium(player);
+                  } else {
+                    launchQuizModal();
+                  }
+                });
+              }
+            });
+          }
+        }, 65);
+      }
+
+      function movePawnSteps(player, delta, doneCb) {
+        let left = Math.abs(delta);
+        const stepDir = delta >= 0 ? 1 : -1;
+
+        if (left === 0) {
+          if (doneCb) doneCb();
+          return;
+        }
+
+        const stepIv = setInterval(function () {
+          const next = player.pos + stepDir;
+          if (next >= 1 && next <= state.board.total) {
+            player.pos = next;
+            SFX.step();
+            syncPawnPositions();
+            renderStandingsAndTurnUI();
+          }
+
+          left--;
+          if (left <= 0 || player.pos >= state.board.total) {
+            clearInterval(stepIv);
+            setTimeout(function () {
+              if (doneCb) doneCb();
+            }, 250);
+          }
+        }, 240);
+      }
+
+      /* -----------------------------------------------------------------------
+         10. MODAL KUIS DUAL-MODE (MATEMATIKA PILIHAN GANDA & TEBAK KATA QWERTY)
+         ----------------------------------------------------------------------- */
+      function launchQuizModal() {
+        const quiz = drawNextQuizItem();
+        state.activeQuiz = quiz;
+        state.answered = false;
+        state.quizStartTime = Date.now();
+
+        const player = state.players[state.turn];
+        document.getElementById('quizCatLabel').textContent = quiz.catLabel;
+
+        const pBadge = document.getElementById('quizPlayerBadge');
+        pBadge.textContent = player.icon + ' ' + player.name;
+        pBadge.style.borderColor = player.color;
+
+        document.getElementById('quizOutcomeBox').classList.add('hidden');
+
+        if (quiz.mode === 'MATH') {
+          document.getElementById('mathOptionsArea').classList.remove('hidden');
+          document.getElementById('wordGuessArea').classList.add('hidden');
+          document.getElementById('quizClueOrQuestion').textContent = quiz.data.q;
+          renderMathChoices(quiz.data);
+        } else {
+          document.getElementById('mathOptionsArea').classList.add('hidden');
+          document.getElementById('wordGuessArea').classList.remove('hidden');
+          document.getElementById('quizClueOrQuestion').textContent = 'CLUE: ' + quiz.data.clue;
+          initWordGuessSession(quiz.data.word);
+        }
+
+        document.getElementById('quizModal').classList.remove('hidden');
+      }
+
+      /* --- MODE A: MATEMATIKA CEPAT --- */
+      function renderMathChoices(mathData) {
+        const area = document.getElementById('mathOptionsArea');
+        area.innerHTML = '';
+        const letters = ['A', 'B', 'C', 'D'];
+
+        mathData.opts.forEach(function (opt, idx) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.id = 'math-opt-' + idx;
+          btn.className = 'btn-tactile p-4 sm:p-5 rounded-2xl bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 text-left flex items-center gap-3.5 transition-all';
+          btn.innerHTML =
+            '<span class="w-11 h-11 rounded-xl bg-emerald-500/20 border border-emerald-400/60 text-emerald-300 font-display font-bold text-2xl flex items-center justify-center shrink-0">' +
+              letters[idx] +
+            '</span>' +
+            '<span class="font-bold text-lg sm:text-xl text-white leading-snug">' + opt + '</span>';
+
+          btn.addEventListener('click', function () {
+            if (state.answered) return;
+            const correct = idx === mathData.ans;
+            for (let i = 0; i < 4; i++) {
+              const b = document.getElementById('math-opt-' + i);
+              if (!b) continue;
+              b.classList.add('pointer-events-none');
+              if (i === mathData.ans) {
+                b.className = 'p-4 sm:p-5 rounded-2xl bg-emerald-600/35 border-2 border-emerald-400 text-left flex items-center gap-3.5';
+              } else if (i === idx && !correct) {
+                b.className = 'p-4 sm:p-5 rounded-2xl bg-rose-600/35 border-2 border-rose-400 text-left flex items-center gap-3.5';
+              } else {
+                b.classList.add('opacity-45');
+              }
+            }
+            finalizeQuizOutcome(correct, false, mathData.exp);
+          });
+
+          area.appendChild(btn);
+        });
+      }
+
+      /* --- MODE B: TEBAK KATA + KOTAK HURUF + KEYBOARD QWERTY --- */
+      function initWordGuessSession(targetWord) {
+        const cleanWord = targetWord.toUpperCase().trim();
+        const chars = cleanWord.split('');
+        const revealed = chars.map(function (c) { return c === ' '; });
+        const userInput = chars.map(function (c) { return c === ' ' ? ' ' : ''; });
+
+        // Kumpulkan indeks huruf valid (bukan spasi)
+        const letterIndices = [];
+        chars.forEach(function (c, i) {
+          if (c !== ' ') letterIndices.push(i);
+        });
+
+        // Tentukan jumlah huruf petunjuk terbuka awal sesuai tingkat kesulitan
+        let hintCount = 2;
+        if (lobby.difficulty === 'EASY') hintCount = 3;
+        else if (lobby.difficulty === 'HARD') hintCount = 1;
+
+        hintCount = Math.min(hintCount, Math.max(1, letterIndices.length - 1));
+        const shuffledIdx = fisherYatesShuffle(letterIndices);
+        for (let k = 0; k < hintCount; k++) {
+          const openIdx = shuffledIdx[k];
+          revealed[openIdx] = true;
+          userInput[openIdx] = chars[openIdx];
+        }
+
+        state.wordState = {
+          target: cleanWord,
+          chars: chars,
+          revealed: revealed,
+          userInput: userInput,
+          usedLetters: {}
+        };
+
+        renderWordSlots();
+        renderQwertyKeyboard();
+      }
+
+      function renderWordSlots() {
+        const wrap = document.getElementById('wordSlotsWrapper');
+        wrap.innerHTML = '';
+        const ws = state.wordState;
+
+        // Cari posisi kotak kosong pertama untuk indikator kursor
+        let firstEmptyIdx = -1;
+        for (let i = 0; i < ws.chars.length; i++) {
+          if (ws.chars[i] !== ' ' && !ws.revealed[i] && !ws.userInput[i]) {
+            firstEmptyIdx = i;
+            break;
+          }
+        }
+
+        ws.chars.forEach(function (ch, idx) {
+          if (ch === ' ') {
+            const sp = document.createElement('div');
+            sp.className = 'letter-space';
+            wrap.appendChild(sp);
+            return;
+          }
+
+          const box = document.createElement('div');
+          if (ws.revealed[idx]) {
+            box.className = 'letter-slot letter-slot-hint';
+            box.textContent = ch;
+          } else if (ws.userInput[idx]) {
+            box.className = 'letter-slot letter-slot-filled';
+            box.textContent = ws.userInput[idx];
+          } else {
+            box.className = 'letter-slot' + (idx === firstEmptyIdx ? ' letter-slot-cursor' : '');
+            box.textContent = '';
+          }
+          wrap.appendChild(box);
+        });
+      }
+
+      function renderQwertyKeyboard() {
+        const pad = document.getElementById('wordQwertyPad');
+        pad.innerHTML = '';
+        const rows = [
+          ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+          ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
+          ['Z', 'X', 'C', 'V', 'B', 'N', 'M']
+        ];
+
+        rows.forEach(function (r) {
+          const rowDiv = document.createElement('div');
+          rowDiv.className = 'flex justify-center gap-1.5 w-full';
+          r.forEach(function (letter) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = letter;
+            const isUsed = !!state.wordState.usedLetters[letter];
+            btn.className = 'qwerty-key' + (isUsed ? ' qwerty-key-used' : '');
+            btn.addEventListener('click', function () {
+              handleWordLetterTap(letter);
+            });
+            rowDiv.appendChild(btn);
+          });
+          pad.appendChild(rowDiv);
+        });
+      }
+
+      function handleWordLetterTap(letter) {
+        if (state.answered) return;
+        const ws = state.wordState;
+
+        // Isi slot kosong pertama yang belum terungkap
+        for (let i = 0; i < ws.chars.length; i++) {
+          if (ws.chars[i] !== ' ' && !ws.revealed[i] && !ws.userInput[i]) {
+            SFX.key();
+            ws.userInput[i] = letter;
+            ws.usedLetters[letter] = true;
+            renderWordSlots();
+            renderQwertyKeyboard();
+            checkWordCompletion();
+            return;
+          }
+        }
+      }
+
+      function handleWordBackspace() {
+        if (state.answered) return;
+        const ws = state.wordState;
+        for (let i = ws.chars.length - 1; i >= 0; i--) {
+          if (ws.chars[i] !== ' ' && !ws.revealed[i] && ws.userInput[i]) {
+            SFX.tap();
+            ws.userInput[i] = '';
+            renderWordSlots();
+            return;
+          }
+        }
+      }
+
+      function handleWordHintButton() {
+        if (state.answered) return;
+        const ws = state.wordState;
+        const candidates = [];
+        for (let i = 0; i < ws.chars.length; i++) {
+          if (ws.chars[i] !== ' ' && !ws.revealed[i] && ws.userInput[i] !== ws.chars[i]) {
+            candidates.push(i);
+          }
+        }
+        if (candidates.length === 0) return;
+
+        SFX.hint();
+        const pick = candidates[Math.floor(Math.random() * candidates.length)];
+        ws.revealed[pick] = true;
+        ws.userInput[pick] = ws.chars[pick];
+
+        renderWordSlots();
+        checkWordCompletion();
+      }
+
+      function checkWordCompletion() {
+        const ws = state.wordState;
+        // Cek apakah semua kotak sudah terisi
+        for (let i = 0; i < ws.chars.length; i++) {
+          if (ws.chars[i] !== ' ' && !ws.userInput[i]) return;
+        }
+
+        const attempt = ws.userInput.join('');
+        if (attempt === ws.target) {
+          // Reveal seluruh kotak hijau
+          ws.revealed = ws.chars.map(function () { return true; });
+          renderWordSlots();
+          finalizeQuizOutcome(true, false, 'Kata Jawaban: ' + ws.target + ' — ' + state.activeQuiz.data.exp);
+        } else {
+          // Huruf terisi penuh tapi belum tepat: reset isian yang tidak terkunci & beri efek suara lembut
+          SFX.wrong();
+          for (let j = 0; j < ws.chars.length; j++) {
+            if (!ws.revealed[j]) ws.userInput[j] = '';
+          }
+          setTimeout(function () {
+            if (!state.answered) renderWordSlots();
+          }, 260);
+        }
+      }
+
+      /* --- TIMER KUIS & PENYELESAIAN JAWABAN --- */
+      function startQuizTimer() {
+        clearInterval(state.timerId);
+        const pill = document.getElementById('quizTimerPill');
+
+        if (lobby.timerSeconds <= 0) {
+          document.getElementById('quizTimerVal').textContent = 'OFF';
+          pill.className = 'px-3 py-1 rounded-xl font-display font-bold text-base sm:text-lg bg-slate-700 text-slate-200 flex items-center gap-1';
+          return;
+        }
+
+        state.timeLeft = lobby.timerSeconds;
+        updateQuizTimerUI();
+
+        state.timerId = setInterval(function () {
+          if (state.answered) return;
+          state.timeLeft--;
+          updateQuizTimerUI();
+
+          if (state.timeLeft <= 5 && state.timeLeft > 0) {
+            playTone(880, 'sine', 0.06, 0, 0.1);
+          }
+
+          if (state.timeLeft <= 0) {
+            clearInterval(state.timerId);
+            if (state.activeQuiz.mode === 'WORD') {
+              const ws = state.wordState;
+              ws.revealed = ws.chars.map(function () { return true; });
+              ws.userInput = ws.chars.slice();
+              renderWordSlots();
+              finalizeQuizOutcome(false, true, 'Jawaban yang benar: ' + ws.target + ' — ' + state.activeQuiz.data.exp);
+            } else {
+              for (let i = 0; i < 4; i++) {
+                const b = document.getElementById('math-opt-' + i);
+                if (b) {
+                  b.classList.add('pointer-events-none');
+                  if (i === state.activeQuiz.data.ans) {
+                    b.className = 'p-4 sm:p-5 rounded-2xl bg-emerald-600/35 border-2 border-emerald-400 text-left flex items-center gap-3.5';
+                  }
+                }
+              }
+              finalizeQuizOutcome(false, true, state.activeQuiz.data.exp);
+            }
+          }
+        }, 1000);
+      }
+
+      function updateQuizTimerUI() {
+        const pill = document.getElementById('quizTimerPill');
+        const val = document.getElementById('quizTimerVal');
+        if (!pill || !val) return;
+        val.textContent = state.timeLeft + 's';
+        if (state.timeLeft <= 5) {
+          pill.className = 'px-3 py-1 rounded-xl font-display font-bold text-base sm:text-lg bg-rose-600 text-white flex items-center gap-1 shadow animate-pulse';
+        } else {
+          pill.className = 'px-3 py-1 rounded-xl font-display font-bold text-base sm:text-lg bg-amber-400 text-slate-950 flex items-center gap-1 shadow';
+        }
+      }
+
+      /* --- PENYELESAIAN JAWABAN --- */
+      function finalizeQuizOutcome(isCorrect, isTimeout, explanationText) {
+        if (state.answered) return;
+        state.answered = true;
+        state.lastCorrect = isCorrect;
+        clearInterval(state.timerId);
+
+        const player = state.players[state.turn];
+        const box = document.getElementById('quizOutcomeBox');
+        const title = document.getElementById('quizOutcomeTitle');
+        const desc = document.getElementById('quizOutcomeDesc');
+
+        if (isCorrect) {
+          SFX.correct();
+          const elapsedSec = (Date.now() - state.quizStartTime) / 1000;
+          const speedBonus = elapsedSec < 5 ? 25 : 0;
+          const totalGain = 100 + speedBonus;
+          player.score += totalGain;
+
+          box.className = 'rounded-2xl p-3.5 sm:p-4 border-2 border-emerald-400 bg-emerald-950/90 flex flex-col sm:flex-row items-center justify-between gap-3';
+          title.textContent = '🎉 BENAR! +' + totalGain + ' Poin' + (speedBonus ? ' (Termasuk Bonus Kilat +25!)' : '') + ' & Maju +2 Petak!';
+          title.className = 'font-display font-bold text-lg sm:text-xl text-emerald-300';
+        } else {
+          SFX.wrong();
+          box.className = 'rounded-2xl p-3.5 sm:p-4 border-2 border-rose-400 bg-rose-950/90 flex flex-col sm:flex-row items-center justify-between gap-3';
+          title.textContent = (isTimeout ? '⏰ WAKTU HABIS!' : '❌ BELUM TEPAT!') + ' (0 Poin & Mundur 1 Petak)';
+          title.className = 'font-display font-bold text-lg sm:text-xl text-rose-300';
+        }
+
+        desc.textContent = '💡 ' + explanationText;
+        box.classList.remove('hidden');
+        renderStandingsAndTurnUI();
+      }
+
+      function proceedAfterQuizModal() {
+        document.getElementById('quizModal').classList.add('hidden');
+        const player = state.players[state.turn];
+
+        if (state.lastCorrect) {
+          setTickerLog('🚀 <b>' + player.name + '</b> menjawab benar! Bonus melaju <b>+2 petak</b>!');
+          movePawnSteps(player, 2, function () {
+            evaluateSnakeOrLadder(player, function () {
+              advanceToNextTurn();
+            });
+          });
+        } else {
+          if (player.pos > 1) {
+            setTickerLog('↩️ <b>' + player.name + '</b> mundur <b>1 petak</b>.');
+            movePawnSteps(player, -1, function () {
+              evaluateSnakeOrLadder(player, function () {
+                advanceToNextTurn();
+              });
+            });
+          } else {
+            setTickerLog('↩️ <b>' + player.name + '</b> bertahan di Petak 1.');
+            advanceToNextTurn();
+          }
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         11. TANGGA (+50 POIN) & ULAR (-30 POIN)
+         ----------------------------------------------------------------------- */
+      function evaluateSnakeOrLadder(player, onComplete) {
+        const done = onComplete || advanceToNextTurn;
+
+        if (player.pos >= state.board.total) {
+          endGameAndShowPodium(player);
+          return;
+        }
+
+        const ladderDest = state.board.ladders[player.pos];
+        const snakeDest = state.board.snakes[player.pos];
+
+        if (ladderDest) {
+          SFX.ladder();
+          const oldPos = player.pos;
+          player.pos = ladderDest;
+          player.score += 50;
+          syncPawnPositions();
+          renderStandingsAndTurnUI();
+
+          pendingSnlCallback = done;
+          const card = document.getElementById('snlPopupCard');
+          card.className = 'w-full max-w-lg bg-slate-900 border-2 border-emerald-400 rounded-3xl p-6 shadow-2xl text-center flex flex-col items-center gap-3.5';
+          document.getElementById('snlPopupEmoji').textContent = '🪜';
+          document.getElementById('snlPopupEmoji').className = 'w-20 h-20 rounded-2xl bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center text-5xl';
+          document.getElementById('snlPopupTitle').textContent = 'NAIK TANGGA! (+50 Poin)';
+          document.getElementById('snlPopupTitle').className = 'font-display text-2xl sm:text-3xl font-bold text-emerald-300';
+          document.getElementById('snlPopupText').textContent =
+            player.name + ' berhenti di tangga! Pion naik dari Petak ' + oldPos + ' ke Petak ' + ladderDest + ' dan meraih +50 Poin!';
+          document.getElementById('btnSnlPopupOk').textContent = 'Lanjutkan ➡️';
+          document.getElementById('snlPopupModal').classList.remove('hidden');
+          setTickerLog('🪜 <b>' + player.name + '</b> naik tangga ke Petak <b>' + ladderDest + '</b> (+50 Poin)!');
+        } else if (snakeDest) {
+          SFX.snake();
+          const oldPos = player.pos;
+          player.pos = snakeDest;
+          player.score = Math.max(0, player.score - 30);
+          syncPawnPositions();
+          renderStandingsAndTurnUI();
+
+          pendingSnlCallback = done;
+          const card = document.getElementById('snlPopupCard');
+          card.className = 'w-full max-w-lg bg-slate-900 border-2 border-rose-400 rounded-3xl p-6 shadow-2xl text-center flex flex-col items-center gap-3.5';
+          document.getElementById('snlPopupEmoji').textContent = '🐍';
+          document.getElementById('snlPopupEmoji').className = 'w-20 h-20 rounded-2xl bg-rose-500/20 border-2 border-rose-400 flex items-center justify-center text-5xl';
+          document.getElementById('snlPopupTitle').textContent = 'TERPELESET ULAR! (-30 Poin)';
+          document.getElementById('snlPopupTitle').className = 'font-display text-2xl sm:text-3xl font-bold text-rose-400';
+          document.getElementById('snlPopupText').textContent =
+            'Aduh! ' + player.name + ' berhenti di kepala ular, meluncur turun dari Petak ' + oldPos + ' ke Petak ' + snakeDest + ' dan poin berkurang -30 Poin!';
+          document.getElementById('btnSnlPopupOk').textContent = 'Lanjutkan ➡️';
+          document.getElementById('snlPopupModal').classList.remove('hidden');
+          setTickerLog('🐍 <b>' + player.name + '</b> terpeleset ular ke Petak <b>' + snakeDest + '</b> (-30 Poin)!');
+        } else {
+          done();
+        }
+      }
+
+      function advanceToNextTurn() {
+        const cur = state.players[state.turn];
+        if (cur.pos >= state.board.total) {
+          endGameAndShowPodium(cur);
+          return;
+        }
+
+        state.turn = (state.turn + 1) % state.players.length;
+        state.busy = false;
+        syncPawnPositions();
+        renderStandingsAndTurnUI();
+
+        const nextPlayer = state.players[state.turn];
+        setTickerLog('👉 Giliran <b>' + nextPlayer.name + '</b>! Sentuh tombol <b>KOCOK DADU</b>.');
+      }
+
+      /* -----------------------------------------------------------------------
+         12. KEMENANGAN & PODIUM JUARA
+         ----------------------------------------------------------------------- */
+      function endGameAndShowPodium(finisher) {
+        SFX.win();
+        startConfetti();
+
+        finisher.score += 150;
+        renderStandingsAndTurnUI();
+
+        const ranked = state.players.slice().sort(function (a, b) {
+          if (b.score !== a.score) return b.score - a.score;
+          return b.pos - a.pos;
+        });
+
+        const champ = ranked[0];
+        document.getElementById('winnerMainTitle').textContent =
+          champ.icon + ' ' + champ.name + ' Juara Ular Tangga Kuis!';
+
+        const medals = ['🥇 JUARA 1', '🥈 JUARA 2', '🥉 JUARA 3', '🎖️ JUARA 4'];
+        const podium = document.getElementById('winnerPodiumBox');
+        podium.innerHTML = '';
+
+        ranked.forEach(function (p, i) {
+          const card = document.createElement('div');
+          card.className = 'p-4 rounded-2xl border-2 flex flex-col items-center gap-1 ' +
+            (i === 0 ? 'border-amber-400 bg-amber-500/20 scale-105 shadow-xl' : 'border-slate-700 bg-slate-800/90');
+          card.innerHTML =
+            '<span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ' +
+              (i === 0 ? 'bg-amber-400 text-slate-950' : 'bg-slate-700 text-slate-200') + '">' +
+              medals[i] +
+            '</span>' +
+            '<div class="w-12 h-12 rounded-full flex items-center justify-center font-extrabold text-white text-2xl my-1 shadow" style="background:' + p.color + '; border:3px solid #fff;">' +
+              p.icon +
+            '</div>' +
+            '<div class="font-extrabold text-base text-white truncate max-w-full">' + p.name + '</div>' +
+            '<div class="font-display font-bold text-2xl text-amber-300">' + p.score + ' Poin</div>' +
+            '<div class="text-[11px] font-bold text-sky-300">Posisi Akhir: Petak ' + p.pos + '</div>';
+          podium.appendChild(card);
+        });
+
+        document.getElementById('winnerModal').classList.remove('hidden');
+      }
+
+      /* -----------------------------------------------------------------------
+         13. BANK SOAL & EDITOR KUSTOM PER KATEGORI
+         ----------------------------------------------------------------------- */
+      function initBankModalSelects() {
+        const addSel = document.getElementById('bankAddCat');
+        const filterSel = document.getElementById('bankFilterCat');
+        if (!addSel || !filterSel) return;
+
+        addSel.innerHTML = '';
+        filterSel.innerHTML = '';
+
+        CATEGORIES.forEach(function (c) {
+          const opt1 = document.createElement('option');
+          opt1.value = c.id;
+          opt1.textContent = c.icon + ' ' + c.label;
+          addSel.appendChild(opt1);
+
+          const opt2 = document.createElement('option');
+          opt2.value = c.id;
+          opt2.textContent = 'Lihat Kategori: ' + c.icon + ' ' + c.label;
+          filterSel.appendChild(opt2);
+        });
+      }
+
+      function toggleBankFormFields() {
+        const catId = document.getElementById('bankAddCat').value;
+        const isMath = catId === 'MATH';
+        document.getElementById('bankMathFields').classList.toggle('hidden', !isMath);
+        document.getElementById('bankWordFields').classList.toggle('hidden', isMath);
+      }
+
+      function renderBankPreviewList() {
+        const catId = document.getElementById('bankFilterCat').value || 'MATH';
+        const list = document.getElementById('bankPreviewList');
+        if (!list) return;
+        list.innerHTML = '';
+
+        const customs = state.customBank.filter(function (x) { return x.cat === catId; });
+        const defaults = DEFAULT_BANK[catId] || [];
+
+        customs.forEach(function (item) {
+          const globalIdx = state.customBank.indexOf(item);
+          const row = document.createElement('div');
+          row.className = 'p-2.5 rounded-xl bg-emerald-950/60 border border-emerald-500/50 flex items-start justify-between gap-2';
+          const mainTxt = catId === 'MATH' ? item.q : ('CLUE: ' + item.clue);
+          const ansTxt = catId === 'MATH' ? item.opts[item.ans] : item.word;
+          row.innerHTML =
+            '<div>' +
+              '<span class="px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950 font-extrabold text-[10px]">KUSTOM</span> ' +
+              '<span class="font-bold text-white">' + mainTxt + '</span>' +
+              '<div class="text-emerald-300 mt-0.5">Jawaban: <b>' + ansTxt + '</b></div>' +
+            '</div>';
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'px-2 py-1 rounded bg-rose-600 text-white font-bold shrink-0';
+          delBtn.textContent = '🗑️';
+          delBtn.addEventListener('click', function () {
+            SFX.tap();
+            state.customBank.splice(globalIdx, 1);
+            saveCustomStorage();
+            renderBankPreviewList();
+            renderCategoryChips();
+          });
+
+          row.appendChild(delBtn);
+          list.appendChild(row);
+        });
+
+        defaults.forEach(function (item, idx) {
+          const row = document.createElement('div');
+          row.className = 'p-2 rounded-xl bg-slate-900 border border-slate-700/80';
+          const mainTxt = catId === 'MATH' ? item.q : ('CLUE: ' + item.clue);
+          const ansTxt = catId === 'MATH' ? item.opts[item.ans] : item.word;
+          row.innerHTML =
+            '<div class="font-bold text-slate-200">' + (idx + 1) + '. ' + mainTxt + '</div>' +
+            '<div class="text-sky-300 mt-0.5">Jawaban: <b>' + ansTxt + '</b></div>';
+          list.appendChild(row);
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         14. CONFETTI KEMENANGAN
+         ----------------------------------------------------------------------- */
+      let confettiFrameId = null;
+      function startConfetti() {
+        const canvas = document.getElementById('confettiCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const palette = ['#facc15', '#34d399', '#38bdf8', '#f43f5e', '#a855f7'];
+        const pieces = Array.from({ length: 120 }, function () {
+          return {
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height - canvas.height,
+            w: Math.random() * 12 + 6,
+            h: Math.random() * 8 + 4,
+            c: palette[Math.floor(Math.random() * palette.length)],
+            vy: Math.random() * 4 + 2.5,
+            vx: Math.random() * 2 - 1,
+            a: Math.random() * 360
+          };
+        });
+
+        function tick() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          pieces.forEach(function (p) {
+            p.y += p.vy;
+            p.x += p.vx;
+            p.a += 4;
+            if (p.y > canvas.height) {
+              p.y = -20;
+              p.x = Math.random() * canvas.width;
+            }
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.a * Math.PI) / 180);
+            ctx.fillStyle = p.c;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          });
+          confettiFrameId = requestAnimationFrame(tick);
+        }
+        tick();
+      }
+
+      function stopConfetti() {
+        if (confettiFrameId) cancelAnimationFrame(confettiFrameId);
+        const canvas = document.getElementById('confettiCanvas');
+        if (canvas) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+      }
+
+      /* -----------------------------------------------------------------------
+         15. INISIALISASI EVENT LISTENER SAAT DOM SIAP
+         ----------------------------------------------------------------------- */
+      document.addEventListener('DOMContentLoaded', function () {
+        loadThemePreference();
+        loadCustomStorage();
+        renderLobbyTeams();
+        renderCategoryChips();
+        initNameKeyboard();
+        initBankModalSelects();
+
+        // Switch Dark Mode / Light Mode
+        const btnTheme = document.getElementById('btnThemeTop');
+        if (btnTheme) {
+          btnTheme.addEventListener('click', function () {
+            SFX.tap();
+            applyThemeMode(!state.isLightMode, true);
+          });
+        }
+
+        // Jumlah Pemain (2, 3, 4)
+        [2, 3, 4].forEach(function (cnt) {
+          document.getElementById('btnPCount' + cnt).addEventListener('click', function () {
+            SFX.tap();
+            lobby.playerCount = cnt;
+            [2, 3, 4].forEach(function (n) {
+              const b = document.getElementById('btnPCount' + n);
+              b.className = n === cnt
+                ? 'btn-tactile py-2 rounded-xl font-extrabold text-xs sm:text-sm border-2 border-emerald-400 bg-emerald-600 text-white'
+                : 'btn-tactile py-2 rounded-xl font-extrabold text-xs sm:text-sm border-2 border-slate-600 bg-slate-700 text-slate-200';
+            });
+            renderLobbyTeams();
+          });
+        });
+
+        // Tingkat Kesulitan (EASY, MEDIUM, HARD)
+        ['EASY', 'MEDIUM', 'HARD'].forEach(function (diff) {
+          document.getElementById('btnDiff' + diff).addEventListener('click', function () {
+            SFX.tap();
+            lobby.difficulty = diff;
+            ['EASY', 'MEDIUM', 'HARD'].forEach(function (d) {
+              const b = document.getElementById('btnDiff' + d);
+              if (d === diff) {
+                b.classList.remove('border-slate-600', 'bg-slate-700', 'text-slate-200');
+                b.classList.add('border-amber-400', 'bg-amber-500/25', 'text-white');
+              } else {
+                b.classList.add('border-slate-600', 'bg-slate-700', 'text-slate-200');
+                b.classList.remove('border-amber-400', 'bg-amber-500/25', 'text-white');
+              }
+            });
+          });
+        });
+
+        lobby.timerSeconds = 0;
+        lobby.boardSize = 36;
+
+        // Mode Campuran Semua vs Kategori Spesifik
+        document.getElementById('btnMixAllCats').addEventListener('click', function () {
+          SFX.tap();
+          lobby.selectedCat = 'ALL';
+          renderCategoryChips();
+          updateActiveCategoryHeaderText();
+        });
+
+        // Tombol Pop-Up Roulette (dari Lobby maupun Bilah Atas)
+        document.getElementById('btnOpenRouletteLobby').addEventListener('click', openRouletteModal);
+        document.getElementById('btnRouletteTop').addEventListener('click', openRouletteModal);
+        document.getElementById('btnSpinRouletteNow').addEventListener('click', spinRouletteWheel);
+        document.getElementById('btnApplyRouletteCat').addEventListener('click', function () {
+          SFX.tap();
+          if (roulettePickedCatId) {
+            lobby.selectedCat = roulettePickedCatId;
+            renderCategoryChips();
+            updateActiveCategoryHeaderText();
+          }
+          document.getElementById('rouletteModal').classList.add('hidden');
+        });
+        document.getElementById('btnCloseRoulette').addEventListener('click', function () {
+          if (isRouletteSpinning) return;
+          SFX.tap();
+          document.getElementById('rouletteModal').classList.add('hidden');
+        });
+
+        // Tombol Raksasa MULAI MAIN SEKARANG!
+        document.getElementById('btnStartMainNow').addEventListener('click', startNewSession);
+
+        // Kocok Dadu
+        document.getElementById('btnRollDice').addEventListener('click', handleRollDice);
+        document.getElementById('dice3dBox').addEventListener('click', handleRollDice);
+
+        // Kontrol Modal Tebak Kata
+        document.getElementById('btnWordHint').addEventListener('click', handleWordHintButton);
+        document.getElementById('btnWordBackspace').addEventListener('click', handleWordBackspace);
+        document.getElementById('btnWordSkip').addEventListener('click', function () {
+          if (state.answered) return;
+          const ws = state.wordState;
+          ws.revealed = ws.chars.map(function () { return true; });
+          ws.userInput = ws.chars.slice();
+          renderWordSlots();
+          finalizeQuizOutcome(false, false, 'Dilewati. Jawaban yang benar: ' + ws.target + ' — ' + state.activeQuiz.data.exp);
+        });
+
+        // Lanjut Setelah Kuis & Setelah Tangga/Ular
+        document.getElementById('btnQuizNextStep').addEventListener('click', function () {
+          SFX.tap();
+          proceedAfterQuizModal();
+        });
+
+        document.getElementById('btnSnlPopupOk').addEventListener('click', function () {
+          SFX.tap();
+          document.getElementById('snlPopupModal').classList.add('hidden');
+          const nextStep = pendingSnlCallback;
+          pendingSnlCallback = null;
+          if (nextStep) nextStep();
+          else advanceToNextTurn();
+        });
+
+        // Top Bar Controls
+        document.getElementById('btnRulesTop').addEventListener('click', function () {
+          SFX.tap();
+          document.getElementById('rulesModal').classList.remove('hidden');
+        });
+        document.getElementById('btnCloseRules').addEventListener('click', function () {
+          SFX.tap();
+          document.getElementById('rulesModal').classList.add('hidden');
+        });
+
+        document.getElementById('btnBankTop').addEventListener('click', function () {
+          SFX.tap();
+          toggleBankFormFields();
+          renderBankPreviewList();
+          document.getElementById('bankModal').classList.remove('hidden');
+        });
+        document.getElementById('btnCloseBank').addEventListener('click', function () {
+          SFX.tap();
+          document.getElementById('bankModal').classList.add('hidden');
+        });
+
+        document.getElementById('btnSoundTop').addEventListener('click', function () {
+          isAudioEnabled = !isAudioEnabled;
+          this.innerHTML = isAudioEnabled
+            ? '🔊 <span class="hidden lg:inline">Suara ON</span>'
+            : '🔇 <span class="hidden lg:inline">Suara OFF</span>';
+          if (isAudioEnabled) SFX.tap();
+        });
+
+        document.getElementById('btnFullscreenTop').addEventListener('click', function () {
+          SFX.tap();
+          try {
+            if (!document.fullscreenElement) {
+              document.documentElement.requestFullscreen().catch(function () {});
+            } else if (document.exitFullscreen) {
+              document.exitFullscreen().catch(function () {});
+            }
+          } catch (e) {}
+        });
+
+        function returnToLobbyScreen() {
+          SFX.tap();
+          stopConfetti();
+          clearInterval(state.timerId);
+          document.getElementById('winnerModal').classList.add('hidden');
+          document.getElementById('quizModal').classList.add('hidden');
+          document.getElementById('snlPopupModal').classList.add('hidden');
+          document.getElementById('playScreen').classList.add('hidden');
+          document.getElementById('btnResetTop').classList.add('hidden');
+          document.getElementById('lobbyScreen').classList.remove('hidden');
+          document.getElementById('topSubtitle').textContent =
+            'Siapa Poinnya Besar, Dialah Paling Jauh! • SMKS Jamiyatul Aulad';
+        }
+
+        document.getElementById('btnResetTop').addEventListener('click', returnToLobbyScreen);
+        document.getElementById('btnWinnerToLobby').addEventListener('click', returnToLobbyScreen);
+
+        document.getElementById('btnPlayRematch').addEventListener('click', function () {
+          SFX.tap();
+          stopConfetti();
+          document.getElementById('winnerModal').classList.add('hidden');
+          startNewSession();
+        });
+
+        // Bank Soal Form Events
+        document.getElementById('bankAddCat').addEventListener('change', toggleBankFormFields);
+        document.getElementById('bankFilterCat').addEventListener('change', renderBankPreviewList);
+
+        document.getElementById('btnSaveBankQuestion').addEventListener('click', function () {
+          const catId = document.getElementById('bankAddCat').value;
+          const prompt = document.getElementById('bankAddPrompt').value.trim();
+          const exp = document.getElementById('bankAddExp').value.trim() || 'Sesuai materi kelas.';
+          const notice = document.getElementById('bankStatusNotice');
+
+          if (!prompt) {
+            notice.textContent = '⚠️ Isi pertanyaan atau clue terlebih dahulu!';
+            notice.classList.remove('hidden');
+            return;
+          }
+
+          if (catId === 'MATH') {
+            const o0 = document.getElementById('bankOpt0').value.trim();
+            const o1 = document.getElementById('bankOpt1').value.trim();
+            const o2 = document.getElementById('bankOpt2').value.trim();
+            const o3 = document.getElementById('bankOpt3').value.trim();
+            const ans = parseInt(document.getElementById('bankAnsIdx').value, 10) || 0;
+            if (!o0 || !o1 || !o2 || !o3) {
+              notice.textContent = '⚠️ Lengkapi keempat pilihan A, B, C, D!';
+              notice.classList.remove('hidden');
+              return;
+            }
+            state.customBank.push({ cat: 'MATH', q: prompt, opts: [o0, o1, o2, o3], ans: ans, exp: exp });
+            document.getElementById('bankOpt0').value = '';
+            document.getElementById('bankOpt1').value = '';
+            document.getElementById('bankOpt2').value = '';
+            document.getElementById('bankOpt3').value = '';
+          } else {
+            const word = document.getElementById('bankWordAnswer').value.trim().toUpperCase().replace(/[^A-Z ]/g, '');
+            if (word.length < 2) {
+              notice.textContent = '⚠️ Masukkan kata jawaban minimal 2 huruf A-Z!';
+              notice.classList.remove('hidden');
+              return;
+            }
+            state.customBank.push({ cat: catId, word: word, clue: prompt, exp: exp });
+            document.getElementById('bankWordAnswer').value = '';
+          }
+
+          document.getElementById('bankAddPrompt').value = '';
+          document.getElementById('bankAddExp').value = '';
+          saveCustomStorage();
+          document.getElementById('bankFilterCat').value = catId;
+          renderBankPreviewList();
+          renderCategoryChips();
+
+          notice.textContent = '✅ Soal berhasil ditambahkan ke Bank Soal!';
+          notice.classList.remove('hidden');
+          SFX.correct();
+          setTimeout(function () { notice.classList.add('hidden'); }, 2400);
+        });
+
+        document.getElementById('btnResetCustomBank').addEventListener('click', function () {
+          SFX.tap();
+          state.customBank = [];
+          saveCustomStorage();
+          renderBankPreviewList();
+          renderCategoryChips();
+        });
+
+        // Tutup Keyboard Nama Tim
+        document.getElementById('btnNameKbDone').addEventListener('click', closeNameKb);
+      });
+    })();
+  </script>
+</body>
+</html>
