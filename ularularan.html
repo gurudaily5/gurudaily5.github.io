@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Game Ular Ularan - D. Ervan Fauzan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --lcd-bg: #9bbc0f;
+            --lcd-bg-dim: #8bac0f;
+            --lcd-pixel: #0f380f;
+            --lcd-shadow: rgba(15, 56, 15, 0.16);
+            --lcd-grid: rgba(15, 56, 15, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: none;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background-color: var(--lcd-bg);
+            color: var(--lcd-pixel);
+            font-family: 'Press Start 2P', monospace;
+            transition: background-color 0.25s ease;
+        }
+
+        body.backlight-off {
+            background-color: var(--lcd-bg-dim);
+        }
+
+        body.anomaly-mode {
+            animation: lcdGlitch 0.35s infinite alternate;
+        }
+
+        @keyframes lcdGlitch {
+            0% { filter: contrast(1.05) brightness(1); }
+            50% { filter: contrast(1.25) brightness(0.95) hue-rotate(-8deg); }
+            100% { filter: contrast(1.1) brightness(1.03) hue-rotate(6deg); }
+        }
+
+        /* Tekstur piksel LCD menyeluruh */
+        .lcd-grid-overlay {
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(to right, var(--lcd-grid) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--lcd-grid) 1px, transparent 1px);
+            background-size: 4px 4px;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* Layout Utama Full Screen */
+        .fullscreen-app {
+            width: 100%;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: env(safe-area-inset-top, 8px) 10px env(safe-area-inset-bottom, 10px) 10px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Bar Atas Skor & Pengaturan */
+        .top-hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--lcd-pixel);
+            padding: 6px 2px 8px 2px;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .hud-score {
+            font-size: clamp(12px, 3.2vw, 18px);
+            letter-spacing: 0.5px;
+        }
+
+        .hud-sub {
+            font-size: clamp(7.5px, 2vw, 10px);
+            opacity: 0.85;
+        }
+
+        .hud-center-score {
+            border: 2px solid var(--lcd-pixel);
+            background-color: rgba(15, 56, 15, 0.1);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: clamp(9px, 2.3vw, 12px);
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .hud-center-score.hidden {
+            display: none;
+        }
+
+        .hud-controls {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .lcd-chip-btn {
+            background: transparent;
+            border: 2px solid var(--lcd-pixel);
+            color: var(--lcd-pixel);
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(7.5px, 2vw, 10px);
+            padding: 6px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            box-shadow: 2px 2px 0 var(--lcd-shadow);
+            transition: transform 0.08s, background-color 0.08s, color 0.08s;
+        }
+
+        .lcd-chip-btn:active {
+            transform: translate(1px, 1px);
+            background-color: var(--lcd-pixel);
+            color: var(--lcd-bg);
+            box-shadow: none;
+        }
+
+        .mutation-badge {
+            display: none;
+            background-color: var(--lcd-pixel);
+            color: var(--lcd-bg);
+            font-size: clamp(7px, 1.8vw, 9px);
+            padding: 4px 6px;
+            border-radius: 4px;
+            animation: pulseBadge 0.8s infinite alternate;
+        }
+
+        .mutation-badge.active {
+            display: inline-block;
+        }
+
+        @keyframes pulseBadge {
+            from { opacity: 0.7; }
+            to { opacity: 1; }
+        }
+
+        /* Area Kanvas Permainan Full Lebar & Tinggi */
+        .arena-wrapper {
+            flex: 1;
+            min-height: 0;
+            width: 100%;
+            margin: 8px 0;
+            border: 3px solid var(--lcd-pixel);
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 0 2px var(--lcd-shadow);
+            background-color: rgba(15, 56, 15, 0.03);
+        }
+
+        canvas#gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            image-rendering: pixelated;
+        }
+
+        /* Overlay Start / Pause / Game Over */
+        .lcd-overlay {
+            position: absolute;
+            inset: 0;
+            background-color: rgba(155, 188, 15, 0.94);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 14px;
+            z-index: 20;
+            overflow-y: auto;
+        }
+
+        body.backlight-off .lcd-overlay {
+            background-color: rgba(139, 172, 15, 0.94);
+        }
+
+        .lcd-overlay.hidden {
+            display: none;
+        }
+
+        .pixel-cta {
+            background-color: var(--lcd-pixel);
+            color: var(--lcd-bg);
+            border: 2px solid var(--lcd-pixel);
+            padding: 12px 14px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(9.5px, 2.5vw, 12px);
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 3px 3px 0 var(--lcd-shadow);
+        }
+
+        .pixel-cta.secondary {
+            background-color: transparent;
+            color: var(--lcd-pixel);
+        }
+
+        .pixel-cta:active {
+            transform: translate(2px, 2px);
+            box-shadow: none;
+        }
+
+        /* Pilihan Level di Layar Awal */
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px;
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .level-btn {
+            background: transparent;
+            border: 2px solid var(--lcd-pixel);
+            color: var(--lcd-pixel);
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(7.5px, 2vw, 9.5px);
+            padding: 8px 6px;
+            border-radius: 6px;
+            cursor: pointer;
+            box-shadow: 2px 2px 0 var(--lcd-shadow);
+            transition: all 0.1s;
+        }
+
+        .level-btn.selected {
+            background-color: var(--lcd-pixel);
+            color: var(--lcd-bg);
+            box-shadow: none;
+        }
+
+        /* Footer Ringkas Tanpa D-Pad */
+        .bottom-controls {
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 2px 4px;
+        }
+
+        .action-btn {
+            background-color: var(--lcd-pixel);
+            color: var(--lcd-bg);
+            border: 2px solid var(--lcd-pixel);
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(8.5px, 2.2vw, 10.5px);
+            box-shadow: 2px 2px 0 var(--lcd-shadow);
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .action-btn.outline {
+            background-color: transparent;
+            color: var(--lcd-pixel);
+        }
+
+        .action-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: none;
+        }
+
+        .dev-footer {
+            text-align: center;
+            font-size: clamp(6.5px, 1.7vw, 8.5px);
+            opacity: 0.85;
+            line-height: 1.4;
+        }
+
+        /* Mode Landscape */
+        @media (orientation: landscape) {
+            .fullscreen-app {
+                padding: 6px 10px;
+            }
+            .arena-wrapper {
+                margin: 5px 0;
+            }
+            .level-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                max-width: 580px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="lcd-grid-overlay"></div>
+
+<main class="fullscreen-app">
+    <!-- Bar Atas: Skor, Skor P1/P2 Tengah, & Kontrol Cepat -->
+    <header class="top-hud">
+        <div class="flex flex-col gap-1">
+            <div class="flex items-center gap-2">
+                <div class="hud-score" id="scoreDisplay">0000</div>
+                <span id="mutationBadge" class="mutation-badge">MUTASI!</span>
+            </div>
+            <div class="hud-sub" id="highScoreDisplay">HI:0000</div>
+        </div>
+
+        <!-- Kotak Poin P1 & P2 di Tengah Atas -->
+        <div id="splitCenterHud" class="hud-center-score hidden">
+            P1:0000 | P2:0000
+        </div>
+
+        <div class="hud-controls">
+            <button class="lcd-chip-btn" id="speedBtn" title="Kecepatan">SPD:2</button>
+            <button class="lcd-chip-btn" id="soundBtn" title="Suara">SFX:ON</button>
+            <button class="lcd-chip-btn" id="lightBtn" title="Lampu Latar">💡</button>
+        </div>
+    </header>
+
+    <!-- Kanvas Permainan Utama -->
+    <section class="arena-wrapper" id="arenaWrapper">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- Layar Overlay Start / Pause / Game Over -->
+        <div class="lcd-overlay" id="overlayScreen">
+            <div id="overlayTitle" class="text-base sm:text-2xl mb-1 tracking-wider font-bold">GAME ULAR ULARAN</div>
+            <div id="overlaySubtitle" class="text-[8px] sm:text-xs mb-2 opacity-80">Ter Inspirasi dari Game Nokia Classic</div>
+
+            <!-- Kredit Developer Diperbesar di Bawah Judul -->
+            <div class="border-2 border-[#0f380f] bg-[#0f380f]/10 rounded-lg px-3 py-2 mb-3">
+                <div class="text-[7px] sm:text-[9px] opacity-80 mb-1">DEVELOPED BY</div>
+                <div class="text-xs sm:text-base font-extrabold tracking-wide">D. ERVAN FAUZAN</div>
+            </div>
+
+            <!-- Pemilih Level Menantang -->
+            <div id="levelSelectContainer" class="w-full flex flex-col items-center mb-3">
+                <div class="text-[8px] sm:text-[10px] mb-1.5 font-bold">PILIH LEVEL TANTANGAN:</div>
+                <div class="level-grid" id="levelGrid">
+                    <button type="button" class="level-btn selected" data-level="1">LV.1 SANTAI</button>
+                    <button type="button" class="level-btn" data-level="2">LV.2 RINTANGAN</button>
+                    <button type="button" class="level-btn" data-level="3">LV.3 LABIRIN</button>
+                    <button type="button" class="level-btn" data-level="4">LV.4 SUSAH BEUT</button>
+                </div>
+            </div>
+
+            <!-- Pilihan Mode 1P atau 2P Split Screen -->
+            <div id="modeButtonsContainer" class="flex flex-wrap justify-center gap-2.5">
+                <button id="start1PBtn" class="pixel-cta">1 PLAYER</button>
+                <button id="start2PBtn" class="pixel-cta secondary">2 PLAYER (SPLIT)</button>
+            </div>
+
+            <!-- Tombol Ulang / Kembali saat Game Over -->
+            <div id="gameOverButtonsContainer" class="hidden flex flex-wrap justify-center gap-2.5 mt-1">
+                <button id="retryBtn" class="pixel-cta">MAIN LAGI</button>
+                <button id="menuBtn" class="pixel-cta secondary">PILIH MODE</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer Navigasi Layar Sentuh & Tombol Jeda + Home -->
+    <footer class="bottom-controls">
+        <div class="dev-footer text-left">
+            <span id="touchHintText">GESER / TAP LAYAR UNTUK BELOK</span><br>
+            <span>DEV: <strong>D. ERVAN FAUZAN</strong> • NOKIA CLASSIC</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <button id="homeBtn" class="action-btn outline">HOME</button>
+            <button id="pauseActionBtn" class="action-btn">JEDA</button>
+        </div>
+    </footer>
+</main>
+
+<script>
+    /**
+     * GAME ULAR ULARAN - NOKIA 3310 CLASSIC
+     * Developed by D. Ervan Fauzan
+     */
+    (function () {
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const arenaWrapper = document.getElementById('arenaWrapper');
+
+        // Elemen UI
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const highScoreDisplay = document.getElementById('highScoreDisplay');
+        const splitCenterHud = document.getElementById('splitCenterHud');
+        const mutationBadge = document.getElementById('mutationBadge');
+        const overlayScreen = document.getElementById('overlayScreen');
+        const overlayTitle = document.getElementById('overlayTitle');
+        const overlaySubtitle = document.getElementById('overlaySubtitle');
+        const levelSelectContainer = document.getElementById('levelSelectContainer');
+        const levelGrid = document.getElementById('levelGrid');
+        const modeButtonsContainer = document.getElementById('modeButtonsContainer');
+        const gameOverButtonsContainer = document.getElementById('gameOverButtonsContainer');
+        const start1PBtn = document.getElementById('start1PBtn');
+        const start2PBtn = document.getElementById('start2PBtn');
+        const retryBtn = document.getElementById('retryBtn');
+        const menuBtn = document.getElementById('menuBtn');
+        const pauseActionBtn = document.getElementById('pauseActionBtn');
+        const homeBtn = document.getElementById('homeBtn');
+        const touchHintText = document.getElementById('touchHintText');
+
+        const speedBtn = document.getElementById('speedBtn');
+        const soundBtn = document.getElementById('soundBtn');
+        const lightBtn = document.getElementById('lightBtn');
+
+        // Pengaturan Grid Dinamis
+        let cols = 24;
+        let rows = 16;
+        let cellSize = 18;
+        let offsetX = 0;
+        let offsetY = 0;
+
+        // Status Permainan
+        let gameState = 'START'; // 'START', 'PLAYING', 'PAUSED', 'GAMEOVER'
+        let playerMode = 1; // 1 = Single Player, 2 = Split Screen 2 Players
+        let selectedLevel = 1; // 1 = Santai, 2 = Rintangan, 3 = Labirin, 4 = Susah Beut
+        let speedLevel = 2; // 1 (Lambat), 2 (Normal), 3 (Cepat)
+        let soundEnabled = true;
+        let backlightOn = true;
+
+        // Variabel Mode 1 Player
+        let snake = [];
+        let direction = { x: 1, y: 0 };
+        let inputQueue = [];
+        let food = { x: 10, y: 10 };
+        let bonusFood = null;
+        let bonusStepsLeft = 0;
+        let foodEatenCount = 0;
+        let score = 0;
+        let highScore = 0;
+
+        // Rintangan Level & Pindah Makanan (Level 4)
+        let levelObstacles = [];
+        let foodRelocateTimer = 0;
+
+        // Variabel Mode 2 Player (Split Screen)
+        let splitCols = 12;
+        let p1 = null;
+        let p2 = null;
+
+        // Sistem Mutasi & Anomali Ular (10, 100, 120, 130, 150, 300)
+        let bodyScale = 1.0;
+        let headCount = 1;
+        let anomalyActive = false;
+        let forestAnomalyActive = false;
+        let waterfallAnomalyActive = false;
+        let pacmanModeActive = false;
+        let twinPacman300Active = false;
+        let anomalyNoticeTimer = 0;
+        let weirdEntity = null;
+        let elusiveObject = null;
+        let forestOrnaments = [];
+        let waterfallScroll = 0;
+        let tickFrame = 0;
+
+        try {
+            highScore = parseInt(localStorage.getItem('nokia_snake_hi') || '0', 10) || 0;
+        } catch (e) {
+            highScore = 0;
+        }
+
+        let lastTickTime = 0;
+        let audioCtx = null;
+
+        const PIXEL_DARK = '#0f380f';
+        const PIXEL_MID = 'rgba(15, 56, 15, 0.35)';
+        const PIXEL_LIGHT = '#9bbc0f';
+
+        // --- Audio Web API (Efek Suara Beep Nokia) ---
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+        }
+
+        function playTone(freq, durationMs, type = 'square', volume = 0.06) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + durationMs / 1000);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + durationMs / 1000);
+            } catch (e) {}
+        }
+
+        const SFX = {
+            tap: () => playTone(620, 28, 'square', 0.04),
+            eat: () => {
+                playTone(760, 45, 'square', 0.07);
+                setTimeout(() => playTone(1040, 55, 'square', 0.07), 45);
+            },
+            bonus: () => {
+                playTone(880, 50, 'square', 0.07);
+                setTimeout(() => playTone(1175, 50, 'square', 0.07), 55);
+                setTimeout(() => playTone(1568, 80, 'square', 0.07), 110);
+            },
+            anomaly: () => {
+                playTone(220, 70, 'sawtooth', 0.07);
+                setTimeout(() => playTone(311, 70, 'sawtooth', 0.07), 75);
+                setTimeout(() => playTone(185, 110, 'sawtooth', 0.07), 150);
+            },
+            die: () => {
+                playTone(300, 110, 'sawtooth', 0.08);
+                setTimeout(() => playTone(210, 120, 'sawtooth', 0.08), 115);
+                setTimeout(() => playTone(130, 220, 'sawtooth', 0.08), 235);
+            }
+        };
+
+        // --- Pembangun Rintangan Level ---
+        function buildLevelObstacles(areaCols, areaRows, isSplit = false) {
+            const obs = [];
+            if (selectedLevel === 1 || pacmanModeActive || twinPacman300Active) return obs;
+
+            const addUnique = (x, y) => {
+                if (x >= 0 && x < areaCols && y >= 0 && y < areaRows) {
+                    if (!obs.some(o => o.x === x && o.y === y)) {
+                        obs.push({ x, y });
+                    }
+                }
+            };
+
+            if (selectedLevel === 2) {
+                const marginX = isSplit ? 2 : 4;
+                const marginY = 3;
+                const corners = [
+                    [marginX, marginY],
+                    [areaCols - marginX - 1, marginY],
+                    [marginX, areaRows - marginY - 1],
+                    [areaCols - marginX - 1, areaRows - marginY - 1]
+                ];
+                corners.forEach(([cx, cy]) => {
+                    addUnique(cx, cy);
+                    addUnique(cx + 1, cy);
+                    addUnique(cx, cy + 1);
+                });
+            } else if (selectedLevel === 3) {
+                const midX = Math.floor(areaCols / 2);
+                const midY = Math.floor(areaRows / 2);
+                for (let dx = -3; dx <= 3; dx++) {
+                    if (dx !== 0) addUnique(midX + dx, midY - 3);
+                    if (dx !== 0) addUnique(midX + dx, midY + 3);
+                }
+                for (let dy = -2; dy <= 2; dy++) {
+                    if (dy !== 0) addUnique(isSplit ? 1 : 3, midY + dy);
+                    if (dy !== 0) addUnique(areaCols - (isSplit ? 2 : 4), midY + dy);
+                }
+            } else if (selectedLevel === 4) {
+                const midY = Math.floor(areaRows / 2);
+                for (let x = 2; x < areaCols - 2; x += 4) {
+                    addUnique(x, 2);
+                    addUnique(x, areaRows - 3);
+                }
+                for (let x = 3; x < areaCols - 3; x += 3) {
+                    if (Math.abs(x - Math.floor(areaCols / 2)) > 2) {
+                        addUnique(x, midY);
+                    }
+                }
+            }
+            return obs;
+        }
+
+        // --- Responsif Ukuran Kanvas ---
+        function resizeCanvas() {
+            const rect = arenaWrapper.getBoundingClientRect();
+            const width = Math.max(200, Math.floor(rect.width));
+            const height = Math.max(160, Math.floor(rect.height));
+
+            canvas.width = width;
+            canvas.height = height;
+
+            const isLandscape = width > height;
+            const targetCols = isLandscape ? 32 : 20;
+            cellSize = Math.max(12, Math.floor(width / targetCols));
+
+            cols = Math.max(14, Math.floor(width / cellSize));
+            if (cols % 2 !== 0) cols -= 1;
+            rows = Math.max(12, Math.floor(height / cellSize));
+            splitCols = Math.floor(cols / 2);
+
+            offsetX = Math.floor((width - cols * cellSize) / 2);
+            offsetY = Math.floor((height - rows * cellSize) / 2);
+
+            if (gameState === 'PLAYING' || gameState === 'PAUSED') {
+                if (playerMode === 1) {
+                    levelObstacles = buildLevelObstacles(cols, rows, false);
+                    snake = snake.map(s => ({
+                        x: (s.x + cols) % cols,
+                        y: (s.y + rows) % rows
+                    }));
+                    food.x = (food.x + cols) % cols;
+                    food.y = (food.y + rows) % rows;
+                } else {
+                    levelObstacles = buildLevelObstacles(splitCols, rows, true);
+                    [p1, p2].forEach(pl => {
+                        if (!pl) return;
+                        pl.snake = pl.snake.map(s => ({
+                            x: (s.x + splitCols) % splitCols,
+                            y: (s.y + rows) % rows
+                        }));
+                        pl.food.x = (pl.food.x + splitCols) % splitCols;
+                        pl.food.y = (pl.food.y + rows) % rows;
+                    });
+                }
+            }
+            draw();
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
+
+        function formatScore(num) {
+            return String(Math.max(0, num)).padStart(4, '0');
+        }
+
+        function updateScoreUI() {
+            if (playerMode === 1) {
+                scoreDisplay.textContent = `LV.${selectedLevel} • ${formatScore(score)}`;
+                splitCenterHud.classList.add('hidden');
+            } else {
+                const s1 = p1 ? formatScore(p1.score) : '0000';
+                const s2 = p2 ? formatScore(p2.score) : '0000';
+                scoreDisplay.textContent = `LV.${selectedLevel}`;
+                splitCenterHud.textContent = `P1:${s1} | P2:${s2}`;
+                splitCenterHud.classList.remove('hidden');
+            }
+
+            if (score > highScore) {
+                highScore = score;
+                try {
+                    localStorage.setItem('nokia_snake_hi', String(highScore));
+                } catch (e) {}
+            }
+            highScoreDisplay.textContent = `HI:${formatScore(highScore)}`;
+
+            if (twinPacman300Active) {
+                mutationBadge.textContent = '300:KEMBAR 2X!';
+                mutationBadge.classList.add('active');
+            } else if (pacmanModeActive) {
+                mutationBadge.textContent = '150:PAC-MAN!';
+                mutationBadge.classList.add('active');
+            } else if (waterfallAnomalyActive) {
+                mutationBadge.textContent = '130:AIR TERJUN';
+                mutationBadge.classList.add('active');
+            } else if (forestAnomalyActive) {
+                mutationBadge.textContent = '120:HUTAN GHOIB';
+                mutationBadge.classList.add('active');
+            } else if (anomalyActive) {
+                mutationBadge.textContent = '100:ANOMALI!';
+                mutationBadge.classList.add('active');
+            } else if (headCount > 1 || bodyScale > 1.05) {
+                mutationBadge.textContent = `MUTASI:${headCount}K`;
+                mutationBadge.classList.add('active');
+            } else {
+                mutationBadge.classList.remove('active');
+            }
+        }
+
+        function isOccupied(x, y) {
+            if (snake.some(seg => seg.x === x && seg.y === y)) return true;
+            if (levelObstacles.some(obs => obs.x === x && obs.y === y)) return true;
+            if (bonusFood && (x === bonusFood.x || x === bonusFood.x + 1) && y === bonusFood.y) return true;
+            if (weirdEntity && x === weirdEntity.x && y === weirdEntity.y) return true;
+            if (elusiveObject && x === elusiveObject.x && y === elusiveObject.y) return true;
+            return false;
+        }
+
+        function spawnFood() {
+            let valid = false;
+            let attempts = 0;
+            while (!valid && attempts < 300) {
+                const rx = Math.floor(Math.random() * cols);
+                const ry = Math.floor(Math.random() * rows);
+                if (!isOccupied(rx, ry)) {
+                    food = { x: rx, y: ry };
+                    valid = true;
+                }
+                attempts++;
+            }
+            foodRelocateTimer = 0;
+        }
+
+        function spawnBonusFood() {
+            let valid = false;
+            let attempts = 0;
+            while (!valid && attempts < 200) {
+                const rx = Math.floor(Math.random() * (cols - 1));
+                const ry = Math.floor(Math.random() * rows);
+                if (!isOccupied(rx, ry) && !isOccupied(rx + 1, ry) && (rx !== food.x || ry !== food.y)) {
+                    bonusFood = { x: rx, y: ry };
+                    bonusStepsLeft = 36;
+                    valid = true;
+                }
+                attempts++;
+            }
+        }
+
+        function spawnWeirdEntity() {
+            let attempts = 0;
+            while (attempts < 200) {
+                const rx = Math.floor(Math.random() * cols);
+                const ry = Math.floor(Math.random() * rows);
+                if (!isOccupied(rx, ry) && (rx !== food.x || ry !== food.y)) {
+                    weirdEntity = { x: rx, y: ry };
+                    return;
+                }
+                attempts++;
+            }
+        }
+
+        function spawnElusiveObject() {
+            const head = snake[0] || { x: 0, y: 0 };
+            let attempts = 0;
+            while (attempts < 250) {
+                const rx = Math.floor(Math.random() * cols);
+                const ry = Math.floor(Math.random() * rows);
+                const dist = Math.abs(rx - head.x) + Math.abs(ry - head.y);
+                if (dist >= 6 && !isOccupied(rx, ry) && (rx !== food.x || ry !== food.y)) {
+                    elusiveObject = { x: rx, y: ry, dodgeCount: (elusiveObject ? elusiveObject.dodgeCount + 1 : 1) };
+                    return;
+                }
+                attempts++;
+            }
+        }
+
+        function generateForestOrnaments() {
+            forestOrnaments = [];
+            const types = ['TREE', 'ROCK', 'BUSH', 'MUSHROOM'];
+            const count = Math.max(10, Math.floor((cols * rows) / 28));
+            for (let i = 0; i < count; i++) {
+                forestOrnaments.push({
+                    x: Math.floor(Math.random() * cols),
+                    y: Math.floor(Math.random() * rows),
+                    type: types[i % types.length]
+                });
+            }
+        }
+
+        // Pada poin 150 hanya berubah menjadi Pac-Man berekor & membersihkan obstacle
+        function activatePacmanCleanArena() {
+            levelObstacles = [];
+        }
+
+        // --- Cek Progres Evolusi & Mutasi Setiap 10 Poin ---
+        function checkMutationProgress() {
+            const tier = Math.floor(score / 10);
+            const prevHeads = headCount;
+            const prevScale = bodyScale;
+
+            bodyScale = Math.min(1.52, 1.0 + tier * 0.055);
+
+            if (score >= 50) {
+                headCount = 3;
+            } else if (score >= 20) {
+                headCount = 2;
+            } else {
+                headCount = 1;
+            }
+
+            if (headCount > prevHeads || (tier > 0 && Math.abs(bodyScale - prevScale) > 0.01 && score < 100)) {
+                SFX.anomaly();
+            }
+
+            // Fase 100 Poin
+            if (score >= 100 && score < 300 && !anomalyActive) {
+                anomalyActive = true;
+                anomalyNoticeTimer = 36;
+                document.body.classList.add('anomaly-mode');
+                spawnWeirdEntity();
+                SFX.anomaly();
+            }
+
+            // Fase 120 Poin
+            if (score >= 120 && score < 300 && !forestAnomalyActive) {
+                forestAnomalyActive = true;
+                anomalyNoticeTimer = 38;
+                generateForestOrnaments();
+                spawnElusiveObject();
+                SFX.anomaly();
+            }
+
+            // Fase 130 Poin
+            if (score >= 130 && score < 300 && !waterfallAnomalyActive) {
+                waterfallAnomalyActive = true;
+                anomalyNoticeTimer = 40;
+                SFX.anomaly();
+            }
+
+            // Fase 150 Poin: Hanya berubah menjadi Pac-Man berekor & hilangkan semua obstacle
+            if (score >= 150 && !pacmanModeActive) {
+                pacmanModeActive = true;
+                anomalyNoticeTimer = 42;
+                activatePacmanCleanArena();
+                SFX.anomaly();
+            }
+
+            // Fase 300 Poin: Layar tenang, Pac-Man berkepala kembar 2 kiri-kanan, poin 2x
+            if (score >= 300 && !twinPacman300Active) {
+                twinPacman300Active = true;
+                pacmanModeActive = true;
+                anomalyNoticeTimer = 46;
+
+                document.body.classList.remove('anomaly-mode');
+                weirdEntity = null;
+                elusiveObject = null;
+                forestOrnaments = [];
+                forestAnomalyActive = false;
+                waterfallAnomalyActive = false;
+                levelObstacles = [];
+
+                headCount = 3;
+                SFX.bonus();
+            }
+        }
+
+        // --- Inisialisasi Permainan (1 Player & 2 Player Split Screen) ---
+        function createSplitPlayer(startX, startY, dirX) {
+            return {
+                snake: [
+                    { x: startX, y: startY },
+                    { x: (startX - dirX + splitCols) % splitCols, y: startY },
+                    { x: (startX - dirX * 2 + splitCols) % splitCols, y: startY }
+                ],
+                dir: { x: dirX, y: 0 },
+                queue: [],
+                food: { x: Math.floor(splitCols / 2), y: Math.max(1, startY - 3) },
+                score: 0,
+                alive: true
+            };
+        }
+
+        function spawnSplitFood(playerObj) {
+            let attempts = 0;
+            while (attempts < 200) {
+                const rx = Math.floor(Math.random() * splitCols);
+                const ry = Math.floor(Math.random() * rows);
+                const hitSnake = playerObj.snake.some(s => s.x === rx && s.y === ry);
+                const hitObs = levelObstacles.some(o => o.x === rx && o.y === ry);
+                if (!hitSnake && !hitObs) {
+                    playerObj.food = { x: rx, y: ry };
+                    return;
+                }
+                attempts++;
+            }
+        }
+
+        function resetGame(mode = playerMode) {
+            playerMode = mode;
+            const startX = Math.floor(cols / 2);
+            const startY = Math.floor(rows / 2);
+
+            score = 0;
+            foodEatenCount = 0;
+            bonusFood = null;
+            bonusStepsLeft = 0;
+            foodRelocateTimer = 0;
+
+            bodyScale = 1.0;
+            headCount = 1;
+            anomalyActive = false;
+            forestAnomalyActive = false;
+            waterfallAnomalyActive = false;
+            pacmanModeActive = false;
+            twinPacman300Active = false;
+            anomalyNoticeTimer = 0;
+            weirdEntity = null;
+            elusiveObject = null;
+            forestOrnaments = [];
+            waterfallScroll = 0;
+            document.body.classList.remove('anomaly-mode');
+
+            if (playerMode === 1) {
+                levelObstacles = buildLevelObstacles(cols, rows, false);
+                snake = [
+                    { x: startX, y: startY },
+                    { x: (startX - 1 + cols) % cols, y: startY },
+                    { x: (startX - 2 + cols) % cols, y: startY }
+                ];
+                direction = { x: 1, y: 0 };
+                inputQueue = [];
+                p1 = null;
+                p2 = null;
+                touchHintText.textContent = 'GESER / TAP LAYAR UNTUK BELOK';
+                spawnFood();
+            } else {
+                levelObstacles = buildLevelObstacles(splitCols, rows, true);
+                const midY = Math.floor(rows / 2);
+                p1 = createSplitPlayer(Math.max(3, Math.floor(splitCols / 2)), midY, 1);
+                p2 = createSplitPlayer(Math.max(3, Math.floor(splitCols / 2)), midY, -1);
+                spawnSplitFood(p1);
+                spawnSplitFood(p2);
+                touchHintText.textContent = 'GESER KIRI: P1 | GESER KANAN: P2';
+            }
+
+            updateScoreUI();
+        }
+
+        function startGame(mode = playerMode) {
+            initAudio();
+            SFX.tap();
+            resetGame(mode);
+            gameState = 'PLAYING';
+            overlayScreen.classList.add('hidden');
+            pauseActionBtn.textContent = 'JEDA';
+            lastTickTime = performance.now();
+        }
+
+        function goToMainMenu() {
+            SFX.tap();
+            gameState = 'START';
+            document.body.classList.remove('anomaly-mode');
+            splitCenterHud.classList.add('hidden');
+            overlayTitle.textContent = 'GAME ULAR ULARAN';
+            overlaySubtitle.textContent = 'Ter Inspirasi dari Game Nokia Classic';
+            levelSelectContainer.classList.remove('hidden');
+            modeButtonsContainer.classList.remove('hidden');
+            gameOverButtonsContainer.classList.add('hidden');
+            overlayScreen.classList.remove('hidden');
+            pauseActionBtn.textContent = 'MULAI';
+            draw();
+        }
+
+        function togglePause() {
+            initAudio();
+            if (gameState === 'START' || gameState === 'GAMEOVER') {
+                startGame(playerMode);
+                return;
+            }
+            SFX.tap();
+            if (gameState === 'PLAYING') {
+                gameState = 'PAUSED';
+                pauseActionBtn.textContent = 'LANJUT';
+                overlayTitle.textContent = 'JEDA';
+                overlaySubtitle.textContent = 'TEKAN LANJUT UNTUK BERMAIN';
+                levelSelectContainer.classList.add('hidden');
+                modeButtonsContainer.classList.add('hidden');
+                gameOverButtonsContainer.classList.add('hidden');
+                overlayScreen.classList.remove('hidden');
+            } else if (gameState === 'PAUSED') {
+                gameState = 'PLAYING';
+                pauseActionBtn.textContent = 'JEDA';
+                overlayScreen.classList.add('hidden');
+                lastTickTime = performance.now();
+            }
+        }
+
+        function queueDirectionFor(targetPlayer, nx, ny) {
+            if (gameState !== 'PLAYING') return;
+            if (playerMode === 1) {
+                const lastDir = inputQueue.length > 0 ? inputQueue[inputQueue.length - 1] : direction;
+                if ((nx !== 0 && lastDir.x === -nx) || (ny !== 0 && lastDir.y === -ny)) return;
+                if (lastDir.x === nx && lastDir.y === ny) return;
+                if (inputQueue.length < 2) {
+                    inputQueue.push({ x: nx, y: ny });
+                    SFX.tap();
+                }
+            } else {
+                const pl = targetPlayer === 2 ? p2 : p1;
+                if (!pl || !pl.alive) return;
+                const lastDir = pl.queue.length > 0 ? pl.queue[pl.queue.length - 1] : pl.dir;
+                if ((nx !== 0 && lastDir.x === -nx) || (ny !== 0 && lastDir.y === -ny)) return;
+                if (lastDir.x === nx && lastDir.y === ny) return;
+                if (pl.queue.length < 2) {
+                    pl.queue.push({ x: nx, y: ny });
+                    SFX.tap();
+                }
+            }
+        }
+
+        // --- Langkah Permainan ---
+        function stepSplitPlayer(pl) {
+            if (!pl || !pl.alive) return;
+            if (pl.queue.length > 0) {
+                pl.dir = pl.queue.shift();
+            }
+            const head = pl.snake[0];
+            const nextX = (head.x + pl.dir.x + splitCols) % splitCols;
+            const nextY = (head.y + pl.dir.y + rows) % rows;
+
+            const ate = (nextX === pl.food.x && nextY === pl.food.y);
+            const bodyToCheck = ate ? pl.snake : pl.snake.slice(0, -1);
+
+            if (bodyToCheck.some(seg => seg.x === nextX && seg.y === nextY)) {
+                pl.alive = false;
+                SFX.die();
+                return;
+            }
+
+            if (levelObstacles.some(obs => obs.x === nextX && obs.y === nextY)) {
+                pl.alive = false;
+                SFX.die();
+                return;
+            }
+
+            pl.snake.unshift({ x: nextX, y: nextY });
+            if (ate) {
+                const pts = (speedLevel * 5) + (selectedLevel - 1) * 2;
+                pl.score += twinPacman300Active ? pts * 2 : pts;
+                SFX.eat();
+                spawnSplitFood(pl);
+            } else {
+                pl.snake.pop();
+            }
+        }
+
+        function stepGame() {
+            tickFrame++;
+            if (waterfallAnomalyActive) {
+                waterfallScroll = (waterfallScroll + 1) % 1000;
+            }
+            if (anomalyNoticeTimer > 0) {
+                anomalyNoticeTimer--;
+            }
+
+            // Mode 2 Player (Split Screen)
+            if (playerMode === 2) {
+                stepSplitPlayer(p1);
+                stepSplitPlayer(p2);
+
+                score = Math.max(p1 ? p1.score : 0, p2 ? p2.score : 0);
+                checkMutationProgress();
+                updateScoreUI();
+
+                if ((!p1 || !p1.alive) && (!p2 || !p2.alive)) {
+                    gameState = 'GAMEOVER';
+                    document.body.classList.remove('anomaly-mode');
+                    pauseActionBtn.textContent = 'ULANG';
+                    let winnerText = 'SERI!';
+                    if (p1.score > p2.score) winnerText = 'PEMAIN 1 MENANG!';
+                    else if (p2.score > p1.score) winnerText = 'PEMAIN 2 MENANG!';
+                    overlayTitle.textContent = winnerText;
+                    overlaySubtitle.textContent = `P1: ${p1.score}  VS  P2: ${p2.score}`;
+                    levelSelectContainer.classList.add('hidden');
+                    modeButtonsContainer.classList.add('hidden');
+                    gameOverButtonsContainer.classList.remove('hidden');
+                    overlayScreen.classList.remove('hidden');
+                }
+                return;
+            }
+
+            // Mode 1 Player
+            if (inputQueue.length > 0) {
+                direction = inputQueue.shift();
+            }
+
+            const head = snake[0];
+            const nextX = (head.x + direction.x + cols) % cols;
+            const nextY = (head.y + direction.y + rows) % rows;
+
+            // Level 4: Makanan berpindah jika tidak dimakan dalam 38 langkah
+            if (selectedLevel === 4) {
+                foodRelocateTimer++;
+                if (foodRelocateTimer >= 38) {
+                    spawnFood();
+                }
+            }
+
+            // Logika objek mustahil ditangkap di poin 120+
+            if (forestAnomalyActive && elusiveObject) {
+                const distToElusive = Math.abs(nextX - elusiveObject.x) + Math.abs(nextY - elusiveObject.y);
+                if (distToElusive <= 4) {
+                    spawnElusiveObject();
+                    playTone(1350, 25, 'sine', 0.03);
+                }
+            }
+
+            const willEatNormal = (nextX === food.x && nextY === food.y);
+            const willEatBonus = bonusFood && (nextX === bonusFood.x || nextX === bonusFood.x + 1) && nextY === bonusFood.y;
+            const willEatWeird = weirdEntity && (nextX === weirdEntity.x && nextY === weirdEntity.y);
+            const bodyToCheck = (willEatNormal || willEatBonus || willEatWeird) ? snake : snake.slice(0, -1);
+
+            if (bodyToCheck.some(seg => seg.x === nextX && seg.y === nextY)) {
+                triggerGameOver();
+                return;
+            }
+
+            if (levelObstacles.some(obs => obs.x === nextX && obs.y === nextY)) {
+                triggerGameOver();
+                return;
+            }
+
+            snake.unshift({ x: nextX, y: nextY });
+
+            let ateSomething = false;
+
+            if (nextX === food.x && nextY === food.y) {
+                ateSomething = true;
+                foodEatenCount++;
+                const basePts = (speedLevel * 5) + (selectedLevel - 1) * 2;
+                score += twinPacman300Active ? basePts * 2 : basePts;
+                SFX.eat();
+                checkMutationProgress();
+                spawnFood();
+
+                if (foodEatenCount % 5 === 0 && !bonusFood) {
+                    spawnBonusFood();
+                }
+            } else if (bonusFood && (nextX === bonusFood.x || nextX === bonusFood.x + 1) && nextY === bonusFood.y) {
+                ateSomething = true;
+                const bonusPts = (speedLevel * 15) + Math.floor(bonusStepsLeft / 2);
+                score += twinPacman300Active ? bonusPts * 2 : bonusPts;
+                bonusFood = null;
+                bonusStepsLeft = 0;
+                SFX.bonus();
+                checkMutationProgress();
+            } else if (weirdEntity && nextX === weirdEntity.x && nextY === weirdEntity.y) {
+                ateSomething = true;
+                const weirdPts = 25;
+                score += twinPacman300Active ? weirdPts * 2 : weirdPts;
+                weirdEntity = null;
+                SFX.anomaly();
+                checkMutationProgress();
+                setTimeout(() => {
+                    if (anomalyActive && gameState === 'PLAYING' && !twinPacman300Active) spawnWeirdEntity();
+                }, 2500);
+            }
+
+            if (!ateSomething) {
+                snake.pop();
+            }
+
+            if (bonusFood) {
+                bonusStepsLeft--;
+                if (bonusStepsLeft <= 0) {
+                    bonusFood = null;
+                }
+            }
+
+            updateScoreUI();
+        }
+
+        function triggerGameOver() {
+            gameState = 'GAMEOVER';
+            document.body.classList.remove('anomaly-mode');
+            SFX.die();
+            pauseActionBtn.textContent = 'ULANG';
+            overlayTitle.textContent = 'GAME OVER';
+            overlaySubtitle.textContent = `LV.${selectedLevel} • SKOR: ${score}`;
+            levelSelectContainer.classList.add('hidden');
+            modeButtonsContainer.classList.add('hidden');
+            gameOverButtonsContainer.classList.remove('hidden');
+            overlayScreen.classList.remove('hidden');
+        }
+
+        // --- Rendering Piksel Nokia ---
+        function drawLevelObstacles(ox, oy, obsList) {
+            obsList.forEach(obs => {
+                const px = ox + obs.x * cellSize;
+                const py = oy + obs.y * cellSize;
+                ctx.fillStyle = PIXEL_DARK;
+                ctx.fillRect(px + 1, py + 1, cellSize - 2, cellSize - 2);
+                ctx.fillStyle = PIXEL_LIGHT;
+                ctx.fillRect(px + 3, py + 3, 3, 3);
+                ctx.fillRect(px + cellSize - 6, py + cellSize - 6, 3, 3);
+            });
+        }
+
+        function drawEndlessWaterfallScene() {
+            if (!waterfallAnomalyActive) return;
+
+            const totalW = cols * cellSize;
+            const totalH = rows * cellSize;
+            const horizonY = offsetY + Math.floor(totalH * 0.34);
+            const centerX = offsetX + Math.floor(totalW * 0.5);
+
+            ctx.save();
+            ctx.fillStyle = 'rgba(15, 56, 15, 0.25)';
+            ctx.fillRect(offsetX, horizonY, totalW, 2);
+
+            ctx.fillStyle = 'rgba(15, 56, 15, 0.22)';
+            ctx.beginPath();
+            ctx.moveTo(offsetX, horizonY);
+            ctx.lineTo(offsetX + totalW * 0.22, offsetY + totalH * 0.14);
+            ctx.lineTo(offsetX + totalW * 0.38, horizonY);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(offsetX + totalW * 0.62, horizonY);
+            ctx.lineTo(offsetX + totalW * 0.78, offsetY + totalH * 0.12);
+            ctx.lineTo(offsetX + totalW, horizonY);
+            ctx.fill();
+
+            const wfWidth = Math.max(26, Math.floor(totalW * 0.16));
+            const wfTop = offsetY + Math.floor(totalH * 0.12);
+            const wfLeft = centerX - Math.floor(wfWidth / 2);
+            const wfHeight = horizonY - wfTop;
+
+            ctx.strokeStyle = 'rgba(15, 56, 15, 0.38)';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(wfLeft, wfTop, wfWidth, wfHeight);
+
+            ctx.fillStyle = 'rgba(15, 56, 15, 0.32)';
+            for (let sx = wfLeft + 4; sx < wfLeft + wfWidth - 3; sx += 5) {
+                for (let sy = wfTop + ((waterfallScroll * 3) % 8); sy < horizonY - 2; sy += 8) {
+                    ctx.fillRect(sx, sy, 2, 4);
+                }
+            }
+
+            const splashW = wfWidth + 14 + (tickFrame % 2) * 4;
+            ctx.fillStyle = 'rgba(15, 56, 15, 0.35)';
+            ctx.fillRect(centerX - Math.floor(splashW / 2), horizonY - 3, splashW, 4);
+
+            const roadBottomY = offsetY + totalH;
+            const roadTopW = Math.max(18, Math.floor(wfWidth * 0.75));
+            const roadBottomW = Math.floor(totalW * 0.72);
+
+            ctx.strokeStyle = 'rgba(15, 56, 15, 0.34)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(centerX - roadTopW / 2, horizonY);
+            ctx.lineTo(centerX - roadBottomW / 2, roadBottomY);
+            ctx.moveTo(centerX + roadTopW / 2, horizonY);
+            ctx.lineTo(centerX + roadBottomW / 2, roadBottomY);
+            ctx.stroke();
+
+            const numSteps = 9;
+            const phase = (waterfallScroll % 10) / 10;
+            ctx.fillStyle = 'rgba(15, 56, 15, 0.30)';
+            for (let i = 0; i < numSteps; i++) {
+                const t = Math.pow((i + phase) / numSteps, 1.45);
+                const y = horizonY + t * (roadBottomY - horizonY);
+                const curW = roadTopW + t * (roadBottomW - roadTopW);
+                const dashH = Math.max(2, Math.floor(2 + t * 4));
+                ctx.fillRect(centerX - curW * 0.35, y, curW * 0.22, dashH);
+                ctx.fillRect(centerX + curW * 0.13, y, curW * 0.22, dashH);
+            }
+            ctx.restore();
+        }
+
+        function drawForestOrnaments() {
+            if (!forestAnomalyActive || forestOrnaments.length === 0) return;
+            ctx.fillStyle = 'rgba(15, 56, 15, 0.28)';
+            const u = Math.max(2, Math.floor(cellSize / 6));
+
+            forestOrnaments.forEach(item => {
+                const px = offsetX + item.x * cellSize;
+                const py = offsetY + item.y * cellSize;
+
+                if (item.type === 'TREE') {
+                    ctx.fillRect(px + u * 2.5, py, u, u);
+                    ctx.fillRect(px + u * 1.5, py + u, u * 3, u);
+                    ctx.fillRect(px + u * 0.5, py + u * 2, u * 5, u * 2);
+                    ctx.fillRect(px + u * 2.5, py + u * 4, u, u * 2);
+                } else if (item.type === 'ROCK') {
+                    ctx.fillRect(px + u, py + u * 2, u * 4, u * 3);
+                    ctx.fillRect(px + u * 2, py + u, u * 2, u);
+                } else if (item.type === 'BUSH') {
+                    ctx.fillRect(px + u, py + u * 3, u * 4, u * 2);
+                    ctx.fillRect(px + u * 2, py + u * 2, u * 2, u);
+                } else {
+                    ctx.fillRect(px + u, py + u * 2, u * 4, u * 2);
+                    ctx.fillRect(px + u * 2.5, py + u * 4, u, u * 2);
+                }
+            });
+        }
+
+        function drawElusiveObject() {
+            if (!forestAnomalyActive || !elusiveObject) return;
+            const px = offsetX + elusiveObject.x * cellSize;
+            const py = offsetY + elusiveObject.y * cellSize;
+            const u = Math.max(2, Math.floor(cellSize / 6));
+            const pulse = tickFrame % 2 === 0;
+
+            ctx.fillStyle = PIXEL_DARK;
+            if (pulse) {
+                ctx.fillRect(px + u, py + u, u * 4, u * 4);
+                ctx.clearRect(px + u * 2, py + u * 2, u * 2, u * 2);
+            } else {
+                ctx.fillRect(px + u * 2, py, u * 2, u * 6);
+                ctx.fillRect(px, py + u * 2, u * 6, u * 2);
+            }
+
+            ctx.font = `${Math.max(7, Math.floor(cellSize * 0.45))}px "Press Start 2P", monospace`;
+            ctx.textAlign = 'center';
+            ctx.fillText('?!', px + cellSize / 2, py - 2);
+        }
+
+        function drawPacmanCharacter(px, py, dir, scaleMult = 1.0) {
+            const radius = Math.floor((cellSize * 0.48) * scaleMult);
+            const cx = px + cellSize / 2;
+            const cy = py + cellSize / 2;
+            const mouthOpen = (tickFrame % 2 === 0) ? 0.26 * Math.PI : 0.05 * Math.PI;
+
+            let baseAngle = 0;
+            if (dir.x === 1) baseAngle = 0;
+            else if (dir.x === -1) baseAngle = Math.PI;
+            else if (dir.y === -1) baseAngle = -Math.PI / 2;
+            else if (dir.y === 1) baseAngle = Math.PI / 2;
+
+            ctx.fillStyle = PIXEL_DARK;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, radius, baseAngle + mouthOpen, baseAngle + Math.PI * 2 - mouthOpen);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = PIXEL_LIGHT;
+            const eyeOffsetX = dir.y !== 0 ? -radius * 0.35 : 0;
+            const eyeOffsetY = dir.x !== 0 ? -radius * 0.42 : 0;
+            ctx.fillRect(cx + eyeOffsetX - 1, cy + eyeOffsetY - 1, 3, 3);
+        }
+
+        function drawSnakeHead(px, py, dir, isMini = false) {
+            if (pacmanModeActive) {
+                drawPacmanCharacter(px, py, dir, isMini ? 0.72 : 1.05);
+                return;
+            }
+
+            const scale = isMini ? 0.75 : Math.min(1.38, bodyScale);
+            const size = Math.floor((cellSize - 2) * scale);
+            const pad = Math.floor((cellSize - size) / 2);
+            const hx = px + pad;
+            const hy = py + pad;
+
+            ctx.fillStyle = PIXEL_DARK;
+            ctx.fillRect(hx, hy, size, size);
+
+            if (score >= 30 && !isMini) {
+                const horn = Math.max(2, Math.floor(size * 0.22));
+                ctx.fillRect(hx - horn, hy - horn, horn, horn);
+                ctx.fillRect(hx + size, hy - horn, horn, horn);
+            }
+
+            const eyeSize = Math.max(2, Math.floor(size / 5));
+            ctx.fillStyle = PIXEL_LIGHT;
+            if (dir.x === 1) {
+                ctx.fillRect(hx + size - eyeSize * 2, hy + eyeSize, eyeSize, eyeSize);
+                ctx.fillRect(hx + size - eyeSize * 2, hy + size - eyeSize * 2, eyeSize, eyeSize);
+            } else if (dir.x === -1) {
+                ctx.fillRect(hx + eyeSize, hy + eyeSize, eyeSize, eyeSize);
+                ctx.fillRect(hx + eyeSize, hy + size - eyeSize * 2, eyeSize, eyeSize);
+            } else if (dir.y === -1) {
+                ctx.fillRect(hx + eyeSize, hy + eyeSize, eyeSize, eyeSize);
+                ctx.fillRect(hx + size - eyeSize * 2, hy + eyeSize, eyeSize, eyeSize);
+            } else {
+                ctx.fillRect(hx + eyeSize, hy + size - eyeSize * 2, eyeSize, eyeSize);
+                ctx.fillRect(hx + size - eyeSize * 2, hy + size - eyeSize * 2, eyeSize, eyeSize);
+            }
+
+            if ((tickFrame % 3 === 0 || anomalyActive) && !isMini) {
+                ctx.fillStyle = PIXEL_DARK;
+                const tLen = Math.max(3, Math.floor(cellSize * 0.35));
+                const midX = px + Math.floor(cellSize / 2) - 1;
+                const midY = py + Math.floor(cellSize / 2) - 1;
+                if (dir.x === 1) ctx.fillRect(hx + size, midY, tLen, 2);
+                else if (dir.x === -1) ctx.fillRect(hx - tLen, midY, tLen, 2);
+                else if (dir.y === -1) ctx.fillRect(midX, hy - tLen, 2, tLen);
+                else if (dir.y === 1) ctx.fillRect(midX, hy + size, 2, tLen);
+            }
+        }
+
+        function drawFood(px, py) {
+            const u = Math.max(2, Math.floor(cellSize / 6));
+            ctx.fillStyle = PIXEL_DARK;
+            ctx.fillRect(px + u * 2, py + u, u * 2, u);
+            ctx.fillRect(px + u, py + u * 2, u, u * 2);
+            ctx.fillRect(px + u * 4, py + u * 2, u, u * 2);
+            ctx.fillRect(px + u * 2, py + u * 4, u * 2, u);
+        }
+
+        function drawBonusBug(px, py) {
+            if (bonusStepsLeft <= 8 && bonusStepsLeft % 2 === 0) return;
+            const w = cellSize * 2;
+            const h = cellSize;
+            const u = Math.max(2, Math.floor(cellSize / 6));
+            ctx.fillStyle = PIXEL_DARK;
+            ctx.fillRect(px + u * 2, py + u * 2, w - u * 4, h - u * 3);
+            ctx.fillRect(px + u * 3, py + u, w - u * 6, u);
+            ctx.fillRect(px + u * 2, py + h - u, u, u);
+            ctx.fillRect(px + Math.floor(w / 2), py + h - u, u, u);
+            ctx.fillRect(px + w - u * 3, py + h - u, u, u);
+            ctx.fillStyle = PIXEL_LIGHT;
+            ctx.fillRect(px + u * 3, py + u * 3, u, u);
+        }
+
+        function drawWeirdEntity(px, py) {
+            const u = Math.max(2, Math.floor(cellSize / 6));
+            const pulse = tickFrame % 2 === 0 ? 1 : -1;
+            ctx.fillStyle = PIXEL_DARK;
+            ctx.fillRect(px + u, py + u + pulse, u * 4, u * 4);
+            ctx.fillRect(px + u * 2, py, u * 2, u);
+            ctx.fillRect(px + u * 2, py + u * 5, u * 2, u);
+            ctx.fillStyle = PIXEL_LIGHT;
+            ctx.fillRect(px + u * 2, py + u * 2 + pulse, u * 2, u * 2);
+            ctx.fillStyle = PIXEL_DARK;
+            ctx.fillRect(px + u * 2.5, py + u * 2.5 + pulse, u, u);
+        }
+
+        function drawSplitPlayerArena(pl, arenaOffsetX, label) {
+            if (!pl) return;
+
+            drawLevelObstacles(arenaOffsetX, offsetY, levelObstacles);
+
+            // Makanan
+            drawFood(arenaOffsetX + pl.food.x * cellSize, offsetY + pl.food.y * cellSize);
+
+            // Ular pemain
+            pl.snake.forEach((seg, idx) => {
+                const sx = arenaOffsetX + seg.x * cellSize;
+                const sy = offsetY + seg.y * cellSize;
+                if (idx === 0) {
+                    drawSnakeHead(sx, sy, pl.dir, false);
+                    if (twinPacman300Active) {
+                        const perpX = -pl.dir.y;
+                        const perpY = pl.dir.x;
+                        const off = Math.floor(cellSize * 0.95);
+                        drawPacmanCharacter(sx + perpX * off, sy + perpY * off, pl.dir, 0.9);
+                        drawPacmanCharacter(sx - perpX * off, sy - perpY * off, pl.dir, 0.9);
+                    }
+                } else if (pacmanModeActive) {
+                    const dotSize = Math.max(4, Math.floor(cellSize * 0.34));
+                    const dotPad = Math.floor((cellSize - dotSize) / 2);
+                    ctx.fillStyle = PIXEL_DARK;
+                    ctx.fillRect(sx + dotPad, sy + dotPad, dotSize, dotSize);
+                } else {
+                    const pad = 2;
+                    ctx.fillStyle = PIXEL_DARK;
+                    ctx.fillRect(sx + pad, sy + pad, cellSize - pad * 2, cellSize - pad * 2);
+                }
+            });
+
+            ctx.fillStyle = 'rgba(15, 56, 15, 0.35)';
+            ctx.font = `${Math.max(8, Math.floor(cellSize * 0.45))}px "Press Start 2P", monospace`;
+            ctx.textAlign = 'left';
+            ctx.fillText(label, arenaOffsetX + 4, offsetY + 13);
+
+            if (!pl.alive) {
+                ctx.fillStyle = 'rgba(15, 56, 15, 0.25)';
+                ctx.fillRect(arenaOffsetX, offsetY, splitCols * cellSize, rows * cellSize);
+                ctx.fillStyle = PIXEL_DARK;
+                ctx.textAlign = 'center';
+                ctx.fillText('KO!', arenaOffsetX + (splitCols * cellSize) / 2, offsetY + (rows * cellSize) / 2);
+            }
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const totalW = cols * cellSize;
+            const totalH = rows * cellSize;
+
+            // Mode 2 Player (Split Screen)
+            if (playerMode === 2 && p1 && p2) {
+                const halfW = splitCols * cellSize;
+                drawEndlessWaterfallScene();
+                drawSplitPlayerArena(p1, offsetX, 'P1');
+                drawSplitPlayerArena(p2, offsetX + halfW, 'P2');
+
+                ctx.fillStyle = PIXEL_DARK;
+                ctx.fillRect(offsetX + halfW - 2, offsetY, 4, totalH);
+                for (let y = offsetY; y < offsetY + totalH; y += 8) {
+                    ctx.clearRect(offsetX + halfW - 1, y, 2, 4);
+                }
+                return;
+            }
+
+            // Mode 1 Player
+            drawEndlessWaterfallScene();
+            drawForestOrnaments();
+            drawLevelObstacles(offsetX, offsetY, levelObstacles);
+            drawElusiveObject();
+
+            drawFood(offsetX + food.x * cellSize, offsetY + food.y * cellSize);
+
+            if (bonusFood) {
+                drawBonusBug(offsetX + bonusFood.x * cellSize, offsetY + bonusFood.y * cellSize);
+            }
+
+            if (weirdEntity) {
+                drawWeirdEntity(offsetX + weirdEntity.x * cellSize, offsetY + weirdEntity.y * cellSize);
+            }
+
+            snake.forEach((seg, index) => {
+                const sx = offsetX + seg.x * cellSize;
+                const sy = offsetY + seg.y * cellSize;
+
+                if (index === 0) {
+                    drawSnakeHead(sx, sy, direction, false);
+                    const perpX = -direction.y;
+                    const perpY = direction.x;
+                    const twinScale = twinPacman300Active ? 1.05 : 0.85;
+                    const twinOffset = twinPacman300Active ? Math.floor(cellSize * 1.1) : Math.floor(cellSize * 0.85);
+
+                    if (headCount >= 2) {
+                        if (twinPacman300Active) {
+                            drawPacmanCharacter(
+                                sx + perpX * twinOffset,
+                                sy + perpY * twinOffset,
+                                direction,
+                                twinScale
+                            );
+                        } else {
+                            drawSnakeHead(
+                                sx + perpX * twinOffset,
+                                sy + perpY * twinOffset,
+                                direction,
+                                true
+                            );
+                        }
+                    }
+                    if (headCount >= 3) {
+                        if (twinPacman300Active) {
+                            drawPacmanCharacter(
+                                sx - perpX * twinOffset,
+                                sy - perpY * twinOffset,
+                                direction,
+                                twinScale
+                            );
+                        } else {
+                            drawSnakeHead(
+                                sx - perpX * twinOffset,
+                                sy - perpY * twinOffset,
+                                direction,
+                                true
+                            );
+                        }
+                    }
+                } else if (pacmanModeActive) {
+                    const dotSize = Math.max(4, Math.floor(cellSize * 0.36));
+                    const dotPad = Math.floor((cellSize - dotSize) / 2);
+                    ctx.fillStyle = PIXEL_DARK;
+                    ctx.fillRect(sx + dotPad, sy + dotPad, dotSize, dotSize);
+                } else {
+                    const morph = score >= 10
+                        ? Math.sin((index + tickFrame) * 0.9) * 0.14
+                        : 0;
+                    const segScale = Math.min(1.42, Math.max(0.85, bodyScale + morph));
+                    const segSize = Math.max(6, Math.floor((cellSize - 2) * segScale));
+                    const pad = Math.floor((cellSize - segSize) / 2);
+
+                    ctx.fillStyle = PIXEL_DARK;
+                    ctx.fillRect(sx + pad, sy + pad, segSize, segSize);
+
+                    if (segSize >= 10) {
+                        ctx.fillStyle = PIXEL_LIGHT;
+                        ctx.fillRect(sx + pad + 2, sy + pad + 2, 2, 2);
+                    }
+                }
+            });
+
+            if (anomalyNoticeTimer > 0 && anomalyNoticeTimer % 4 < 3) {
+                ctx.fillStyle = PIXEL_DARK;
+                ctx.fillRect(offsetX + 10, offsetY + 8, totalW - 20, 24);
+                ctx.fillStyle = PIXEL_LIGHT;
+                ctx.font = `${Math.max(8, Math.floor(cellSize * 0.45))}px "Press Start 2P", monospace`;
+                ctx.textAlign = 'center';
+                let msg = 'ANOMALI 100!';
+                if (twinPacman300Active) msg = '300: PAC-MAN KEMBAR (POIN 2X)!';
+                else if (pacmanModeActive) msg = 'MODE PAC-MAN BEREKOR!';
+                else if (waterfallAnomalyActive) msg = 'JALAN AIR TERJUN ABADI!';
+                else if (forestAnomalyActive) msg = 'HUTAN & OBJEK GHOIB!';
+                ctx.fillText(msg, offsetX + totalW / 2, offsetY + 25);
+            }
+        }
+
+        function getTickInterval() {
+            const baseMs = speedLevel === 1 ? 185 : (speedLevel === 2 ? 128 : 84);
+            const levelSpeedBoost = (selectedLevel - 1) * 8;
+            const speedBonus = Math.min(28, Math.floor(score / 25) * 3);
+            return Math.max(52, baseMs - levelSpeedBoost - speedBonus);
+        }
+
+        function gameLoop(timestamp) {
+            if (gameState === 'PLAYING') {
+                if (timestamp - lastTickTime >= getTickInterval()) {
+                    stepGame();
+                    lastTickTime = timestamp;
+                }
+            }
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // --- Event Pemilih Level ---
+        levelGrid.querySelectorAll('.level-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                initAudio();
+                SFX.tap();
+                levelGrid.querySelectorAll('.level-btn').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                selectedLevel = parseInt(btn.getAttribute('data-level') || '1', 10);
+            });
+        });
+
+        // --- Event Listener Tombol Layar ---
+        start1PBtn.addEventListener('click', () => startGame(1));
+        start2PBtn.addEventListener('click', () => startGame(2));
+        retryBtn.addEventListener('click', () => startGame(playerMode));
+        menuBtn.addEventListener('click', goToMainMenu);
+        homeBtn.addEventListener('click', goToMainMenu);
+        pauseActionBtn.addEventListener('click', togglePause);
+
+        speedBtn.addEventListener('click', () => {
+            initAudio();
+            SFX.tap();
+            speedLevel = (speedLevel % 3) + 1;
+            speedBtn.textContent = `SPD:${speedLevel}`;
+        });
+
+        soundBtn.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            soundBtn.textContent = soundEnabled ? 'SFX:ON' : 'SFX:OFF';
+            if (soundEnabled) {
+                initAudio();
+                SFX.tap();
+            }
+        });
+
+        lightBtn.addEventListener('click', () => {
+            initAudio();
+            SFX.tap();
+            backlightOn = !backlightOn;
+            document.body.classList.toggle('backlight-off', !backlightOn);
+        });
+
+        // --- Kontrol Keyboard (P1: WASD, P2: Panah) ---
+        window.addEventListener('keydown', (e) => {
+            const key = e.key;
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(key)) {
+                e.preventDefault();
+            }
+
+            if (key === 'Enter' || key === ' ') {
+                if (gameState === 'START' || gameState === 'GAMEOVER') {
+                    startGame(playerMode);
+                } else {
+                    togglePause();
+                }
+                return;
+            }
+
+            if (playerMode === 1) {
+                if (key === 'ArrowUp' || key === 'w' || key === 'W') queueDirectionFor(1, 0, -1);
+                else if (key === 'ArrowDown' || key === 's' || key === 'S') queueDirectionFor(1, 0, 1);
+                else if (key === 'ArrowLeft' || key === 'a' || key === 'A') queueDirectionFor(1, -1, 0);
+                else if (key === 'ArrowRight' || key === 'd' || key === 'D') queueDirectionFor(1, 1, 0);
+            } else {
+                if (key === 'w' || key === 'W') queueDirectionFor(1, 0, -1);
+                else if (key === 's' || key === 'S') queueDirectionFor(1, 0, 1);
+                else if (key === 'a' || key === 'A') queueDirectionFor(1, -1, 0);
+                else if (key === 'd' || key === 'D') queueDirectionFor(1, 1, 0);
+                else if (key === 'ArrowUp') queueDirectionFor(2, 0, -1);
+                else if (key === 'ArrowDown') queueDirectionFor(2, 0, 1);
+                else if (key === 'ArrowLeft') queueDirectionFor(2, -1, 0);
+                else if (key === 'ArrowRight') queueDirectionFor(2, 1, 0);
+            }
+        });
+
+        // --- Kontrol Touch Screen Langsung di Arena (Swipe & Tap) ---
+        const activeTouches = new Map();
+
+        arenaWrapper.addEventListener('touchstart', (e) => {
+            if (gameState !== 'PLAYING') return;
+            const rect = arenaWrapper.getBoundingClientRect();
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                const t = e.changedTouches[i];
+                const relX = t.clientX - rect.left;
+                const targetPlayer = (playerMode === 2 && relX >= rect.width / 2) ? 2 : 1;
+                activeTouches.set(t.identifier, {
+                    startX: t.clientX,
+                    startY: t.clientY,
+                    moved: false,
+                    targetPlayer
+                });
+            }
+        }, { passive: true });
+
+        arenaWrapper.addEventListener('touchmove', (e) => {
+            if (gameState !== 'PLAYING') return;
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                const t = e.changedTouches[i];
+                const data = activeTouches.get(t.identifier);
+                if (!data) continue;
+                const dx = t.clientX - data.startX;
+                const dy = t.clientY - data.startY;
+                if (Math.abs(dx) >= 20 || Math.abs(dy) >= 20) {
+                    if (Math.abs(dx) > Math.abs(dy)) {
+                        queueDirectionFor(data.targetPlayer, dx > 0 ? 1 : -1, 0);
+                    } else {
+                        queueDirectionFor(data.targetPlayer, 0, dy > 0 ? 1 : -1);
+                    }
+                    data.startX = t.clientX;
+                    data.startY = t.clientY;
+                    data.moved = true;
+                }
+            }
+        }, { passive: true });
+
+        arenaWrapper.addEventListener('touchend', (e) => {
+            if (gameState !== 'PLAYING') return;
+            const rect = arenaWrapper.getBoundingClientRect();
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                const t = e.changedTouches[i];
+                const data = activeTouches.get(t.identifier);
+                activeTouches.delete(t.identifier);
+                if (!data || data.moved) continue;
+
+                // Tap langsung di layar untuk membelokkan ular
+                const tapX = t.clientX - rect.left;
+                const tapY = t.clientY - rect.top;
+
+                if (playerMode === 1 && snake.length > 0) {
+                    const headPx = offsetX + (snake[0].x + 0.5) * cellSize;
+                    const headPy = offsetY + (snake[0].y + 0.5) * cellSize;
+                    if (direction.x !== 0) {
+                        queueDirectionFor(1, 0, tapY < headPy ? -1 : 1);
+                    } else {
+                        queueDirectionFor(1, tapX < headPx ? -1 : 1, 0);
+                    }
+                } else if (playerMode === 2) {
+                    const pl = data.targetPlayer === 2 ? p2 : p1;
+                    const arenaOffX = data.targetPlayer === 2 ? offsetX + splitCols * cellSize : offsetX;
+                    if (pl && pl.snake.length > 0) {
+                        const headPx = arenaOffX + (pl.snake[0].x + 0.5) * cellSize;
+                        const headPy = offsetY + (pl.snake[0].y + 0.5) * cellSize;
+                        if (pl.dir.x !== 0) {
+                            queueDirectionFor(data.targetPlayer, 0, tapY < headPy ? -1 : 1);
+                        } else {
+                            queueDirectionFor(data.targetPlayer, tapX < headPx ? -1 : 1, 0);
+                        }
+                    }
+                }
+            }
+        }, { passive: true });
+
+        window.onload = function () {
+            resizeCanvas();
+            resetGame(1);
+            pauseActionBtn.textContent = 'MULAI';
+            requestAnimationFrame(gameLoop);
+        };
+    })();
+</script>
+</body>
+</html>
