@@ -1,0 +1,2733 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tebak Gambar Indonesia - Edisi Retro Pac-Man</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+            display: ['Fredoka', 'Plus Jakarta Sans', 'sans-serif'],
+          },
+          animation: {
+            'bounce-short': 'bounceShort 0.5s ease-in-out',
+            'shake': 'shake 0.45s cubic-bezier(.36,.07,.19,.97) both',
+            'pop': 'pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+            'float': 'float 3s ease-in-out infinite',
+          },
+          keyframes: {
+            bounceShort: {
+              '0%, 100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-10px)' },
+            },
+            shake: {
+              '10%, 90%': { transform: 'translate3d(-2px, 0, 0)' },
+              '20%, 80%': { transform: 'translate3d(4px, 0, 0)' },
+              '30%, 50%, 70%': { transform: 'translate3d(-7px, 0, 0)' },
+              '40%, 60%': { transform: 'translate3d(7px, 0, 0)' },
+            },
+            pop: {
+              '0%': { transform: 'scale(0.8)', opacity: '0' },
+              '100%': { transform: 'scale(1)', opacity: '1' },
+            },
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-6px)' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Google Fonts: Fredoka & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    /* Custom Game Styling & Touch Optimization */
+    * {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    input {
+      user-select: text;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+    }
+    .font-game {
+      font-family: 'Fredoka', sans-serif;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    /* Game Button Tactile 3D Effect */
+    .btn-tactile {
+      transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .btn-tactile:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 0 rgba(0, 0, 0, 0.2) !important;
+    }
+    /* Keyboard Key Style */
+    .qwerty-key {
+      box-shadow: 0 3px 0 0 rgba(15, 23, 42, 0.18);
+      transition: transform 0.08s ease, background-color 0.12s ease;
+    }
+    .dark .qwerty-key {
+      box-shadow: 0 3px 0 0 rgba(0, 0, 0, 0.55);
+    }
+    .qwerty-key:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 0 rgba(15, 23, 42, 0.18);
+    }
+    /* Watermark Pattern */
+    .bg-grid-pattern {
+      background-image: radial-gradient(rgba(99, 102, 241, 0.12) 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+    }
+    .dark .bg-grid-pattern {
+      background-image: radial-gradient(rgba(129, 140, 248, 0.1) 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+    }
+    /* Retro Pac-Man Canvas Layer */
+    #retroPacmanCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col justify-between bg-grid-pattern transition-colors duration-300 relative">
+
+  <!-- ========================================================= -->
+  <!-- RETRO PAC-MAN ANIMATED BACKGROUND CANVAS                  -->
+  <!-- ========================================================= -->
+  <canvas id="retroPacmanCanvas" aria-hidden="true"></canvas>
+
+  <!-- ========================================================= -->
+  <!-- TOP NAVIGATION BAR (HEADER)                               -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-3 sm:px-6 py-2.5 shadow-sm">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 flex items-center justify-center text-white shadow-md shadow-orange-500/25 shrink-0">
+          <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-game text-lg sm:text-xl md:text-2xl font-bold tracking-tight bg-gradient-to-r from-orange-600 to-rose-600 dark:from-amber-400 dark:to-orange-400 bg-clip-text text-transparent leading-tight">
+            TEBAK GAMBAR
+          </h1>
+          <p class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 hidden sm:block">
+            Edisi Interaktif Kelas &bull; Sumber Klasik Indonesia
+          </p>
+        </div>
+      </div>
+
+      <!-- Active Player Info Badge (Hidden on Login) -->
+      <div id="headerPlayerBadge" class="hidden items-center gap-2 sm:gap-4 bg-slate-100 dark:bg-slate-800/90 px-3 py-1.5 rounded-2xl border border-slate-200 dark:border-slate-700">
+        <div class="flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="displayPlayerName" class="font-bold text-xs sm:text-sm text-slate-700 dark:text-slate-200 max-w-[110px] sm:max-w-[180px] truncate">Siswa</span>
+        </div>
+        <div class="h-4 w-[1px] bg-slate-300 dark:bg-slate-600"></div>
+        <div class="flex items-center gap-1 text-amber-600 dark:text-amber-400 font-extrabold text-xs sm:text-sm">
+          <span>🏆</span>
+          <span id="displayTotalScore">0</span>
+        </div>
+      </div>
+
+      <!-- Utility Controls: Sound, Theme Toggle, Fullscreen, Logout -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Home / Level Menu Button -->
+        <button id="btnNavLevels" onclick="goToLevelSelect()" title="Pilih Level" class="hidden p-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-600 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+          </svg>
+        </button>
+
+        <!-- Sound Toggle -->
+        <button id="btnSoundToggle" onclick="toggleSound()" title="Suara Efek" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 transition cursor-pointer">
+          <svg id="iconSoundOn" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+          </svg>
+          <svg id="iconSoundOff" class="w-5 h-5 hidden text-rose-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+          </svg>
+        </button>
+
+        <!-- Theme Mode Toggle (Light / Dark) -->
+        <button id="btnThemeToggle" onclick="toggleTheme()" title="Ganti Mode Terang / Gelap" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 border border-slate-200/80 dark:border-slate-700 font-semibold text-xs sm:text-sm transition cursor-pointer">
+          <svg id="iconSun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+          <svg id="iconMoon" class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+          </svg>
+          <span id="themeLabel" class="hidden md:inline">Mode Gelap</span>
+        </button>
+
+        <!-- Fullscreen Toggle (Ideal for 75" IFP) -->
+        <button id="btnFullscreen" onclick="toggleFullscreen()" title="Layar Penuh (IFP)" class="hidden sm:flex p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+          </svg>
+        </button>
+
+        <!-- Logout Button -->
+        <button id="btnLogout" onclick="logoutPlayer()" title="Ganti Pemain / Keluar" class="hidden p-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 dark:text-rose-400 border border-rose-200/70 dark:border-rose-800 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- MAIN VIEWPORT CONTAINER                                   -->
+  <!-- ========================================================= -->
+  <main class="flex-1 flex flex-col justify-center items-center w-full max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 relative z-10">
+
+    <!-- Subtle Institutional Watermark -->
+    <div class="pointer-events-none fixed bottom-9 right-4 z-10 opacity-35 dark:opacity-25 text-right select-none hidden sm:block">
+      <p class="text-[11px] font-bold tracking-widest uppercase text-slate-500 dark:text-slate-400">SMKS JAMIYATUL AULAD</p>
+      <p class="text-[10px] font-medium text-slate-400 dark:text-slate-500">Dev: D. Ervan Fauzan, S.Sos</p>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- SCREEN 1: GERBANG MASUK (LOGIN GATE)                    -->
+    <!-- ======================================================= -->
+    <section id="screenLogin" class="w-full max-w-md animate-pop">
+      <div class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-3xl shadow-xl shadow-slate-200/70 dark:shadow-black/50 border border-slate-200/90 dark:border-slate-800 p-6 sm:p-8 relative overflow-hidden">
+        <!-- Decorative Top Accent -->
+        <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500"></div>
+
+        <div class="text-center mb-6">
+          <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-amber-100 dark:bg-amber-500/15 text-4xl mb-3 shadow-inner animate-float">
+            🧩
+          </div>
+          <h2 class="font-game text-2xl sm:text-3xl font-bold text-slate-800 dark:text-white">
+            Selamat Datang!
+          </h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Asah imajinasi & logika bahasamu lewat teka-teki gambar klasik Indonesia.
+          </p>
+        </div>
+
+        <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+          <!-- Input Nama Pemain / Kelompok -->
+          <div>
+            <label for="inputPlayerName" class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+              Nama Pemain / Kelompok
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 text-lg">👤</span>
+              <input
+                type="text"
+                id="inputPlayerName"
+                required
+                maxlength="28"
+                placeholder="Contoh: Kelompok 1 / Andi"
+                class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 focus:border-orange-500 dark:focus:border-amber-400 focus:outline-none text-base font-semibold text-slate-800 dark:text-white transition"
+              />
+            </div>
+          </div>
+
+          <!-- Input Password Wajib dengan Clue -->
+          <div>
+            <label for="inputPassword" class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+              Kata Sandi Akses Kelas
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 text-lg">🔐</span>
+              <input
+                type="password"
+                id="inputPassword"
+                required
+                placeholder="Masukkan kata sandi..."
+                class="w-full pl-11 pr-12 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 focus:border-orange-500 dark:focus:border-amber-400 focus:outline-none text-base font-semibold text-slate-800 dark:text-white transition"
+              />
+              <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer" title="Lihat/Sembunyikan Sandi">
+                <span id="eyeIcon">👁️</span>
+              </button>
+            </div>
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1.5 pl-1">
+              💡 Clue Sandi: <span class="font-bold text-orange-600 dark:text-amber-400">Guru PKn di SMKS Jamiyatul Aulad</span>
+            </p>
+          </div>
+
+          <!-- Error Alert Box -->
+          <div id="loginErrorBox" class="hidden rounded-2xl bg-rose-50 dark:bg-rose-950/70 border border-rose-200 dark:border-rose-800 p-3 flex items-center gap-2.5 text-rose-600 dark:text-rose-300 text-xs sm:text-sm font-semibold">
+            <span>⚠️</span>
+            <span id="loginErrorText">Password salah!</span>
+          </div>
+
+          <!-- Submit Button -->
+          <button
+            type="submit"
+            class="w-full btn-tactile py-4 rounded-2xl bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 hover:from-orange-600 hover:to-amber-600 text-white font-game text-lg sm:text-xl font-bold tracking-wide shadow-lg shadow-orange-500/30 cursor-pointer mt-2"
+          >
+            MASUK & MULAI MAIN 🚀
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- SCREEN 2: PEMILIHAN LEVEL (LEVEL SELECTION)             -->
+    <!-- ======================================================= -->
+    <section id="screenLevels" class="hidden w-full max-w-5xl animate-pop">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md p-4 sm:p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+        <div>
+          <h2 class="font-game text-2xl sm:text-3xl font-bold text-slate-800 dark:text-white">
+            Pilih Level Tantangan 🎯
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            Selesaikan setiap level (Pemula 20 soal, Menengah 30 soal, Susah Beut 40 soal) berdasarkan teka-teki gambar klasik Indonesia.
+          </p>
+        </div>
+        <button onclick="confirmResetProgress()" class="self-start sm:self-auto px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 dark:bg-slate-800 dark:hover:bg-rose-950/60 dark:text-slate-300 dark:hover:text-rose-400 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+          🔄 Reset Progres
+        </button>
+      </div>
+
+      <!-- Level Cards Grid -->
+      <div id="levelsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- SCREEN 3: ARENA BERMAIN (GAMEPLAY SCREEN)               -->
+    <!-- ======================================================= -->
+    <section id="screenGame" class="hidden w-full max-w-4xl flex flex-col gap-3 sm:gap-4">
+      
+      <!-- Top HUD Bar -->
+      <div class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-2xl sm:rounded-3xl p-3 sm:px-5 sm:py-3.5 border border-slate-200/90 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-2">
+        <!-- Level & Question Progress -->
+        <div class="flex items-center gap-2.5">
+          <span id="hudLevelBadge" class="px-3 py-1 rounded-xl bg-orange-500 text-white font-game font-bold text-xs sm:text-sm shadow-sm">
+            LEVEL 1
+          </span>
+          <span id="hudQuestionCounter" class="font-bold text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+            Soal 1 / 10
+          </span>
+          <div class="w-20 sm:w-28 h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden hidden xs:block">
+            <div id="hudProgressBar" class="h-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-300" style="width: 10%"></div>
+          </div>
+        </div>
+
+        <!-- Hearts, Streak & Hint -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Streak Badge -->
+          <div id="hudStreakBadge" class="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-100/80 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 font-extrabold text-xs sm:text-sm transition-transform opacity-60" title="Combo Jawaban Benar Beruntun">
+            <span>🔥</span>
+            <span id="hudStreakCount">0</span>
+          </div>
+
+          <!-- Hearts -->
+          <div id="hudHearts" class="flex items-center gap-0.5 text-sm sm:text-base" title="Kesempatan Nyawa">
+            ❤️❤️❤️❤️❤️
+          </div>
+
+          <!-- Hint Button (4x per soal) -->
+          <button id="btnUseHint" onclick="useHint()" class="btn-tactile flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-500 hover:bg-indigo-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-xs sm:text-sm shadow-md shadow-indigo-500/25 cursor-pointer" title="Bantuan 4x per soal">
+            <span>💡 Bantuan</span>
+            <span id="hudHintCount" class="px-1.5 py-0.2 bg-white/25 rounded-md text-xs">4</span>
+          </button>
+
+          <!-- Skip Button (Pindahkan soal ke antrean akhir) -->
+          <button id="btnSkipQuestion" onclick="skipQuestion()" class="btn-tactile flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-xs sm:text-sm shadow-md shadow-amber-500/25 cursor-pointer" title="Lewati sementara (wajib dijawab di akhir)">
+            <span>⏭️ Skip</span>
+          </button>
+
+          <!-- WhatsApp Help Button -->
+          <button id="btnAskWhatsApp" onclick="openWhatsAppHelpModal()" class="btn-tactile flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-500/25 cursor-pointer" title="Minta Bantuan Teman via WhatsApp">
+            <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24">
+              <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zM12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2.05 22l4.982-1.307A9.955 9.955 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2z"/>
+            </svg>
+            <span class="hidden sm:inline">Tanya WA</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Puzzle Card Area (Gambar Murni Tanpa Teks Label) -->
+      <div class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-3xl p-4 sm:p-6 border border-slate-200/90 dark:border-slate-800 shadow-lg shadow-slate-200/50 dark:shadow-black/40 flex flex-col items-center">
+        <!-- Category & Points Header -->
+        <div class="w-full flex items-center justify-between mb-3 sm:mb-4">
+          <span id="puzzleCategoryTag" class="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-[11px] sm:text-xs uppercase tracking-wider">
+            Kategori Umum
+          </span>
+          <span id="puzzlePointsTag" class="font-extrabold text-xs sm:text-sm text-emerald-600 dark:text-emerald-400">
+            +100 Poin
+          </span>
+        </div>
+
+        <!-- Visual Clues Container -->
+        <div id="puzzleCluesArea" class="w-full min-h-[150px] sm:min-h-[185px] flex flex-wrap items-center justify-center gap-2 sm:gap-4 my-1 py-2">
+          <!-- Visual Icons & Operators injected here -->
+        </div>
+
+        <!-- Meaning / Clue Banner (Shown when Hint is used) -->
+        <div id="hintTextBanner" class="hidden w-full mt-3 px-4 py-2.5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-200 text-xs sm:text-sm font-semibold text-center animate-pop">
+          💡 Petunjuk Makna: <span id="hintTextContent" class="font-bold"></span>
+        </div>
+
+        <!-- Answer Word Slots -->
+        <div class="w-full mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col items-center">
+          <div class="flex items-center justify-between w-full max-w-lg mb-2 px-1">
+            <span id="answerWordCountInfo" class="text-[11px] sm:text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+              2 Kata
+            </span>
+            <button type="button" onclick="clearCurrentAnswer()" class="text-[11px] sm:text-xs font-bold text-rose-500 hover:text-rose-600 dark:text-rose-400 cursor-pointer">
+              Hapus Semua ✕
+            </button>
+          </div>
+
+          <div id="answerSlotsContainer" class="flex flex-wrap items-center justify-center gap-3 sm:gap-5 my-1">
+            <!-- Letter boxes injected here -->
+          </div>
+
+          <!-- Inline Feedback Text -->
+          <div id="inlineFeedback" class="h-6 mt-1 flex items-center justify-center text-xs sm:text-sm font-extrabold"></div>
+        </div>
+      </div>
+
+      <!-- Virtual Touch QWERTY Keyboard -->
+      <div class="bg-slate-200/80 dark:bg-slate-900/95 backdrop-blur-md rounded-2xl sm:rounded-3xl p-2 sm:p-3 border border-slate-300/70 dark:border-slate-800 shadow-inner">
+        <div id="kbRow1" class="grid grid-cols-10 gap-1 sm:gap-1.5 mb-1.5"></div>
+        <div id="kbRow2" class="grid grid-cols-9 gap-1 sm:gap-1.5 mb-1.5 px-2 sm:px-5"></div>
+        <div id="kbRow3" class="flex items-center justify-center gap-1 sm:gap-1.5"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- SCREEN 4: HASIL LEVEL (LEVEL SUMMARY SCREEN)            -->
+    <!-- ======================================================= -->
+    <section id="screenResult" class="hidden w-full max-w-lg animate-pop">
+      <div class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-3xl shadow-xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 text-center relative overflow-hidden">
+        <div id="resultTopBar" class="absolute top-0 left-0 right-0 h-2.5 bg-gradient-to-r from-emerald-400 via-teal-500 to-cyan-500"></div>
+
+        <div id="resultEmoji" class="text-6xl mb-2 animate-bounce-short">🏆</div>
+        <h2 id="resultTitle" class="font-game text-2xl sm:text-3xl font-bold text-slate-800 dark:text-white">
+          Level Selesai!
+        </h2>
+        <p id="resultSubtitle" class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+          Luar biasa! Kamu berhasil menaklukkan tantangan ini.
+        </p>
+
+        <!-- Stars Display -->
+        <div id="resultStars" class="flex items-center justify-center gap-3 text-4xl sm:text-5xl my-5">
+          ⭐⭐⭐
+        </div>
+
+        <!-- Score Summary Grid -->
+        <div class="grid grid-cols-3 gap-2.5 bg-slate-50 dark:bg-slate-800/80 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-700 mb-6">
+          <div>
+            <p class="text-[11px] font-bold text-slate-400 uppercase">Skor Level</p>
+            <p id="resLevelScore" class="font-game text-xl sm:text-2xl font-bold text-orange-600 dark:text-amber-400">0</p>
+          </div>
+          <div class="border-x border-slate-200 dark:border-slate-700">
+            <p class="text-[11px] font-bold text-slate-400 uppercase">Terjawab</p>
+            <p id="resSolvedCount" class="font-game text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400">10/10</p>
+          </div>
+          <div>
+            <p class="text-[11px] font-bold text-slate-400 uppercase">Total Skor</p>
+            <p id="resTotalScore" class="font-game text-xl sm:text-2xl font-bold text-indigo-600 dark:text-indigo-400">0</p>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <button onclick="goToLevelSelect()" class="flex-1 btn-tactile py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm sm:text-base cursor-pointer">
+            📋 Daftar Level
+          </button>
+          <button onclick="retryCurrentLevel()" class="flex-1 btn-tactile py-3.5 px-4 rounded-2xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-500/20 dark:hover:bg-amber-500/30 text-amber-800 dark:text-amber-300 font-bold text-sm sm:text-base cursor-pointer">
+            🔄 Ulangi Level
+          </button>
+          <button id="btnNextLevel" onclick="startNextLevel()" class="flex-1 btn-tactile py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-game font-bold text-sm sm:text-base shadow-lg shadow-emerald-500/25 cursor-pointer">
+            Level Berikut ➡️
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: JAWABAN BENAR (CELEBRATION POPUP)                  -->
+  <!-- ========================================================= -->
+  <div id="modalCorrectAnswer" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 sm:p-7 text-center border-2 border-emerald-400 dark:border-emerald-500 shadow-2xl animate-pop">
+      <div class="w-16 h-16 rounded-2xl bg-emerald-100 dark:bg-emerald-500/20 text-4xl flex items-center justify-center mx-auto mb-3 animate-bounce-short">
+        🎉
+      </div>
+      <span class="px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-extrabold text-xs uppercase tracking-wider">
+        Tebakan Tepat!
+      </span>
+      <h3 id="correctAnswerTitle" class="font-game text-2xl sm:text-3xl font-bold text-slate-800 dark:text-white mt-3 tracking-wide">
+        TANTANGAN SERU
+      </h3>
+      <p id="correctAnswerExplanation" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-2 bg-slate-50 dark:bg-slate-800/80 p-3 rounded-2xl">
+        Penjelasan teka-teki gambar.
+      </p>
+      <div id="correctEarnedPoints" class="mt-3 font-game text-lg font-bold text-amber-500">
+        +100 Poin
+      </div>
+      <button id="btnContinueNextQuestion" onclick="nextQuestion()" class="w-full btn-tactile mt-5 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-game text-lg font-bold shadow-lg shadow-emerald-500/30 cursor-pointer">
+        SOAL BERIKUTNYA ➡️
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: KONFIRMASI AKSI (CUSTOM DIALOG)                    -->
+  <!-- ========================================================= -->
+  <div id="modalConfirm" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-6 text-center border border-slate-200 dark:border-slate-800 shadow-2xl animate-pop">
+      <div class="text-4xl mb-2">⚠️</div>
+      <h3 id="confirmModalTitle" class="font-game text-xl font-bold text-slate-800 dark:text-white">Konfirmasi</h3>
+      <p id="confirmModalMessage" class="text-sm text-slate-500 dark:text-slate-400 mt-1.5">Apakah Anda yakin?</p>
+      <div class="flex gap-2.5 mt-5">
+        <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm cursor-pointer">
+          Batal
+        </button>
+        <button id="confirmModalYesBtn" class="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm shadow-md shadow-rose-500/25 cursor-pointer">
+          Ya, Lanjutkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: MINTA BANTUAN VIA WHATSAPP                         -->
+  <!-- ========================================================= -->
+  <div id="modalWhatsAppHelp" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 sm:p-7 border-2 border-emerald-400 dark:border-emerald-500 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-2xl">
+            💬
+          </div>
+          <div>
+            <h3 class="font-game text-xl font-bold text-slate-800 dark:text-white leading-tight">
+              Tanya Teman via WA
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Kirim petunjuk soal ini ke WhatsApp temanmu
+            </p>
+          </div>
+        </div>
+        <button type="button" onclick="closeWhatsAppHelpModal()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white font-bold cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <form onsubmit="sendWhatsAppHelp(event)" class="space-y-4 mt-4">
+        <div>
+          <label for="inputWaNumber" class="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+            Nomor WhatsApp Tujuan
+          </label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 font-bold text-sm">📱</span>
+            <input
+              type="tel"
+              id="inputWaNumber"
+              required
+              placeholder="Contoh: 081234567890"
+              class="w-full pl-10 pr-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 focus:border-emerald-500 focus:outline-none text-base font-semibold text-slate-800 dark:text-white transition"
+            />
+          </div>
+          <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
+            *Otomatis diformat ke kode negara Indonesia (+62).
+          </p>
+        </div>
+
+        <div class="bg-slate-50 dark:bg-slate-800/80 p-3 rounded-2xl border border-slate-200/80 dark:border-slate-700">
+          <p class="text-[11px] font-bold text-slate-400 uppercase mb-1">Pratinjau Pesan Bantuan:</p>
+          <p id="waMessagePreview" class="text-xs text-slate-600 dark:text-slate-300 whitespace-pre-line leading-relaxed"></p>
+        </div>
+
+        <div id="waErrorBox" class="hidden rounded-xl bg-rose-50 dark:bg-rose-950/70 border border-rose-200 dark:border-rose-800 p-2.5 text-rose-600 dark:text-rose-300 text-xs font-semibold">
+          Nomor WhatsApp tidak valid. Masukkan minimal 9 digit angka.
+        </div>
+
+        <div class="flex gap-2.5 pt-1">
+          <button type="button" onclick="closeWhatsAppHelpModal()" class="flex-1 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm cursor-pointer">
+            Batal
+          </button>
+          <button type="submit" class="flex-1 btn-tactile py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-game font-bold text-sm sm:text-base shadow-lg shadow-emerald-500/25 cursor-pointer">
+            Kirim ke WA 🚀
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- FOOTER                                                    -->
+  <!-- ========================================================= -->
+  <footer class="relative z-10 border-t border-slate-200/70 dark:border-slate-800/80 bg-white/75 dark:bg-slate-900/75 backdrop-blur-sm py-2.5 px-4 text-center text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+    <span>Media Pembelajaran Interaktif &bull; <strong>SMKS JAMIYATUL AULAD</strong> &bull; Pengembang: <strong>D. Ervan Fauzan, S.Sos</strong></span>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION JAVASCRIPT                                    -->
+  <!-- ========================================================= -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. RETRO PAC-MAN ANIMATED CANVAS ENGINE
+     * =========================================================================
+     */
+    const RetroPacmanBg = {
+      canvas: null,
+      ctx: null,
+      width: 0,
+      height: 0,
+      lanes: [],
+      animId: null,
+
+      init() {
+        this.canvas = document.getElementById('retroPacmanCanvas');
+        if (!this.canvas) return;
+        this.ctx = this.canvas.getContext('2d');
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+        this.loop();
+      },
+
+      resize() {
+        if (!this.canvas) return;
+        this.width = window.innerWidth;
+        this.height = window.innerHeight;
+        this.canvas.width = this.width;
+        this.canvas.height = this.height;
+
+        const laneYPositions = [0.16, 0.52, 0.86];
+        const ghostColors = [
+          ['#ef4444', '#ec4899'], // Blinky & Pinky
+          ['#06b6d4', '#f97316'], // Inky & Clyde
+          ['#ef4444', '#06b6d4']
+        ];
+
+        this.lanes = laneYPositions.map((ratio, idx) => {
+          const dir = idx % 2 === 0 ? 1 : -1;
+          const startX = dir === 1 ? -120 : this.width + 120;
+          return {
+            y: this.height * ratio,
+            dir,
+            speed: 1.35 + idx * 0.25,
+            pacX: startX + idx * 140 * dir,
+            mouthPhase: idx * 1.2,
+            ghosts: ghostColors[idx].map((color, gIdx) => ({
+              color,
+              offset: (gIdx + 1) * 46
+            }))
+          };
+        });
+      },
+
+      drawMazeWalls(isDark) {
+        const ctx = this.ctx;
+        ctx.save();
+        ctx.strokeStyle = isDark ? 'rgba(59, 130, 246, 0.16)' : 'rgba(99, 102, 241, 0.13)';
+        ctx.lineWidth = 2;
+
+        this.lanes.forEach(lane => {
+          const wallOffset = 28;
+          ctx.beginPath();
+          ctx.moveTo(0, lane.y - wallOffset);
+          ctx.lineTo(this.width, lane.y - wallOffset);
+          ctx.moveTo(0, lane.y + wallOffset);
+          ctx.lineTo(this.width, lane.y + wallOffset);
+          ctx.stroke();
+        });
+        ctx.restore();
+      },
+
+      drawPellets(lane, isDark) {
+        const ctx = this.ctx;
+        const spacing = 34;
+        ctx.save();
+        ctx.fillStyle = isDark ? 'rgba(253, 224, 71, 0.28)' : 'rgba(245, 158, 11, 0.28)';
+
+        for (let x = 20; x < this.width - 10; x += spacing) {
+          // Hide pellets right behind Pac-Man to simulate eating
+          const dist = (x - lane.pacX) * lane.dir;
+          if (dist < 0 && dist > -160) continue;
+
+          const isPowerPellet = (Math.floor(x / spacing) % 8 === 0);
+          ctx.beginPath();
+          ctx.arc(x, lane.y, isPowerPellet ? 5.5 : 2.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      },
+
+      drawPacman(x, y, dir, phase, isDark) {
+        const ctx = this.ctx;
+        const radius = 15;
+        const mouthAngle = (Math.sin(phase) * 0.5 + 0.5) * 0.34 * Math.PI;
+        const baseAngle = dir === 1 ? 0 : Math.PI;
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.fillStyle = isDark ? 'rgba(250, 204, 21, 0.55)' : 'rgba(245, 158, 11, 0.52)';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, radius, baseAngle + mouthAngle, baseAngle + Math.PI * 2 - mouthAngle);
+        ctx.closePath();
+        ctx.fill();
+
+        // Eye
+        ctx.fillStyle = isDark ? '#0f172a' : '#ffffff';
+        ctx.beginPath();
+        ctx.arc(dir * 3, -7, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      },
+
+      drawGhost(x, y, color, dir, phase, isDark) {
+        const ctx = this.ctx;
+        const r = 14;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.globalAlpha = isDark ? 0.45 : 0.38;
+        ctx.fillStyle = color;
+
+        // Ghost Dome & Skirt
+        ctx.beginPath();
+        ctx.arc(0, -2, r, Math.PI, 0, false);
+        ctx.lineTo(r, r);
+        const wave = Math.sin(phase * 1.4) * 2.5;
+        ctx.lineTo(r * 0.5, r - 4 + wave);
+        ctx.lineTo(0, r);
+        ctx.lineTo(-r * 0.5, r - 4 - wave);
+        ctx.lineTo(-r, r);
+        ctx.closePath();
+        ctx.fill();
+
+        // Ghost Eyes
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-5 + dir * 2, -3, 3.3, 0, Math.PI * 2);
+        ctx.arc(5 + dir * 2, -3, 3.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#1e3a8a';
+        ctx.beginPath();
+        ctx.arc(-5 + dir * 3.2, -3, 1.7, 0, Math.PI * 2);
+        ctx.arc(5 + dir * 3.2, -3, 1.7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      },
+
+      loop() {
+        if (!this.ctx) return;
+        const isDark = document.documentElement.classList.contains('dark');
+        this.ctx.clearRect(0, 0, this.width, this.height);
+
+        this.drawMazeWalls(isDark);
+
+        this.lanes.forEach(lane => {
+          lane.pacX += lane.speed * lane.dir;
+          lane.mouthPhase += 0.16;
+
+          // Wrap around screen edges
+          if (lane.dir === 1 && lane.pacX - 160 > this.width) {
+            lane.pacX = -60;
+          } else if (lane.dir === -1 && lane.pacX + 160 < 0) {
+            lane.pacX = this.width + 60;
+          }
+
+          this.drawPellets(lane, isDark);
+          this.drawPacman(lane.pacX, lane.y, lane.dir, lane.mouthPhase, isDark);
+
+          lane.ghosts.forEach(g => {
+            const gx = lane.pacX - lane.dir * g.offset;
+            this.drawGhost(gx, lane.y, g.color, lane.dir, lane.mouthPhase, isDark);
+          });
+        });
+
+        this.animId = requestAnimationFrame(() => this.loop());
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 2. WEB AUDIO SYNTHESIZER (EFEK SUARA TANPA FILE EKSTERNAL)
+     * =========================================================================
+     */
+    const SoundFX = {
+      enabled: true,
+      ctx: null,
+
+      getCtx() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+        return this.ctx;
+      },
+
+      playTone(freq, type, duration, delay = 0, gainVal = 0.12) {
+        if (!this.enabled) return;
+        const ctx = this.getCtx();
+        if (!ctx) return;
+
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      },
+
+      click() {
+        this.playTone(520, 'sine', 0.06, 0, 0.08);
+      },
+
+      backspace() {
+        this.playTone(320, 'triangle', 0.07, 0, 0.08);
+      },
+
+      hint() {
+        this.playTone(660, 'sine', 0.12, 0, 0.1);
+        this.playTone(880, 'sine', 0.18, 0.09, 0.1);
+      },
+
+      correct() {
+        this.playTone(523.25, 'triangle', 0.12, 0, 0.14);
+        this.playTone(659.25, 'triangle', 0.12, 0.09, 0.14);
+        this.playTone(783.99, 'triangle', 0.14, 0.18, 0.14);
+        this.playTone(1046.5, 'sine', 0.28, 0.27, 0.16);
+      },
+
+      wrong() {
+        this.playTone(220, 'sawtooth', 0.16, 0, 0.11);
+        this.playTone(175, 'sawtooth', 0.24, 0.13, 0.11);
+      },
+
+      levelWin() {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        notes.forEach((n, idx) => {
+          this.playTone(n, 'triangle', 0.16, idx * 0.11, 0.14);
+        });
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 3. BANK SOAL TEBAK GAMBAR INDONESIA (BERDASARKAN URUTAN LEVEL KLASIK)
+     *    Level 1 (Pemula): 20 Soal
+     *    Level 2 (Menengah): 30 Soal
+     *    Level 3 (SUSAH BEUT): 40 Soal
+     * =========================================================================
+     */
+    const LEVELS_DATA = [
+      {
+        level: 1,
+        title: 'Level 1 - Pemula',
+        badge: 'Pemula (20 Soal)',
+        color: 'from-emerald-400 to-teal-500',
+        description: '20 teka-teki gambar klasik untuk pemanasan logika dan kosakata.',
+        questions: [
+          {
+            answer: 'TANTANGAN SERU',
+            category: 'Pemula - Klasik',
+            hint: 'Gambar TANG + huruf TAN + tangan + suasana SERU.',
+            clues: [
+              { type: 'pic', icon: '🛠️', mod: '+TAN' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '✋', mod: 'G -> N' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🥳' }
+            ]
+          },
+          {
+            answer: 'ALAS KAKI',
+            category: 'Pemula - Klasik',
+            hint: 'Sesuatu yang dipakai untuk melindungi telapak kaki.',
+            clues: [
+              { type: 'pic', icon: '🧺', mod: 'T -> S' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🦶' }
+            ]
+          },
+          {
+            answer: 'JAM TANGAN',
+            category: 'Pemula - Klasik',
+            hint: 'Penunjuk waktu yang melingkar di pergelangan tangan.',
+            clues: [
+              { type: 'pic', icon: '⏰' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🤚' }
+            ]
+          },
+          {
+            answer: 'TENAGA LISTRIK',
+            category: 'Pemula - Klasik',
+            hint: 'Energi yang menghidupkan lampu dan peralatan elektronik.',
+            clues: [
+              { type: 'pic', icon: '💪' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '⚡' }
+            ]
+          },
+          {
+            answer: 'DAUN BAYAM',
+            category: 'Pemula - Klasik',
+            hint: 'Sayuran hijau favorit tokoh kartun Popeye.',
+            clues: [
+              { type: 'pic', icon: '🍃' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🐔', mod: 'B + AYAM' }
+            ]
+          },
+          {
+            answer: 'KAMBING HITAM',
+            category: 'Pemula - Ungkapan',
+            hint: 'Orang yang dipersalahkan atas kesalahan orang lain.',
+            clues: [
+              { type: 'pic', icon: '🐐' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '⬛' }
+            ]
+          },
+          {
+            answer: 'MINTA UANG',
+            category: 'Pemula - Klasik',
+            hint: 'Memohon sejumlah rupiah kepada orang tua.',
+            clues: [
+              { type: 'pic', icon: '🙏' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '💵' }
+            ]
+          },
+          {
+            answer: 'PULANG KAMPUNG',
+            category: 'Pemula - Klasik',
+            hint: 'Tradisi mudik kembali ke halaman kelahiran.',
+            clues: [
+              { type: 'pic', icon: '🏠', mod: 'PULANG' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🏞️' }
+            ]
+          },
+          {
+            answer: 'POTONG HARGA',
+            category: 'Pemula - Klasik',
+            hint: 'Istilah lain dari diskon saat berbelanja.',
+            clues: [
+              { type: 'pic', icon: '✂️' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🏷️' }
+            ]
+          },
+          {
+            answer: 'AKU SAYANG KAMU',
+            category: 'Pemula - Klasik',
+            hint: 'Ungkapan kasih sayang kepada orang terdekat.',
+            clues: [
+              { type: 'pic', icon: '🧑', mod: 'AKU' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '❤️' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '👉', mod: 'KAMU' }
+            ]
+          },
+          {
+            answer: 'PISANG GORENG',
+            category: 'Pemula - Kuliner',
+            hint: 'Camilan hangat berbahan pisang yang digoreng tepung.',
+            clues: [
+              { type: 'pic', icon: '🍌' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🍳', mod: 'GORENG' }
+            ]
+          },
+          {
+            answer: 'RUMAH SAKIT',
+            category: 'Pemula - Tempat',
+            hint: 'Tempat dokter dan perawat merawat pasien.',
+            clues: [
+              { type: 'pic', icon: '🏡' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🤒' }
+            ]
+          },
+          {
+            answer: 'BUKU TULIS',
+            category: 'Pemula - Sekolah',
+            hint: 'Perlengkapan sekolah bergaris untuk mencatat pelajaran.',
+            clues: [
+              { type: 'pic', icon: '📕' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '✍️' }
+            ]
+          },
+          {
+            answer: 'AIR MINUM',
+            category: 'Pemula - Sehari-hari',
+            hint: 'Cairan jernih yang menghilangkan rasa haus.',
+            clues: [
+              { type: 'pic', icon: '💧' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🥤' }
+            ]
+          },
+          {
+            answer: 'KACA MATA',
+            category: 'Pemula - Benda',
+            hint: 'Alat bantu penglihatan yang bertengger di hidung.',
+            clues: [
+              { type: 'pic', icon: '🪞' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '👀' }
+            ]
+          },
+          {
+            answer: 'LAMPU MERAH',
+            category: 'Pemula - Lalu Lintas',
+            hint: 'Tanda bagi pengendara untuk berhenti di persimpangan.',
+            clues: [
+              { type: 'pic', icon: '💡' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🟥' }
+            ]
+          },
+          {
+            answer: 'BOLA KAKI',
+            category: 'Pemula - Olahraga',
+            hint: 'Permainan olahraga tim dengan 11 pemain di lapangan hijau.',
+            clues: [
+              { type: 'pic', icon: '⚽' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🦶' }
+            ]
+          },
+          {
+            answer: 'SAPU TANGAN',
+            category: 'Pemula - Benda',
+            hint: 'Kain kecil berbentuk persegi untuk menyeka keringat.',
+            clues: [
+              { type: 'pic', icon: '🧹' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '✋' }
+            ]
+          },
+          {
+            answer: 'KUDA LAUT',
+            category: 'Pemula - Hewan',
+            hint: 'Hewan laut mungil yang bentuk kepalanya mirip kuda.',
+            clues: [
+              { type: 'pic', icon: '🐴' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🌊' }
+            ]
+          },
+          {
+            answer: 'MATA HARI',
+            category: 'Pemula - Alam',
+            hint: 'Bintang pusat tata surya yang menyinari bumi di siang hari.',
+            clues: [
+              { type: 'pic', icon: '👁️' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '📅', mod: 'HARI' }
+            ]
+          }
+        ]
+      },
+      {
+        level: 2,
+        title: 'Level 2 - Menengah',
+        badge: 'Menengah (30 Soal)',
+        color: 'from-sky-400 to-indigo-500',
+        description: '30 soal kombinasi bunyi huruf, ungkapan, dan pergantian konsonan.',
+        questions: [
+          {
+            answer: 'BUAH TANGAN',
+            category: 'Menengah - Ungkapan',
+            hint: 'Oleh-oleh yang dibawa setelah bepergian.',
+            clues: [
+              { type: 'pic', icon: '🍎' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '✋' }
+            ]
+          },
+          {
+            answer: 'KUCING BELANG',
+            category: 'Menengah - Hewan',
+            hint: 'Hewan peliharaan berbulu loreng tiga warna.',
+            clues: [
+              { type: 'pic', icon: '🐈' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🦓', mod: 'BELANG' }
+            ]
+          },
+          {
+            answer: 'KURSI GANTUNG',
+            category: 'Menengah - Benda',
+            hint: 'Tempat duduk santai yang terikat tali di atas.',
+            clues: [
+              { type: 'pic', icon: '🪑' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🪝' }
+            ]
+          },
+          {
+            answer: 'MATI LAMPU',
+            category: 'Menengah - Peristiwa',
+            hint: 'Keadaan saat aliran listrik padam di rumah.',
+            clues: [
+              { type: 'pic', icon: '💀', mod: 'MATI' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '💡' }
+            ]
+          },
+          {
+            answer: 'CINTA BUTA',
+            category: 'Menengah - Istilah',
+            hint: 'Perasaan suka yang tidak memandang kekurangan.',
+            clues: [
+              { type: 'pic', icon: '💘' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🕶️' }
+            ]
+          },
+          {
+            answer: 'PISAU TAJAM',
+            category: 'Menengah - Dapur',
+            hint: 'Alat pemotong bahan masakan di dapur.',
+            clues: [
+              { type: 'pic', icon: '🔪' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '📐', mod: 'TAJAM' }
+            ]
+          },
+          {
+            answer: 'BUNGA TIDUR',
+            category: 'Menengah - Kiasan',
+            hint: 'Sebutan lain untuk mimpi saat terlelap.',
+            clues: [
+              { type: 'pic', icon: '🌸' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '😴' }
+            ]
+          },
+          {
+            answer: 'KAKI LIMA',
+            category: 'Menengah - Umum',
+            hint: 'Pedagang yang berjualan di tepi trotoar jalan.',
+            clues: [
+              { type: 'pic', icon: '🦶' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '5️⃣' }
+            ]
+          },
+          {
+            answer: 'OTAK UDANG',
+            category: 'Menengah - Peribahasa',
+            hint: 'Kiasan untuk orang yang sulit berpikir cepat.',
+            clues: [
+              { type: 'pic', icon: '🧠' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🦐' }
+            ]
+          },
+          {
+            answer: 'RAJA SINGA',
+            category: 'Menengah - Julukan',
+            hint: 'Predator penguasa padang savana Afrika.',
+            clues: [
+              { type: 'pic', icon: '👑' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🦁' }
+            ]
+          },
+          {
+            answer: 'NAIK DAUN',
+            category: 'Menengah - Idiom',
+            hint: 'Sedang populer atau berada di puncak karier.',
+            clues: [
+              { type: 'pic', icon: '⬆️' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🍃' }
+            ]
+          },
+          {
+            answer: 'PANJANG TANGAN',
+            category: 'Menengah - Ungkapan',
+            hint: 'Suka mengambil barang milik orang lain.',
+            clues: [
+              { type: 'pic', icon: '📏' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '✋' }
+            ]
+          },
+          {
+            answer: 'AIR MATA',
+            category: 'Menengah - Ekspresi',
+            hint: 'Tetesan bening yang keluar saat menangis.',
+            clues: [
+              { type: 'pic', icon: '💧' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '👁️' }
+            ]
+          },
+          {
+            answer: 'MEJA HIJAU',
+            category: 'Menengah - Hukum',
+            hint: 'Sebutan untuk ruang sidang pengadilan.',
+            clues: [
+              { type: 'pic', icon: '🪵', mod: 'MEJA' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🟩' }
+            ]
+          },
+          {
+            answer: 'KUTU BUKU',
+            category: 'Menengah - Julukan',
+            hint: 'Orang yang sangat gemar membaca buku.',
+            clues: [
+              { type: 'pic', icon: '🪲' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '📚' }
+            ]
+          },
+          {
+            answer: 'KEPALA DINGIN',
+            category: 'Menengah - Sikap',
+            hint: 'Menghadapi masalah dengan tenang dan sabar.',
+            clues: [
+              { type: 'pic', icon: '🗣️', mod: 'KEPALA' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '❄️' }
+            ]
+          },
+          {
+            answer: 'TULANG PUNGGUNG',
+            category: 'Menengah - Keluarga',
+            hint: 'Penopang utama nafkah dalam keluarga.',
+            clues: [
+              { type: 'pic', icon: '🦴' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🎒', mod: 'PUNGGUNG' }
+            ]
+          },
+          {
+            answer: 'GULUNG TIKAR',
+            category: 'Menengah - Ekonomi',
+            hint: 'Usaha atau toko yang mengalami bangkrut.',
+            clues: [
+              { type: 'pic', icon: '🌀', mod: 'GULUNG' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🧶', mod: 'TIKAR' }
+            ]
+          },
+          {
+            answer: 'DARAH DAGING',
+            category: 'Menengah - Keluarga',
+            hint: 'Anak kandung atau kerabat dekat sendiri.',
+            clues: [
+              { type: 'pic', icon: '🩸' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🥩' }
+            ]
+          },
+          {
+            answer: 'BINTANG KELAS',
+            category: 'Menengah - Sekolah',
+            hint: 'Siswa paling berprestasi di dalam kelas.',
+            clues: [
+              { type: 'pic', icon: '⭐' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🏫' }
+            ]
+          },
+          {
+            answer: 'BUAYA DARAT',
+            category: 'Menengah - Julukan',
+            hint: 'Julukan bagi pria yang suka mempermainkan perasaan.',
+            clues: [
+              { type: 'pic', icon: '🐊' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🏝️' }
+            ]
+          },
+          {
+            answer: 'ANAK EMAS',
+            category: 'Menengah - Ungkapan',
+            hint: 'Orang yang paling disayangi atau diistimewakan.',
+            clues: [
+              { type: 'pic', icon: '🧒' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🥇', mod: 'EMAS' }
+            ]
+          },
+          {
+            answer: 'RINGAN TANGAN',
+            category: 'Menengah - Sikap',
+            hint: 'Suka menolong orang lain yang sedang kesusahan.',
+            clues: [
+              { type: 'pic', icon: '🪶' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '✋' }
+            ]
+          },
+          {
+            answer: 'BERAT HATI',
+            category: 'Menengah - Perasaan',
+            hint: 'Merasa kurang ikhlas atau enggan melepaskan.',
+            clues: [
+              { type: 'pic', icon: '🏋️' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '❤️' }
+            ]
+          },
+          {
+            answer: 'MULUT MANIS',
+            category: 'Menengah - Ungkapan',
+            hint: 'Perkataan yang lemah lembut dan memikat hati.',
+            clues: [
+              { type: 'pic', icon: '👄' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🍬' }
+            ]
+          },
+          {
+            answer: 'KUPU KUPU MALAM',
+            category: 'Menengah - Kiasan',
+            hint: 'Serangga bersayap indah yang keluar saat gelap.',
+            clues: [
+              { type: 'pic', icon: '🦋', mod: '2x' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🌙' }
+            ]
+          },
+          {
+            answer: 'JATUH HATI',
+            category: 'Menengah - Perasaan',
+            hint: 'Mulai menaruh rasa suka kepada seseorang.',
+            clues: [
+              { type: 'pic', icon: '🍂', mod: 'JATUH' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '💖' }
+            ]
+          },
+          {
+            answer: 'KERAS KEPALA',
+            category: 'Menengah - Sifat',
+            hint: 'Tidak mau menuruti nasihat orang lain.',
+            clues: [
+              { type: 'pic', icon: '🪨' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🗣️', mod: 'KEPALA' }
+            ]
+          },
+          {
+            answer: 'TUTUP MULUT',
+            category: 'Menengah - Sikap',
+            hint: 'Diam dan tidak membocorkan rahasia.',
+            clues: [
+              { type: 'pic', icon: '🤐', mod: 'TUTUP' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '👄' }
+            ]
+          },
+          {
+            answer: 'BUAH BIBIR',
+            category: 'Menengah - Ungkapan',
+            hint: 'Topik yang sedang ramai dibicarakan orang banyak.',
+            clues: [
+              { type: 'pic', icon: '🍇' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '💋' }
+            ]
+          }
+        ]
+      },
+      {
+        level: 3,
+        title: 'Level 3 - SUSAH BEUT',
+        badge: 'SUSAH BEUT (40 Soal)',
+        color: 'from-rose-500 via-orange-600 to-amber-500',
+        description: '40 soal tingkat dewa! Plesetan huruf ekstrem, idiom rumit, dan gabungan kata panjang.',
+        questions: [
+          {
+            answer: 'KAMBING CONGEK',
+            category: 'SUSAH BEUT - Plesetan',
+            hint: 'Kambing + gambar telinga (CONGEK).',
+            clues: [
+              { type: 'pic', icon: '🐐' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '👂', mod: 'CONGEK' }
+            ]
+          },
+          {
+            answer: 'UDANG DIBALIK BATU',
+            category: 'SUSAH BEUT - Peribahasa',
+            hint: 'Ada maksud tersembunyi di balik suatu perbuatan.',
+            clues: [
+              { type: 'pic', icon: '🦐' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🔄', mod: 'DIBALIK' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🪨' }
+            ]
+          },
+          {
+            answer: 'TIDAK ADA ROTAN',
+            category: 'SUSAH BEUT - Peribahasa',
+            hint: 'Penggalan awal peribahasa "... akar pun jadi".',
+            clues: [
+              { type: 'pic', icon: '❌' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🪵', mod: 'ROTAN' }
+            ]
+          },
+          {
+            answer: 'MATI KUTU',
+            category: 'SUSAH BEUT - Ungkapan',
+            hint: 'Tidak berdaya atau tidak bisa berkutik lagi.',
+            clues: [
+              { type: 'pic', icon: '☠️', mod: 'MATI' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🪲' }
+            ]
+          },
+          {
+            answer: 'ANGKAT KAKI',
+            category: 'SUSAH BEUT - Idiom',
+            hint: 'Pergi meninggalkan suatu tempat.',
+            clues: [
+              { type: 'pic', icon: '🏋️', mod: 'ANGKAT' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🦶' }
+            ]
+          },
+          {
+            answer: 'CUCI MATA',
+            category: 'SUSAH BEUT - Santai',
+            hint: 'Bersenang-senang melihat pemandangan yang indah.',
+            clues: [
+              { type: 'pic', icon: '🧼', mod: 'CUCI' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '👁️' }
+            ]
+          },
+          {
+            answer: 'GIGIT JARI',
+            category: 'SUSAH BEUT - Ekspresi',
+            hint: 'Merasa kecewa karena tidak mendapatkan sesuatu.',
+            clues: [
+              { type: 'pic', icon: '😬', mod: 'GIGIT' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '☝️' }
+            ]
+          },
+          {
+            answer: 'LAPANG DADA',
+            category: 'SUSAH BEUT - Sikap',
+            hint: 'Menerima kenyataan dengan sabar dan ikhlas.',
+            clues: [
+              { type: 'pic', icon: '🏟️', mod: 'LAPANG' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '👕', mod: 'DADA' }
+            ]
+          },
+          {
+            answer: 'PANAS DINGIN',
+            category: 'SUSAH BEUT - Kondisi',
+            hint: 'Gejala demam saat tubuh terasa menggigil.',
+            clues: [
+              { type: 'pic', icon: '🔥' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🧊' }
+            ]
+          },
+          {
+            answer: 'HITAM PUTIH',
+            category: 'SUSAH BEUT - Istilah',
+            hint: 'Kepastian tertulis secara resmi atau warna klasik.',
+            clues: [
+              { type: 'pic', icon: '⬛' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '⬜' }
+            ]
+          },
+          {
+            answer: 'MAKAN HATI',
+            category: 'SUSAH BEUT - Perasaan',
+            hint: 'Menderita batin akibat perbuatan orang terdekat.',
+            clues: [
+              { type: 'pic', icon: '🍽️' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '❤️' }
+            ]
+          },
+          {
+            answer: 'PINDAH TANGAN',
+            category: 'SUSAH BEUT - Istilah',
+            hint: 'Berganti pemilik atau beralih kekuasaan.',
+            clues: [
+              { type: 'pic', icon: '🚚', mod: 'PINDAH' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '✋' }
+            ]
+          },
+          {
+            answer: 'TEBAL MUKA',
+            category: 'SUSAH BEUT - Sifat',
+            hint: 'Tidak mempunyai rasa malu sama sekali.',
+            clues: [
+              { type: 'pic', icon: '📕', mod: 'TEBAL' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🙂' }
+            ]
+          },
+          {
+            answer: 'TIPIS TELINGA',
+            category: 'SUSAH BEUT - Sifat',
+            hint: 'Mudah tersinggung atau cepat marah saat mendengar kritik.',
+            clues: [
+              { type: 'pic', icon: '📄', mod: 'TIPIS' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '👂' }
+            ]
+          },
+          {
+            answer: 'LURUS HATI',
+            category: 'SUSAH BEUT - Sifat',
+            hint: 'Jujur dan tulus dalam bersikap.',
+            clues: [
+              { type: 'pic', icon: '📏', mod: 'LURUS' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '💛' }
+            ]
+          },
+          {
+            answer: 'BESAR KEPALA',
+            category: 'SUSAH BEUT - Sifat',
+            hint: 'Sombong atau merasa paling hebat.',
+            clues: [
+              { type: 'pic', icon: '🐘', mod: 'BESAR' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🗣️', mod: 'KEPALA' }
+            ]
+          },
+          {
+            answer: 'KECIL HATI',
+            category: 'SUSAH BEUT - Perasaan',
+            hint: 'Merasa takut, khawatir, atau kurang percaya diri.',
+            clues: [
+              { type: 'pic', icon: '🐜', mod: 'KECIL' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '❤️' }
+            ]
+          },
+          {
+            answer: 'TINGGI HATI',
+            category: 'SUSAH BEUT - Sifat',
+            hint: 'Angkuh dan suka meremehkan orang lain.',
+            clues: [
+              { type: 'pic', icon: '🗼', mod: 'TINGGI' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '❤️' }
+            ]
+          },
+          {
+            answer: 'RENDAH HATI',
+            category: 'SUSAH BEUT - Sifat',
+            hint: 'Tidak sombong dan menghargai sesama.',
+            clues: [
+              { type: 'pic', icon: '⬇️' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '❤️' }
+            ]
+          },
+          {
+            answer: 'TURUN TANGAN',
+            category: 'SUSAH BEUT - Aksi',
+            hint: 'Ikut campur membantu menyelesaikan suatu urusan.',
+            clues: [
+              { type: 'pic', icon: '📉', mod: 'TURUN' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '✋' }
+            ]
+          },
+          {
+            answer: 'LEPAS TANGAN',
+            category: 'SUSAH BEUT - Sikap',
+            hint: 'Tidak mau bertanggung jawab lagi.',
+            clues: [
+              { type: 'pic', icon: '🕊️', mod: 'LEPAS' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '✋' }
+            ]
+          },
+          {
+            answer: 'CAMPUR TANGAN',
+            category: 'SUSAH BEUT - Sikap',
+            hint: 'Turut mencampuri urusan orang lain.',
+            clues: [
+              { type: 'pic', icon: '🥣', mod: 'CAMPUR' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '✋' }
+            ]
+          },
+          {
+            answer: 'MATA DUITAN',
+            category: 'SUSAH BEUT - Julukan',
+            hint: 'Orang yang selalu mengukur segala sesuatu dengan uang.',
+            clues: [
+              { type: 'pic', icon: '👁️' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '💰', mod: '+AN' }
+            ]
+          },
+          {
+            answer: 'MATA KERANJANG',
+            category: 'SUSAH BEUT - Julukan',
+            hint: 'Suka melirik lawan jenis.',
+            clues: [
+              { type: 'pic', icon: '👁️' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🧺' }
+            ]
+          },
+          {
+            answer: 'KAKI TANGAN',
+            category: 'SUSAH BEUT - Istilah',
+            hint: 'Orang kepercayaan yang disuruh membantu rencana.',
+            clues: [
+              { type: 'pic', icon: '🦶' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '✋' }
+            ]
+          },
+          {
+            answer: 'DARAH BIRU',
+            category: 'SUSAH BEUT - Gelar',
+            hint: 'Keturunan bangsawan atau ningrat.',
+            clues: [
+              { type: 'pic', icon: '🩸' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🟦' }
+            ]
+          },
+          {
+            answer: 'DARAH DINGIN',
+            category: 'SUSAH BEUT - Sifat',
+            hint: 'Tega bertindak kejam tanpa perasaan belas kasihan.',
+            clues: [
+              { type: 'pic', icon: '🩸' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '❄️' }
+            ]
+          },
+          {
+            answer: 'NAIK DARAH',
+            category: 'SUSAH BEUT - Emosi',
+            hint: 'Menjadi sangat marah atau emosi memuncak.',
+            clues: [
+              { type: 'pic', icon: '⬆️' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🩸' }
+            ]
+          },
+          {
+            answer: 'BANTING TULANG',
+            category: 'SUSAH BEUT - Kerja',
+            hint: 'Bekerja keras mati-matian demi mencari nafkah.',
+            clues: [
+              { type: 'pic', icon: '💥', mod: 'BANTING' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🦴' }
+            ]
+          },
+          {
+            answer: 'PUTAR OTAK',
+            category: 'SUSAH BEUT - Berpikir',
+            hint: 'Berpikir keras mencari jalan keluar atau akal.',
+            clues: [
+              { type: 'pic', icon: '🔄' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🧠' }
+            ]
+          },
+          {
+            answer: 'CUCI OTAK',
+            category: 'SUSAH BEUT - Istilah',
+            hint: 'Memengaruhi pikiran seseorang secara drastis.',
+            clues: [
+              { type: 'pic', icon: '🧼', mod: 'CUCI' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🧠' }
+            ]
+          },
+          {
+            answer: 'BUKA KARTU',
+            category: 'SUSAH BEUT - Ungkapan',
+            hint: 'Membongkar rahasia atau kelemahan sendiri/lawan.',
+            clues: [
+              { type: 'pic', icon: '🔓', mod: 'BUKA' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🃏' }
+            ]
+          },
+          {
+            answer: 'Lampu Hijau',
+            category: 'SUSAH BEUT - Izin',
+            hint: 'Tanda pemberian izin untuk melanjutkan rencana.',
+            clues: [
+              { type: 'pic', icon: '💡' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🟩' }
+            ]
+          },
+          {
+            answer: 'JAGO KANDANG',
+            category: 'SUSAH BEUT - Julukan',
+            hint: 'Hanya berani atau hebat di lingkungan sendiri saja.',
+            clues: [
+              { type: 'pic', icon: '🐓' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🛖', mod: 'KANDANG' }
+            ]
+          },
+          {
+            answer: 'KUCING GARONG',
+            category: 'SUSAH BEUT - Lagu/Julukan',
+            hint: 'Kucing liar bertubuh besar atau judul lagu dangdut lawas.',
+            clues: [
+              { type: 'pic', icon: '🐱' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🐯', mod: 'GARONG' }
+            ]
+          },
+          {
+            answer: 'ULAR KEPALA DUA',
+            category: 'SUSAH BEUT - Peribahasa',
+            hint: 'Orang munafik yang berpihak ke dua kubu berbeda.',
+            clues: [
+              { type: 'pic', icon: '🐍' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🗣️', mod: 'KEPALA' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '2️⃣' }
+            ]
+          },
+          {
+            answer: 'BAGAI PINANG DIBELAH DUA',
+            category: 'SUSAH BEUT - Peribahasa',
+            hint: 'Dua orang yang wajah atau sifatnya sangat mirip.',
+            clues: [
+              { type: 'pic', icon: '🌴', mod: 'PINANG' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🪓', mod: 'DIBELAH' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '2️⃣' }
+            ]
+          },
+          {
+            answer: 'TONG KOSONG NYARING BUNYINYA',
+            category: 'SUSAH BEUT - Peribahasa',
+            hint: 'Orang yang sedikit ilmunya biasanya paling banyak bicara.',
+            clues: [
+              { type: 'pic', icon: '🛢️', mod: 'KOSONG' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '📢', mod: 'NYARING' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🎶', mod: 'BUNYI' }
+            ]
+          },
+          {
+            answer: 'SEPERTI AIR DI DAUN TALAS',
+            category: 'SUSAH BEUT - Peribahasa',
+            hint: 'Pendirian yang selalu berubah-ubah tidak tetap.',
+            clues: [
+              { type: 'pic', icon: '💧' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🍃', mod: 'TALAS' }
+            ]
+          },
+          {
+            answer: 'HABIS MANIS SEPAH DIBUANG',
+            category: 'SUSAH BEUT - Peribahasa',
+            hint: 'Disayang saat dibutuhkan, lalu ditinggalkan setelah tidak berguna.',
+            clues: [
+              { type: 'pic', icon: '🍭', mod: 'HABIS' },
+              { type: 'op', symbol: '+' },
+              { type: 'pic', icon: '🗑️', mod: 'DIBUANG' }
+            ]
+          }
+        ]
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 4. GLOBAL APPLICATION STATE & STORAGE
+     * =========================================================================
+     */
+    const STORAGE_KEY = 'tebak_gambar_smks_ja_v1';
+
+    const appState = {
+      playerName: '',
+      totalScore: 0,
+      completedLevels: {}, // { 1: { score, stars, solved } }
+      currentLevelIdx: 0,
+      currentQuestions: [], // Daftar soal teracak untuk sesi level aktif
+      lastQuestionOrder: {}, // Menyimpan urutan terakhir per level agar tidak mengulang pola yang sama
+      currentQuestionIdx: 0,
+      skippedQuestionIds: [], // Menyimpan identitas soal yang pernah di-skip agar tetap wajib dijawab di akhir
+      levelScore: 0,
+      levelSolvedCount: 0,
+      hearts: 5,
+      streak: 0,
+      hintsLeft: 4, // 4x kesempatan bantuan setiap soal
+      userLetters: [], // Array of typed chars excluding spaces
+      targetWords: [], // ['TANTANGAN', 'SERU']
+      targetClean: '', // 'TANTANGANSERU'
+      isQuestionSolved: false,
+      hintRevealedCount: 0
+    };
+
+    function saveProgress() {
+      try {
+        const data = {
+          playerName: appState.playerName,
+          totalScore: appState.totalScore,
+          completedLevels: appState.completedLevels
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {
+        console.warn('Gagal menyimpan progres lokal:', e);
+      }
+    }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        if (data && data.playerName) {
+          appState.playerName = data.playerName;
+          appState.totalScore = data.totalScore || 0;
+          appState.completedLevels = data.completedLevels || {};
+          return true;
+        }
+      } catch (e) {
+        console.warn('Gagal memuat progres lokal:', e);
+      }
+      return false;
+    }
+
+    /**
+     * =========================================================================
+     * 5. THEME & NAVIGATION CONTROLLERS
+     * =========================================================================
+     */
+    function initTheme() {
+      const savedTheme = localStorage.getItem('tg_theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = savedTheme ? savedTheme === 'dark' : prefersDark;
+      applyTheme(isDark);
+    }
+
+    function applyTheme(isDark) {
+      const html = document.documentElement;
+      const iconSun = document.getElementById('iconSun');
+      const iconMoon = document.getElementById('iconMoon');
+      const themeLabel = document.getElementById('themeLabel');
+
+      if (isDark) {
+        html.classList.add('dark');
+        html.classList.remove('light');
+        iconSun.classList.remove('hidden');
+        iconMoon.classList.add('hidden');
+        themeLabel.textContent = 'Mode Terang';
+      } else {
+        html.classList.remove('dark');
+        html.classList.add('light');
+        iconSun.classList.add('hidden');
+        iconMoon.classList.remove('hidden');
+        themeLabel.textContent = 'Mode Gelap';
+      }
+    }
+
+    function toggleTheme() {
+      SoundFX.click();
+      const isCurrentlyDark = document.documentElement.classList.contains('dark');
+      const nextDark = !isCurrentlyDark;
+      applyTheme(nextDark);
+      localStorage.setItem('tg_theme', nextDark ? 'dark' : 'light');
+    }
+
+    function toggleSound() {
+      SoundFX.enabled = !SoundFX.enabled;
+      const onIcon = document.getElementById('iconSoundOn');
+      const offIcon = document.getElementById('iconSoundOff');
+      if (SoundFX.enabled) {
+        onIcon.classList.remove('hidden');
+        offIcon.classList.add('hidden');
+        SoundFX.click();
+      } else {
+        onIcon.classList.add('hidden');
+        offIcon.classList.remove('hidden');
+      }
+    }
+
+    function toggleFullscreen() {
+      SoundFX.click();
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+      }
+    }
+
+    function showScreen(screenId) {
+      const screens = ['screenLogin', 'screenLevels', 'screenGame', 'screenResult'];
+      screens.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+      const target = document.getElementById(screenId);
+      if (target) target.classList.remove('hidden');
+
+      const isLogged = screenId !== 'screenLogin';
+      const playerBadge = document.getElementById('headerPlayerBadge');
+      const btnLevels = document.getElementById('btnNavLevels');
+      const btnLogout = document.getElementById('btnLogout');
+
+      if (isLogged) {
+        playerBadge.classList.remove('hidden');
+        playerBadge.classList.add('flex');
+        btnLevels.classList.remove('hidden');
+        btnLogout.classList.remove('hidden');
+        updateHeaderHUD();
+      } else {
+        playerBadge.classList.add('hidden');
+        playerBadge.classList.remove('flex');
+        btnLevels.classList.add('hidden');
+        btnLogout.classList.add('hidden');
+      }
+    }
+
+    function updateHeaderHUD() {
+      document.getElementById('displayPlayerName').textContent = appState.playerName;
+      document.getElementById('displayTotalScore').textContent = appState.totalScore.toLocaleString('id-ID');
+    }
+
+    /**
+     * =========================================================================
+     * 6. LOGIN GATE LOGIC (PASSWORD WAJIB: "pakervan", TAMPILKAN CLUE SAJA)
+     * =========================================================================
+     */
+    function togglePasswordVisibility() {
+      const pwdInput = document.getElementById('inputPassword');
+      const eyeIcon = document.getElementById('eyeIcon');
+      if (pwdInput.type === 'password') {
+        pwdInput.type = 'text';
+        eyeIcon.textContent = '🙈';
+      } else {
+        pwdInput.type = 'password';
+        eyeIcon.textContent = '👁️';
+      }
+    }
+
+    function handleLogin(event) {
+      event.preventDefault();
+      const nameVal = document.getElementById('inputPlayerName').value.trim();
+      const passVal = document.getElementById('inputPassword').value.trim();
+      const errorBox = document.getElementById('loginErrorBox');
+      const errorText = document.getElementById('loginErrorText');
+
+      if (!nameVal) {
+        SoundFX.wrong();
+        errorText.textContent = 'Silakan masukkan nama pemain atau kelompok terlebih dahulu.';
+        errorBox.classList.remove('hidden');
+        return;
+      }
+
+      if (passVal.toLowerCase() !== 'pakervan') {
+        SoundFX.wrong();
+        errorText.textContent = 'Kata sandi salah! Clue: Guru PKn di SMKS Jamiyatul Aulad.';
+        errorBox.classList.remove('hidden');
+        const pwdField = document.getElementById('inputPassword');
+        pwdField.classList.remove('animate-shake');
+        void pwdField.offsetWidth;
+        pwdField.classList.add('animate-shake');
+        return;
+      }
+
+      // Valid Login
+      errorBox.classList.add('hidden');
+      SoundFX.correct();
+      appState.playerName = nameVal;
+      saveProgress();
+      goToLevelSelect();
+    }
+
+    function logoutPlayer() {
+      SoundFX.click();
+      showConfirmModal(
+        'Ganti Pemain?',
+        'Kamu akan kembali ke halaman masuk awal. Progres skor tersimpan di perangkat ini.',
+        () => {
+          closeConfirmModal();
+          document.getElementById('inputPassword').value = '';
+          showScreen('screenLogin');
+        }
+      );
+    }
+
+    /**
+     * =========================================================================
+     * 7. LEVEL SELECTION & RANDOMIZER LOGIC
+     * =========================================================================
+     */
+    function goToLevelSelect() {
+      SoundFX.click();
+      renderLevelsGrid();
+      showScreen('screenLevels');
+    }
+
+    function renderLevelsGrid() {
+      const grid = document.getElementById('levelsGrid');
+      grid.innerHTML = '';
+
+      LEVELS_DATA.forEach((lvl, index) => {
+        const prevCompleted = index === 0 || Boolean(appState.completedLevels[lvl.level - 1]);
+        const isUnlocked = prevCompleted;
+        const record = appState.completedLevels[lvl.level];
+        const stars = record ? record.stars : 0;
+        const bestScore = record ? record.score : 0;
+
+        const card = document.createElement('div');
+        card.className = `relative rounded-3xl p-5 border transition-all duration-200 flex flex-col justify-between ${
+          isUnlocked
+            ? 'bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-slate-200/90 dark:border-slate-800 shadow-md hover:shadow-xl hover:-translate-y-1 cursor-pointer'
+            : 'bg-slate-100/85 dark:bg-slate-900/50 border-slate-200/60 dark:border-slate-800/60 opacity-75 cursor-not-allowed'
+        }`;
+
+        if (isUnlocked) {
+          card.onclick = () => startLevel(index);
+        }
+
+        const starsHtml = [1, 2, 3].map(s =>
+          `<span class="${s <= stars ? 'text-amber-400 drop-shadow-sm' : 'text-slate-300 dark:text-slate-700'}">★</span>`
+        ).join('');
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-3 py-1 rounded-xl bg-gradient-to-r ${lvl.color} text-white font-game font-bold text-xs shadow-sm">
+                ${lvl.badge}
+              </span>
+              <span class="text-xl">${isUnlocked ? (record ? '✅' : '🔓') : '🔒'}</span>
+            </div>
+            <h3 class="font-game text-xl font-bold text-slate-800 dark:text-white">
+              ${lvl.title}
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
+              ${lvl.description}
+            </p>
+          </div>
+
+          <div class="mt-5 pt-3.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+            <div class="text-xl tracking-wider">${starsHtml}</div>
+            <div class="text-right">
+              <span class="block text-[10px] font-bold uppercase text-slate-400">Skor Terbaik</span>
+              <span class="font-game font-bold text-sm text-orange-600 dark:text-amber-400">${bestScore}</span>
+            </div>
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+    }
+
+    function confirmResetProgress() {
+      SoundFX.click();
+      showConfirmModal(
+        'Reset Semua Progres?',
+        'Semua bintang dan skor level akan diatur ulang ke 0. Lanjutkan?',
+        () => {
+          appState.totalScore = 0;
+          appState.completedLevels = {};
+          saveProgress();
+          updateHeaderHUD();
+          renderLevelsGrid();
+          closeConfirmModal();
+        }
+      );
+    }
+
+    // Mengacak urutan soal (Fisher-Yates Shuffle) dan memastikan tidak sama dengan urutan sesi sebelumnya
+    function getShuffledQuestions(levelIndex) {
+      const originalQuestions = LEVELS_DATA[levelIndex].questions;
+      const previousSignature = appState.lastQuestionOrder[levelIndex] || '';
+      let shuffled = [];
+      let attempts = 0;
+
+      do {
+        shuffled = originalQuestions.map(q => ({
+          ...q,
+          clues: q.clues.map(c => ({ ...c }))
+        }));
+
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        attempts++;
+      } while (
+        shuffled.length > 1 &&
+        shuffled.map(q => q.answer).join('|') === previousSignature &&
+        attempts < 6
+      );
+
+      appState.lastQuestionOrder[levelIndex] = shuffled.map(q => q.answer).join('|');
+      return shuffled;
+    }
+
+    /**
+     * =========================================================================
+     * 8. CORE GAMEPLAY ENGINE
+     * =========================================================================
+     */
+    function startLevel(levelIndex) {
+      SoundFX.click();
+      appState.currentLevelIdx = levelIndex;
+      appState.currentQuestions = getShuffledQuestions(levelIndex);
+      appState.currentQuestionIdx = 0;
+      appState.skippedQuestionIds = [];
+      appState.levelScore = 0;
+      appState.levelSolvedCount = 0;
+      appState.hearts = 5;
+      appState.streak = 0;
+      appState.hintsLeft = 4; // 4x kesempatan bantuan setiap soal
+
+      showScreen('screenGame');
+      buildVirtualKeyboard();
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      const levelObj = LEVELS_DATA[appState.currentLevelIdx];
+      const questionsList = appState.currentQuestions;
+      const qObj = questionsList[appState.currentQuestionIdx];
+
+      const normalizedAnswer = qObj.answer.toUpperCase().replace(/[^A-Z\s]/g, '').trim();
+      appState.targetWords = normalizedAnswer.split(/\s+/);
+      appState.targetClean = appState.targetWords.join('');
+      appState.userLetters = [];
+      appState.isQuestionSolved = false;
+      appState.hintRevealedCount = 0;
+      appState.hintsLeft = 4; // Reset 4x kesempatan bantuan setiap soal baru
+
+      // Update HUD
+      document.getElementById('hudLevelBadge').textContent = `LEVEL ${levelObj.level}`;
+      const isSkippedReview = appState.skippedQuestionIds.includes(qObj.answer);
+      document.getElementById('hudQuestionCounter').textContent = isSkippedReview
+        ? `Soal ${appState.currentQuestionIdx + 1} / ${questionsList.length} (Wajib Jawab)`
+        : `Soal ${appState.currentQuestionIdx + 1} / ${questionsList.length}`;
+      const progressPct = ((appState.currentQuestionIdx + 1) / questionsList.length) * 100;
+      document.getElementById('hudProgressBar').style.width = `${progressPct}%`;
+
+      updateHeartsHUD();
+      updateStreakHUD();
+      document.getElementById('hudHintCount').textContent = appState.hintsLeft;
+      document.getElementById('btnUseHint').disabled = appState.hintsLeft <= 0;
+
+      // Aktifkan tombol Skip hanya jika masih ada soal lain di belakangnya
+      const btnSkip = document.getElementById('btnSkipQuestion');
+      if (btnSkip) {
+        const canSkip = appState.currentQuestionIdx < questionsList.length - 1;
+        btnSkip.disabled = !canSkip;
+        btnSkip.title = canSkip
+          ? 'Lewati sementara (akan muncul kembali di akhir dan wajib dijawab)'
+          : 'Ini soal terakhir yang tersisa dan wajib dijawab!';
+      }
+
+      // Category & Points
+      document.getElementById('puzzleCategoryTag').textContent = isSkippedReview
+        ? `🔁 SOAL DILEWATI • ${qObj.category}`
+        : qObj.category;
+      const basePoints = 100 + (appState.currentLevelIdx * 20);
+      document.getElementById('puzzlePointsTag').textContent = `+${basePoints} Poin`;
+
+      // Reset Hint & Feedback Banners
+      document.getElementById('hintTextBanner').classList.add('hidden');
+      setInlineFeedback('', '');
+
+      // Render Visual Clues
+      renderVisualClues(qObj.clues);
+
+      // Render Answer Slots
+      document.getElementById('answerWordCountInfo').textContent = `${appState.targetWords.length} Kata (${appState.targetClean.length} Huruf)`;
+      renderAnswerSlots();
+    }
+
+    function renderVisualClues(clues) {
+      const container = document.getElementById('puzzleCluesArea');
+      container.innerHTML = '';
+
+      clues.forEach(item => {
+        if (item.type === 'op') {
+          const opEl = document.createElement('div');
+          opEl.className = 'font-game text-2xl sm:text-3xl font-extrabold text-orange-500 dark:text-amber-400 px-1 select-none';
+          opEl.textContent = item.symbol;
+          container.appendChild(opEl);
+        } else {
+          // Visual Card: Hanya menampilkan gambar/icon (tanpa teks label kata di bawahnya)
+          const card = document.createElement('div');
+          card.className = 'relative flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-800/90 border-2 border-slate-200/90 dark:border-slate-700 rounded-2xl p-3.5 sm:p-5 min-w-[86px] sm:min-w-[114px] shadow-sm animate-pop';
+
+          const modBadge = item.mod
+            ? `<span class="absolute -top-2.5 -right-2 px-2 py-0.5 rounded-lg bg-rose-500 text-white font-extrabold text-[10px] sm:text-xs shadow-sm tracking-wide">${item.mod}</span>`
+            : '';
+
+          card.innerHTML = `
+            ${modBadge}
+            <div class="text-4xl sm:text-6xl leading-none select-none">${item.icon}</div>
+          `;
+          container.appendChild(card);
+        }
+      });
+    }
+
+    function renderAnswerSlots() {
+      const container = document.getElementById('answerSlotsContainer');
+      container.innerHTML = '';
+
+      let globalCharIdx = 0;
+
+      appState.targetWords.forEach(word => {
+        const wordGroup = document.createElement('div');
+        wordGroup.className = 'flex flex-wrap items-center justify-center gap-1.5 sm:gap-2';
+
+        for (let i = 0; i < word.length; i++) {
+          const charVal = appState.userLetters[globalCharIdx] || '';
+          const isCurrentCursor = globalCharIdx === appState.userLetters.length && !appState.isQuestionSolved;
+
+          const slot = document.createElement('div');
+          slot.className = `w-9 h-11 sm:w-11 sm:h-13 md:w-12 md:h-14 rounded-xl sm:rounded-2xl flex items-center justify-center font-game text-xl sm:text-2xl font-bold border-2 transition-all ${
+            appState.isQuestionSolved
+              ? 'bg-emerald-500 border-emerald-600 text-white shadow-md shadow-emerald-500/25'
+              : charVal
+                ? 'bg-amber-50 dark:bg-amber-500/15 border-orange-400 dark:border-amber-400 text-slate-800 dark:text-white shadow-sm'
+                : isCurrentCursor
+                  ? 'bg-white dark:bg-slate-800 border-indigo-500 dark:border-indigo-400 ring-2 ring-indigo-500/20'
+                  : 'bg-slate-100 dark:bg-slate-800/70 border-slate-300 dark:border-slate-700 text-slate-400'
+          }`;
+
+          slot.textContent = charVal;
+          wordGroup.appendChild(slot);
+          globalCharIdx++;
+        }
+
+        container.appendChild(wordGroup);
+      });
+    }
+
+    function buildVirtualKeyboard() {
+      const row1Keys = ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'];
+      const row2Keys = ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'];
+      const row3Keys = ['Z', 'X', 'C', 'V', 'B', 'N', 'M'];
+
+      const r1 = document.getElementById('kbRow1');
+      const r2 = document.getElementById('kbRow2');
+      const r3 = document.getElementById('kbRow3');
+
+      r1.innerHTML = '';
+      r2.innerHTML = '';
+      r3.innerHTML = '';
+
+      const createKeyBtn = (letter) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = letter;
+        btn.className = 'qwerty-key h-11 sm:h-12 md:h-14 rounded-xl bg-white hover:bg-amber-50 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-game font-bold text-base sm:text-lg md:text-xl flex items-center justify-center cursor-pointer';
+        btn.onclick = () => handleLetterInput(letter);
+        return btn;
+      };
+
+      row1Keys.forEach(k => r1.appendChild(createKeyBtn(k)));
+      row2Keys.forEach(k => r2.appendChild(createKeyBtn(k)));
+
+      // Backspace Key
+      const bkspBtn = document.createElement('button');
+      bkspBtn.type = 'button';
+      bkspBtn.innerHTML = '⌫';
+      bkspBtn.title = 'Hapus 1 Huruf';
+      bkspBtn.className = 'qwerty-key h-11 sm:h-12 md:h-14 px-3 sm:px-5 rounded-xl bg-rose-100 hover:bg-rose-200 dark:bg-rose-950/80 dark:hover:bg-rose-900 text-rose-600 dark:text-rose-300 font-bold text-lg sm:text-xl flex items-center justify-center cursor-pointer';
+      bkspBtn.onclick = () => handleBackspace();
+      r3.appendChild(bkspBtn);
+
+      row3Keys.forEach(k => r3.appendChild(createKeyBtn(k)));
+
+      // Submit / Check Key
+      const enterBtn = document.createElement('button');
+      enterBtn.type = 'button';
+      enterBtn.innerHTML = 'CEK ✓';
+      enterBtn.title = 'Periksa Jawaban';
+      enterBtn.className = 'qwerty-key h-11 sm:h-12 md:h-14 px-3 sm:px-5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-game font-bold text-xs sm:text-base tracking-wide flex items-center justify-center cursor-pointer';
+      enterBtn.onclick = () => checkAnswer();
+      r3.appendChild(enterBtn);
+    }
+
+    function handleLetterInput(letter) {
+      if (appState.isQuestionSolved) return;
+      if (appState.userLetters.length >= appState.targetClean.length) return;
+
+      SoundFX.click();
+      appState.userLetters.push(letter.toUpperCase());
+      setInlineFeedback('', '');
+      renderAnswerSlots();
+
+      // Auto-check when all slots are filled
+      if (appState.userLetters.length === appState.targetClean.length) {
+        setTimeout(() => checkAnswer(), 180);
+      }
+    }
+
+    function handleBackspace() {
+      if (appState.isQuestionSolved) return;
+      if (appState.userLetters.length === 0) return;
+
+      SoundFX.backspace();
+      appState.userLetters.pop();
+      setInlineFeedback('', '');
+      renderAnswerSlots();
+    }
+
+    function clearCurrentAnswer() {
+      if (appState.isQuestionSolved) return;
+      SoundFX.backspace();
+      appState.userLetters = [];
+      setInlineFeedback('', '');
+      renderAnswerSlots();
+    }
+
+    function useHint() {
+      if (appState.isQuestionSolved) return;
+      if (appState.hintsLeft <= 0) return;
+
+      const qObj = appState.currentQuestions[appState.currentQuestionIdx];
+      appState.hintsLeft--;
+      SoundFX.hint();
+
+      document.getElementById('hudHintCount').textContent = appState.hintsLeft;
+      if (appState.hintsLeft <= 0) {
+        document.getElementById('btnUseHint').disabled = true;
+      }
+
+      // Show meaning banner
+      const banner = document.getElementById('hintTextBanner');
+      document.getElementById('hintTextContent').textContent = qObj.hint;
+      banner.classList.remove('hidden');
+
+      // Also reveal the next correct letter in sequence
+      let revealIdx = 0;
+      while (
+        revealIdx < appState.targetClean.length &&
+        appState.userLetters[revealIdx] === appState.targetClean[revealIdx]
+      ) {
+        revealIdx++;
+      }
+
+      if (revealIdx < appState.targetClean.length) {
+        appState.userLetters = appState.userLetters.slice(0, revealIdx);
+        appState.userLetters.push(appState.targetClean[revealIdx]);
+        renderAnswerSlots();
+
+        if (appState.userLetters.length === appState.targetClean.length) {
+          setTimeout(() => checkAnswer(), 220);
+        }
+      }
+    }
+
+    function checkAnswer() {
+      if (appState.isQuestionSolved) return;
+
+      const typedClean = appState.userLetters.join('');
+      if (typedClean.length < appState.targetClean.length) {
+        SoundFX.wrong();
+        setInlineFeedback('Lengkapi semua kotak huruf terlebih dahulu!', 'text-amber-600 dark:text-amber-400');
+        return;
+      }
+
+      const qObj = appState.currentQuestions[appState.currentQuestionIdx];
+
+      if (typedClean === appState.targetClean) {
+        // CORRECT ANSWER!
+        appState.isQuestionSolved = true;
+        SoundFX.correct();
+
+        const basePoints = 100 + (appState.currentLevelIdx * 20);
+        const streakBonus = appState.streak * 15;
+        const earned = basePoints + streakBonus;
+
+        appState.levelScore += earned;
+        appState.totalScore += earned;
+        appState.levelSolvedCount++;
+        appState.streak++;
+
+        updateStreakHUD();
+        updateHeaderHUD();
+        saveProgress();
+        renderAnswerSlots();
+
+        // Open Celebration Modal
+        document.getElementById('correctAnswerTitle').textContent = qObj.answer.toUpperCase();
+        document.getElementById('correctAnswerExplanation').textContent = qObj.hint;
+        document.getElementById('correctEarnedPoints').textContent = streakBonus > 0
+          ? `+${earned} Poin (Termasuk Bonus Streak +${streakBonus}!)`
+          : `+${earned} Poin`;
+
+        const isLastQ = appState.currentQuestionIdx >= appState.currentQuestions.length - 1;
+        document.getElementById('btnContinueNextQuestion').textContent = isLastQ
+          ? 'LIHAT HASIL LEVEL 🏆'
+          : 'SOAL BERIKUTNYA ➡️';
+
+        document.getElementById('modalCorrectAnswer').classList.remove('hidden');
+      } else {
+        // WRONG ANSWER
+        SoundFX.wrong();
+        appState.streak = 0;
+        appState.hearts = Math.max(0, appState.hearts - 1);
+        updateStreakHUD();
+        updateHeartsHUD();
+
+        const slotsEl = document.getElementById('answerSlotsContainer');
+        slotsEl.classList.remove('animate-shake');
+        void slotsEl.offsetWidth;
+        slotsEl.classList.add('animate-shake');
+
+        if (appState.hearts <= 0) {
+          setInlineFeedback('Kesempatan habis! Mengulang level ini...', 'text-rose-600 dark:text-rose-400');
+          setTimeout(() => {
+            finishLevel(false);
+          }, 1100);
+        } else {
+          setInlineFeedback(`Kurang tepat! Coba periksa lagi (${appState.hearts} nyawa tersisa).`, 'text-rose-600 dark:text-rose-400');
+        }
+      }
+    }
+
+    function closeCorrectModal() {
+      document.getElementById('modalCorrectAnswer').classList.add('hidden');
+    }
+
+    function skipQuestion() {
+      if (appState.isQuestionSolved) return;
+      const questionsList = appState.currentQuestions;
+      if (appState.currentQuestionIdx >= questionsList.length - 1) {
+        setInlineFeedback('Ini soal terakhir yang tersisa dan wajib dijawab!', 'text-amber-600 dark:text-amber-400');
+        SoundFX.wrong();
+        return;
+      }
+
+      SoundFX.click();
+      // Pindahkan soal saat ini ke antrean paling akhir agar tetap wajib dijawab sebelum level selesai
+      const [skippedItem] = questionsList.splice(appState.currentQuestionIdx, 1);
+      if (!appState.skippedQuestionIds.includes(skippedItem.answer)) {
+        appState.skippedQuestionIds.push(skippedItem.answer);
+      }
+      questionsList.push(skippedItem);
+
+      loadQuestion();
+      setInlineFeedback('⏭️ Soal dilewati sementara & dipindah ke antrean akhir (wajib dijawab)!', 'text-amber-600 dark:text-amber-400');
+    }
+
+    function nextQuestion() {
+      SoundFX.click();
+      closeCorrectModal();
+      const questionsList = appState.currentQuestions;
+      if (appState.currentQuestionIdx + 1 < questionsList.length) {
+        appState.currentQuestionIdx++;
+        loadQuestion();
+      } else {
+        finishLevel(true);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 9. HUD HELPERS, LEVEL COMPLETION & MODALS
+     * =========================================================================
+     */
+    function updateHeartsHUD() {
+      const heartsEl = document.getElementById('hudHearts');
+      if (!heartsEl) return;
+      const full = '❤️'.repeat(Math.max(0, appState.hearts));
+      const empty = '🖤'.repeat(Math.max(0, 5 - appState.hearts));
+      heartsEl.textContent = full + empty;
+    }
+
+    function updateStreakHUD() {
+      const badge = document.getElementById('hudStreakBadge');
+      const countEl = document.getElementById('hudStreakCount');
+      if (!badge || !countEl) return;
+      countEl.textContent = appState.streak;
+      if (appState.streak > 0) {
+        badge.classList.remove('opacity-60');
+        badge.classList.add('scale-105');
+      } else {
+        badge.classList.add('opacity-60');
+        badge.classList.remove('scale-105');
+      }
+    }
+
+    function setInlineFeedback(message, colorClass) {
+      const el = document.getElementById('inlineFeedback');
+      if (!el) return;
+      el.textContent = message;
+      el.className = `h-6 mt-1 flex items-center justify-center text-xs sm:text-sm font-extrabold ${colorClass || ''}`;
+    }
+
+    function finishLevel(isSuccess) {
+      const levelObj = LEVELS_DATA[appState.currentLevelIdx];
+      const totalQuestions = appState.currentQuestions.length;
+
+      let starsEarned = 0;
+      if (isSuccess && appState.levelSolvedCount === totalQuestions) {
+        if (appState.hearts >= 4) starsEarned = 3;
+        else if (appState.hearts >= 2) starsEarned = 2;
+        else starsEarned = 1;
+      } else if (appState.levelSolvedCount >= Math.ceil(totalQuestions * 0.6)) {
+        starsEarned = 1;
+      }
+
+      if (starsEarned > 0) {
+        SoundFX.levelWin();
+        const prevRecord = appState.completedLevels[levelObj.level];
+        appState.completedLevels[levelObj.level] = {
+          score: Math.max(prevRecord ? prevRecord.score : 0, appState.levelScore),
+          stars: Math.max(prevRecord ? prevRecord.stars : 0, starsEarned),
+          solved: appState.levelSolvedCount
+        };
+        saveProgress();
+      } else {
+        SoundFX.wrong();
+      }
+
+      // Populate Result Screen
+      const topBar = document.getElementById('resultTopBar');
+      const emojiEl = document.getElementById('resultEmoji');
+      const titleEl = document.getElementById('resultTitle');
+      const subEl = document.getElementById('resultSubtitle');
+      const starsEl = document.getElementById('resultStars');
+      const btnNext = document.getElementById('btnNextLevel');
+
+      if (starsEarned > 0) {
+        topBar.className = 'absolute top-0 left-0 right-0 h-2.5 bg-gradient-to-r from-emerald-400 via-teal-500 to-cyan-500';
+        emojiEl.textContent = starsEarned === 3 ? '🏆' : '🎉';
+        titleEl.textContent = `${levelObj.title} Selesai!`;
+        subEl.textContent = `Hebat, ${appState.playerName}! Kamu menaklukkan tantangan ini.`;
+      } else {
+        topBar.className = 'absolute top-0 left-0 right-0 h-2.5 bg-gradient-to-r from-rose-500 to-orange-500';
+        emojiEl.textContent = '😅';
+        titleEl.textContent = 'Kesempatan Habis!';
+        subEl.textContent = 'Jangan menyerah! Coba ulangi lagi untuk membuka level berikutnya.';
+      }
+
+      starsEl.innerHTML = [1, 2, 3].map(s =>
+        `<span class="${s <= starsEarned ? 'text-amber-400 drop-shadow' : 'text-slate-300 dark:text-slate-700'}">★</span>`
+      ).join('');
+
+      document.getElementById('resLevelScore').textContent = appState.levelScore.toLocaleString('id-ID');
+      document.getElementById('resSolvedCount').textContent = `${appState.levelSolvedCount}/${totalQuestions}`;
+      document.getElementById('resTotalScore').textContent = appState.totalScore.toLocaleString('id-ID');
+
+      const hasNextLevel = appState.currentLevelIdx + 1 < LEVELS_DATA.length;
+      if (hasNextLevel && starsEarned > 0) {
+        btnNext.classList.remove('hidden');
+      } else {
+        btnNext.classList.add('hidden');
+      }
+
+      showScreen('screenResult');
+    }
+
+    function retryCurrentLevel() {
+      startLevel(appState.currentLevelIdx);
+    }
+
+    function startNextLevel() {
+      if (appState.currentLevelIdx + 1 < LEVELS_DATA.length) {
+        startLevel(appState.currentLevelIdx + 1);
+      } else {
+        goToLevelSelect();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 10. WHATSAPP HELP & CONFIRMATION DIALOGS
+     * =========================================================================
+     */
+    function buildWhatsAppHelpText() {
+      const levelObj = LEVELS_DATA[appState.currentLevelIdx];
+      const qObj = appState.currentQuestions[appState.currentQuestionIdx];
+
+      const clueSummary = qObj.clues.map(c => {
+        if (c.type === 'op') return c.symbol;
+        return c.mod ? `${c.icon} (${c.mod})` : c.icon;
+      }).join(' ');
+
+      let globalIdx = 0;
+      const pattern = appState.targetWords.map(word => {
+        let str = '';
+        for (let i = 0; i < word.length; i++) {
+          str += appState.userLetters[globalIdx] ? appState.userLetters[globalIdx] : '_';
+          globalIdx++;
+        }
+        return str.split('').join(' ');
+      }).join('   ');
+
+      return `Halo! Bantu aku jawab soal *Tebak Gambar* dong 🙏\n\n` +
+             `📌 *${levelObj.title}* (${qObj.category})\n` +
+             `🖼️ Petunjuk Gambar: ${clueSummary}\n` +
+             `🔤 Pola Huruf (${appState.targetWords.length} kata): *${pattern}*\n\n` +
+             `Kira-kira jawabannya apa ya? 🤔`;
+    }
+
+    function openWhatsAppHelpModal() {
+      SoundFX.click();
+      document.getElementById('waErrorBox').classList.add('hidden');
+      document.getElementById('waMessagePreview').textContent = buildWhatsAppHelpText();
+      document.getElementById('modalWhatsAppHelp').classList.remove('hidden');
+      setTimeout(() => {
+        const inp = document.getElementById('inputWaNumber');
+        if (inp) inp.focus();
+      }, 80);
+    }
+
+    function closeWhatsAppHelpModal() {
+      document.getElementById('modalWhatsAppHelp').classList.add('hidden');
+    }
+
+    function sendWhatsAppHelp(event) {
+      event.preventDefault();
+      const rawPhone = document.getElementById('inputWaNumber').value.trim();
+      let digits = rawPhone.replace(/\D/g, '');
+
+      if (digits.startsWith('0')) {
+        digits = '62' + digits.slice(1);
+      } else if (digits.startsWith('8')) {
+        digits = '62' + digits;
+      }
+
+      if (digits.length < 9) {
+        SoundFX.wrong();
+        document.getElementById('waErrorBox').classList.remove('hidden');
+        return;
+      }
+
+      document.getElementById('waErrorBox').classList.add('hidden');
+      SoundFX.correct();
+
+      const message = encodeURIComponent(buildWhatsAppHelpText());
+      const waUrl = `https://wa.me/${digits}?text=${message}`;
+      closeWhatsAppHelpModal();
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    function showConfirmModal(title, message, onConfirmCallback) {
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalMessage').textContent = message;
+      const yesBtn = document.getElementById('confirmModalYesBtn');
+      yesBtn.onclick = onConfirmCallback;
+      document.getElementById('modalConfirm').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('modalConfirm').classList.add('hidden');
+    }
+
+    /**
+     * =========================================================================
+     * 11. PHYSICAL KEYBOARD SUPPORT & INITIALIZATION
+     * =========================================================================
+     */
+    document.addEventListener('keydown', (e) => {
+      const gameScreen = document.getElementById('screenGame');
+      if (!gameScreen || gameScreen.classList.contains('hidden')) return;
+
+      // Ignore if any modal is open
+      const modalsOpen = ['modalCorrectAnswer', 'modalConfirm', 'modalWhatsAppHelp'].some(
+        id => !document.getElementById(id).classList.contains('hidden')
+      );
+      if (modalsOpen) {
+        if (e.key === 'Enter' && !document.getElementById('modalCorrectAnswer').classList.contains('hidden')) {
+          e.preventDefault();
+          nextQuestion();
+        }
+        return;
+      }
+
+      if (/^[a-zA-Z]$/.test(e.key)) {
+        e.preventDefault();
+        handleLetterInput(e.key.toUpperCase());
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        handleBackspace();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        checkAnswer();
+      }
+    });
+
+    window.onload = function () {
+      initTheme();
+      RetroPacmanBg.init();
+
+      const hasSession = loadProgress();
+      if (hasSession && appState.playerName) {
+        document.getElementById('inputPlayerName').value = appState.playerName;
+      }
+      showScreen('screenLogin');
+    };
+  </script>
+</body>
+</html>
