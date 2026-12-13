@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Laporan Statistik &amp; Rapor Siswa Kelas XI LPB</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: #e2e8f0;
+    }
+    .page-view {
+      display: none !important;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+    .page-view.active {
+      display: block !important;
+    }
+    #page-cover.active {
+      display: flex !important;
+    }
+    @keyframes slideFromRight {
+      from { opacity: 0; transform: translateX(26px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideFromLeft {
+      from { opacity: 0; transform: translateX(-26px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes popCard {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .slide-from-right {
+      animation: slideFromRight 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .slide-from-left {
+      animation: slideFromLeft 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .animate-card {
+      animation: popCard 0.3s ease-out forwards;
+    }
+    .bar-fill-h {
+      transition: width 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bar-fill-v {
+      transition: height 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .donut-segment {
+      transition: stroke-dashoffset 0.8s cubic-bezier(0.22, 1, 0.36, 1), stroke-width 0.2s ease, opacity 0.2s ease;
+      cursor: pointer;
+    }
+    .donut-segment:hover {
+      stroke-width: 5.4;
+      opacity: 0.92;
+    }
+    .menu-tile {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .menu-tile:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.12);
+    }
+    .menu-tile:active {
+      transform: scale(0.97);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center bg-slate-200 text-slate-900">
+
+  <!-- Portrait App Shell -->
+  <div id="appViewport" class="relative w-full max-w-[480px] h-[100dvh] bg-slate-50 shadow-2xl border-x border-slate-200 flex flex-col overflow-hidden">
+
+    <!-- ==================== HALAMAN 1: COVER & LOGIN ==================== -->
+    <section id="page-cover" class="page-view active flex-col justify-between p-6 bg-gradient-to-br from-slate-950 via-sky-950 to-slate-900 text-white relative overflow-y-auto">
+      <div class="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-sky-500/15 blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-24 w-64 h-64 rounded-full bg-indigo-500/15 blur-3xl pointer-events-none"></div>
+
+      <!-- Top Badge -->
+      <div class="relative z-10 flex items-center justify-between pt-2">
+        <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold tracking-wider uppercase text-sky-300">
+          SMK Jamiyatul Aulad
+        </span>
+        <span class="text-xs font-semibold text-slate-300">2026 / 2027</span>
+      </div>
+
+      <!-- Center Hero & Login Form -->
+      <div class="relative z-10 my-auto py-6 space-y-6">
+        <div class="text-center space-y-3">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-500 flex items-center justify-center shadow-lg shadow-sky-500/30 border border-white/20">
+            <i class="fa-solid fa-chart-pie text-2xl text-white"></i>
+          </div>
+          <p class="text-xs font-bold uppercase tracking-widest text-sky-400">Selamat Datang di</p>
+          <h1 class="text-2xl sm:text-[26px] font-extrabold leading-tight tracking-tight">
+            Laporan Statistik &amp; Individu Siswa<br />
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-300 to-cyan-200">Kelas XI LPB</span>
+          </h1>
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white/10 border border-white/10 text-xs text-slate-200">
+            <i class="fa-solid fa-user-tie text-sky-400"></i>
+            <span>Wali Kelas: <strong class="text-white">D. Ervan Fauzan, S.Sos</strong></span>
+          </div>
+        </div>
+
+        <!-- Login Card -->
+        <form onsubmit="checkPassword(event)" class="bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-5 space-y-4 shadow-xl">
+          <div>
+            <label for="passwordInput" class="block text-xs font-bold uppercase tracking-wider text-sky-200 mb-2">
+              Masukkan Kata Sandi Akses
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-3.5 flex items-center text-slate-400">
+                <i class="fa-solid fa-lock text-sm"></i>
+              </span>
+              <input
+                id="passwordInput"
+                type="password"
+                value="xilpb"
+                placeholder="Masukkan kata sandi..."
+                class="w-full pl-10 pr-10 py-3 rounded-2xl bg-slate-900/75 border border-white/20 text-white placeholder-slate-400 text-sm font-bold focus:outline-none focus:border-sky-400 transition"
+                autocomplete="off"
+              />
+              <button
+                type="button"
+                onclick="togglePasswordVisibility()"
+                class="absolute inset-y-0 right-3.5 flex items-center text-slate-400 hover:text-white cursor-pointer"
+                aria-label="Lihat kata sandi"
+              >
+                <i id="eyeIcon" class="fa-solid fa-eye text-sm"></i>
+              </button>
+            </div>
+            <p id="passwordError" class="hidden mt-2 text-xs font-semibold text-rose-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-circle-exclamation"></i>
+              <span>Kata sandi salah! Gunakan kata sandi default: <strong>xilpb</strong></span>
+            </p>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-extrabold text-sm shadow-lg shadow-sky-600/30 flex items-center justify-center gap-2 transition active:scale-[0.98] cursor-pointer"
+          >
+            <span>Buka Menu Laporan</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </form>
+      </div>
+
+      <!-- Footer Info -->
+      <div class="relative z-10 text-center text-[11px] text-slate-400 pb-1">
+        Semester Ganjil • 34 Siswa • KKM Standar: 73
+      </div>
+    </section>
+
+    <!-- ==================== TOP APP BAR (MUNCUL SETELAH LOGIN) ==================== -->
+    <header id="topAppBar" class="hidden bg-slate-900 text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0 shadow-md z-20">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button
+          id="headerBackBtn"
+          onclick="navigateTo('page-menu', -1)"
+          class="hidden w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer shrink-0"
+          aria-label="Kembali ke Menu"
+        >
+          <i class="fa-solid fa-arrow-left text-xs"></i>
+        </button>
+        <div class="min-w-0">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-sky-400 block leading-none mb-0.5">Kelas XI LPB • Ganjil 2026/2027</span>
+          <h2 id="headerPageTitle" class="text-sm font-extrabold truncate">Menu Utama Laporan</h2>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button
+          onclick="navigateTo('page-menu')"
+          class="px-2.5 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-sky-200 text-[11px] font-bold flex items-center gap-1 transition cursor-pointer"
+          title="Menu Utama"
+        >
+          <i class="fa-solid fa-grid-2"></i>
+          <span>Menu</span>
+        </button>
+        <button
+          onclick="lockCoverPage()"
+          class="w-8 h-8 rounded-xl bg-white/10 hover:bg-rose-500/30 text-slate-300 hover:text-rose-200 flex items-center justify-center transition cursor-pointer"
+          title="Kembali ke Cover"
+        >
+          <i class="fa-solid fa-lock text-xs"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN PAGES CONTAINER ==================== -->
+    <main class="flex-1 overflow-hidden relative">
+
+      <!-- HALAMAN 2: MENU UTAMA IKON KOTAK -->
+      <section id="page-menu" class="page-view p-4 space-y-4">
+        <!-- Banner Wali Kelas -->
+        <div class="bg-gradient-to-br from-slate-900 via-sky-950 to-indigo-950 text-white rounded-3xl p-4 shadow-lg border border-slate-800 relative overflow-hidden">
+          <div class="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-sky-400/15 blur-xl pointer-events-none"></div>
+          <div class="flex items-center justify-between gap-3 relative z-10">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/30 text-[10px] font-bold uppercase tracking-wider text-sky-300">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                Wali Kelas XI LPB
+              </span>
+              <h3 class="text-base font-extrabold mt-1.5 tracking-tight">D. Ervan Fauzan, S.Sos</h3>
+              <p class="text-[11px] text-slate-300 mt-0.5 leading-relaxed">Ketuk menu ikon kotak di bawah untuk menjelajahi statistik &amp; rapor PDF.</p>
+            </div>
+            <div class="w-13 h-13 px-3 py-2 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 flex flex-col items-center justify-center shrink-0">
+              <span class="text-[9px] font-bold text-sky-300 uppercase">KKM</span>
+              <span class="text-lg font-black text-white leading-none mt-0.5">73</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ringkasan Cepat Mini -->
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-white rounded-2xl p-2.5 border border-slate-200/80 shadow-sm text-center">
+            <span class="text-[9px] font-bold uppercase text-slate-400 block">Rata Kelas</span>
+            <span class="text-sm font-black text-sky-700 stat-counter" data-target="80.10" data-decimals="2">80,10</span>
+          </div>
+          <div class="bg-white rounded-2xl p-2.5 border border-slate-200/80 shadow-sm text-center">
+            <span class="text-[9px] font-bold uppercase text-slate-400 block">Ketuntasan</span>
+            <span class="text-sm font-black text-emerald-600 stat-counter" data-target="91.2" data-decimals="1" data-suffix="%">91,2%</span>
+          </div>
+          <div class="bg-white rounded-2xl p-2.5 border border-slate-200/80 shadow-sm text-center">
+            <span class="text-[9px] font-bold uppercase text-slate-400 block">Tertinggi</span>
+            <span class="text-sm font-black text-amber-600 stat-counter" data-target="90.55" data-decimals="2">90,55</span>
+          </div>
+        </div>
+
+        <!-- Grid 6 Menu Ikon Kotak -->
+        <div class="grid grid-cols-2 gap-3">
+          <!-- 1. Total Siswa -->
+          <button onclick="navigateTo('page-total', 1)" class="menu-tile bg-white border border-slate-200/90 hover:border-sky-400 rounded-3xl p-4 text-left shadow-sm cursor-pointer flex flex-col justify-between min-h-[134px] relative overflow-hidden group">
+            <div class="absolute -right-4 -bottom-4 w-16 h-16 rounded-full bg-sky-50 group-hover:scale-125 transition-transform"></div>
+            <div class="flex items-center justify-between relative z-10">
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-sky-600 text-white flex items-center justify-center text-lg shadow-md shadow-sky-500/25">
+                <i class="fa-solid fa-users"></i>
+              </div>
+              <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-300 group-hover:text-sky-500 transition"></i>
+            </div>
+            <div class="mt-3 relative z-10">
+              <span class="text-xl font-black text-slate-900 block">34 Siswa</span>
+              <span class="text-xs font-bold text-slate-500 block">Total Siswa &amp; Absen</span>
+            </div>
+          </button>
+
+          <!-- 2. Rata-Rata Kelas -->
+          <button onclick="navigateTo('page-avg', 1)" class="menu-tile bg-white border border-slate-200/90 hover:border-indigo-400 rounded-3xl p-4 text-left shadow-sm cursor-pointer flex flex-col justify-between min-h-[134px] relative overflow-hidden group">
+            <div class="absolute -right-4 -bottom-4 w-16 h-16 rounded-full bg-indigo-50 group-hover:scale-125 transition-transform"></div>
+            <div class="flex items-center justify-between relative z-10">
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-600 text-white flex items-center justify-center text-lg shadow-md shadow-indigo-500/25">
+                <i class="fa-solid fa-chart-column"></i>
+              </div>
+              <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-300 group-hover:text-indigo-500 transition"></i>
+            </div>
+            <div class="mt-3 relative z-10">
+              <span class="text-xl font-black text-slate-900 block">80,10</span>
+              <span class="text-xs font-bold text-slate-500 block">Rata-Rata &amp; Mapel</span>
+            </div>
+          </button>
+
+          <!-- 3. Nilai Tertinggi -->
+          <button onclick="navigateTo('page-highest', 1)" class="menu-tile bg-white border border-slate-200/90 hover:border-amber-400 rounded-3xl p-4 text-left shadow-sm cursor-pointer flex flex-col justify-between min-h-[134px] relative overflow-hidden group">
+            <div class="absolute -right-4 -bottom-4 w-16 h-16 rounded-full bg-amber-50 group-hover:scale-125 transition-transform"></div>
+            <div class="flex items-center justify-between relative z-10">
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-500 text-white flex items-center justify-center text-lg shadow-md shadow-amber-500/25">
+                <i class="fa-solid fa-trophy"></i>
+              </div>
+              <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-300 group-hover:text-amber-500 transition"></i>
+            </div>
+            <div class="mt-3 relative z-10">
+              <span class="text-xl font-black text-slate-900 block">90,55</span>
+              <span class="text-xs font-bold text-slate-500 block">Nilai Tertinggi</span>
+            </div>
+          </button>
+
+          <!-- 4. Top 10 Siswa -->
+          <button onclick="navigateTo('page-top10', 1)" class="menu-tile bg-white border border-slate-200/90 hover:border-purple-400 rounded-3xl p-4 text-left shadow-sm cursor-pointer flex flex-col justify-between min-h-[134px] relative overflow-hidden group">
+            <div class="absolute -right-4 -bottom-4 w-16 h-16 rounded-full bg-purple-50 group-hover:scale-125 transition-transform"></div>
+            <div class="flex items-center justify-between relative z-10">
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-500 to-purple-600 text-white flex items-center justify-center text-lg shadow-md shadow-purple-500/25">
+                <i class="fa-solid fa-ranking-star"></i>
+              </div>
+              <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-300 group-hover:text-purple-500 transition"></i>
+            </div>
+            <div class="mt-3 relative z-10">
+              <span class="text-xl font-black text-slate-900 block">Top 10</span>
+              <span class="text-xs font-bold text-slate-500 block">Peringkat 10 Besar</span>
+            </div>
+          </button>
+
+          <!-- 5. Ketuntasan -->
+          <button onclick="navigateTo('page-pass', 1)" class="menu-tile bg-white border border-slate-200/90 hover:border-emerald-400 rounded-3xl p-4 text-left shadow-sm cursor-pointer flex flex-col justify-between min-h-[134px] relative overflow-hidden group">
+            <div class="absolute -right-4 -bottom-4 w-16 h-16 rounded-full bg-emerald-50 group-hover:scale-125 transition-transform"></div>
+            <div class="flex items-center justify-between relative z-10">
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 text-white flex items-center justify-center text-lg shadow-md shadow-emerald-500/25">
+                <i class="fa-solid fa-circle-check"></i>
+              </div>
+              <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-300 group-hover:text-emerald-500 transition"></i>
+            </div>
+            <div class="mt-3 relative z-10">
+              <span class="text-xl font-black text-slate-900 block">91,2%</span>
+              <span class="text-xs font-bold text-slate-500 block">Ketuntasan &amp; Donut</span>
+            </div>
+          </button>
+
+          <!-- 6. Download Laporan Individu -->
+          <button onclick="navigateTo('page-download', 1)" class="menu-tile bg-gradient-to-br from-rose-600 via-rose-600 to-pink-700 text-white rounded-3xl p-4 text-left shadow-lg shadow-rose-600/25 cursor-pointer flex flex-col justify-between min-h-[134px] relative overflow-hidden group">
+            <div class="absolute -right-4 -bottom-4 w-16 h-16 rounded-full bg-white/10 group-hover:scale-125 transition-transform"></div>
+            <div class="flex items-center justify-between relative z-10">
+              <div class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-sm text-white flex items-center justify-center text-lg border border-white/25">
+                <i class="fa-solid fa-file-pdf"></i>
+              </div>
+              <i class="fa-solid fa-download text-xs text-rose-200 group-hover:translate-y-0.5 transition"></i>
+            </div>
+            <div class="mt-3 relative z-10">
+              <span class="text-base font-black block leading-tight">Laporan Individu</span>
+              <span class="text-[11px] font-semibold text-rose-100 block mt-0.5">Preview &amp; Unduh PDF</span>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- HALAMAN 3: TOTAL SISWA & KEHADIRAN -->
+      <section id="page-total" class="page-view p-4 space-y-4">
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm">
+            <span class="text-[10px] font-bold uppercase text-slate-500 block">Total Siswa</span>
+            <span class="text-xl font-black text-sky-700">34</span>
+            <span class="text-[10px] text-slate-500 block">Aktif</span>
+          </div>
+          <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm">
+            <span class="text-[10px] font-bold uppercase text-slate-500 block">Ikut Ekskul</span>
+            <span class="text-xl font-black text-indigo-700">13</span>
+            <span class="text-[10px] text-slate-500 block">Siswa (38,2%)</span>
+          </div>
+          <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm">
+            <span class="text-[10px] font-bold uppercase text-slate-500 block">Total Absen</span>
+            <span class="text-xl font-black text-amber-600">436</span>
+            <span class="text-[10px] text-slate-500 block">Hari</span>
+          </div>
+        </div>
+
+        <!-- Diagram Donut Ketidakhadiran -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 mb-1">Proporsi Ketidakhadiran Kelas</h3>
+          <p class="text-[11px] text-slate-500 mb-4">Total 436 hari ketidakhadiran selama Semester Ganjil</p>
+
+          <div class="flex items-center justify-around gap-4">
+            <!-- SVG Donut Chart -->
+            <div class="relative w-36 h-36 shrink-0">
+              <svg viewBox="0 0 36 36" class="w-full h-full -rotate-90">
+                <circle cx="18" cy="18" r="14" fill="none" stroke="#f1f5f9" stroke-width="4.5"></circle>
+                <!-- Sakit: 215/436 = 49.3% -> 43.36 of 87.96 -->
+                <circle onmouseenter="highlightAbsenDonut('Sakit', '215', '49,3%')" onmouseleave="resetAbsenDonut()" class="donut-segment" cx="18" cy="18" r="14" fill="none" stroke="#f59e0b" stroke-width="4.5" stroke-dasharray="43.36 87.96" stroke-dashoffset="0"></circle>
+                <!-- Alpa: 170/436 = 39.0% -> 34.30 of 87.96 -->
+                <circle onmouseenter="highlightAbsenDonut('Alpa', '170', '39,0%')" onmouseleave="resetAbsenDonut()" class="donut-segment" cx="18" cy="18" r="14" fill="none" stroke="#e11d48" stroke-width="4.5" stroke-dasharray="34.30 87.96" stroke-dashoffset="-43.36"></circle>
+                <!-- Izin: 51/436 = 11.7% -> 10.30 of 87.96 -->
+                <circle onmouseenter="highlightAbsenDonut('Izin', '51', '11,7%')" onmouseleave="resetAbsenDonut()" class="donut-segment" cx="18" cy="18" r="14" fill="none" stroke="#0284c7" stroke-width="4.5" stroke-dasharray="10.30 87.96" stroke-dashoffset="-77.66"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                <span id="absenDonutVal" class="text-lg font-black text-slate-900 leading-none">436</span>
+                <span id="absenDonutSub" class="text-[9px] font-bold uppercase text-slate-400 mt-1">Total Hari</span>
+              </div>
+            </div>
+
+            <!-- Legend -->
+            <div class="space-y-2 flex-1 text-xs">
+              <div onmouseenter="highlightAbsenDonut('Sakit', '215', '49,3%')" onmouseleave="resetAbsenDonut()" class="flex items-center justify-between p-2 rounded-xl bg-amber-50 border border-amber-100 cursor-pointer">
+                <span class="font-bold text-amber-900 flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Sakit
+                </span>
+                <span class="font-black text-amber-900">215 (49,3%)</span>
+              </div>
+              <div onmouseenter="highlightAbsenDonut('Alpa', '170', '39,0%')" onmouseleave="resetAbsenDonut()" class="flex items-center justify-between p-2 rounded-xl bg-rose-50 border border-rose-100 cursor-pointer">
+                <span class="font-bold text-rose-900 flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span> Alpa
+                </span>
+                <span class="font-black text-rose-900">170 (39,0%)</span>
+              </div>
+              <div onmouseenter="highlightAbsenDonut('Izin', '51', '11,7%')" onmouseleave="resetAbsenDonut()" class="flex items-center justify-between p-2 rounded-xl bg-sky-50 border border-sky-100 cursor-pointer">
+                <span class="font-bold text-sky-900 flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span> Izin
+                </span>
+                <span class="font-black text-sky-900">51 (11,7%)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ringkasan Ekstrakurikuler -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80 space-y-2.5">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-800">Partisipasi Ekstrakurikuler</h3>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+              <span class="font-bold text-slate-700">Pramuka</span>
+              <span class="px-2 py-0.5 rounded-lg bg-sky-100 text-sky-800 font-extrabold">7 Siswa</span>
+            </div>
+            <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+              <span class="font-bold text-slate-700">Marching Band</span>
+              <span class="px-2 py-0.5 rounded-lg bg-indigo-100 text-indigo-800 font-extrabold">5 Siswa</span>
+            </div>
+            <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+              <span class="font-bold text-slate-700">Hadroh</span>
+              <span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 font-extrabold">3 Siswa</span>
+            </div>
+            <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+              <span class="font-bold text-slate-700">Seni Tari</span>
+              <span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 font-extrabold">1 Siswa</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HALAMAN 4: RATA-RATA KELAS & MATA PELAJARAN -->
+      <section id="page-avg" class="page-view p-4 space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-gradient-to-br from-sky-600 to-indigo-700 text-white rounded-3xl p-4 shadow-md">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-sky-200 block">Rata-Rata Kelas</span>
+            <span class="text-2xl font-black mt-0.5 block">80,10</span>
+            <span class="text-[11px] text-sky-100 mt-1 block">+7,10 di atas KKM 73</span>
+          </div>
+          <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Nilai Tengah (Median)</span>
+            <span class="text-2xl font-black text-slate-900 mt-0.5 block">80,23</span>
+            <span class="text-[11px] text-emerald-600 font-semibold mt-1 block">Distribusi stabil &amp; merata</span>
+          </div>
+        </div>
+
+        <!-- Grafik Batang Rata-Rata Mata Pelajaran -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80">
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-800">Rata-Rata 11 Mata Pelajaran</h3>
+            <span class="text-[10px] font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-full">KKM: 73</span>
+          </div>
+          <p class="text-[11px] text-slate-500 mb-4">Ketuk mata pelajaran untuk melihat siswa yang lulus &amp; kurang nilainya</p>
+          <div id="subjectChartContainer" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- HALAMAN 5: NILAI TERTINGGI -->
+      <section id="page-highest" class="page-view p-4 space-y-4">
+        <!-- Podium 3 Besar -->
+        <div class="bg-gradient-to-br from-slate-900 via-sky-950 to-slate-900 text-white rounded-3xl p-4 shadow-lg">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300 block text-center mb-3">Podium Nilai Rata-Rata Tertinggi</span>
+          <div class="grid grid-cols-3 gap-2 items-end text-center">
+            <!-- Rank 2 -->
+            <div onclick="openStudentModalByRank(3)" class="bg-white/10 hover:bg-white/15 border border-white/15 rounded-2xl p-2.5 cursor-pointer transition">
+              <span class="w-6 h-6 mx-auto rounded-full bg-slate-300 text-slate-900 text-xs font-black flex items-center justify-center mb-1.5">2</span>
+              <p class="text-[11px] font-extrabold truncate">Kiki Sukirah</p>
+              <p class="text-sm font-black text-sky-300 mt-0.5">88,73</p>
+            </div>
+            <!-- Rank 1 -->
+            <div onclick="openStudentModalByRank(2)" class="bg-gradient-to-b from-amber-400/25 to-amber-500/10 hover:from-amber-400/35 border border-amber-400/50 rounded-2xl p-3 cursor-pointer transition">
+              <i class="fa-solid fa-crown text-amber-400 text-sm mb-1"></i>
+              <span class="w-7 h-7 mx-auto rounded-full bg-amber-400 text-amber-950 text-xs font-black flex items-center justify-center mb-1.5">1</span>
+              <p class="text-xs font-extrabold truncate">Najwa Khoirunnisa</p>
+              <p class="text-base font-black text-amber-300 mt-0.5">90,55</p>
+            </div>
+            <!-- Rank 3 -->
+            <div onclick="openStudentModalByRank(4)" class="bg-white/10 hover:bg-white/15 border border-white/15 rounded-2xl p-2.5 cursor-pointer transition">
+              <span class="w-6 h-6 mx-auto rounded-full bg-orange-300 text-orange-950 text-xs font-black flex items-center justify-center mb-1.5">3</span>
+              <p class="text-[11px] font-extrabold truncate">Gesha Maryamah</p>
+              <p class="text-sm font-black text-sky-300 mt-0.5">87,18</p>
+            </div>
+          </div>
+          <p class="text-[10px] text-slate-300 text-center mt-3">*Berdasarkan nilai rata-rata tertinggi (Siska Yusvita Sari #1 total skor 1043 dari 12 mapel)</p>
+        </div>
+
+        <!-- Nilai Tertinggi Per Mata Pelajaran -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-800">Skor Tertinggi Tiap Mata Pelajaran</h3>
+            <span class="text-[10px] font-bold text-sky-600">Ketuk Mapel</span>
+          </div>
+          <div id="highestPerSubjectList" class="divide-y divide-slate-100 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- HALAMAN 6: TOP 10 SISWA -->
+      <section id="page-top10" class="page-view p-4 space-y-3">
+        <div class="bg-white rounded-2xl p-3 border border-slate-200/80 flex items-center justify-between">
+          <div>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-800">Peringkat 10 Besar Kelas</h3>
+            <p class="text-[11px] text-slate-500">Ketuk nama siswa untuk melihat detail rapor</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-extrabold">
+            Top 10
+          </span>
+        </div>
+        <div id="top10Container" class="space-y-2.5"></div>
+      </section>
+
+      <!-- HALAMAN 7: KETUNTASAN (KKM 73) -->
+      <section id="page-pass" class="page-view p-4 space-y-4">
+        <!-- Diagram Donut Proporsi Predikat Nilai -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80">
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-800">Donut Proporsi Nilai (KKM 73)</h3>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-extrabold">91,2% Tuntas</span>
+          </div>
+          <p class="text-[11px] text-slate-500 mb-4">Ketuk atau arahkan ke segmen donat untuk menyaring siswa</p>
+
+          <div class="flex items-center justify-around gap-3">
+            <div class="relative w-36 h-36 shrink-0">
+              <svg viewBox="0 0 36 36" class="w-full h-full -rotate-90">
+                <circle cx="18" cy="18" r="14" fill="none" stroke="#f1f5f9" stroke-width="4.5"></circle>
+                <!-- Sangat Baik (>=85): 7/34 = 20.59% -> 18.11 of 87.96 -->
+                <circle onclick="filterByCategoryAndGo('SB')" onmouseenter="highlightGradeDonut('20,6%', 'Sangat Baik')" onmouseleave="resetGradeDonut()" class="donut-segment" cx="18" cy="18" r="14" fill="none" stroke="#10b981" stroke-width="4.5" stroke-dasharray="18.11 87.96" stroke-dashoffset="0"></circle>
+                <!-- Baik (80-84.9): 10/34 = 29.41% -> 25.87 of 87.96 -->
+                <circle onclick="filterByCategoryAndGo('B')" onmouseenter="highlightGradeDonut('29,4%', 'Baik')" onmouseleave="resetGradeDonut()" class="donut-segment" cx="18" cy="18" r="14" fill="none" stroke="#14b8a6" stroke-width="4.5" stroke-dasharray="25.87 87.96" stroke-dashoffset="-18.11"></circle>
+                <!-- Cukup (73-79.9): 14/34 = 41.18% -> 36.22 of 87.96 -->
+                <circle onclick="filterByCategoryAndGo('C')" onmouseenter="highlightGradeDonut('41,2%', 'Cukup')" onmouseleave="resetGradeDonut()" class="donut-segment" cx="18" cy="18" r="14" fill="none" stroke="#f59e0b" stroke-width="4.5" stroke-dasharray="36.22 87.96" stroke-dashoffset="-43.98"></circle>
+                <!-- Belum Tuntas (<73): 3/34 = 8.82% -> 7.76 of 87.96 -->
+                <circle onclick="filterByCategoryAndGo('BT')" onmouseenter="highlightGradeDonut('8,8%', '< 73')" onmouseleave="resetGradeDonut()" class="donut-segment" cx="18" cy="18" r="14" fill="none" stroke="#f43f5e" stroke-width="4.5" stroke-dasharray="7.76 87.96" stroke-dashoffset="-80.20"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                <span id="gradeDonutVal" class="text-lg font-black text-emerald-700 leading-none">91,2%</span>
+                <span id="gradeDonutSub" class="text-[9px] font-bold uppercase text-slate-400 mt-1">Tuntas</span>
+              </div>
+            </div>
+
+            <div class="space-y-1.5 flex-1 text-[11px]">
+              <div onclick="filterByCategoryAndGo('SB')" onmouseenter="highlightGradeDonut('20,6%', 'Sangat Baik')" onmouseleave="resetGradeDonut()" class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 cursor-pointer">
+                <span class="font-bold text-emerald-900 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>&ge; 85</span>
+                <span class="font-black text-emerald-900">7 (20,6%)</span>
+              </div>
+              <div onclick="filterByCategoryAndGo('B')" onmouseenter="highlightGradeDonut('29,4%', 'Baik')" onmouseleave="resetGradeDonut()" class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-teal-50 border border-teal-200 cursor-pointer">
+                <span class="font-bold text-teal-900 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-teal-500"></span>80–84,9</span>
+                <span class="font-black text-teal-900">10 (29,4%)</span>
+              </div>
+              <div onclick="filterByCategoryAndGo('C')" onmouseenter="highlightGradeDonut('41,2%', 'Cukup')" onmouseleave="resetGradeDonut()" class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer">
+                <span class="font-bold text-amber-900 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-500"></span>73–79,9</span>
+                <span class="font-black text-amber-900">14 (41,2%)</span>
+              </div>
+              <div onclick="filterByCategoryAndGo('BT')" onmouseenter="highlightGradeDonut('8,8%', '< 73')" onmouseleave="resetGradeDonut()" class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-rose-50 border border-rose-200 cursor-pointer">
+                <span class="font-bold text-rose-900 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span>&lt; 73</span>
+                <span class="font-black text-rose-900">3 (8,8%)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sebaran Predikat Nilai -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 mb-1">Diagram Distribusi Nilai Siswa</h3>
+          <p class="text-[11px] text-slate-500 mb-4">Ketuk kategori untuk melihat daftar siswa terkait</p>
+          <div id="distributionChartContainer" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- HALAMAN 8: DOWNLOAD LAPORAN INDIVIDU -->
+      <section id="page-download" class="page-view p-4 space-y-3">
+        <!-- Search & Filter Controls -->
+        <div class="bg-white rounded-3xl p-3.5 shadow-sm border border-slate-200/80 space-y-2.5">
+          <div class="relative">
+            <span class="absolute inset-y-0 left-3 flex items-center text-slate-400">
+              <i class="fa-solid fa-magnifying-glass text-xs"></i>
+            </span>
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="Cari nama siswa atau NISN..."
+              class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold focus:outline-none focus:border-sky-500"
+            />
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <select id="sortSelect" class="flex-1 py-2 px-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none">
+              <option value="no">Urut: No. Absen (1–34)</option>
+              <option value="rank">Urut: Peringkat Terbaik</option>
+              <option value="name">Urut: Nama (A–Z)</option>
+              <option value="absen">Urut: Absen Terbanyak</option>
+            </select>
+          </div>
+
+          <div id="activeFilterBanner" class="hidden items-center justify-between px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-xs">
+            <span class="text-sky-800 font-semibold">Filter: <strong id="activeFilterLabel">Semua</strong></span>
+            <button onclick="clearCategoryFilter()" class="text-rose-600 font-bold hover:underline cursor-pointer">Reset</button>
+          </div>
+        </div>
+
+        <!-- Daftar Kartu Siswa -->
+        <div id="studentCardsList" class="space-y-2 pb-4"></div>
+      </section>
+
+    </main>
+
+    <!-- ==================== BOTTOM NAVIGATION BAR ==================== -->
+    <nav id="bottomNavBar" class="hidden bg-white border-t border-slate-200 px-3 py-2 flex items-center justify-between gap-2 shrink-0 z-20">
+      <button
+        id="navPrevPageBtn"
+        onclick="stepPage(-1)"
+        class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 text-xs font-bold flex items-center gap-1 transition cursor-pointer"
+      >
+        <i class="fa-solid fa-chevron-left text-[10px]"></i>
+        <span>Seb.</span>
+      </button>
+
+      <div class="flex flex-col items-center">
+        <div id="navDotsContainer" class="flex items-center gap-1 mb-1"></div>
+        <span id="navPageLabel" class="text-[10px] font-bold text-slate-500">Halaman 1 dari 7</span>
+      </div>
+
+      <button
+        id="navNextPageBtn"
+        onclick="stepPage(1)"
+        class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 text-xs font-bold flex items-center gap-1 transition cursor-pointer"
+      >
+        <span>Ber.</span>
+        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastNotification" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-[120] hidden items-center gap-2.5 bg-slate-900 text-white px-4 py-2.5 rounded-2xl shadow-xl border border-slate-700 text-xs font-semibold">
+    <i class="fa-solid fa-circle-check text-emerald-400 text-sm"></i>
+    <span id="toastMessage">Notifikasi</span>
+  </div>
+
+  <!-- Subject Detail Modal (Daftar Siswa Lulus & Kurang per Mapel) -->
+  <div id="subjectDetailModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-3 sm:p-5 bg-slate-900/75 backdrop-blur-sm transition-opacity">
+    <div class="bg-white w-full max-w-[460px] max-h-[90vh] rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-card" style="animation-duration: 0.25s;">
+      
+      <!-- Header -->
+      <div class="bg-gradient-to-r from-slate-900 to-sky-950 text-white px-4 py-3.5 flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-sky-300 block">Analisis Ketuntasan Mata Pelajaran</span>
+          <h3 id="subjModalTitle" class="text-base font-extrabold truncate">Mata Pelajaran</h3>
+        </div>
+        <button onclick="closeSubjectModal()" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer shrink-0" aria-label="Tutup">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Summary Counters -->
+      <div class="grid grid-cols-3 gap-2 p-3 bg-slate-50 border-b border-slate-200 shrink-0 text-center">
+        <div class="p-2 rounded-xl bg-white border border-slate-200">
+          <span class="text-[10px] font-bold uppercase text-slate-500 block">Peserta</span>
+          <span id="subjModalTotal" class="text-base font-black text-slate-800">0</span>
+        </div>
+        <div class="p-2 rounded-xl bg-emerald-50 border border-emerald-200">
+          <span class="text-[10px] font-bold uppercase text-emerald-700 block">Lulus (&ge; 73)</span>
+          <span id="subjModalPassCount" class="text-base font-black text-emerald-700">0</span>
+        </div>
+        <div class="p-2 rounded-xl bg-rose-50 border border-rose-200">
+          <span class="text-[10px] font-bold uppercase text-rose-700 block">Kurang (&lt; 73)</span>
+          <span id="subjModalFailCount" class="text-base font-black text-rose-700">0</span>
+        </div>
+      </div>
+
+      <!-- Tabs Filter -->
+      <div class="flex gap-1.5 px-3 pt-3 shrink-0">
+        <button id="subjTabAll" onclick="setSubjectModalTab('ALL')" class="flex-1 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition cursor-pointer">
+          Semua
+        </button>
+        <button id="subjTabFail" onclick="setSubjectModalTab('FAIL')" class="flex-1 py-2 rounded-xl text-xs font-extrabold bg-rose-50 text-rose-700 border border-rose-200 transition cursor-pointer">
+          Kurang (&lt; 73)
+        </button>
+        <button id="subjTabPass" onclick="setSubjectModalTab('PASS')" class="flex-1 py-2 rounded-xl text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 transition cursor-pointer">
+          Lulus (&ge; 73)
+        </button>
+      </div>
+
+      <!-- Scrollable List -->
+      <div id="subjModalList" class="p-3 overflow-y-auto space-y-2 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Student Detail Modal -->
+  <div id="studentModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-slate-900/75 backdrop-blur-sm transition-opacity">
+    <div class="bg-white w-full max-w-[460px] max-h-[90vh] rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-card" style="animation-duration: 0.25s;">
+      
+      <!-- Modal Header -->
+      <div class="bg-gradient-to-r from-slate-900 to-sky-950 text-white px-4 py-3.5 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="modalRankBadge" class="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-400/40 flex flex-col items-center justify-center shrink-0">
+            <span class="text-[8px] uppercase font-bold text-sky-300 leading-none">Rank</span>
+            <span id="modalRankNum" class="text-sm font-black text-white leading-tight">#1</span>
+          </div>
+          <div class="min-w-0">
+            <h3 id="modalStudentName" class="text-sm font-extrabold truncate">Nama Siswa</h3>
+            <p id="modalStudentMeta" class="text-[11px] text-slate-300 truncate">NISN: - | Absen: -</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="downloadStudentPDF()" class="px-2.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold flex items-center gap-1 shadow-sm transition cursor-pointer" title="Preview & Download PDF">
+            <i class="fa-solid fa-file-pdf"></i>
+            <span>PDF</span>
+          </button>
+          <button onclick="closeStudentModal()" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer" aria-label="Tutup">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-4 overflow-y-auto space-y-4 flex-1 text-xs">
+        <div class="grid grid-cols-3 gap-2">
+          <div class="p-2.5 rounded-2xl bg-sky-50 border border-sky-200 text-center">
+            <span class="text-[10px] font-bold uppercase text-sky-700 block">Rata-Rata</span>
+            <span id="modalAvg" class="text-lg font-black text-sky-900">0,00</span>
+            <span id="modalDiff" class="text-[10px] font-semibold block text-emerald-600">+0,00</span>
+          </div>
+          <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+            <span class="text-[10px] font-bold uppercase text-slate-500 block">Total Skor</span>
+            <span id="modalTotal" class="text-lg font-black text-slate-800">0</span>
+            <span id="modalMapelCount" class="text-[10px] text-slate-500 block">0 Mapel</span>
+          </div>
+          <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-center flex flex-col items-center justify-center">
+            <span class="text-[10px] font-bold uppercase text-slate-500 block mb-1">Status KKM</span>
+            <span id="modalStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-700">Tuntas</span>
+          </div>
+        </div>
+
+        <!-- Rincian Nilai Mata Pelajaran -->
+        <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/80">
+          <div class="flex items-center justify-between mb-2.5">
+            <h4 class="font-extrabold text-slate-800 uppercase tracking-wider text-[11px]">Rincian Nilai (KKM: 73)</h4>
+            <span class="text-[10px] text-slate-500">Merah = &lt; 73</span>
+          </div>
+          <div id="modalSubjectsList" class="space-y-2"></div>
+        </div>
+
+        <!-- Ekstrakurikuler -->
+        <div class="bg-indigo-50/60 rounded-2xl p-3 border border-indigo-100">
+          <h4 class="font-extrabold text-indigo-900 uppercase tracking-wider text-[11px] mb-2">Kegiatan Ekstrakurikuler</h4>
+          <div id="modalEkskulList" class="space-y-2"></div>
+        </div>
+
+        <!-- Ketidakhadiran -->
+        <div class="grid grid-cols-4 gap-1.5 text-center">
+          <div class="p-2 rounded-xl bg-amber-50 border border-amber-200">
+            <span class="text-[10px] font-bold text-amber-800 block">Sakit</span>
+            <span id="modalSakit" class="text-sm font-black text-amber-900">0</span>
+          </div>
+          <div class="p-2 rounded-xl bg-sky-50 border border-sky-200">
+            <span class="text-[10px] font-bold text-sky-800 block">Izin</span>
+            <span id="modalIzin" class="text-sm font-black text-sky-900">0</span>
+          </div>
+          <div class="p-2 rounded-xl bg-rose-50 border border-rose-200">
+            <span class="text-[10px] font-bold text-rose-800 block">Alpa</span>
+            <span id="modalAlpa" class="text-sm font-black text-rose-900">0</span>
+          </div>
+          <div class="p-2 rounded-xl bg-slate-100 border border-slate-200">
+            <span class="text-[10px] font-bold text-slate-700 block">Total</span>
+            <span id="modalTotalAbsen" class="text-sm font-black text-slate-900">0</span>
+          </div>
+        </div>
+
+        <!-- Pesan Motivasi Wali Kelas -->
+        <div class="p-3.5 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50/70 border border-amber-200/80">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800 flex items-center gap-1.5">
+              <i class="fa-solid fa-quote-left text-amber-500"></i>
+              Pesan Motivasi Wali Kelas
+            </span>
+            <span id="modalMotivasiCategory" class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-200/70 text-amber-900">Kategori</span>
+          </div>
+          <p id="modalMotivasiText" class="text-slate-700 leading-relaxed italic font-medium">Pesan motivasi siswa...</p>
+          <p class="text-[10px] font-bold text-slate-600 mt-2 text-right">— D. Ervan Fauzan, S.Sos</p>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="p-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
+        <button id="prevStudentBtn" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold text-xs flex items-center gap-1 transition cursor-pointer">
+          <i class="fa-solid fa-chevron-left"></i>
+          <span>Seb.</span>
+        </button>
+        <button onclick="downloadStudentPDF()" class="flex-1 py-2 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer">
+          <i class="fa-solid fa-print"></i>
+          <span>Preview &amp; Download PDF</span>
+        </button>
+        <button id="nextStudentBtn" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold text-xs flex items-center gap-1 transition cursor-pointer">
+          <span>Ber.</span>
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Print Preview & PDF Overlay -->
+  <div id="pdfOverlayWrapper" class="fixed inset-0 z-[100] hidden flex-col bg-slate-900/90 backdrop-blur-sm">
+    <div class="bg-slate-950 text-white px-4 py-3 flex items-center justify-between gap-2 border-b border-slate-800 shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <i class="fa-solid fa-file-pdf text-rose-400 text-base"></i>
+        <div class="min-w-0">
+          <p class="text-xs font-extrabold truncate">Print Preview Rapor (1 Lembar A4)</p>
+          <p class="text-[10px] text-slate-400 truncate">Margin minimal 4mm • Siap cetak &amp; unduh</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="confirmDownloadPdfBtn" onclick="executePdfDownload()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-md transition cursor-pointer">
+          <i class="fa-solid fa-download"></i>
+          <span>Download PDF</span>
+        </button>
+        <button onclick="closePdfPreview()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition cursor-pointer">
+          Tutup
+        </button>
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-auto p-3 sm:p-6 flex justify-center items-start bg-slate-800/60">
+      <div id="pdfPrintArea" class="bg-white text-slate-900 shadow-2xl shrink-0" style="width: 756px; min-height: 1040px; padding: 20px 24px; font-family: 'Plus Jakarta Sans', sans-serif;">
+        <!-- Kop Laporan -->
+        <div class="border-b-2 border-slate-900 pb-2.5 mb-3 flex items-center justify-between">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-widest text-sky-700">Laporan Capaian Hasil Belajar &amp; Perkembangan Siswa</p>
+            <h1 class="text-lg font-black text-slate-900 tracking-tight">KELAS XI LPB — SEMESTER GANJIL</h1>
+            <p class="text-[11px] text-slate-600 font-semibold">Tahun Pelajaran 2026 / 2027 • Wali Kelas: D. Ervan Fauzan, S.Sos</p>
+          </div>
+          <div class="text-right bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-300">
+            <span class="text-[9px] font-bold uppercase text-slate-500 block">Peringkat Kelas</span>
+            <span id="pdfRank" class="text-base font-black text-slate-900">#1 dari 34</span>
+          </div>
+        </div>
+
+        <!-- Identitas & Ringkasan -->
+        <div class="grid grid-cols-12 gap-3 mb-3 bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-[11px]">
+          <div class="col-span-7 space-y-1">
+            <div class="flex"><span class="w-24 font-bold text-slate-500">Nama Lengkap</span><span class="font-extrabold text-slate-900">: <span id="pdfName">-</span></span></div>
+            <div class="flex"><span class="w-24 font-bold text-slate-500">NIS / NISN</span><span class="font-semibold text-slate-800">: <span id="pdfNis">-</span> / <span id="pdfNisn">-</span> (Absen <span id="pdfNo">-</span>)</span></div>
+            <div class="flex"><span class="w-24 font-bold text-slate-500">Standar KKM</span><span class="font-semibold text-slate-800">: 73 (Semua Mata Pelajaran)</span></div>
+          </div>
+          <div class="col-span-5 grid grid-cols-2 gap-2 text-center">
+            <div class="bg-white p-1.5 rounded-lg border border-slate-200">
+              <span class="text-[9px] font-bold uppercase text-slate-500 block">Total Skor</span>
+              <span id="pdfTotal" class="text-sm font-black text-slate-900">0</span>
+            </div>
+            <div class="bg-sky-50 p-1.5 rounded-lg border border-sky-200">
+              <span class="text-[9px] font-bold uppercase text-sky-700 block">Rata-Rata</span>
+              <span id="pdfAvg" class="text-sm font-black text-sky-900">0,00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabel Nilai Mata Pelajaran -->
+        <div class="mb-3">
+          <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-800 mb-1.5">A. Capaian Nilai Mata Pelajaran</h2>
+          <table class="w-full border-collapse border border-slate-300 text-[10.5px]">
+            <thead>
+              <tr class="bg-slate-900 text-white">
+                <th class="border border-slate-700 py-1 px-2 text-center w-8">No</th>
+                <th class="border border-slate-700 py-1 px-2 text-left">Mata Pelajaran</th>
+                <th class="border border-slate-700 py-1 px-2 text-center w-14">KKM</th>
+                <th class="border border-slate-700 py-1 px-2 text-center w-16">Nilai</th>
+                <th class="border border-slate-700 py-1 px-2 text-center w-28">Keterangan</th>
+              </tr>
+            </thead>
+            <tbody id="pdfTableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- Ekstrakurikuler & Ketidakhadiran -->
+        <div class="grid grid-cols-12 gap-3 mb-3">
+          <div class="col-span-7">
+            <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-800 mb-1.5">B. Kegiatan Ekstrakurikuler</h2>
+            <table class="w-full border-collapse border border-slate-300 text-[10px]">
+              <thead>
+                <tr class="bg-slate-100 text-slate-800">
+                  <th class="border border-slate-300 py-1 px-2 text-left">Nama Kegiatan</th>
+                  <th class="border border-slate-300 py-1 px-2 text-center w-16">Predikat</th>
+                  <th class="border border-slate-300 py-1 px-2 text-left">Keterangan</th>
+                </tr>
+              </thead>
+              <tbody id="pdfEkskulBody"></tbody>
+            </table>
+          </div>
+          <div class="col-span-5">
+            <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-800 mb-1.5">C. Rekap Ketidakhadiran</h2>
+            <table class="w-full border-collapse border border-slate-300 text-[10px]">
+              <tbody>
+                <tr><td class="border border-slate-300 py-1 px-2 font-semibold">Sakit</td><td class="border border-slate-300 py-1 px-2 text-right font-bold"><span id="pdfSakit">0</span> hari</td></tr>
+                <tr><td class="border border-slate-300 py-1 px-2 font-semibold">Izin</td><td class="border border-slate-300 py-1 px-2 text-right font-bold"><span id="pdfIzin">0</span> hari</td></tr>
+                <tr><td class="border border-slate-300 py-1 px-2 font-semibold">Tanpa Keterangan (Alpa)</td><td class="border border-slate-300 py-1 px-2 text-right font-bold"><span id="pdfAlpa">0</span> hari</td></tr>
+                <tr class="bg-slate-100"><td class="border border-slate-300 py-1 px-2 font-extrabold">Total Ketidakhadiran</td><td class="border border-slate-300 py-1 px-2 text-right font-black"><span id="pdfTotalAbsen">0</span> hari</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Catatan & Motivasi Wali Kelas -->
+        <div class="mb-4 p-2.5 rounded-xl bg-amber-50/70 border border-amber-300 text-[10.5px]">
+          <p class="font-extrabold uppercase tracking-wider text-amber-900 mb-1">D. Catatan &amp; Pesan Motivasi Wali Kelas:</p>
+          <p id="pdfMotivasi" class="text-slate-800 italic leading-relaxed">...</p>
+        </div>
+
+        <!-- Tanda Tangan -->
+        <div class="grid grid-cols-2 gap-8 pt-2 text-[11px]">
+          <div class="text-center">
+            <p class="text-slate-600">Mengetahui,</p>
+            <p class="font-bold text-slate-800">Orang Tua / Wali Siswa</p>
+            <div class="h-14"></div>
+            <p class="font-bold text-slate-800">( ........................................ )</p>
+          </div>
+          <div class="text-center">
+            <p class="text-slate-600">Wali Kelas XI LPB,</p>
+            <p class="font-bold text-slate-800">SMK Jamiyatul Aulad</p>
+            <div class="h-14"></div>
+            <p class="font-extrabold text-slate-900 underline">D. Ervan Fauzan, S.Sos</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const KKM_SCORE = 73;
+    const CLASS_AVG = 80.10;
+
+    const studentsData = [
+      { no: 1, nis: "2526.10.1513", nisn: "0106292373", name: "Abdul Aziz Saputra", total: 887, avg: 80.64, rank: 17, sakit: 11, izin: 0, alpa: 19, absen: 30, scores: { "PAI": 88, "Pancasila": 79, "B. Indonesia": 76, "Penjas": 77, "Sejarah": 81, "B. Sunda": 82, "Matematika": 78, "B. Inggris": 81, "KIK": 83, "LP": 85, "Desain Prod. Busana": 77 }, ekskul: [] },
+      { no: 2, nis: "2526.10.1514", nisn: "3098956626", name: "Ahmad Khusaery", total: 847, avg: 77.00, rank: 19, sakit: 8, izin: 0, alpa: 11, absen: 19, scores: { "PAI": 73, "Pancasila": 77, "B. Indonesia": 67, "Penjas": 79, "Sejarah": 80, "B. Sunda": 80, "Matematika": 74, "B. Inggris": 80, "KIK": 80, "LP": 80, "TKRO": 77 }, ekskul: [] },
+      { no: 3, nis: "2526.10.1515", nisn: "0106148156", name: "Aisyah Nur Az'zahra", total: 783, avg: 78.30, rank: 23, sakit: 8, izin: 1, alpa: 5, absen: 14, scores: { "PAI": 0, "Pancasila": 79, "B. Indonesia": 76, "Penjas": 80, "Sejarah": 78, "B. Sunda": 79, "Matematika": 74, "B. Inggris": 78, "KIK": 79, "LP": 79, "Bahasa Inggris": 81 }, ekskul: [{ name: "Marching Band", predikat: "A", ket: "" }] },
+      { no: 4, nis: "2526.10.1516", nisn: "3097324242", name: "Arif Rahman Efendi", total: 722, avg: 72.20, rank: 33, sakit: 10, izin: 1, alpa: 1, absen: 12, scores: { "PAI": 0, "Pancasila": 77, "B. Indonesia": 77, "Penjas": 81, "Sejarah": 81, "B. Sunda": 82, "Matematika": 74, "B. Inggris": 82, "KIK": 80, "LP": 79, "Desain Prod. Busana": 9 }, ekskul: [] },
+      { no: 5, nis: "2526.10.1517", nisn: "0104397412", name: "Asti Dea Astuti", total: 904, avg: 82.18, rank: 12, sakit: 5, izin: 1, alpa: 0, absen: 6, scores: { "PAI": 82, "Pancasila": 80, "B. Indonesia": 86, "Penjas": 82, "Sejarah": 80, "B. Sunda": 80, "Matematika": 79, "B. Inggris": 81, "KIK": 87, "LP": 83, "Akuntansi": 84 }, ekskul: [{ name: "Marching Band", predikat: "A", ket: "" }] },
+      { no: 6, nis: "2526.10.1518", nisn: "3106365978", name: "Aulia Rahmawati", total: 893, avg: 81.18, rank: 14, sakit: 2, izin: 0, alpa: 0, absen: 2, scores: { "PAI": 86, "Pancasila": 80, "B. Indonesia": 83, "Penjas": 81, "Sejarah": 81, "B. Sunda": 81, "Matematika": 73, "B. Inggris": 82, "KIK": 81, "LP": 81, "Bahasa Inggris": 84 }, ekskul: [{ name: "TARI", predikat: "C", ket: "" }] },
+      { no: 7, nis: "2526.10.1519", nisn: "3101471629", name: "Ayu Sri Mulyani", total: 810, avg: 73.64, rank: 21, sakit: 4, izin: 0, alpa: 2, absen: 6, scores: { "PAI": 56, "Pancasila": 80, "B. Indonesia": 82, "Penjas": 81, "Sejarah": 79, "B. Sunda": 79, "Matematika": 74, "B. Inggris": 81, "KIK": 80, "LP": 78, "Bahasa Inggris": 40 }, ekskul: [] },
+      { no: 8, nis: "2526.10.1520", nisn: "0107716165", name: "Bana Mustakim", total: 725, avg: 72.50, rank: 32, sakit: 9, izin: 3, alpa: 6, absen: 18, scores: { "PAI": 0, "Pancasila": 76, "B. Indonesia": 59, "Penjas": 76, "Sejarah": 78, "B. Sunda": 78, "Matematika": 48, "B. Inggris": 78, "KIK": 79, "LP": 79, "TKRO": 74 }, ekskul: [] },
+      { no: 9, nis: "2526.10.1532", nisn: "0101482642", name: "Eneng Melani", total: 948, avg: 86.18, rank: 5, sakit: 7, izin: 0, alpa: 0, absen: 7, scores: { "PAI": 88, "Pancasila": 80, "B. Indonesia": 89, "Penjas": 86, "Sejarah": 85, "B. Sunda": 84, "Matematika": 84, "B. Inggris": 80, "KIK": 91, "LP": 88, "Akuntansi": 93 }, ekskul: [] },
+      { no: 10, nis: "2526.10.1533", nisn: "0097156310", name: "Eneng Silva Oktavia", total: 915, avg: 83.18, rank: 11, sakit: 5, izin: 5, alpa: 0, absen: 10, scores: { "PAI": 90, "Pancasila": 80, "B. Indonesia": 86, "Penjas": 82, "Sejarah": 81, "B. Sunda": 82, "Matematika": 81, "B. Inggris": 81, "KIK": 87, "LP": 81, "Akuntansi": 84 }, ekskul: [] },
+      { no: 11, nis: "2526.10.1522", nisn: "0101666316", name: "Eriska", total: 893, avg: 81.18, rank: 14, sakit: 2, izin: 0, alpa: 0, absen: 2, scores: { "PAI": 90, "Pancasila": 80, "B. Indonesia": 76, "Penjas": 82, "Sejarah": 81, "B. Sunda": 81, "Matematika": 74, "B. Inggris": 81, "KIK": 88, "LP": 81, "Desain Prod. Busana": 79 }, ekskul: [] },
+      { no: 12, nis: "2526.10.1524", nisn: "0089470610", name: "Gesha Maryamah", total: 959, avg: 87.18, rank: 4, sakit: 10, izin: 2, alpa: 0, absen: 12, scores: { "PAI": 99, "Pancasila": 80, "B. Indonesia": 89, "Penjas": 89, "Sejarah": 83, "B. Sunda": 86, "Matematika": 83, "B. Inggris": 88, "KIK": 88, "LP": 87, "Akuntansi": 87 }, ekskul: [{ name: "HADROH", predikat: "B", ket: "" }] },
+      { no: 13, nis: "2526.10.1525", nisn: "0091671427", name: "Hafiz Al Aslah", total: 751, avg: 75.10, rank: 28, sakit: 3, izin: 0, alpa: 1, absen: 4, scores: { "PAI": 0, "Pancasila": 76, "B. Indonesia": 60, "Penjas": 77, "Sejarah": 78, "B. Sunda": 79, "Matematika": 73, "B. Inggris": 78, "KIK": 79, "LP": 78, "Desain Grafis": 73 }, ekskul: [] },
+      { no: 14, nis: "2526.10.1526", nisn: "0103362771", name: "Intan Syahrini", total: 781, avg: 78.10, rank: 24, sakit: 4, izin: 1, alpa: 1, absen: 6, scores: { "PAI": 0, "Pancasila": 79, "B. Indonesia": 81, "Penjas": 81, "Sejarah": 78, "B. Sunda": 79, "Matematika": 74, "B. Inggris": 78, "KIK": 77, "LP": 76, "Desain Grafis": 78 }, ekskul: [{ name: "PRAMUKA", predikat: "B", ket: "" }] },
+      { no: 15, nis: "2526.10.1527", nisn: "0096122211", name: "Kiki Sukirah", total: 976, avg: 88.73, rank: 3, sakit: 0, izin: 7, alpa: 0, absen: 7, scores: { "PAI": 97, "Pancasila": 80, "B. Indonesia": 90, "Penjas": 89, "Sejarah": 85, "B. Sunda": 85, "Matematika": 87, "B. Inggris": 88, "KIK": 91, "LP": 91, "Akuntansi": 93 }, ekskul: [{ name: "Marching Band", predikat: "A", ket: "" }, { name: "PRAMUKA", predikat: "A", ket: "Tingkatkan lagi kemampuanmu agar lebih mahir" }] },
+      { no: 16, nis: "2526.10.1528", nisn: "0107276765", name: "M Abia Rahman", total: 671, avg: 67.10, rank: 34, sakit: 0, izin: 2, alpa: 26, absen: 28, scores: { "PAI": 0, "Pancasila": 75, "B. Indonesia": 44, "Penjas": 76, "Sejarah": 78, "B. Sunda": 75, "Matematika": 22, "B. Inggris": 78, "KIK": 75, "LP": 75, "TKRO": 73 }, ekskul: [] },
+      { no: 17, nis: "2526.10.1529", nisn: "0105531892", name: "M Habil Gib Al Tariq Warsa Sudarmono", total: 941, avg: 85.55, rank: 7, sakit: 8, izin: 1, alpa: 0, absen: 9, scores: { "PAI": 97, "Pancasila": 77, "B. Indonesia": 85, "Penjas": 86, "Sejarah": 81, "B. Sunda": 81, "Matematika": 82, "B. Inggris": 83, "KIK": 88, "LP": 88, "Akuntansi": 93 }, ekskul: [{ name: "HADROH", predikat: "A", ket: "" }] },
+      { no: 18, nis: "2526.10.1530", nisn: "3095573438", name: "Muhammad Alip Nur'arafah", total: 918, avg: 83.45, rank: 10, sakit: 9, izin: 2, alpa: 0, absen: 11, scores: { "PAI": 96, "Pancasila": 78, "B. Indonesia": 84, "Penjas": 79, "Sejarah": 81, "B. Sunda": 81, "Matematika": 74, "B. Inggris": 81, "KIK": 90, "LP": 86, "Akuntansi": 88 }, ekskul: [] },
+      { no: 19, nis: "2526.10.1531", nisn: "0094785260", name: "Najwa Khoirunnisa", total: 996, avg: 90.55, rank: 2, sakit: 1, izin: 0, alpa: 0, absen: 1, scores: { "PAI": 93, "Pancasila": 81, "B. Indonesia": 95, "Penjas": 90, "Sejarah": 94, "B. Sunda": 94, "Matematika": 88, "B. Inggris": 86, "KIK": 92, "LP": 90, "Akuntansi": 93 }, ekskul: [{ name: "PRAMUKA", predikat: "A", ket: "Tingkatkan lagi kemampuanmu agar lebih mahir" }] },
+      { no: 20, nis: "2526.10.1534", nisn: "0092871687", name: "Nova Agustina", total: 943, avg: 85.73, rank: 6, sakit: 1, izin: 4, alpa: 0, absen: 7, scores: { "PAI": 97, "Pancasila": 80, "B. Indonesia": 81, "Penjas": 84, "Sejarah": 80, "B. Sunda": 81, "Matematika": 88, "B. Inggris": 82, "KIK": 91, "LP": 88, "Akuntansi": 91 }, ekskul: [{ name: "PRAMUKA", predikat: "A", ket: "Tingkatkan lagi kemampuanmu agar lebih mahir" }] },
+      { no: 21, nis: "2526.10.1523", nisn: "0097712171", name: "Puji Marwah", total: 891, avg: 81.00, rank: 16, sakit: 15, izin: 8, alpa: 0, absen: 23, scores: { "PAI": 89, "Pancasila": 80, "B. Indonesia": 85, "Penjas": 78, "Sejarah": 80, "B. Sunda": 80, "Matematika": 73, "B. Inggris": 80, "KIK": 85, "LP": 80, "Akuntansi": 81 }, ekskul: [] },
+      { no: 22, nis: "2526.10.1535", nisn: "0108169916", name: "Reyhan Abdilah Fauzi", total: 773, avg: 77.30, rank: 25, sakit: 13, izin: 1, alpa: 15, absen: 29, scores: { "PAI": 0, "Pancasila": 78, "B. Indonesia": 77, "Penjas": 77, "Sejarah": 78, "B. Sunda": 78, "Matematika": 73, "B. Inggris": 78, "KIK": 80, "LP": 81, "Desain Grafis": 73 }, ekskul: [{ name: "PRAMUKA", predikat: "B", ket: "Lebih rajin berlatih agar kamu lebih mahir" }] },
+      { no: 23, nis: "2526.10.1536", nisn: "0094801153", name: "Reza Irawan", total: 757, avg: 75.70, rank: 26, sakit: 7, izin: 0, alpa: 14, absen: 21, scores: { "PAI": 0, "Pancasila": 76, "B. Indonesia": 62, "Penjas": 76, "Sejarah": 81, "B. Sunda": 79, "Matematika": 73, "B. Inggris": 78, "KIK": 79, "LP": 80, "Desain Grafis": 73 }, ekskul: [] },
+      { no: 24, nis: "2526.10.1537", nisn: "0095127870", name: "Satria Fuji Lesmana", total: 739, avg: 73.90, rank: 30, sakit: 4, izin: 2, alpa: 14, absen: 20, scores: { "PAI": 0, "Pancasila": 76, "B. Indonesia": 48, "Penjas": 74, "Sejarah": 81, "B. Sunda": 78, "Matematika": 73, "B. Inggris": 78, "KIK": 80, "LP": 78, "Desain Grafis": 73 }, ekskul: [] },
+      { no: 25, nis: "2526.10.1539", nisn: "0105890964", name: "Shipa Pebriana", total: 793, avg: 79.30, rank: 22, sakit: 4, izin: 0, alpa: 1, absen: 5, scores: { "PAI": 0, "Pancasila": 80, "B. Indonesia": 80, "Penjas": 79, "Sejarah": 81, "B. Sunda": 81, "Matematika": 73, "B. Inggris": 80, "KIK": 80, "LP": 80, "Desain Prod. Busana": 79 }, ekskul: [] },
+      { no: 26, nis: "2526.10.1540", nisn: "0095833726", name: "Siska Yusvita Sari", total: 1043, avg: 86.92, rank: 1, sakit: 3, izin: 1, alpa: 0, absen: 4, scores: { "PAI": 98, "Pancasila": 80, "B. Indonesia": 88, "Penjas": 86, "Sejarah": 82, "B. Sunda": 82, "Matematika": 88, "B. Inggris": 88, "KIK": 88, "LP": 88, "Bahasa Inggris": 84, "Akuntansi": 91 }, ekskul: [{ name: "HADROH", predikat: "B", ket: "" }] },
+      { no: 27, nis: "2526.10.1541", nisn: "0094202184", name: "Siti Nuraeni", total: 811, avg: 81.10, rank: 20, sakit: 1, izin: 2, alpa: 3, absen: 6, scores: { "PAI": 87, "Pancasila": 80, "B. Indonesia": 83, "Penjas": 83, "Sejarah": 81, "B. Sunda": 82, "Matematika": 75, "B. Inggris": 81, "KIK": 81, "LP": 78 }, ekskul: [{ name: "PRAMUKA", predikat: "B", ket: "Lebih rajin berlatih agar kamu lebih mahir" }] },
+      { no: 28, nis: "2526.10.1542", nisn: "0117375236", name: "Siti Rismawati", total: 878, avg: 79.82, rank: 18, sakit: 6, izin: 0, alpa: 3, absen: 9, scores: { "PAI": 84, "Pancasila": 80, "B. Indonesia": 84, "Penjas": 80, "Sejarah": 79, "B. Sunda": 80, "Matematika": 73, "B. Inggris": 80, "KIK": 80, "LP": 79, "Desain Prod. Busana": 79 }, ekskul: [] },
+      { no: 29, nis: "2526.10.1543", nisn: "3099325687", name: "Siti Sarah", total: 937, avg: 85.18, rank: 8, sakit: 2, izin: 0, alpa: 0, absen: 2, scores: { "PAI": 90, "Pancasila": 80, "B. Indonesia": 88, "Penjas": 84, "Sejarah": 81, "B. Sunda": 82, "Matematika": 81, "B. Inggris": 80, "KIK": 91, "LP": 88, "Akuntansi": 92 }, ekskul: [] },
+      { no: 30, nis: "2526.10.1544", nisn: "0107947901", name: "Sri Anjani", total: 898, avg: 81.64, rank: 13, sakit: 1, izin: 2, alpa: 1, absen: 4, scores: { "PAI": 92, "Pancasila": 80, "B. Indonesia": 84, "Penjas": 84, "Sejarah": 81, "B. Sunda": 81, "Matematika": 73, "B. Inggris": 81, "KIK": 81, "LP": 82, "Desain Prod. Busana": 79 }, ekskul: [{ name: "PRAMUKA", predikat: "B", ket: "Lebih rajin berlatih agar kamu lebih mahir" }] },
+      { no: 31, nis: "2526.10.1545", nisn: "0097432276", name: "Tiara Alika Sari", total: 755, avg: 75.50, rank: 27, sakit: 5, izin: 0, alpa: 8, absen: 13, scores: { "PAI": 0, "Pancasila": 79, "B. Indonesia": 48, "Penjas": 81, "Sejarah": 80, "B. Sunda": 80, "Matematika": 73, "B. Inggris": 78, "KIK": 78, "LP": 78, "Desain Grafis": 80 }, ekskul: [] },
+      { no: 32, nis: "2526.10.1546", nisn: "0094545897", name: "Vina Sri Ripian", total: 932, avg: 84.73, rank: 9, sakit: 5, izin: 3, alpa: 0, absen: 8, scores: { "PAI": 90, "Pancasila": 80, "B. Indonesia": 88, "Penjas": 85, "Sejarah": 80, "B. Sunda": 81, "Matematika": 83, "B. Inggris": 82, "KIK": 90, "LP": 87, "Desain Grafis": 86 }, ekskul: [{ name: "Marching Band", predikat: "A", ket: "" }, { name: "PRAMUKA", predikat: "B", ket: "Lebih rajin berlatih agar kamu lebih mahir" }] },
+      { no: 33, nis: "2627.11.1824", nisn: "0097467480", name: "Nuradifa Nuraeni", total: 741, avg: 74.10, rank: 29, sakit: 9, izin: 10, alpa: 8, absen: 27, scores: { "PAI": 0, "Pancasila": 79, "B. Indonesia": 77, "Penjas": 80, "Sejarah": 80, "B. Sunda": 80, "Matematika": 29, "B. Inggris": 78, "KIK": 81, "LP": 79, "Desain Prod. Busana": 78 }, ekskul: [{ name: "Marching Band", predikat: "A", ket: "" }] },
+      { no: 34, nis: "2627.11.1825", nisn: "31069522356", name: "Salysa Ilenia Putri", total: 727, avg: 72.70, rank: 31, sakit: 8, izin: 2, alpa: 5, absen: 15, scores: { "PAI": 0, "Pancasila": 77, "B. Indonesia": 70, "Penjas": 77, "Sejarah": 78, "B. Sunda": 79, "Matematika": 44, "B. Inggris": 78, "KIK": 74, "LP": 75, "Desain Grafis": 75 }, ekskul: [] }
+    ];
+
+    const pageOrder = [
+      { id: 'page-menu', title: 'Menu Utama Laporan' },
+      { id: 'page-total', title: 'Total Siswa & Kehadiran' },
+      { id: 'page-avg', title: 'Rata-Rata Kelas & Mapel' },
+      { id: 'page-highest', title: 'Nilai Tertinggi' },
+      { id: 'page-top10', title: 'Top 10 Siswa Terbaik' },
+      { id: 'page-pass', title: 'Ketuntasan Belajar (KKM 73)' },
+      { id: 'page-download', title: 'Laporan Individu & PDF' }
+    ];
+
+    let isUnlocked = false;
+    let currentPageIndex = 0;
+    let currentSelectedStudent = null;
+    let currentCategoryFilter = 'ALL';
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastNotification');
+      const toastMsg = document.getElementById('toastMessage');
+      if (!toast || !toastMsg) return;
+      toastMsg.textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2600);
+    }
+
+    function togglePasswordVisibility() {
+      const input = document.getElementById('passwordInput');
+      const icon = document.getElementById('eyeIcon');
+      if (!input || !icon) return;
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fa-solid fa-eye-slash text-sm';
+      } else {
+        input.type = 'password';
+        icon.className = 'fa-solid fa-eye text-sm';
+      }
+    }
+
+    function checkPassword(e) {
+      e.preventDefault();
+      const input = document.getElementById('passwordInput');
+      const err = document.getElementById('passwordError');
+      const val = (input?.value || '').trim().toLowerCase();
+
+      if (val === 'xilpb') {
+        isUnlocked = true;
+        err?.classList.add('hidden');
+        const cover = document.getElementById('page-cover');
+        if (cover) {
+          cover.classList.remove('active', 'flex');
+          cover.classList.add('hidden');
+        }
+        document.getElementById('topAppBar')?.classList.remove('hidden');
+        document.getElementById('bottomNavBar')?.classList.remove('hidden');
+        navigateTo('page-menu', 1);
+        showToast('Selamat datang di Laporan Kelas XI LPB!');
+      } else {
+        err?.classList.remove('hidden');
+        input?.focus();
+        input?.select();
+      }
+    }
+
+    function lockCoverPage() {
+      isUnlocked = false;
+      document.querySelectorAll('.page-view').forEach(el => {
+        el.classList.remove('active', 'slide-from-right', 'slide-from-left');
+        el.classList.add('hidden');
+      });
+      document.getElementById('topAppBar')?.classList.add('hidden');
+      document.getElementById('bottomNavBar')?.classList.add('hidden');
+      const cover = document.getElementById('page-cover');
+      if (cover) {
+        cover.classList.remove('hidden');
+        cover.classList.add('active');
+      }
+      const input = document.getElementById('passwordInput');
+      if (input) input.value = '';
+    }
+
+    function navigateTo(targetId, forcedDir = 0) {
+      if (!isUnlocked) return;
+      const newIndex = pageOrder.findIndex(p => p.id === targetId);
+      if (newIndex === -1) return;
+
+      const direction = forcedDir !== 0 ? forcedDir : (newIndex >= currentPageIndex ? 1 : -1);
+      currentPageIndex = newIndex;
+
+      document.querySelectorAll('.page-view').forEach(el => {
+        if (el.id !== 'page-cover') {
+          el.classList.remove('active', 'slide-from-right', 'slide-from-left');
+          el.classList.add('hidden');
+        }
+      });
+
+      const targetEl = document.getElementById(targetId);
+      if (targetEl) {
+        targetEl.classList.remove('hidden');
+        targetEl.classList.add('active', direction >= 0 ? 'slide-from-right' : 'slide-from-left');
+        targetEl.scrollTop = 0;
+      }
+
+      const titleEl = document.getElementById('headerPageTitle');
+      if (titleEl) titleEl.textContent = pageOrder[newIndex].title;
+
+      const backBtn = document.getElementById('headerBackBtn');
+      if (backBtn) {
+        if (targetId === 'page-menu') backBtn.classList.add('hidden');
+        else backBtn.classList.remove('hidden');
+      }
+
+      updateBottomNav();
+
+      if (targetId === 'page-menu') animateStatCounters();
+      if (targetId === 'page-avg') renderSubjectChart();
+      if (targetId === 'page-highest') renderHighestSummary();
+      if (targetId === 'page-top10') renderTop10List();
+      if (targetId === 'page-pass') renderDistributionBars();
+      if (targetId === 'page-download') renderStudentCards();
+    }
+
+    function animateStatCounters() {
+      document.querySelectorAll('.stat-counter').forEach(el => {
+        const target = parseFloat(el.dataset.target || '0');
+        const decimals = parseInt(el.dataset.decimals || '0', 10);
+        const suffix = el.dataset.suffix || '';
+        const duration = 650;
+        const startTime = performance.now();
+
+        function step(now) {
+          const progress = Math.min((now - startTime) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const val = (target * eased).toFixed(decimals).replace('.', ',');
+          el.textContent = `${val}${suffix}`;
+          if (progress < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+    }
+
+    function highlightAbsenDonut(label, count, pct) {
+      const valEl = document.getElementById('absenDonutVal');
+      const subEl = document.getElementById('absenDonutSub');
+      if (valEl) valEl.textContent = pct;
+      if (subEl) subEl.textContent = `${label} (${count})`;
+    }
+
+    function resetAbsenDonut() {
+      const valEl = document.getElementById('absenDonutVal');
+      const subEl = document.getElementById('absenDonutSub');
+      if (valEl) valEl.textContent = '436';
+      if (subEl) subEl.textContent = 'Total Hari';
+    }
+
+    function highlightGradeDonut(pct, label) {
+      const valEl = document.getElementById('gradeDonutVal');
+      const subEl = document.getElementById('gradeDonutSub');
+      if (valEl) valEl.textContent = pct;
+      if (subEl) subEl.textContent = label;
+    }
+
+    function resetGradeDonut() {
+      const valEl = document.getElementById('gradeDonutVal');
+      const subEl = document.getElementById('gradeDonutSub');
+      if (valEl) valEl.textContent = '91,2%';
+      if (subEl) subEl.textContent = 'Tuntas';
+    }
+
+    function stepPage(delta) {
+      const nextIdx = currentPageIndex + delta;
+      if (nextIdx >= 0 && nextIdx < pageOrder.length) {
+        navigateTo(pageOrder[nextIdx].id, delta);
+      }
+    }
+
+    function updateBottomNav() {
+      const prevBtn = document.getElementById('navPrevPageBtn');
+      const nextBtn = document.getElementById('navNextPageBtn');
+      const label = document.getElementById('navPageLabel');
+      const dots = document.getElementById('navDotsContainer');
+
+      if (prevBtn) prevBtn.disabled = currentPageIndex === 0;
+      if (nextBtn) nextBtn.disabled = currentPageIndex === pageOrder.length - 1;
+      if (label) label.textContent = `Halaman ${currentPageIndex + 1} dari ${pageOrder.length}`;
+
+      if (dots) {
+        dots.innerHTML = pageOrder.map((p, idx) => `
+          <button onclick="navigateTo('${p.id}')" class="h-1.5 rounded-full transition-all cursor-pointer ${
+            idx === currentPageIndex ? 'w-5 bg-sky-600' : 'w-1.5 bg-slate-300 hover:bg-slate-400'
+          }" aria-label="${p.title}"></button>
+        `).join('');
+      }
+    }
+
+    function getStudentMotivation(student) {
+      const belowKkmCount = Object.values(student.scores).filter(v => v < KKM_SCORE).length;
+      if (student.avg >= 85 && belowKkmCount === 0) {
+        return {
+          category: 'Prestasi Sangat Baik',
+          text: `Selamat ${student.name}, capaian nilaimu sangat membanggakan! Pertahankan konsistensi belajar, sikap rendah hati, dan jadilah inspirasi positif bagi teman-teman di Kelas XI LPB.`
+        };
+      }
+      if (student.avg >= 80 && belowKkmCount === 0) {
+        return {
+          category: 'Prestasi Baik',
+          text: `Kerja kerasmu membuahkan hasil yang sangat baik, ${student.name}. Terus tingkatkan ketelitian dan semangat belajarmu agar mampu menembus peringkat 5 besar kelas.`
+        };
+      }
+      if (student.avg >= KKM_SCORE && belowKkmCount === 0) {
+        return {
+          category: 'Tuntas Seluruh Mapel',
+          text: `Bagus ${student.name}, seluruh mata pelajaranmu sudah melampaui KKM 73. Tingkatkan lagi fokus dan kedisiplinan belajar agar nilaimu semakin optimal di semester berikutnya.`
+        };
+      }
+      if (student.avg >= KKM_SCORE && belowKkmCount > 0) {
+        return {
+          category: 'Perlu Perbaikan Mapel',
+          text: `Rata-rata nilaimu sudah baik ${student.name}, namun masih ada ${belowKkmCount} mata pelajaran di bawah KKM 73. Segera perbaiki dan konsultasikan dengan guru mata pelajaran terkait.`
+        };
+      }
+      return {
+        category: 'Bimbingan & Motivasi Khusus',
+        text: `Jangan berkecil hati ${student.name}. Setiap siswa memiliki potensi untuk bangkit. Kurangi ketidakhadiran, perbaiki kedisiplinan belajar, dan segera ikuti program perbaikan nilai bersama wali kelas dan guru mapel.`
+      };
+    }
+
+    function renderTop10List() {
+      const container = document.getElementById('top10Container');
+      if (!container) return;
+      const top10 = [...studentsData].sort((a, b) => a.rank - b.rank).slice(0, 10);
+      container.innerHTML = '';
+
+      top10.forEach((s, idx) => {
+        const isMedal = idx < 3;
+        const medalColors = ['bg-amber-400 text-amber-950', 'bg-slate-300 text-slate-900', 'bg-orange-300 text-orange-950'];
+        const badgeStyle = isMedal ? medalColors[idx] : 'bg-sky-50 text-sky-700 border border-sky-200';
+        const pct = Math.min(100, Math.round((s.avg / 95) * 100));
+
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl p-3 border border-slate-200/90 hover:border-sky-400 shadow-sm cursor-pointer transition active:scale-[0.99]';
+        card.onclick = () => openStudentModal(s);
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-7 h-7 rounded-xl ${badgeStyle} text-xs font-black flex items-center justify-center shrink-0">#${s.rank}</span>
+              <div class="min-w-0">
+                <p class="text-xs font-extrabold text-slate-900 truncate">${s.name}</p>
+                <p class="text-[10px] text-slate-500">Total Skor: ${s.total} • Absen: ${s.absen}</p>
+              </div>
+            </div>
+            <span class="text-sm font-black text-sky-700 shrink-0">${s.avg.toFixed(2).replace('.', ',')}</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div class="bar-fill-h h-full rounded-full bg-gradient-to-r from-sky-500 to-indigo-600" style="width: 0%;" data-width="${pct}%"></div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      setTimeout(() => {
+        container.querySelectorAll('.bar-fill-h').forEach(b => {
+          b.style.width = b.dataset.width;
+        });
+      }, 100);
+    }
+
+    function renderDistributionBars() {
+      const container = document.getElementById('distributionChartContainer');
+      if (!container) return;
+      const buckets = [
+        { label: 'Sangat Baik (≥ 85)', count: studentsData.filter(s => s.avg >= 85).length, color: 'bg-emerald-500', filter: 'SB' },
+        { label: 'Baik (80,0 – 84,9)', count: studentsData.filter(s => s.avg >= 80 && s.avg < 85).length, color: 'bg-teal-500', filter: 'B' },
+        { label: 'Cukup (73,0 – 79,9)', count: studentsData.filter(s => s.avg >= 73 && s.avg < 80).length, color: 'bg-amber-400', filter: 'C' },
+        { label: 'Belum Tuntas (< 73,0)', count: studentsData.filter(s => s.avg < 73).length, color: 'bg-rose-500', filter: 'BT' }
+      ];
+
+      container.innerHTML = buckets.map(b => {
+        const pct = ((b.count / studentsData.length) * 100).toFixed(1);
+        return `
+          <div onclick="filterByCategoryAndGo('${b.filter}')" class="cursor-pointer group">
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-bold text-slate-700 group-hover:text-sky-700 transition">${b.label}</span>
+              <span class="font-extrabold text-slate-900">${b.count} Siswa (${pct.replace('.', ',')}%)</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="bar-fill-h h-full rounded-full ${b.color}" style="width: 0%;" data-width="${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      setTimeout(() => {
+        container.querySelectorAll('.bar-fill-h').forEach(bar => {
+          bar.style.width = bar.dataset.width;
+        });
+      }, 100);
+    }
+
+    function filterByCategoryAndGo(cat) {
+      currentCategoryFilter = cat;
+      navigateTo('page-download');
+      const labelMap = { SB: 'Sangat Baik (≥ 85)', B: 'Baik (80–84,9)', C: 'Cukup (73–79,9)', BT: 'Belum Tuntas (< 73)' };
+      const banner = document.getElementById('activeFilterBanner');
+      const label = document.getElementById('activeFilterLabel');
+      if (banner && label && labelMap[cat]) {
+        label.textContent = labelMap[cat];
+        banner.classList.remove('hidden');
+        banner.classList.add('flex');
+      }
+      renderStudentCards();
+    }
+
+    function clearCategoryFilter() {
+      currentCategoryFilter = 'ALL';
+      const banner = document.getElementById('activeFilterBanner');
+      if (banner) {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }
+      renderStudentCards();
+    }
+
+    function renderStudentCards() {
+      const container = document.getElementById('studentCardsList');
+      if (!container) return;
+
+      const keyword = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      const sortVal = document.getElementById('sortSelect')?.value || 'no';
+
+      let list = studentsData.filter(s => {
+        const matchSearch = s.name.toLowerCase().includes(keyword) || s.nisn.includes(keyword) || (s.nis && s.nis.includes(keyword));
+        if (!matchSearch) return false;
+        if (currentCategoryFilter === 'SB') return s.avg >= 85;
+        if (currentCategoryFilter === 'B') return s.avg >= 80 && s.avg < 85;
+        if (currentCategoryFilter === 'C') return s.avg >= 73 && s.avg < 80;
+        if (currentCategoryFilter === 'BT') return s.avg < 73;
+        return true;
+      });
+
+      if (sortVal === 'rank') list.sort((a, b) => a.rank - b.rank);
+      else if (sortVal === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
+      else if (sortVal === 'absen') list.sort((a, b) => b.absen - a.absen);
+      else list.sort((a, b) => a.no - b.no);
+
+      container.innerHTML = '';
+      if (!list.length) {
+        container.innerHTML = `
+          <div class="p-6 text-center text-xs text-slate-500 bg-white rounded-2xl border border-slate-200">
+            Data siswa tidak ditemukan untuk kata kunci tersebut.
+          </div>
+        `;
+        return;
+      }
+
+      list.forEach(s => {
+        const belowCount = Object.values(s.scores).filter(v => v < KKM_SCORE).length;
+        const isFullPass = s.avg >= KKM_SCORE && belowCount === 0;
+        const badgeHtml = isFullPass
+          ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Tuntas 100%</span>`
+          : s.avg >= KKM_SCORE
+            ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">${belowCount} Mapel &lt; 73</span>`
+            : `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Belum Tuntas</span>`;
+
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl p-3 border border-slate-200/90 hover:border-sky-400 shadow-sm flex items-center justify-between gap-2.5 cursor-pointer transition active:scale-[0.99]';
+        card.onclick = () => openStudentModal(s);
+        card.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs flex flex-col items-center justify-center shrink-0">
+              <span>#${s.rank}</span>
+              <span class="text-[8px] text-slate-400 font-semibold">No.${s.no}</span>
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs font-extrabold text-slate-900 truncate">${s.name}</p>
+              <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+                ${badgeHtml}
+                <span class="text-[10px] text-slate-400">Absen: ${s.absen}</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="text-right">
+              <span class="text-sm font-black ${s.avg >= KKM_SCORE ? 'text-sky-700' : 'text-rose-600'} block">${s.avg.toFixed(2).replace('.', ',')}</span>
+              <span class="text-[9px] font-bold text-rose-600 flex items-center justify-end gap-0.5"><i class="fa-solid fa-file-pdf"></i> Rapor</span>
+            </div>
+            <i class="fa-solid fa-chevron-right text-slate-300 text-xs"></i>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function openStudentModalByRank(rank) {
+      const found = studentsData.find(s => s.rank === rank);
+      if (found) openStudentModal(found);
+    }
+
+    function openStudentModal(student) {
+      currentSelectedStudent = student;
+
+      document.getElementById('modalRankNum').textContent = `#${student.rank}`;
+      document.getElementById('modalStudentName').textContent = student.name;
+      document.getElementById('modalStudentMeta').textContent = `NIS: ${student.nis} • NISN: ${student.nisn} • Absen: ${student.no}`;
+      document.getElementById('modalAvg').textContent = student.avg.toFixed(2).replace('.', ',');
+      document.getElementById('modalTotal').textContent = student.total;
+
+      const entries = Object.entries(student.scores);
+      document.getElementById('modalMapelCount').textContent = `${entries.length} Mapel`;
+
+      const diff = student.avg - CLASS_AVG;
+      const diffEl = document.getElementById('modalDiff');
+      diffEl.textContent = `${diff >= 0 ? '+' : ''}${diff.toFixed(2).replace('.', ',')} vs Kelas`;
+      diffEl.className = `text-[10px] font-bold block ${diff >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+
+      const belowCount = entries.filter(([, val]) => val < KKM_SCORE).length;
+      const statusBadge = document.getElementById('modalStatusBadge');
+      if (student.avg >= KKM_SCORE && belowCount === 0) {
+        statusBadge.textContent = 'Tuntas 100%';
+        statusBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-700';
+      } else if (student.avg >= KKM_SCORE) {
+        statusBadge.textContent = `${belowCount} Mapel < 73`;
+        statusBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800';
+      } else {
+        statusBadge.textContent = 'Belum Tuntas';
+        statusBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-700';
+      }
+
+      const subjContainer = document.getElementById('modalSubjectsList');
+      subjContainer.innerHTML = entries.map(([mapel, val]) => {
+        const isPass = val >= KKM_SCORE;
+        return `
+          <div>
+            <div class="flex items-center justify-between text-[11px] mb-0.5">
+              <span class="font-bold text-slate-700">${mapel}</span>
+              <span class="font-extrabold ${isPass ? 'text-slate-900' : 'text-rose-600'}">
+                ${val} ${!isPass ? '<span class="text-[9px] bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded ml-1">Kurang</span>' : ''}
+              </span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full rounded-full ${isPass ? 'bg-sky-600' : 'bg-rose-500'}" style="width: ${val}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const ekskulContainer = document.getElementById('modalEkskulList');
+      if (student.ekskul && student.ekskul.length > 0) {
+        ekskulContainer.innerHTML = student.ekskul.map(ex => `
+          <div class="p-2 rounded-xl bg-white border border-indigo-100 flex items-center justify-between gap-2">
+            <div>
+              <p class="font-extrabold text-slate-800 text-[11px]">${ex.name}</p>
+              <p class="text-[10px] text-slate-500">${ex.ket || 'Mengikuti kegiatan dengan baik'}</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-lg bg-indigo-100 text-indigo-800 font-black text-xs">Predikat ${ex.predikat}</span>
+          </div>
+        `).join('');
+      } else {
+        ekskulContainer.innerHTML = `<p class="text-[11px] text-slate-500 italic">Tidak tercatat mengikuti ekstrakurikuler pilihan.</p>`;
+      }
+
+      document.getElementById('modalSakit').textContent = student.sakit;
+      document.getElementById('modalIzin').textContent = student.izin;
+      document.getElementById('modalAlpa').textContent = student.alpa;
+      document.getElementById('modalTotalAbsen').textContent = student.absen;
+
+      const mot = getStudentMotivation(student);
+      document.getElementById('modalMotivasiCategory').textContent = mot.category;
+      document.getElementById('modalMotivasiText').textContent = `"${mot.text}"`;
+
+      const sortedByRank = [...studentsData].sort((a, b) => a.rank - b.rank);
+      const currIdx = sortedByRank.findIndex(s => s.no === student.no);
+      const prevBtn = document.getElementById('prevStudentBtn');
+      const nextBtn = document.getElementById('nextStudentBtn');
+      if (prevBtn) prevBtn.disabled = currIdx <= 0;
+      if (nextBtn) nextBtn.disabled = currIdx >= sortedByRank.length - 1;
+
+      const modal = document.getElementById('studentModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeStudentModal() {
+      const modal = document.getElementById('studentModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function downloadStudentPDF() {
+      if (!currentSelectedStudent) return;
+      const s = currentSelectedStudent;
+
+      document.getElementById('pdfRank').textContent = `#${s.rank} dari 34`;
+      document.getElementById('pdfName').textContent = s.name;
+      document.getElementById('pdfNis').textContent = s.nis;
+      document.getElementById('pdfNisn').textContent = s.nisn;
+      document.getElementById('pdfNo').textContent = s.no;
+      document.getElementById('pdfTotal').textContent = s.total;
+      document.getElementById('pdfAvg').textContent = s.avg.toFixed(2).replace('.', ',');
+
+      const tbody = document.getElementById('pdfTableBody');
+      tbody.innerHTML = Object.entries(s.scores).map(([mapel, val], idx) => {
+        const isPass = val >= KKM_SCORE;
+        return `
+          <tr class="${idx % 2 === 1 ? 'bg-slate-50' : 'bg-white'}">
+            <td class="border border-slate-300 py-1 px-2 text-center">${idx + 1}</td>
+            <td class="border border-slate-300 py-1 px-2 font-semibold">${mapel}</td>
+            <td class="border border-slate-300 py-1 px-2 text-center">${KKM_SCORE}</td>
+            <td class="border border-slate-300 py-1 px-2 text-center font-extrabold ${isPass ? 'text-slate-900' : 'text-rose-600'}">${val}</td>
+            <td class="border border-slate-300 py-1 px-2 text-center font-bold ${isPass ? 'text-emerald-700' : 'text-rose-600'}">
+              ${isPass ? 'Tuntas' : 'Perlu Perbaikan'}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const ekskulBody = document.getElementById('pdfEkskulBody');
+      if (s.ekskul && s.ekskul.length > 0) {
+        ekskulBody.innerHTML = s.ekskul.map(ex => `
+          <tr>
+            <td class="border border-slate-300 py-1 px-2 font-semibold">${ex.name}</td>
+            <td class="border border-slate-300 py-1 px-2 text-center font-extrabold">${ex.predikat}</td>
+            <td class="border border-slate-300 py-1 px-2">${ex.ket || 'Baik'}</td>
+          </tr>
+        `).join('');
+      } else {
+        ekskulBody.innerHTML = `<tr><td colspan="3" class="border border-slate-300 py-1.5 px-2 text-center text-slate-500 italic">Tidak mengikuti ekstrakurikuler pilihan</td></tr>`;
+      }
+
+      document.getElementById('pdfSakit').textContent = s.sakit;
+      document.getElementById('pdfIzin').textContent = s.izin;
+      document.getElementById('pdfAlpa').textContent = s.alpa;
+      document.getElementById('pdfTotalAbsen').textContent = s.absen;
+
+      const mot = getStudentMotivation(s);
+      document.getElementById('pdfMotivasi').textContent = `"${mot.text}"`;
+
+      const overlay = document.getElementById('pdfOverlayWrapper');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    function closePdfPreview() {
+      const overlay = document.getElementById('pdfOverlayWrapper');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    function executePdfDownload() {
+      if (!currentSelectedStudent) return;
+      const element = document.getElementById('pdfPrintArea');
+      const btn = document.getElementById('confirmDownloadPdfBtn');
+      const origHtml = btn.innerHTML;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Memproses...</span>';
+      btn.disabled = true;
+
+      const safeName = currentSelectedStudent.name.replace(/[^a-zA-Z0-9]/g, '_');
+      const opt = {
+        margin: 4,
+        filename: `Rapor_${safeName}_XI_LPB.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+
+      html2pdf().set(opt).from(element).save().then(() => {
+        btn.innerHTML = origHtml;
+        btn.disabled = false;
+        showToast(`PDF Rapor ${currentSelectedStudent.name} berhasil diunduh!`);
+      }).catch(() => {
+        btn.innerHTML = origHtml;
+        btn.disabled = false;
+        showToast('Gagal membuat PDF, silakan coba lagi.');
+      });
+    }
+
+    function renderHighestSummary() {
+      const container = document.getElementById('highestPerSubjectList');
+      if (container) {
+        const subjectKeys = [
+          'PAI', 'Pancasila', 'B. Indonesia', 'Penjas', 'Sejarah', 'B. Sunda',
+          'Matematika', 'B. Inggris', 'KIK', 'LP', 'Akuntansi'
+        ];
+        container.innerHTML = subjectKeys.map(mapel => {
+          const validStudents = studentsData.filter(s => s.scores[mapel] !== undefined);
+          if (!validStudents.length) return '';
+          const maxScore = Math.max(...validStudents.map(s => s.scores[mapel]));
+          const topNames = validStudents.filter(s => s.scores[mapel] === maxScore).map(s => s.name);
+          const labelName = topNames.length > 2 ? `${topNames[0]} (+${topNames.length - 1} lainnya)` : topNames.join(', ');
+          return `
+            <div onclick="openSubjectDetailModal('${mapel}')" class="py-2.5 px-2 -mx-2 rounded-xl hover:bg-sky-50/70 flex items-center justify-between gap-2 cursor-pointer transition">
+              <div class="min-w-0">
+                <span class="font-bold text-slate-800 block">${mapel}</span>
+                <span class="text-[11px] text-slate-500 truncate block">${labelName}</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-extrabold">${maxScore}</span>
+                <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderSubjectChart() {
+      const subjects = [
+        { key: 'Akuntansi', name: 'Akuntansi', avg: 88.9 },
+        { key: 'KIK', name: 'KIK (Kejuruan)', avg: 84.3 },
+        { key: 'LP', name: 'Layanan Perbankan (LP)', avg: 81.9 },
+        { key: 'B. Sunda', name: 'Bahasa Sunda', avg: 81.1 },
+        { key: 'Penjas', name: 'Penjasorkes', avg: 80.9 },
+        { key: 'Sejarah', name: 'Sejarah', avg: 80.6 },
+        { key: 'B. Inggris', name: 'Bahasa Inggris', avg: 80.3 },
+        { key: 'Pancasila', name: 'Pend. Pancasila', avg: 78.4 },
+        { key: 'B. Indonesia', name: 'Bahasa Indonesia', avg: 78.2 },
+        { key: 'Matematika', name: 'Matematika', avg: 72.8 },
+        { key: 'PAI', name: 'Pend. Agama Islam (PAI)', avg: 56.9 }
+      ];
+
+      const container = document.getElementById('subjectChartContainer');
+      if (!container) return;
+      container.innerHTML = '';
+
+      subjects.forEach(sub => {
+        const barColor = sub.avg >= 80 ? 'bg-sky-600' : sub.avg >= KKM_SCORE ? 'bg-sky-400' : 'bg-rose-500';
+        const participants = studentsData.filter(s => s.scores[sub.key] !== undefined);
+        const failCount = participants.filter(s => s.scores[sub.key] < KKM_SCORE).length;
+        const passCount = participants.length - failCount;
+
+        const row = document.createElement('div');
+        row.className = 'p-2.5 rounded-2xl border border-slate-100 hover:border-sky-300 hover:bg-sky-50/40 transition cursor-pointer group';
+        row.onclick = () => openSubjectDetailModal(sub.key, sub.name);
+        row.innerHTML = `
+          <div class="flex items-center justify-between text-xs mb-1">
+            <span class="font-bold text-slate-800 group-hover:text-sky-700 transition flex items-center gap-1.5">
+              <span>${sub.name}</span>
+              <i class="fa-solid fa-up-right-from-square text-[10px] text-slate-400 group-hover:text-sky-600"></i>
+            </span>
+            <span class="font-extrabold ${sub.avg >= KKM_SCORE ? 'text-slate-900' : 'text-rose-600'}">${sub.avg.toFixed(1).replace('.', ',')}</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-1.5">
+            <div class="bar-fill-h h-full rounded-full ${barColor}" style="width: 0%;" data-width="${sub.avg}%"></div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] font-semibold">
+            <span class="text-emerald-700"><i class="fa-solid fa-check mr-0.5"></i>Lulus: ${passCount} siswa</span>
+            <span class="${failCount > 0 ? 'text-rose-600 font-bold' : 'text-slate-400'}">
+              ${failCount > 0 ? `<i class="fa-solid fa-triangle-exclamation mr-0.5"></i>Kurang: ${failCount} siswa` : 'Semua Tuntas'}
+            </span>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+
+      setTimeout(() => {
+        container.querySelectorAll('.bar-fill-h').forEach(bar => {
+          bar.style.width = bar.dataset.width;
+        });
+      }, 120);
+    }
+
+    let currentSubjKey = '';
+    let currentSubjLabel = '';
+    let currentSubjTab = 'ALL';
+
+    function openSubjectDetailModal(subjKey, customLabel = '') {
+      currentSubjKey = subjKey;
+      currentSubjLabel = customLabel || subjKey;
+      currentSubjTab = 'ALL';
+
+      document.getElementById('subjModalTitle').textContent = currentSubjLabel;
+      renderSubjectModalContent();
+
+      const modal = document.getElementById('subjectDetailModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSubjectModal() {
+      const modal = document.getElementById('subjectDetailModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function setSubjectModalTab(tab) {
+      currentSubjTab = tab;
+      renderSubjectModalContent();
+    }
+
+    function renderSubjectModalContent() {
+      const participants = studentsData
+        .filter(s => s.scores[currentSubjKey] !== undefined)
+        .map(s => ({ student: s, score: s.scores[currentSubjKey] }))
+        .sort((a, b) => a.score - b.score);
+
+      const passList = participants.filter(p => p.score >= KKM_SCORE);
+      const failList = participants.filter(p => p.score < KKM_SCORE);
+
+      document.getElementById('subjModalTotal').textContent = `${participants.length}`;
+      document.getElementById('subjModalPassCount').textContent = `${passList.length}`;
+      document.getElementById('subjModalFailCount').textContent = `${failList.length}`;
+
+      const btnAll = document.getElementById('subjTabAll');
+      const btnFail = document.getElementById('subjTabFail');
+      const btnPass = document.getElementById('subjTabPass');
+
+      btnAll.className = `flex-1 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer ${currentSubjTab === 'ALL' ? 'bg-slate-900 text-white shadow-sm' : 'bg-slate-100 text-slate-600'}`;
+      btnFail.className = `flex-1 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer ${currentSubjTab === 'FAIL' ? 'bg-rose-600 text-white shadow-sm' : 'bg-rose-50 text-rose-700 border border-rose-200'}`;
+      btnPass.className = `flex-1 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer ${currentSubjTab === 'PASS' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}`;
+
+      let displayList = participants;
+      if (currentSubjTab === 'FAIL') displayList = failList;
+      else if (currentSubjTab === 'PASS') displayList = [...passList].reverse();
+
+      const listContainer = document.getElementById('subjModalList');
+      listContainer.innerHTML = '';
+
+      if (displayList.length === 0) {
+        listContainer.innerHTML = `
+          <div class="p-6 text-center text-xs text-slate-500 bg-slate-50 rounded-2xl border border-slate-200">
+            Tidak ada siswa dalam kategori ini pada mata pelajaran ${currentSubjLabel}.
+          </div>
+        `;
+        return;
+      }
+
+      displayList.forEach(({ student, score }) => {
+        const isPass = score >= KKM_SCORE;
+        const diffKKM = score - KKM_SCORE;
+        const row = document.createElement('div');
+        row.className = `p-2.5 rounded-2xl border flex items-center justify-between gap-2 cursor-pointer transition ${
+          isPass
+            ? 'bg-white border-slate-200 hover:border-emerald-400'
+            : 'bg-rose-50/80 border-rose-200 hover:border-rose-400'
+        }`;
+        row.onclick = () => {
+          closeSubjectModal();
+          openStudentModal(student);
+        };
+        row.innerHTML = `
+          <div class="min-w-0">
+            <p class="text-xs font-extrabold text-slate-900 truncate">${student.no}. ${student.name}</p>
+            <p class="text-[10px] font-semibold ${isPass ? 'text-emerald-700' : 'text-rose-600'} mt-0.5">
+              ${isPass ? `Lulus KKM (+${diffKKM})` : `Kurang ${Math.abs(diffKKM)} poin dari KKM 73`}
+            </p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${
+              isPass ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-600 text-white'
+            }">
+              ${isPass ? 'LULUS' : 'KURANG'}
+            </span>
+            <span class="w-9 text-right text-sm font-black ${isPass ? 'text-slate-900' : 'text-rose-700'}">${score}</span>
+          </div>
+        `;
+        listContainer.appendChild(row);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('searchInput')?.addEventListener('input', renderStudentCards);
+      document.getElementById('sortSelect')?.addEventListener('change', renderStudentCards);
+
+      document.getElementById('prevStudentBtn')?.addEventListener('click', () => {
+        if (!currentSelectedStudent) return;
+        const sortedByRank = [...studentsData].sort((a, b) => a.rank - b.rank);
+        const idx = sortedByRank.findIndex(s => s.no === currentSelectedStudent.no);
+        if (idx > 0) openStudentModal(sortedByRank[idx - 1]);
+      });
+
+      document.getElementById('nextStudentBtn')?.addEventListener('click', () => {
+        if (!currentSelectedStudent) return;
+        const sortedByRank = [...studentsData].sort((a, b) => a.rank - b.rank);
+        const idx = sortedByRank.findIndex(s => s.no === currentSelectedStudent.no);
+        if (idx < sortedByRank.length - 1) openStudentModal(sortedByRank[idx + 1]);
+      });
+
+      document.getElementById('studentModal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'studentModal') closeStudentModal();
+      });
+
+      document.getElementById('subjectDetailModal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'subjectDetailModal') closeSubjectModal();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        const subjModal = document.getElementById('subjectDetailModal');
+        if (subjModal && !subjModal.classList.contains('hidden')) {
+          if (e.key === 'Escape') closeSubjectModal();
+          return;
+        }
+        const previewOverlay = document.getElementById('pdfOverlayWrapper');
+        if (previewOverlay && !previewOverlay.classList.contains('hidden')) {
+          if (e.key === 'Escape') closePdfPreview();
+          return;
+        }
+        const modal = document.getElementById('studentModal');
+        if (modal && !modal.classList.contains('hidden')) {
+          if (e.key === 'Escape') closeStudentModal();
+          if (e.key === 'ArrowLeft') document.getElementById('prevStudentBtn')?.click();
+          if (e.key === 'ArrowRight') document.getElementById('nextStudentBtn')?.click();
+        }
+      });
+
+      let touchStartX = 0;
+      let touchStartY = 0;
+      const appViewport = document.getElementById('appViewport');
+      appViewport?.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+        touchStartY = e.changedTouches[0].screenY;
+      }, { passive: true });
+
+      appViewport?.addEventListener('touchend', (e) => {
+        if (!isUnlocked) return;
+        const modal = document.getElementById('studentModal');
+        const subjModal = document.getElementById('subjectDetailModal');
+        const preview = document.getElementById('pdfOverlayWrapper');
+        if ((modal && !modal.classList.contains('hidden')) ||
+            (subjModal && !subjModal.classList.contains('hidden')) ||
+            (preview && !preview.classList.contains('hidden'))) return;
+
+        const diffX = e.changedTouches[0].screenX - touchStartX;
+        const diffY = e.changedTouches[0].screenY - touchStartY;
+        if (Math.abs(diffX) > 65 && Math.abs(diffX) > Math.abs(diffY) * 1.4) {
+          if (diffX < 0) stepPage(1);
+          else stepPage(-1);
+        }
+      }, { passive: true });
+    });
+  </script>
+</body>
+</html>
