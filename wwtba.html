@@ -278,7 +278,7 @@
                     <h1 class="font-display text-sm sm:text-lg md:text-xl font-extrabold tracking-wider bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-500 bg-clip-text text-transparent">
                         MILLIONAIRE
                     </h1>
-                    <p class="text-[11px] sm:text-xs text-sky-300 font-medium tracking-wide">15 Soal • 2 Titik Aman</p>
+                    <p id="header-subtitle" class="text-[11px] sm:text-xs text-sky-300 font-medium tracking-wide">Mode 10 / 15 / 20 Soal • Multi Level</p>
                 </div>
             </div>
 
@@ -385,19 +385,19 @@
             <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-white mb-3 leading-tight">
                 Who Wants To Be a Millionaire
             </h2>
-            <p class="text-amber-400 font-semibold text-base sm:text-lg mb-6">
-                Raih Hadiah Utama Rp 1.000.000.000!
+            <p id="start-prize-banner" class="text-amber-400 font-semibold text-base sm:text-lg mb-5">
+                Raih Hadiah Utama Hingga Rp 10.000.000.000!
             </p>
 
             <!-- Ringkasan Aturan -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left mb-8">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left mb-6">
                 <div class="bg-slate-950/60 border border-blue-800/60 rounded-2xl p-3.5">
-                    <div class="text-sky-400 font-bold text-sm mb-1"><i class="fa-solid fa-shuffle mr-1.5"></i>15 Soal Acak / Sesi</div>
-                    <p class="text-xs text-slate-300 leading-relaxed">Diacak dari <b>90 Bank Soal</b> (Wawasan Umum, Film & Sains) sesuai level kesulitan.</p>
+                    <div class="text-sky-400 font-bold text-sm mb-1"><i class="fa-solid fa-shuffle mr-1.5"></i>120 Bank Soal Acak</div>
+                    <p class="text-xs text-slate-300 leading-relaxed">Wawasan Umum, Film, Sains, serta <b>HOTS Kehidupan Sehari-hari</b>.</p>
                 </div>
                 <div class="bg-slate-950/60 border border-amber-600/50 rounded-2xl p-3.5">
-                    <div class="text-amber-400 font-bold text-sm mb-1"><i class="fa-solid fa-shield-halved mr-1.5"></i>2 Titik Aman</div>
-                    <p class="text-xs text-slate-300 leading-relaxed">Soal ke-5 (<b>Rp 1 Juta</b>) & soal ke-10 (<b>Rp 32 Juta</b>) mengamankan hadiah Anda.</p>
+                    <div class="text-amber-400 font-bold text-sm mb-1"><i class="fa-solid fa-shield-halved mr-1.5"></i>Titik Aman</div>
+                    <p id="rule-safe-desc" class="text-xs text-slate-300 leading-relaxed">Soal ke-5 (<b>Rp 1 Juta</b>) & soal ke-10 (<b>Rp 32 Juta</b>) mengamankan hadiah Anda.</p>
                 </div>
                 <div class="bg-slate-950/60 border border-emerald-700/50 rounded-2xl p-3.5">
                     <div class="text-emerald-400 font-bold text-sm mb-1"><i class="fa-solid fa-life-ring mr-1.5"></i>3 Bantuan</div>
@@ -407,12 +407,42 @@
 
             <!-- Input Nama Peserta -->
             <div class="max-w-md mx-auto mb-6">
-                <label for="player-name" class="block text-xs font-semibold text-sky-300 uppercase tracking-wider mb-2">Nama Peserta / Tim</label>
-                <input type="text" id="player-name" placeholder="Masukkan nama peserta..." value="Peserta Hebat"
+                <label for="player-name" class="block text-xs font-semibold text-sky-300 uppercase tracking-wider mb-2">Nama Peserta / Tim (Bisa Diedit)</label>
+                <input type="text" id="player-name" placeholder="Masukkan nama peserta..." value="Iqbal Alif Utama"
                     class="w-full px-4 py-3 rounded-xl bg-slate-950/90 border border-blue-600 text-center text-white font-semibold focus:outline-none focus:border-amber-400 transition">
             </div>
 
-            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <!-- PILIHAN MENU LEVEL PERMAINAN (BERBENTUK BULAT & WARNA MENCOLOK) -->
+            <div class="mb-7 text-center">
+                <label class="block text-xs font-bold text-sky-300 uppercase tracking-wider mb-4">
+                    <i class="fa-solid fa-layer-group mr-1.5 text-amber-400"></i>Pilih Level & Jumlah Soal
+                </label>
+                <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
+                    <button type="button" id="mode-btn-1" onclick="selectGameMode(1)" class="mode-card w-28 h-28 sm:w-32 sm:h-32 rounded-full border-4 border-emerald-400/70 bg-gradient-to-br from-emerald-600 via-teal-700 to-cyan-900 shadow-[0_0_20px_rgba(16,185,129,0.45)] hover:scale-105 flex flex-col items-center justify-center p-2 text-center transition-all duration-300 cursor-pointer">
+                        <span class="text-[11px] font-black uppercase tracking-wider text-emerald-100 drop-shadow">Level 1</span>
+                        <span class="text-sm sm:text-base font-black text-white leading-tight my-0.5 drop-shadow">10 Soal</span>
+                        <span class="text-[10px] text-emerald-100 font-semibold">Pemanasan</span>
+                        <span class="text-[10px] bg-slate-950/50 text-amber-300 px-2 py-0.5 rounded-full font-extrabold mt-1">Max 1 M</span>
+                    </button>
+
+                    <button type="button" id="mode-btn-2" onclick="selectGameMode(2)" class="mode-card w-28 h-28 sm:w-32 sm:h-32 rounded-full border-4 border-yellow-200 bg-gradient-to-br from-amber-500 via-orange-600 to-yellow-700 shadow-[0_0_32px_rgba(251,191,36,0.85)] ring-4 ring-amber-400/40 scale-110 flex flex-col items-center justify-center p-2 text-center transition-all duration-300 cursor-pointer">
+                        <span class="text-[11px] font-black uppercase tracking-wider text-yellow-100 drop-shadow">Level 2</span>
+                        <span class="text-sm sm:text-base font-black text-white leading-tight my-0.5 drop-shadow">15 Soal</span>
+                        <span class="text-[10px] text-yellow-100 font-semibold">Standar</span>
+                        <span class="text-[10px] bg-slate-950/60 text-amber-300 px-2 py-0.5 rounded-full font-extrabold mt-1">Max 1 M</span>
+                    </button>
+
+                    <button type="button" id="mode-btn-3" onclick="selectGameMode(3)" class="mode-card w-28 h-28 sm:w-32 sm:h-32 rounded-full border-4 border-rose-400/70 bg-gradient-to-br from-rose-600 via-fuchsia-700 to-purple-900 shadow-[0_0_20px_rgba(244,63,94,0.45)] hover:scale-105 flex flex-col items-center justify-center p-2 text-center transition-all duration-300 cursor-pointer">
+                        <span class="text-[11px] font-black uppercase tracking-wider text-rose-100 drop-shadow">Level 3</span>
+                        <span class="text-sm sm:text-base font-black text-white leading-tight my-0.5 drop-shadow">20 Soal</span>
+                        <span class="text-[10px] text-rose-100 font-semibold">Susah Bet 🔥</span>
+                        <span class="text-[10px] bg-slate-950/50 text-amber-300 px-2 py-0.5 rounded-full font-extrabold mt-1">Max 10 M!</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- TOMBOL MULAI PERMAINAN & TENTANG KUIS DI BAWAH LEVEL -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4 border-t border-blue-800/50">
                 <button onclick="startGame()" class="w-full sm:w-auto px-9 py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 hover:from-amber-400 hover:to-yellow-300 text-slate-950 font-extrabold text-base sm:text-lg shadow-lg shadow-amber-500/30 transform hover:scale-105 transition cursor-pointer">
                     <i class="fa-solid fa-play mr-2"></i> MULAI PERMAINAN
                 </button>
@@ -423,172 +453,152 @@
         </div>
     </main>
 
-    <!-- LAYAR PERMAINAN UTAMA (GAMEPLAY SCREEN) -->
-    <main id="screen-game" class="hidden relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 py-4 sm:py-6">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-            <!-- KOLOM KIRI: AREA BANTUAN, SOAL & JAWABAN (8 Kolom di Desktop) -->
-            <div class="lg:col-span-8 flex flex-col gap-4 sm:gap-5">
-
-                <!-- Bar Status Atas: Info Peserta, Hadiah Saat Ini, Timer & Bantuan -->
-                <div class="millionaire-box rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex items-center gap-2.5 sm:gap-3.5">
-                        <div class="px-3 py-2 rounded-xl bg-blue-950 border border-sky-500/40 text-center">
-                            <span class="text-[10px] uppercase tracking-wider text-sky-300 block">Soal</span>
-                            <span id="hud-q-number" class="text-base sm:text-lg font-extrabold text-white">1 / 15</span>
-                        </div>
-
-                        <!-- Plakat Nominal Hadiah Menonjol -->
-                        <div class="prize-plaque px-3.5 sm:px-5 py-2 rounded-2xl flex items-center gap-2.5">
-                            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-amber-400/20 border border-amber-300/60 flex items-center justify-center flex-shrink-0">
-                                <i class="fa-solid fa-sack-dollar text-amber-300 text-sm sm:text-base"></i>
-                            </div>
-                            <div>
-                                <span class="text-[10px] uppercase tracking-widest text-amber-200 font-bold block">Memperebutkan Hadiah</span>
-                                <span id="hud-current-prize" class="prize-text-gold text-xl sm:text-2xl md:text-3xl font-black tracking-tight block leading-tight">Rp 50.000</span>
-                            </div>
-                        </div>
+    <!-- LAYAR PERMAINAN UTAMA (GAME SCREEN) -->
+    <main id="screen-game" class="hidden relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- KOLOM KIRI: HUD, BANTUAN, SOAL & JAWABAN -->
+        <div class="lg:col-span-8 flex flex-col gap-4">
+            <!-- BAR STATUS ATAS (NOMOR SOAL, PLAKAT HADIAH MENONJOL, TIMER 30 DETIK & WALK AWAY) -->
+            <div class="millionaire-box rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="px-3 py-1.5 rounded-xl bg-blue-950 border border-sky-500/50 text-center">
+                        <span class="block text-[10px] uppercase tracking-wider text-sky-300 font-bold">Pertanyaan</span>
+                        <span id="hud-q-number" class="text-sm sm:text-base font-black text-white tabular-nums">1 / 15</span>
                     </div>
 
-                    <!-- TIMER 30 DETIK (Tengah / Kanan HUD) -->
-                    <div id="timer-box" class="flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-slate-950/90 border-2 border-sky-400/70 shadow-lg transition-all">
-                        <div class="relative w-10 h-10 flex items-center justify-center">
-                            <svg class="w-10 h-10 -rotate-90" viewBox="0 0 36 36">
-                                <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(56, 189, 248, 0.2)" stroke-width="3.5"></circle>
-                                <circle id="timer-ring" cx="18" cy="18" r="15" fill="none" stroke="#38bdf8" stroke-width="3.5"
-                                    stroke-dasharray="94.25" stroke-dashoffset="0" stroke-linecap="round" class="transition-all duration-300"></circle>
+                    <!-- Plakat Nominal Hadiah Menonjol -->
+                    <div class="prize-plaque px-4 py-1.5 rounded-2xl">
+                        <span class="block text-[10px] uppercase tracking-widest text-amber-200 font-extrabold">Memperebutkan Hadiah</span>
+                        <span id="hud-current-prize" class="prize-text-gold text-xl sm:text-2xl md:text-3xl font-black tracking-tight">Rp 50.000</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2.5 ml-auto">
+                    <!-- Cincin Timer 30 Detik -->
+                    <div id="timer-box" class="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-slate-950/90 border-2 border-sky-500/60 transition-all">
+                        <div class="relative w-9 h-9 flex items-center justify-center">
+                            <svg class="w-9 h-9 -rotate-90" viewBox="0 0 36 36">
+                                <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="3.2"/>
+                                <circle id="timer-ring" cx="18" cy="18" r="15" fill="none" stroke="#38bdf8" stroke-width="3.2" stroke-dasharray="94.25" stroke-dashoffset="0" stroke-linecap="round"/>
                             </svg>
                             <span id="timer-seconds" class="absolute text-xs sm:text-sm font-black text-white tabular-nums">30</span>
                         </div>
-                        <div class="hidden sm:block pr-1">
-                            <span class="text-[10px] uppercase tracking-wider text-sky-300 block">Sisa Waktu</span>
-                            <span id="timer-status-text" class="text-xs font-bold text-white">Detik</span>
-                        </div>
+                        <span id="timer-status-text" class="text-xs font-bold text-white hidden sm:inline">Detik</span>
                     </div>
 
-                    <!-- 3 LIFELINES (BANTUAN) -->
-                    <div class="flex items-center gap-2 sm:gap-3">
-                        <!-- 50:50 -->
-                        <button id="life-5050" onclick="useFiftyFifty()" class="px-3 sm:px-4 py-2 rounded-xl bg-gradient-to-b from-blue-800 to-blue-950 border-2 border-sky-400 hover:border-amber-400 text-white font-extrabold text-xs sm:text-sm shadow-md transition flex flex-col items-center cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed" title="Hilangkan 2 jawaban salah">
-                            <span>50:50</span>
-                            <span class="text-[10px] font-normal text-sky-300">Hapus 2</span>
-                        </button>
-
-                        <!-- CLUE -->
-                        <button id="life-clue" onclick="useClue()" class="px-3 sm:px-4 py-2 rounded-xl bg-gradient-to-b from-blue-800 to-blue-950 border-2 border-sky-400 hover:border-amber-400 text-white font-extrabold text-xs sm:text-sm shadow-md transition flex flex-col items-center cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed" title="Petunjuk Jawaban">
-                            <span><i class="fa-solid fa-lightbulb text-amber-300 mr-1"></i>CLUE</span>
-                            <span class="text-[10px] font-normal text-sky-300">Petunjuk</span>
-                        </button>
-
-                        <!-- ASK FRIENDS (WHATSAPP) -->
-                        <button id="life-wa" onclick="openWhatsAppModal()" class="px-3 sm:px-4 py-2 rounded-xl bg-gradient-to-b from-emerald-700 to-emerald-950 border-2 border-emerald-400 hover:border-amber-400 text-white font-extrabold text-xs sm:text-sm shadow-md transition flex flex-col items-center cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed" title="Tanya teman lewat WhatsApp">
-                            <span><i class="fa-brands fa-whatsapp text-emerald-300 mr-1"></i>ASK</span>
-                            <span class="text-[10px] font-normal text-emerald-200">Friends</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- KOTAK CLUE (Muncul saat bantuan Clue dipakai) -->
-                <div id="clue-banner" class="hidden rounded-2xl bg-gradient-to-r from-amber-950/90 via-amber-900/80 to-amber-950/90 border border-amber-400/80 p-4 flex items-start gap-3 shadow-lg">
-                    <div class="w-9 h-9 rounded-full bg-amber-400/20 border border-amber-400 flex items-center justify-center flex-shrink-0 mt-0.5">
-                        <i class="fa-solid fa-lightbulb text-amber-300"></i>
-                    </div>
-                    <div>
-                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-0.5">Clue / Petunjuk:</h4>
-                        <p id="clue-text" class="text-sm sm:text-base text-amber-50 font-medium"></p>
-                    </div>
-                </div>
-
-                <!-- KOTAK PERTANYAAN UTAMA -->
-                <div class="millionaire-box rounded-3xl p-6 sm:p-8 min-h-[150px] sm:min-h-[180px] flex flex-col items-center justify-center text-center relative">
-                    <span id="question-category" class="px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-semibold mb-3">
-                        Kategori Soal
-                    </span>
-                    <h2 id="question-text" class="text-lg sm:text-2xl font-bold text-white leading-relaxed">
-                        Memuat pertanyaan...
-                    </h2>
-                </div>
-
-                <!-- GRID 4 PILIHAN JAWABAN (A, B, C, D) -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-                    <button id="opt-0" onclick="selectAnswer(0)" class="answer-btn rounded-2xl p-4 sm:p-5 text-left flex items-center gap-3.5 cursor-pointer">
-                        <span class="w-9 h-9 rounded-full bg-blue-900/90 border border-amber-400/70 flex items-center justify-center font-extrabold text-amber-400 flex-shrink-0">A</span>
-                        <span id="opt-text-0" class="text-sm sm:text-base font-semibold text-white">Pilihan A</span>
-                    </button>
-
-                    <button id="opt-1" onclick="selectAnswer(1)" class="answer-btn rounded-2xl p-4 sm:p-5 text-left flex items-center gap-3.5 cursor-pointer">
-                        <span class="w-9 h-9 rounded-full bg-blue-900/90 border border-amber-400/70 flex items-center justify-center font-extrabold text-amber-400 flex-shrink-0">B</span>
-                        <span id="opt-text-1" class="text-sm sm:text-base font-semibold text-white">Pilihan B</span>
-                    </button>
-
-                    <button id="opt-2" onclick="selectAnswer(2)" class="answer-btn rounded-2xl p-4 sm:p-5 text-left flex items-center gap-3.5 cursor-pointer">
-                        <span class="w-9 h-9 rounded-full bg-blue-900/90 border border-amber-400/70 flex items-center justify-center font-extrabold text-amber-400 flex-shrink-0">C</span>
-                        <span id="opt-text-2" class="text-sm sm:text-base font-semibold text-white">Pilihan C</span>
-                    </button>
-
-                    <button id="opt-3" onclick="selectAnswer(3)" class="answer-btn rounded-2xl p-4 sm:p-5 text-left flex items-center gap-3.5 cursor-pointer">
-                        <span class="w-9 h-9 rounded-full bg-blue-900/90 border border-amber-400/70 flex items-center justify-center font-extrabold text-amber-400 flex-shrink-0">D</span>
-                        <span id="opt-text-3" class="text-sm sm:text-base font-semibold text-white">Pilihan D</span>
-                    </button>
-                </div>
-
-                <!-- BAR BAWAH: INFO TITIK AMAN & TOMBOL BERHENTI (WALK AWAY) -->
-                <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
-                    <div class="text-xs sm:text-sm text-slate-200 bg-slate-950/80 border border-amber-500/40 px-4 py-2.5 rounded-xl flex items-center gap-2 shadow-md">
-                        <i class="fa-solid fa-shield-halved text-amber-400 text-base"></i>
-                        <span>Titik Aman Terakhir: <strong id="hud-safe-haven" class="text-amber-300 text-sm sm:text-base font-extrabold tracking-wide">Rp 0</strong></span>
-                    </div>
-
-                    <button id="btn-walk-away" onclick="openWalkAwayModal()" class="px-4 py-2.5 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-500/60 text-rose-200 text-xs sm:text-sm font-bold transition flex items-center gap-2 cursor-pointer">
-                        <i class="fa-solid fa-hand-holding-dollar"></i>
-                        <span>Berhenti & Bawa Pulang (<span id="walk-away-amount" class="text-amber-300 font-extrabold">Rp 0</span>)</span>
+                    <!-- Tombol Berhenti & Bawa Pulang -->
+                    <button onclick="openWalkAwayModal()" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/70 text-left transition cursor-pointer" title="Berhenti & Bawa Pulang Hadiah">
+                        <span class="block text-[10px] uppercase tracking-wider text-amber-200 font-bold">Bawa Pulang</span>
+                        <span id="walk-away-amount" class="text-xs sm:text-sm font-extrabold text-amber-400 tabular-nums">Rp 0</span>
                     </button>
                 </div>
             </div>
 
-            <!-- KOLOM KANAN: TANGGA HADIAH 15 TINGKAT (4 Kolom di Desktop) -->
-            <aside class="hidden lg:block lg:col-span-4 millionaire-box rounded-3xl p-4">
-                <div class="flex items-center justify-between border-b border-blue-800/70 pb-3 mb-3 px-2">
-                    <h3 class="font-display text-sm font-bold text-amber-400 tracking-wider uppercase">
-                        <i class="fa-solid fa-stairs mr-1.5"></i>Tangga Hadiah
-                    </h3>
-                    <span class="text-[11px] text-sky-300">2 Titik Aman</span>
+            <!-- BAR BANTUAN (LIFELINES) & INFO TITIK AMAN -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2 sm:gap-2.5">
+                    <button id="life-5050" onclick="useFiftyFifty()" class="px-3.5 py-2.5 rounded-xl bg-blue-950/90 hover:bg-blue-900 disabled:opacity-35 disabled:pointer-events-none border-2 border-sky-400/70 hover:border-amber-400 text-white font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow-md transition cursor-pointer">
+                        <span class="text-amber-400 font-black">50:50</span>
+                    </button>
+                    <button id="life-clue" onclick="useClue()" class="px-3.5 py-2.5 rounded-xl bg-blue-950/90 hover:bg-blue-900 disabled:opacity-35 disabled:pointer-events-none border-2 border-amber-400/70 hover:border-amber-300 text-white font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow-md transition cursor-pointer">
+                        <i class="fa-solid fa-lightbulb text-amber-400"></i>
+                        <span>Clue</span>
+                    </button>
+                    <button id="life-wa" onclick="openWhatsAppModal()" class="px-3.5 py-2.5 rounded-xl bg-blue-950/90 hover:bg-blue-900 disabled:opacity-35 disabled:pointer-events-none border-2 border-emerald-400/70 hover:border-amber-400 text-white font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow-md transition cursor-pointer">
+                        <i class="fa-brands fa-whatsapp text-emerald-400 text-base"></i>
+                        <span>Ask Friends</span>
+                    </button>
                 </div>
-                <ul id="prize-ladder-desktop" class="flex flex-col gap-1">
-                    <!-- Diisi otomatis via JavaScript -->
-                </ul>
-            </aside>
+
+                <div class="px-3.5 py-2 rounded-xl bg-slate-950/70 border border-amber-500/40 text-xs flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-amber-400"></i>
+                    <span class="text-sky-200">Titik Aman:</span>
+                    <span id="hud-safe-haven" class="font-extrabold text-amber-300 tabular-nums">Rp 0</span>
+                </div>
+            </div>
+
+            <!-- BANNER CLUE (MUNCUL SAAT BANTUAN CLUE DIGUNAKAN) -->
+            <div id="clue-banner" class="hidden rounded-2xl bg-amber-500/15 border border-amber-400/70 p-3.5 flex items-start gap-3">
+                <i class="fa-solid fa-lightbulb text-amber-400 text-lg mt-0.5"></i>
+                <div>
+                    <span class="block text-[11px] font-extrabold uppercase tracking-wider text-amber-300">Petunjuk Bantuan</span>
+                    <p id="clue-text" class="text-xs sm:text-sm text-white font-medium mt-0.5"></p>
+                </div>
+            </div>
+
+            <!-- KOTAK PERTANYAAN UTAMA -->
+            <div class="millionaire-box rounded-3xl p-6 sm:p-8 text-center relative">
+                <span id="question-category" class="inline-block px-3.5 py-1 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-300 text-xs font-bold uppercase tracking-wider mb-3">
+                    Soal #1 • Wawasan Umum
+                </span>
+                <h2 id="question-text" class="text-lg sm:text-xl md:text-2xl font-bold text-white leading-relaxed">
+                    Memuat pertanyaan...
+                </h2>
+            </div>
+
+            <!-- 4 PILIHAN JAWABAN (A, B, C, D) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <button id="opt-0" onclick="selectAnswer(0)" class="answer-btn rounded-2xl p-4 sm:p-5 text-left flex items-center gap-3.5 cursor-pointer">
+                    <span class="w-9 h-9 rounded-full bg-amber-500/20 border border-amber-400 text-amber-400 font-black flex items-center justify-center flex-shrink-0">A</span>
+                    <span id="opt-text-0" class="text-sm sm:text-base font-semibold text-white">Pilihan A</span>
+                </button>
+                <button id="opt-1" onclick="selectAnswer(1)" class="answer-btn rounded-2xl p-4 sm:p-5 text-left flex items-center gap-3.5 cursor-pointer">
+                    <span class="w-9 h-9 rounded-full bg-amber-500/20 border border-amber-400 text-amber-400 font-black flex items-center justify-center flex-shrink-0">B</span>
+                    <span id="opt-text-1" class="text-sm sm:text-base font-semibold text-white">Pilihan B</span>
+                </button>
+                <button id="opt-2" onclick="selectAnswer(2)" class="answer-btn rounded-2xl p-4 sm:p-5 text-left flex items-center gap-3.5 cursor-pointer">
+                    <span class="w-9 h-9 rounded-full bg-amber-500/20 border border-amber-400 text-amber-400 font-black flex items-center justify-center flex-shrink-0">C</span>
+                    <span id="opt-text-2" class="text-sm sm:text-base font-semibold text-white">Pilihan C</span>
+                </button>
+                <button id="opt-3" onclick="selectAnswer(3)" class="answer-btn rounded-2xl p-4 sm:p-5 text-left flex items-center gap-3.5 cursor-pointer">
+                    <span class="w-9 h-9 rounded-full bg-amber-500/20 border border-amber-400 text-amber-400 font-black flex items-center justify-center flex-shrink-0">D</span>
+                    <span id="opt-text-3" class="text-sm sm:text-base font-semibold text-white">Pilihan D</span>
+                </button>
+            </div>
         </div>
+
+        <!-- KOLOM KANAN: TANGGA HADIAH DESKTOP -->
+        <aside class="hidden lg:flex lg:col-span-4 millionaire-box rounded-3xl p-4 flex-col">
+            <div class="flex items-center justify-between border-b border-blue-800/70 pb-2.5 mb-2.5">
+                <h3 class="font-display text-sm font-extrabold text-amber-400 uppercase tracking-wider">Tangga Hadiah</h3>
+                <span id="ladder-safe-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300">2 Titik Aman</span>
+            </div>
+            <ul id="prize-ladder-desktop" class="flex flex-col gap-1 max-h-[72vh] overflow-y-auto pr-1">
+                <!-- Diisi otomatis via JavaScript -->
+            </ul>
+        </aside>
     </main>
 
-    <!-- LAYAR HASIL AKHIR (GAME OVER / VICTORY SCREEN) -->
+    <!-- LAYAR HASIL AKHIR (END SCREEN) -->
     <main id="screen-end" class="hidden relative z-10 flex-1 flex items-center justify-center p-4 my-4">
-        <div class="max-w-xl w-full millionaire-box rounded-3xl p-6 sm:p-10 text-center">
-            <div id="end-icon-wrap" class="w-20 h-20 mx-auto mb-5 rounded-full bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center">
-                <i id="end-icon" class="fa-solid fa-trophy text-4xl text-amber-400"></i>
+        <div class="max-w-xl w-full millionaire-box rounded-3xl p-7 sm:p-10 text-center">
+            <div class="w-20 h-20 mx-auto mb-5 rounded-full bg-slate-950/80 border-2 border-amber-400 flex items-center justify-center shadow-lg shadow-amber-500/25">
+                <i id="end-icon" class="fa-solid fa-crown text-4xl text-amber-400"></i>
             </div>
 
             <h2 id="end-title" class="font-display text-2xl sm:text-3xl font-extrabold text-white mb-2">
                 Permainan Selesai!
             </h2>
             <p id="end-subtitle" class="text-sm sm:text-base text-sky-200 mb-6">
-                Terima kasih telah bermain di Who Wants To Be a Millionaire.
+                Terima kasih telah bermain!
             </p>
 
-            <div class="bg-slate-950/90 border-2 border-amber-400/80 rounded-2xl p-6 mb-6 shadow-[0_0_30px_rgba(251,191,36,0.25)]">
-                <span class="text-xs uppercase tracking-widest text-amber-300 font-bold block mb-1.5">Total Hadiah Dibawa Pulang</span>
-                <div id="end-prize" class="prize-text-gold text-3xl sm:text-5xl font-black tracking-tight py-1">
+            <div class="prize-plaque rounded-2xl p-5 mb-4">
+                <span class="block text-xs font-extrabold uppercase tracking-widest text-amber-200 mb-1">Total Hadiah Dibawa Pulang</span>
+                <div id="end-prize" class="prize-text-gold text-3xl sm:text-4xl font-black">
                     Rp 0
                 </div>
-                <p id="end-stats" class="text-xs text-slate-400 mt-2">Berhasil menjawab 0 dari 15 pertanyaan</p>
             </div>
 
-            <div class="flex flex-col sm:flex-row gap-3 justify-center">
-                <button onclick="resetToStart()" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-extrabold text-sm sm:text-base hover:brightness-110 transition cursor-pointer">
+            <p id="end-stats" class="text-xs sm:text-sm font-semibold text-sky-300 mb-7">
+                Berhasil menjawab 0 dari 15 pertanyaan
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button onclick="resetToStart()" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 hover:from-amber-400 hover:to-yellow-300 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg transition cursor-pointer">
                     <i class="fa-solid fa-rotate-right mr-2"></i> Main Lagi
                 </button>
-                <button onclick="shareResultWhatsApp()" class="px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm sm:text-base transition cursor-pointer">
-                    <i class="fa-brands fa-whatsapp mr-2"></i> Bagikan Hasil
+                <button onclick="shareResultWhatsApp()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg transition cursor-pointer">
+                    <i class="fa-brands fa-whatsapp text-lg"></i> Bagikan Hasil
                 </button>
             </div>
         </div>
@@ -731,34 +741,73 @@
 
     <script>
         // =========================================================================
-        // 1. KONFIGURASI TANGGA HADIAH VERSI INDONESIA (15 TINGKAT + 2 TITIK AMAN)
+        // 1. KONFIGURASI TANGGA HADIAH MULTI-LEVEL (10, 15, DAN 20 SOAL)
         // =========================================================================
-        const PRIZE_LADDER = [
-            { level: 1,  amount: 50000,      label: "Rp 50.000",        safe: false },
-            { level: 2,  amount: 125000,     label: "Rp 125.000",       safe: false },
-            { level: 3,  amount: 250000,     label: "Rp 250.000",       safe: false },
-            { level: 4,  amount: 500000,     label: "Rp 500.000",       safe: false },
-            { level: 5,  amount: 1000000,    label: "Rp 1.000.000",     safe: true  }, // TITIK AMAN 1
-            { level: 6,  amount: 2000000,    label: "Rp 2.000.000",     safe: false },
-            { level: 7,  amount: 4000000,    label: "Rp 4.000.000",     safe: false },
-            { level: 8,  amount: 8000000,    label: "Rp 8.000.000",     safe: false },
-            { level: 9,  amount: 16000000,   label: "Rp 16.000.000",    safe: false },
-            { level: 10, amount: 32000000,   label: "Rp 32.000.000",    safe: true  }, // TITIK AMAN 2
-            { level: 11, amount: 64000000,   label: "Rp 64.000.000",    safe: false },
-            { level: 12, amount: 125000000,  label: "Rp 125.000.000",   safe: false },
-            { level: 13, amount: 250000000,  label: "Rp 250.000.000",   safe: false },
-            { level: 14, amount: 500000000,  label: "Rp 500.000.000",   safe: false },
-            { level: 15, amount: 1000000000, label: "Rp 1.000.000.000", safe: true  }  // JUARA UTAMA
-        ];
+        const PRIZE_LADDERS_BY_MODE = {
+            1: [ // LEVEL 1: 10 SOAL
+                { level: 1,  amount: 100000,     label: "Rp 100.000",       safe: false },
+                { level: 2,  amount: 250000,     label: "Rp 250.000",       safe: false },
+                { level: 3,  amount: 500000,     label: "Rp 500.000",       safe: false },
+                { level: 4,  amount: 1000000,    label: "Rp 1.000.000",     safe: false },
+                { level: 5,  amount: 5000000,    label: "Rp 5.000.000",     safe: true  }, // TITIK AMAN 1
+                { level: 6,  amount: 15000000,   label: "Rp 15.000.000",    safe: false },
+                { level: 7,  amount: 50000000,   label: "Rp 50.000.000",    safe: false },
+                { level: 8,  amount: 125000000,  label: "Rp 125.000.000",   safe: false },
+                { level: 9,  amount: 500000000,  label: "Rp 500.000.000",   safe: false },
+                { level: 10, amount: 1000000000, label: "Rp 1.000.000.000", safe: true  }  // JUARA LEVEL 1
+            ],
+            2: [ // LEVEL 2: 15 SOAL (STANDAR INDONESIA)
+                { level: 1,  amount: 50000,      label: "Rp 50.000",        safe: false },
+                { level: 2,  amount: 125000,     label: "Rp 125.000",       safe: false },
+                { level: 3,  amount: 250000,     label: "Rp 250.000",       safe: false },
+                { level: 4,  amount: 500000,     label: "Rp 500.000",       safe: false },
+                { level: 5,  amount: 1000000,    label: "Rp 1.000.000",     safe: true  }, // TITIK AMAN 1
+                { level: 6,  amount: 2000000,    label: "Rp 2.000.000",     safe: false },
+                { level: 7,  amount: 4000000,    label: "Rp 4.000.000",     safe: false },
+                { level: 8,  amount: 8000000,    label: "Rp 8.000.000",     safe: false },
+                { level: 9,  amount: 16000000,   label: "Rp 16.000.000",    safe: false },
+                { level: 10, amount: 32000000,   label: "Rp 32.000.000",    safe: true  }, // TITIK AMAN 2
+                { level: 11, amount: 64000000,   label: "Rp 64.000.000",    safe: false },
+                { level: 12, amount: 125000000,  label: "Rp 125.000.000",   safe: false },
+                { level: 13, amount: 250000000,  label: "Rp 250.000.000",   safe: false },
+                { level: 14, amount: 500000000,  label: "Rp 500.000.000",   safe: false },
+                { level: 15, amount: 1000000000, label: "Rp 1.000.000.000", safe: true  }  // JUARA LEVEL 2
+            ],
+            3: [ // LEVEL 3: 20 SOAL (SUSAH BET — HADIAH HINGGA RP 10 MILIAR!)
+                { level: 1,  amount: 50000,       label: "Rp 50.000",         safe: false },
+                { level: 2,  amount: 125000,      label: "Rp 125.000",        safe: false },
+                { level: 3,  amount: 250000,      label: "Rp 250.000",        safe: false },
+                { level: 4,  amount: 500000,      label: "Rp 500.000",        safe: false },
+                { level: 5,  amount: 1000000,     label: "Rp 1.000.000",      safe: true  }, // TITIK AMAN 1
+                { level: 6,  amount: 2000000,     label: "Rp 2.000.000",      safe: false },
+                { level: 7,  amount: 4000000,     label: "Rp 4.000.000",      safe: false },
+                { level: 8,  amount: 8000000,     label: "Rp 8.000.000",      safe: false },
+                { level: 9,  amount: 16000000,    label: "Rp 16.000.000",     safe: false },
+                { level: 10, amount: 32000000,    label: "Rp 32.000.000",     safe: true  }, // TITIK AMAN 2
+                { level: 11, amount: 64000000,    label: "Rp 64.000.000",     safe: false },
+                { level: 12, amount: 125000000,   label: "Rp 125.000.000",    safe: false },
+                { level: 13, amount: 250000000,   label: "Rp 250.000.000",    safe: false },
+                { level: 14, amount: 500000000,   label: "Rp 500.000.000",    safe: false },
+                { level: 15, amount: 1000000000,  label: "Rp 1.000.000.000",  safe: true  }, // TITIK AMAN 3
+                { level: 16, amount: 2000000000,  label: "Rp 2.000.000.000",  safe: false },
+                { level: 17, amount: 3500000000,  label: "Rp 3.500.000.000",  safe: false },
+                { level: 18, amount: 5000000000,  label: "Rp 5.000.000.000",  safe: false },
+                { level: 19, amount: 7500000000,  label: "Rp 7.500.000.000",  safe: false },
+                { level: 20, amount: 10000000000, label: "Rp 10.000.000.000", safe: true  }  // JUARA SULTAN LEVEL 3
+            ]
+        };
+
+        let selectedGameMode = 2; // Default Level 2 (15 Soal)
+        let activeLadder = PRIZE_LADDERS_BY_MODE[selectedGameMode];
 
         // =========================================================================
-        // 2. BANK 90 SOAL (WAWASAN UMUM, FILM & SAINS) — 3 TIER KESULITAN
-        //    tier 1 = Level 1-5 (Mudah, 30 soal)
-        //    tier 2 = Level 6-10 (Menengah, 30 soal)
-        //    tier 3 = Level 11-15 (Sulit, 30 soal)
+        // 2. BANK 120 SOAL (WAWASAN UMUM, FILM, SAINS & HOTS KEHIDUPAN SEHARI-HARI)
+        //    tier 1 = Mudah (40 soal)
+        //    tier 2 = Menengah (40 soal)
+        //    tier 3 = Sulit / Susah Bet (40 soal)
         // =========================================================================
         const QUESTION_BANK = [
-            // ==================== TIER 1: MUDAH (LEVEL 1 - 5) ====================
+            // ==================== TIER 1: MUDAH (40 SOAL) ====================
             // Wawasan Umum (10 Soal)
             { tier: 1, category: "Wawasan Umum", question: "Apa penulisan kata baku yang benar menurut KBBI dari kata 'APOTIK'?", options: ["Apotek", "Apoteker", "Apotik", "Apotheek"], answer: 0, clue: "Menggunakan huruf 'E' sebelum huruf terakhir 'K'." },
             { tier: 1, category: "Wawasan Umum", question: "Gunung tertinggi di Pulau Jawa adalah...", options: ["Gunung Bromo", "Gunung Semeru", "Gunung Slamet", "Gunung Merapi"], answer: 1, clue: "Puncaknya dikenal dengan nama Mahameru." },
@@ -795,7 +844,19 @@
             { tier: 1, category: "Sains & Alam", question: "Alat yang digunakan untuk mengukur suhu tubuh atau ruangan adalah...", options: ["Barometer", "Termometer", "Speedometer", "Higrometer"], answer: 1, clue: "Menggunakan satuan Celcius, Fahrenheit, atau Kelvin." },
             { tier: 1, category: "Sains & Alam", question: "Vitamin yang banyak terkandung pada buah jeruk dan bermanfaat menjaga daya tahan tubuh adalah...", options: ["Vitamin A", "Vitamin B12", "Vitamin C", "Vitamin K"], answer: 2, clue: "Dikenal juga sebagai asam askorbat." },
 
-            // ==================== TIER 2: MENENGAH (LEVEL 6 - 10) ====================
+            // HOTS Kehidupan Sehari-hari — Mudah (10 Soal Baru)
+            { tier: 1, category: "HOTS Sehari-hari", question: "Mengapa tutup toples logam yang macet menjadi lebih mudah dibuka setelah disiram air panas sebentar?", options: ["Kaca toples menyusut drastis", "Logam memuai lebih cepat daripada kaca", "Air panas melarutkan lem di tutupnya", "Tekanan udara di dalam toples hilang"], answer: 1, clue: "Koefisien muai panjang logam lebih besar daripada kaca sehingga tutup sedikit melonggar." },
+            { tier: 1, category: "HOTS Sehari-hari", question: "Saat Anda menyemprotkan parfum di satu sudut ruangan, mengapa orang di sudut lain dapat mencium aromanya beberapa detik kemudian?", options: ["Karena peristiwa difusi partikel gas di udara", "Karena gaya gravitasi menarik parfum", "Karena molekul udara membeku", "Karena pantulan cahaya lampu"], answer: 0, clue: "Partikel gas bergerak acak dari konsentrasi tinggi ke konsentrasi rendah." },
+            { tier: 1, category: "HOTS Sehari-hari", question: "Mengapa sendok logam terasa lebih dingin daripada sendok kayu saat disentuh di ruangan ber-AC, padahal suhunya sama?", options: ["Logam menghasilkan hawa dingin sendiri", "Logam menghantarkan panas dari tangan lebih cepat", "Kayu memiliki suhu lebih tinggi", "Logam menyerap kelembapan kulit"], answer: 1, clue: "Logam adalah konduktor panas yang baik sehingga cepat menyerap kalor dari jari Anda." },
+            { tier: 1, category: "HOTS Sehari-hari", question: "Jika sebuah bus yang melaju kencang tiba-tiba mengerem mendadak, tubuh penumpang akan terdorong ke...", options: ["Belakang", "Depan", "Samping kiri", "Bawah"], answer: 1, clue: "Sesuai Hukum I Newton (Kelembaman/Inersia), tubuh cenderung mempertahankan gerak majunya." },
+            { tier: 1, category: "HOTS Sehari-hari", question: "Mengapa ban sepeda atau motor yang diparkir lama di atas lantai keramik dingin sering terasa sedikit kempis?", options: ["Udara di dalam ban menyusut saat suhu dingin", "Karet ban menyerap air lantai", "Tekanan udara luar berkurang", "Pentil ban otomatis terbuka"], answer: 0, clue: "Gas menyusut volumenya ketika mengalami penurunan suhu." },
+            { tier: 1, category: "HOTS Sehari-hari", question: "Pada siang hari yang terik, mengenakan kaus berwarna putih terasa lebih sejuk dibandingkan kaus hitam karena...", options: ["Warna putih memantulkan sebagian besar cahaya matahari", "Kain putih selalu lebih tipis", "Warna hitam memantulkan panas ke tubuh", "Warna putih menyerap keringat lebih sedikit"], answer: 0, clue: "Permukaan cerah memantulkan radiasi kalor, sedangkan permukaan gelap menyerapnya." },
+            { tier: 1, category: "HOTS Sehari-hari", question: "Mengapa bagian luar gelas berisi es teh lama-kelamaan menjadi basah oleh titik-titik air?", options: ["Air es merembes menembus pori-pori kaca", "Uap air di udara sekitar mengembun karena dingin", "Es batu meluap dari bibir gelas", "Gelas kaca bereaksi dengan teh"], answer: 1, clue: "Peristiwa kondensasi (pengembunan) uap air di udara yang menyentuh permukaan dingin." },
+            { tier: 1, category: "HOTS Sehari-hari", question: "Untuk memotong daging atau sayuran agar terasa jauh lebih ringan, pisau harus diasah tajam dengan tujuan...", options: ["Mengurangi berat pisau", "Memperkecil luas bidang tekan agar tekanan besar", "Menambah gaya gravitasi pada mata pisau", "Mengurangi gesekan udara"], answer: 1, clue: "Tekanan berbanding terbalik dengan luas permukaan bidang sentuh (P = F/A)." },
+            { tier: 1, category: "HOTS Sehari-hari", question: "Mengapa kita disarankan menaburkan garam pada irisan buah apel jika tidak ingin warnanya cepat kecokelatan?", options: ["Garam mengubah rasa apel menjadi manis", "Garam menghambat proses oksidasi enzim oleh udara", "Garam membekukan sel-sel apel", "Garam menambah kadar vitamin C"], answer: 1, clue: "Reaksi pencokelatan (browning) terjadi akibat kontak daging buah dengan oksigen." },
+            { tier: 1, category: "HOTS Sehari-hari", question: "Saat menjemur pakaian basah, membentangkannya lebar-lebar membuatnya lebih cepat kering daripada dilipat karena...", options: ["Memperluas permukaan penguapan air", "Mengurangi berat air di dalam kain", "Menarik sinar ultraviolet lebih kuat", "Mencegah angin menembus serat kain"], answer: 0, clue: "Semakin luas permukaan zat cair yang bersentuhan dengan udara, semakin cepat penguapannya." },
+
+            // ==================== TIER 2: MENENGAH (40 SOAL) ====================
             // Wawasan Umum (10 Soal)
             { tier: 2, category: "Wawasan Umum", question: "Manakah di antara kata berikut yang merupakan bentuk BAKU dalam Bahasa Indonesia?", options: ["Resiko", "Risiko", "Resikoh", "Riziko"], answer: 1, clue: "Berasal dari kata serapan 'risk', menggunakan dua huruf 'i'." },
             { tier: 2, category: "Wawasan Umum", question: "Selat manakah yang memisahkan Pulau Jawa dan Pulau Sumatra?", options: ["Selat Bali", "Selat Karimata", "Selat Sunda", "Selat Malaka"], answer: 2, clue: "Di selat inilah terletak Gunung Anak Krakatau." },
@@ -832,7 +893,19 @@
             { tier: 2, category: "Sains & Alam", question: "Dalam dunia komputer, singkatan 'CPU' merujuk pada...", options: ["Central Processing Unit", "Computer Personal Unit", "Control Program Utility", "Central Power Unit"], answer: 0, clue: "Otak utama komputer yang memproses seluruh instruksi program." },
             { tier: 2, category: "Sains & Alam", question: "Logam manakah yang berwujud CAIR pada suhu ruang normal?", options: ["Timah", "Raksa (Merkuri)", "Seng", "Magnesium"], answer: 1, clue: "Dahulu sering digunakan sebagai pengisi tabung termometer klasik." },
 
-            // ==================== TIER 3: SULIT (LEVEL 11 - 15) ====================
+            // HOTS Kehidupan Sehari-hari — Menengah (10 Soal Baru)
+            { tier: 2, category: "HOTS Sehari-hari", question: "Jika sebuah toko memberikan diskon '50% + 20%' untuk baju seharga Rp 200.000, berapakah harga akhir yang harus dibayar?", options: ["Rp 60.000", "Rp 80.000", "Rp 100.000", "Rp 140.000"], answer: 1, clue: "Diskon bertingkat dihitung berurutan: 50% dari 200rb = 100rb, lalu diskon lagi 20% dari 100rb." },
+            { tier: 2, category: "HOTS Sehari-hari", question: "Mengapa panci presto (pressure cooker) dapat melunakkan daging jauh lebih cepat daripada panci biasa?", options: ["Api kompor otomatis menjadi lebih besar", "Tekanan uap tinggi menaikkan titik didih air di atas 100°C", "Panci presto menyerap lemak daging", "Air di dalam panci presto tidak pernah mendidih"], answer: 1, clue: "Pada tekanan tinggi, air mendidih pada suhu sekitar 120°C sehingga masakan lebih cepat matang." },
+            { tier: 2, category: "HOTS Sehari-hari", question: "Saat terjadi kebakaran di dapur akibat minyak goreng yang menyala di wajan, tindakan paling berbahaya yang TIDAK boleh dilakukan adalah...", options: ["Menutup wajan dengan handuk basah yang diperas", "Menyiramnya langsung dengan air", "Mematikan kompor dan menutup wajan dengan penutup logam", "Menaburkan soda kue dalam jumlah banyak"], answer: 1, clue: "Air lebih berat dari minyak dan langsung menguap eksplosif sehingga menyebarkan kobaran api." },
+            { tier: 2, category: "HOTS Sehari-hari", question: "Mengapa telur ayam yang masih segar akan tenggelam mendatar di dalam air, sedangkan telur busuk mengapung?", options: ["Cangkang telur busuk menebal", "Gas hasil pembusukan memperbesar kantong udara di dalam telur", "Air melarutkan putih telur segar", "Telur busuk kehilangan kuning telurnya"], answer: 1, clue: "Massa jenis telur berkurang karena terbentuknya gas hidrogen sulfida di dalamnya." },
+            { tier: 2, category: "HOTS Sehari-hari", question: "Dalam berkendara di jalan basah saat hujan, mengapa pengemudi dilarang menginjak rem mendadak secara penuh tanpa fitur ABS?", options: ["Roda terkunci dan kehilangan traksi sehingga tergelincir (aquaplaning)", "Kampas rem menjadi dingin seketika", "Ban mobil akan mengembang", "Lampu rem belakang akan mati"], answer: 0, clue: "Gaya gesek kinetik saat ban selip jauh lebih kecil daripada gaya gesek statis ban yang berputar." },
+            { tier: 2, category: "HOTS Sehari-hari", question: "Sebuah lilin menyala di dalam gelas kaca bening lalu ditutup rapat dengan piring. Setelah beberapa detik, api padam dan air di piring terisap masuk ke gelas karena...", options: ["Oksigen habis terbakar sehingga tekanan udara di dalam gelas turun", "Lilin menghasilkan gas berat yang mendorong air", "Gelas kaca menarik molekul air secara magnetis", "Suhu di dalam gelas turun di bawah nol derajat"], answer: 0, clue: "Tekanan atmosfer di luar lebih besar daripada tekanan di dalam gelas setelah api padam." },
+            { tier: 2, category: "HOTS Sehari-hari", question: "Mengapa kita selalu melihat kilatan petir terlebih dahulu sebelum mendengar suara guruhnya, padahal keduanya terjadi bersamaan?", options: ["Cahaya merambat jauh lebih cepat daripada bunyi", "Mata manusia lebih sensitif daripada telinga", "Petir terjadi lebih dekat ke tanah daripada guruh", "Awan menahan gelombang suara selama beberapa detik"], answer: 0, clue: "Kecepatan cahaya ~300.000 km/detik, sedangkan bunyi di udara hanya ~343 meter/detik." },
+            { tier: 2, category: "HOTS Sehari-hari", question: "Saat menaiki pesawat terbang yang sedang lepas landas (take off), telinga sering terasa tersumbat. Mengapa menelan ludah atau menguap dapat meredakannya?", options: ["Membuka saluran Eustachius untuk menyeimbangkan tekanan udara telinga tengah", "Melancarkan aliran darah ke otak", "Menutup gendang telinga dari suara mesin", "Mengurangi kadar oksigen di tenggorokan"], answer: 0, clue: "Tekanan udara kabin menurun saat pesawat naik sehingga perlu penyamaan tekanan." },
+            { tier: 2, category: "HOTS Sehari-hari", question: "Mengapa sambungan rel kereta api selalu diberi celah kecil di antara dua batang rel?", options: ["Sebagai tempat mengalirnya air hujan", "Memberi ruang pemuaian logam rel saat siang hari yang panas", "Menghasilkan bunyi ritmis agar masinis tidak mengantuk", "Menghemat penggunaan baja saat pemasangan"], answer: 1, clue: "Jika dipasang rapat tanpa celah, rel akan melengkung saat memuai terkena terik matahari." },
+            { tier: 2, category: "HOTS Sehari-hari", question: "Jika Anda menabung Rp 1.000 pada hari ke-1, lalu selalu menggandakannya setiap hari (hari ke-2 Rp 2.000, hari ke-3 Rp 4.000, dst.), berapa jumlah tabungan khusus pada hari ke-10?", options: ["Rp 10.000", "Rp 256.000", "Rp 512.000", "Rp 1.024.000"], answer: 2, clue: "Gunakan pola pangkat dua: 1.000 × 2^(10-1) = 1.000 × 512." },
+
+            // ==================== TIER 3: SULIT / SUSAH BET (40 SOAL) ====================
             // Wawasan Umum (10 Soal)
             { tier: 3, category: "Wawasan Umum", question: "Perjanjian yang mengakhiri Perang Dunia I secara resmi pada tahun 1919 adalah Perjanjian...", options: ["Tordesillas", "Versailles", "Saragosa", "Postdam"], answer: 1, clue: "Ditandatangani di sebuah istana megah dekat Paris, Prancis." },
             { tier: 3, category: "Wawasan Umum", question: "Kata 'Klandestin' dalam KBBI memiliki arti...", options: ["Secara terang-terangan", "Secara diam-diam atau rahasia", "Berlebihan dan mewah", "Sangat tergesa-gesa"], answer: 1, clue: "Sering digunakan untuk menggambarkan operasi intelijen atau gerakan bawah tanah." },
@@ -867,11 +940,23 @@
             { tier: 3, category: "Sains & Alam", question: "Unsur kimia paling melimpah di alam semesta yang menyusun sekitar 75% massa normal semesta adalah...", options: ["Oksigen", "Karbon", "Hidrogen", "Helium"], answer: 2, clue: "Unsur nomor 1 pada tabel periodik dengan lambang H." },
             { tier: 3, category: "Sains & Alam", question: "Fenomena pembelokan gelombang cahaya saat melewati medium dengan kerapatan optik berbeda disebut...", options: ["Refleksi", "Refraksi (Pembiasan)", "Difraksi", "Interferensi"], answer: 1, clue: "Menyebabkan sedotan terlihat bengkok saat dimasukkan ke dalam gelas berisi air." },
             { tier: 3, category: "Sains & Alam", question: "Siapakah ilmuwan yang pertama kali menemukan antibiotik Penisilin pada tahun 1928?", options: ["Louis Pasteur", "Alexander Fleming", "Robert Koch", "Edward Jenner"], answer: 1, clue: "Ilmuwan asal Skotlandia yang menemukannya dari jamur Penicillium notatum." },
-            { tier: 3, category: "Sains & Alam", question: "Dalam astronomi, batas di sekitar lubang hitam (black hole) di mana cahaya sekalipun tidak dapat meloloskan diri disebut...", options: ["Singularity", "Event Horizon", "Accretion Disk", "Pulsar"], answer: 1, clue: "Dalam bahasa Indonesia sering diterjemahkan sebagai 'Horizon Peristiwa'." }
+            { tier: 3, category: "Sains & Alam", question: "Dalam astronomi, batas di sekitar lubang hitam (black hole) di mana cahaya sekalipun tidak dapat meloloskan diri disebut...", options: ["Singularity", "Event Horizon", "Accretion Disk", "Pulsar"], answer: 1, clue: "Dalam bahasa Indonesia sering diterjemahkan sebagai 'Horizon Peristiwa'." },
+
+            // HOTS Kehidupan Sehari-hari — Sulit / Penalaran Kritis (10 Soal Baru)
+            { tier: 3, category: "HOTS Sehari-hari", question: "Mengapa mencampur cairan pemutih pakaian (Natrium Hipoklorit) dengan pembersih kamar mandi yang mengandung asam kuat (HCl) sangat mematikan di ruang tertutup?", options: ["Menghasilkan gas klorin beracun yang merusak paru-paru", "Membuat lantai keramik meledak seketika", "Menurunkan suhu ruangan hingga membeku", "Menghasilkan gas helium yang mudah terbakar"], answer: 0, clue: "Reaksi kimia antara hipoklorit dan asam membebaskan gas Cl2 yang sangat korosif bagi saluran napas." },
+            { tier: 3, category: "HOTS Sehari-hari", question: "Harga sebuah buku dan sebuah pulpen jika dibeli bersama adalah Rp 11.000. Harga buku lebih mahal Rp 10.000 daripada harga pulpen. Berapakah harga pulpen tersebut?", options: ["Rp 1.000", "Rp 500", "Rp 1.500", "Rp 2.000"], answer: 1, clue: "Jangan terjebak menjawab Rp 1.000! Jika pulpen Rp 500, maka buku Rp 10.500 (selisihnya pas Rp 10.000)." },
+            { tier: 3, category: "HOTS Sehari-hari", question: "Di daerah pegunungan tinggi seperti puncak Semeru, air mendidih pada suhu sekitar 85°C. Mengapa memasak telur atau kentang rebus di sana membutuhkan waktu jauh lebih lama?", options: ["Karena suhu maksimal air mendidih lebih rendah akibat tekanan udara rendah", "Karena gravitasi di gunung menghambat panas", "Karena kadar oksigen dalam air berkurang", "Karena api kompor berubah menjadi dingin"], answer: 0, clue: "Air tidak bisa dipanaskan melebihi titik didihnya pada tekanan atmosfer setempat sebelum menguap." },
+            { tier: 3, category: "HOTS Sehari-hari", question: "Seorang pedagang menaikkan harga barangnya sebesar 25% menjelang hari raya, lalu setelah hari raya ia memberi diskon 20% dari harga baru tersebut. Bagaimana harga akhir dibandingkan harga awal?", options: ["Sama persis dengan harga awal", "Lebih mahal 5% dari harga awal", "Lebih murah 5% dari harga awal", "Lebih mahal 2% dari harga awal"], answer: 0, clue: "Misal harga awal 100 -> naik 25% jadi 125 -> diskon 20% dari 125 adalah 25 -> kembali tepat ke 100!" },
+            { tier: 3, category: "HOTS Sehari-hari", question: "Mengapa oven microwave dapat memanaskan makanan yang mengandung air dari bagian dalam, tetapi piring kaca kering di bawahnya tetap dingin?", options: ["Gelombang mikro menggetarkan molekul air (dipol), bukan molekul kaca", "Kaca memantulkan seluruh gelombang mikro ke langit-langit", "Piring kaca memiliki lapisan pendingin khusus", "Microwave hanya bekerja pada benda berwarna gelap"], answer: 0, clue: "Pemanasan dielektrik terjadi karena molekul polar seperti air berotasi cepat mengikuti frekuensi gelombang mikro." },
+            { tier: 3, category: "HOTS Sehari-hari", question: "Lima mesin jahit membutuhkan waktu 5 menit untuk membuat 5 buah baju. Berapa menit waktu yang dibutuhkan 100 mesin jahit untuk membuat 100 buah baju secara bersamaan?", options: ["100 menit", "5 menit", "20 menit", "1 menit"], answer: 1, clue: "Setiap 1 mesin mengerjakan 1 baju dalam waktu konstan 5 menit secara paralel!" },
+            { tier: 3, category: "HOTS Sehari-hari", question: "Mengapa membunyikan klakson atau berteriak di dekat tebing gunung bersalju yang rawan longsor sangat berbahaya secara fisika?", options: ["Gelombang bunyi dapat memicu resonansi getaran yang meruntuhkan tumpukan salju labil", "Suara keras memanaskan es hingga mencair seketika", "Gelombang bunyi menarik petir ke arah tebing", "Tekanan angin dari mulut mendorong salju"], answer: 0, clue: "Energi mekanik gelombang tekanan udara (akustik) cukup untuk memutus ikatan kristal salju yang kritis." },
+            { tier: 3, category: "HOTS Sehari-hari", question: "Dalam sebuah kolam, terdapat bunga teratai yang luasnya selalu berlipat ganda setiap hari. Jika kolam tertutup penuh pada hari ke-30, pada hari ke berapakah kolam tersebut tertutup tepat setengahnya?", options: ["Hari ke-15", "Hari ke-29", "Hari ke-20", "Hari ke-28"], answer: 1, clue: "Karena setiap hari luasnya menjadi 2 kali lipat, sehari sebelum penuh (hari ke-30) pasti sudah setengah penuh!" },
+            { tier: 3, category: "HOTS Sehari-hari", question: "Mengapa penggunaan kulkas terbuka di dalam ruangan tertutup tidak dapat mendinginkan suhu ruangan tersebut, bahkan justru membuatnya semakin panas?", options: ["Kompresor kulkas melepaskan kalor lebih besar ke ruangan daripada kalor yang diserap", "Udara dingin dari kulkas langsung menguap ke luar tembok", "Pintu kulkas menghambat sirkulasi oksigen", "Listrik kulkas mengubah udara menjadi karbon dioksida"], answer: 0, clue: "Sesuai Hukum II Termodinamika, kerja listrik kompresor berubah menjadi tambahan panas yang dibuang melalui kondensor belakang." },
+            { tier: 3, category: "HOTS Sehari-hari", question: "Mengapa kaca spion samping mobil bertuliskan peringatan 'Objects in mirror are closer than they appear' menggunakan cermin cembung?", options: ["Memperluas sudut pandang pengemudi meski bayangan tampak lebih kecil", "Memperbesar ukuran kendaraan di belakang agar terlihat jelas", "Menghilangkan pantulan lampu sorot di malam hari", "Membalikkan bayangan atas dan bawah secara otomatis"], answer: 0, clue: "Cermin cembung bersifat divergen (menyebarkan sinar) sehingga menghasilkan medan penglihatan yang luas." }
         ];
 
-        // Fungsi mengacak dan memilih 15 soal unik berdasarkan tingkatan level (5 Mudah, 5 Menengah, 5 Sulit)
-        function generateRandomizedSessionQuestions(bank) {
+        // Fungsi mengacak dan memilih soal unik berdasarkan mode level (10, 15, atau 20 soal)
+        function generateRandomizedSessionQuestions(bank, mode = 2) {
             const shuffle = (arr) => {
                 const copy = [...arr];
                 for (let i = copy.length - 1; i > 0; i--) {
@@ -881,20 +966,69 @@
                 return copy;
             };
 
-            const tier1 = shuffle(bank.filter(q => q.tier === 1)).slice(0, 5);
-            const tier2 = shuffle(bank.filter(q => q.tier === 2)).slice(0, 5);
-            const tier3 = shuffle(bank.filter(q => q.tier === 3)).slice(0, 5);
+            const t1 = shuffle(bank.filter(q => q.tier === 1));
+            const t2 = shuffle(bank.filter(q => q.tier === 2));
+            const t3 = shuffle(bank.filter(q => q.tier === 3));
 
-            return [...tier1, ...tier2, ...tier3];
+            if (mode === 1) {
+                // Level 1 (10 Soal): 6 Mudah + 4 Menengah
+                return [...t1.slice(0, 6), ...t2.slice(0, 4)];
+            } else if (mode === 3) {
+                // Level 3 Susah Bet (20 Soal): 4 Mudah + 6 Menengah + 10 Sulit
+                return [...t1.slice(0, 4), ...t2.slice(0, 6), ...t3.slice(0, 10)];
+            }
+            // Level 2 (15 Soal Standar): 5 Mudah + 5 Menengah + 5 Sulit
+            return [...t1.slice(0, 5), ...t2.slice(0, 5), ...t3.slice(0, 5)];
+        }
+
+        function selectGameMode(mode) {
+            selectedGameMode = mode;
+            activeLadder = PRIZE_LADDERS_BY_MODE[mode];
+
+            // Gaya warna mencolok & eye-catching untuk setiap tombol bulat level
+            const modeStyles = {
+                1: {
+                    active: "mode-card w-28 h-28 sm:w-32 sm:h-32 rounded-full border-4 border-emerald-200 bg-gradient-to-br from-emerald-500 via-teal-600 to-cyan-800 shadow-[0_0_32px_rgba(16,185,129,0.9)] ring-4 ring-emerald-400/40 scale-110 flex flex-col items-center justify-center p-2 text-center transition-all duration-300 cursor-pointer",
+                    inactive: "mode-card w-28 h-28 sm:w-32 sm:h-32 rounded-full border-4 border-emerald-400/60 bg-gradient-to-br from-emerald-600/85 via-teal-700/85 to-cyan-900/85 shadow-[0_0_16px_rgba(16,185,129,0.4)] hover:scale-105 flex flex-col items-center justify-center p-2 text-center transition-all duration-300 cursor-pointer opacity-90 hover:opacity-100"
+                },
+                2: {
+                    active: "mode-card w-28 h-28 sm:w-32 sm:h-32 rounded-full border-4 border-yellow-200 bg-gradient-to-br from-amber-500 via-orange-600 to-yellow-700 shadow-[0_0_32px_rgba(251,191,36,0.9)] ring-4 ring-amber-400/40 scale-110 flex flex-col items-center justify-center p-2 text-center transition-all duration-300 cursor-pointer",
+                    inactive: "mode-card w-28 h-28 sm:w-32 sm:h-32 rounded-full border-4 border-amber-400/60 bg-gradient-to-br from-amber-500/85 via-orange-600/85 to-yellow-700/85 shadow-[0_0_16px_rgba(251,191,36,0.4)] hover:scale-105 flex flex-col items-center justify-center p-2 text-center transition-all duration-300 cursor-pointer opacity-90 hover:opacity-100"
+                },
+                3: {
+                    active: "mode-card w-28 h-28 sm:w-32 sm:h-32 rounded-full border-4 border-rose-200 bg-gradient-to-br from-rose-500 via-fuchsia-600 to-purple-800 shadow-[0_0_32px_rgba(244,63,94,0.9)] ring-4 ring-rose-400/40 scale-110 flex flex-col items-center justify-center p-2 text-center transition-all duration-300 cursor-pointer",
+                    inactive: "mode-card w-28 h-28 sm:w-32 sm:h-32 rounded-full border-4 border-rose-400/60 bg-gradient-to-br from-rose-600/85 via-fuchsia-700/85 to-purple-900/85 shadow-[0_0_16px_rgba(244,63,94,0.4)] hover:scale-105 flex flex-col items-center justify-center p-2 text-center transition-all duration-300 cursor-pointer opacity-90 hover:opacity-100"
+                }
+            };
+
+            [1, 2, 3].forEach(m => {
+                const btn = document.getElementById(`mode-btn-${m}`);
+                if (!btn) return;
+                btn.className = (m === mode) ? modeStyles[m].active : modeStyles[m].inactive;
+            });
+
+            // Update teks deskripsi aturan titik aman & hadiah utama di halaman awal
+            const safeDesc = document.getElementById('rule-safe-desc');
+            const banner = document.getElementById('start-prize-banner');
+            if (mode === 1) {
+                safeDesc.innerHTML = "Soal ke-5 (<b>Rp 5 Juta</b>) mengamankan hadiah menuju puncak <b>Rp 1 Miliar</b>.";
+                banner.textContent = "Level 1 (10 Soal) • Raih Hadiah Utama Rp 1.000.000.000!";
+            } else if (mode === 3) {
+                safeDesc.innerHTML = "Soal ke-5 (<b>Rp 1 Juta</b>), ke-10 (<b>Rp 32 Juta</b>) & ke-15 (<b>Rp 1 Miliar</b>).";
+                banner.textContent = "Level 3 Susah Bet (20 Soal) • Hadiah Utama Rp 10.000.000.000!";
+            } else {
+                safeDesc.innerHTML = "Soal ke-5 (<b>Rp 1 Juta</b>) & soal ke-10 (<b>Rp 32 Juta</b>) mengamankan hadiah Anda.";
+                banner.textContent = "Level 2 Standar (15 Soal) • Raih Hadiah Utama Rp 1.000.000.000!";
+            }
         }
 
         // =========================================================================
         // 3. STATE PERMAINAN
         // =========================================================================
-        let fullBank = JSON.parse(localStorage.getItem('ervan_millionaire_bank_90')) || JSON.parse(JSON.stringify(QUESTION_BANK));
-        let questions = generateRandomizedSessionQuestions(fullBank);
+        let fullBank = JSON.parse(localStorage.getItem('ervan_millionaire_bank_120')) || JSON.parse(JSON.stringify(QUESTION_BANK));
+        let questions = generateRandomizedSessionQuestions(fullBank, selectedGameMode);
         let currentIdx = 0;
-        let playerName = "Peserta Hebat";
+        let playerName = "Iqbal Alif Utama";
         let isLocked = false;
         let soundEnabled = true;
         let eliminatedOptions = [];
@@ -1156,14 +1290,20 @@
         // =========================================================================
         function startGame() {
             const nameInput = document.getElementById('player-name').value.trim();
-            playerName = nameInput || "Peserta Hebat";
+            playerName = nameInput || "Iqbal Alif Utama";
+            activeLadder = PRIZE_LADDERS_BY_MODE[selectedGameMode];
 
-            // Acak ulang 15 soal baru dari bank 90 soal setiap mulai permainan
-            questions = generateRandomizedSessionQuestions(fullBank);
+            // Acak ulang soal baru dari bank 120 soal sesuai level pilihan
+            questions = generateRandomizedSessionQuestions(fullBank, selectedGameMode);
 
             currentIdx = 0;
             isLocked = false;
             lifelines = { fiftyFifty: true, clue: true, wa: true };
+
+            // Update info header & tangga hadiah
+            const safeCount = activeLadder.filter(item => item.safe).length;
+            document.getElementById('header-subtitle').textContent = `Level ${selectedGameMode} • ${activeLadder.length} Soal • ${safeCount} Titik Aman`;
+            document.getElementById('ladder-safe-badge').textContent = `${safeCount} Titik Aman`;
 
             // Reset tombol bantuan
             ['life-5050', 'life-clue', 'life-wa'].forEach(id => {
@@ -1183,19 +1323,20 @@
             isLocked = false;
             eliminatedOptions = [];
             const q = questions[currentIdx];
-            const currentPrize = PRIZE_LADDER[currentIdx];
+            const currentPrize = activeLadder[currentIdx];
+            const totalQ = activeLadder.length;
 
             // Sembunyikan banner clue dari soal sebelumnya
             document.getElementById('clue-banner').classList.add('hidden');
 
             // Update HUD
-            document.getElementById('hud-q-number').textContent = `${currentIdx + 1} / 15`;
+            document.getElementById('hud-q-number').textContent = `${currentIdx + 1} / ${totalQ}`;
             document.getElementById('hud-current-prize').textContent = currentPrize.label;
             document.getElementById('question-category').textContent = `Soal #${currentIdx + 1} • ${q.category}`;
             document.getElementById('question-text').textContent = q.question;
 
             // Hitung hadiah yang sudah diamankan saat ini (jika Walk Away)
-            const earnedNow = currentIdx === 0 ? "Rp 0" : PRIZE_LADDER[currentIdx - 1].label;
+            const earnedNow = currentIdx === 0 ? "Rp 0" : activeLadder[currentIdx - 1].label;
             document.getElementById('walk-away-amount').textContent = earnedNow;
             document.getElementById('hud-safe-haven').textContent = getLastSafeHaven().label;
 
@@ -1228,23 +1369,24 @@
             // Jeda dramatis sebelum membuka jawaban benar
             setTimeout(() => {
                 const correctIndex = questions[currentIdx].answer;
+                const lastIndex = activeLadder.length - 1;
                 selectedBtn.classList.remove('answer-locked');
 
                 if (selectedIndex === correctIndex) {
                     // JAWABAN BENAR
                     selectedBtn.classList.add('answer-correct');
-                    const reachedSafe = PRIZE_LADDER[currentIdx].safe;
+                    const reachedSafe = activeLadder[currentIdx].safe;
 
-                    if (currentIdx === 14) {
-                        // MENANG RP 1 MILIAR!
+                    if (currentIdx === lastIndex) {
+                        // MENANG HADIAH UTAMA!
                         playSound('win');
                         setTimeout(() => {
-                            finishGame('win', PRIZE_LADDER[14].label, 15);
+                            finishGame('win', activeLadder[lastIndex].label, activeLadder.length);
                         }, 1800);
                     } else {
                         playSound(reachedSafe ? 'safe' : 'correct');
                         if (reachedSafe) {
-                            showToast(`Selamat! Anda mencapai Titik Aman (${PRIZE_LADDER[currentIdx].label})!`);
+                            showToast(`Selamat! Anda mencapai Titik Aman (${activeLadder[currentIdx].label})!`);
                         }
                         setTimeout(() => {
                             currentIdx++;
@@ -1265,12 +1407,12 @@
             }, 1400);
         }
 
-        // Mendapatkan titik aman terakhir yang telah dilampaui (Soal ke-5 = index 4, Soal ke-10 = index 9)
+        // Mendapatkan titik aman terakhir yang telah dilampaui secara dinamis sesuai tangga hadiah aktif
         function getLastSafeHaven() {
-            if (currentIdx >= 10) {
-                return PRIZE_LADDER[9]; // Rp 32.000.000
-            } else if (currentIdx >= 5) {
-                return PRIZE_LADDER[4]; // Rp 1.000.000
+            for (let i = currentIdx - 1; i >= 0; i--) {
+                if (activeLadder[i] && activeLadder[i].safe) {
+                    return activeLadder[i];
+                }
             }
             return { amount: 0, label: "Rp 0" };
         }
@@ -1327,7 +1469,7 @@
             }
 
             const message =
-                `Halo! Saya *${playerName}* sedang bermain *Who Wants To Be a Millionaire* untuk hadiah *${PRIZE_LADDER[currentIdx].label}*.\n\n` +
+                `Halo! Saya *${playerName}* sedang bermain *Who Wants To Be a Millionaire* (Level ${selectedGameMode}) untuk hadiah *${activeLadder[currentIdx].label}*.\n\n` +
                 `Mohon bantuannya untuk soal ke-${currentIdx + 1} ini:\n` +
                 `*"${q.question}"*\n\n` +
                 `Pilihan jawaban:\n${optionsText}\n` +
@@ -1370,7 +1512,7 @@
         function openWalkAwayModal() {
             if (isLocked) return;
             isTimerPaused = true;
-            const currentEarned = currentIdx === 0 ? "Rp 0" : PRIZE_LADDER[currentIdx - 1].label;
+            const currentEarned = currentIdx === 0 ? "Rp 0" : activeLadder[currentIdx - 1].label;
             document.getElementById('modal-walk-prize').textContent = currentEarned;
             document.getElementById('modal-walk').classList.remove('hidden');
         }
@@ -1378,7 +1520,7 @@
         function confirmWalkAway() {
             stopQuestionTimer();
             closeModal('modal-walk');
-            const currentEarned = currentIdx === 0 ? "Rp 0" : PRIZE_LADDER[currentIdx - 1].label;
+            const currentEarned = currentIdx === 0 ? "Rp 0" : activeLadder[currentIdx - 1].label;
             playSound('safe');
             finishGame('walk', currentEarned, currentIdx);
         }
@@ -1391,10 +1533,11 @@
             const titleEl = document.getElementById('end-title');
             const subEl = document.getElementById('end-subtitle');
             const iconEl = document.getElementById('end-icon');
+            const totalQ = activeLadder.length;
 
             if (status === 'win') {
                 titleEl.textContent = `SELAMAT, ${playerName.toUpperCase()}!`;
-                subEl.textContent = "Luar biasa! Anda berhasil menaklukkan seluruh 15 soal dan menjadi Miliarder!";
+                subEl.textContent = `Luar biasa! Anda menaklukkan seluruh ${totalQ} soal Level ${selectedGameMode} dan menjadi Miliarder!`;
                 iconEl.className = "fa-solid fa-crown text-4xl text-amber-400";
             } else if (status === 'walk') {
                 titleEl.textContent = "Keputusan Cerdas!";
@@ -1411,7 +1554,7 @@
             }
 
             document.getElementById('end-prize').textContent = finalPrize;
-            document.getElementById('end-stats').textContent = `Berhasil menjawab ${solvedCount} dari 15 pertanyaan`;
+            document.getElementById('end-stats').textContent = `Level ${selectedGameMode} • Berhasil menjawab ${solvedCount} dari ${totalQ} pertanyaan`;
         }
 
         function resetToStart() {
@@ -1438,10 +1581,11 @@
             const mobileUl = document.getElementById('prize-ladder-mobile');
             desktopUl.innerHTML = "";
             mobileUl.innerHTML = "";
+            const topLevel = activeLadder.length;
 
-            // Render dari tingkat tertinggi (15) ke terendah (1)
-            for (let i = PRIZE_LADDER.length - 1; i >= 0; i--) {
-                const item = PRIZE_LADDER[i];
+            // Render dari tingkat tertinggi ke terendah
+            for (let i = activeLadder.length - 1; i >= 0; i--) {
+                const item = activeLadder[i];
                 const isCurrent = i === currentIdx;
                 const isPassed = i < currentIdx;
 
@@ -1449,7 +1593,7 @@
                 let amountClass = "font-extrabold tracking-wide ";
 
                 if (isCurrent) {
-                    rowClass += "bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-500 text-slate-950 shadow-[0_0_18px_rgba(251,191,36,0.65)] scale-[1.03] border border-yellow-100";
+                    rowClass += "bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-500 text-slate-950 shadow-[0_0_18px_rgba(251,191,36,0.65)] scale-[1.02] border border-yellow-100";
                     amountClass += "text-sm sm:text-base font-black text-slate-950";
                 } else if (isPassed) {
                     rowClass += "bg-emerald-950/75 text-emerald-300 border border-emerald-500/40";
@@ -1463,7 +1607,7 @@
                 }
 
                 const badge = item.safe
-                    ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-md ${isCurrent ? 'bg-slate-950 text-amber-300' : 'bg-amber-400/20 text-amber-300 border border-amber-400/40'}">${item.level === 15 ? '👑 JUARA' : '🛡️ AMAN'}</span>`
+                    ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-md ${isCurrent ? 'bg-slate-950 text-amber-300' : 'bg-amber-400/20 text-amber-300 border border-amber-400/40'}">${item.level === topLevel ? '👑 JUARA' : '🛡️ AMAN'}</span>`
                     : (isPassed ? `<i class="fa-solid fa-circle-check text-emerald-400 text-xs"></i>` : "");
 
                 const html = `
