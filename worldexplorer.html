@@ -1,0 +1,2508 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WORLD EXPLORER: THE ULTIMATE GLOBAL ADVENTURE</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Bungee (Graffiti/Arcade), Fredoka (Playful Comic), Space Grotesk (Clean UI) -->
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Fredoka:wght@500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- D3.js & TopoJSON for Interactive World Map -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://unpkg.com/topojson-client@3"></script>
+    <!-- Tone.js for Procedural Arcade Sound Effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --neon-cyan: #00f5d4;
+            --electric-blue: #00bbf9;
+            --hot-pink: #f15bb5;
+            --neon-yellow: #fee440;
+            --neon-purple: #9b5de5;
+            --neon-orange: #ff6b35;
+            --lime-green: #7ae582;
+            --concrete-dark: #161822;
+            --concrete-card: #222534;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: var(--concrete-dark);
+            color: #ffffff;
+            overflow-x: hidden;
+            /* Concrete Wall & Halftone Street Art Texture */
+            background-image: 
+                radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 0),
+                radial-gradient(circle at 15% 20%, rgba(241, 91, 181, 0.14) 0%, transparent 40%),
+                radial-gradient(circle at 85% 75%, rgba(0, 245, 212, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(155, 93, 229, 0.1) 0%, transparent 60%);
+            background-size: 20px 20px, 100% 100%, 100% 100%, 100% 100%;
+        }
+
+        .font-graffiti {
+            font-family: 'Bungee', cursive;
+            letter-spacing: 1px;
+        }
+
+        .font-comic {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Graffiti & Sticker Aesthetics */
+        .graffiti-shadow {
+            text-shadow: 4px 4px 0px #000000, -1px -1px 0px #000000, 1px -1px 0px #000000, -1px 1px 0px #000000;
+        }
+
+        .graffiti-title {
+            background: linear-gradient(135deg, var(--neon-yellow) 0%, var(--hot-pink) 50%, var(--neon-cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(4px 5px 0px #000000);
+        }
+
+        .sticker-box {
+            border: 3px solid #000000;
+            box-shadow: 6px 6px 0px #000000;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .sticker-box:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 8px 8px 0px #000000;
+        }
+
+        .sticker-btn {
+            border: 3px solid #000000;
+            box-shadow: 5px 5px 0px #000000;
+            transition: all 0.15s ease;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .sticker-btn:hover {
+            transform: translate(-2px, -2px) rotate(-1deg);
+            box-shadow: 7px 7px 0px #000000;
+        }
+
+        .sticker-btn:active {
+            transform: translate(3px, 3px);
+            box-shadow: 2px 2px 0px #000000;
+        }
+
+        /* Torn Paper Edge Effect */
+        .torn-paper {
+            position: relative;
+            background: #fdfbf7;
+            color: #161822;
+            border: 3px solid #000;
+            box-shadow: 8px 8px 0px rgba(0,0,0,0.85);
+        }
+
+        /* Halftone Overlay Pattern */
+        .halftone-bg {
+            background-image: radial-gradient(#000 1.5px, transparent 1.5px);
+            background-size: 10px 10px;
+        }
+
+        /* Rotating Globe Animation */
+        @keyframes floatSpin {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(6deg); }
+        }
+        .animate-globe {
+            animation: floatSpin 4s ease-in-out infinite;
+        }
+
+        /* Paint Splash Ripple */
+        @keyframes popIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* World Map Styling */
+        #world-map-container svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        .country-path {
+            fill: #2f354a;
+            stroke: #11131c;
+            stroke-width: 0.6px;
+            transition: fill 0.2s, stroke-width 0.2s;
+            cursor: pointer;
+        }
+        .country-path:hover {
+            fill: var(--neon-yellow);
+            stroke: #000;
+            stroke-width: 1.2px;
+        }
+        .country-featured {
+            fill: var(--electric-blue);
+        }
+        .country-explored {
+            fill: var(--lime-green) !important;
+        }
+        .country-selected {
+            fill: var(--hot-pink) !important;
+            stroke: #fff;
+            stroke-width: 1.5px;
+        }
+
+        /* Stamp Tilted Badge */
+        .passport-stamp {
+            border: 3px dashed currentColor;
+            transform: rotate(-6deg);
+            font-family: 'Bungee', cursive;
+        }
+        .passport-stamp:nth-child(even) {
+            transform: rotate(5deg);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #11131c;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--hot-pink);
+            border: 2px solid #000;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-pink-500 selection:text-white">
+
+    <!-- TOP ARCADE NAVIGATION BAR -->
+    <header class="sticky top-0 z-40 bg-[#11131c]/95 backdrop-blur-md border-b-4 border-black px-3 sm:px-6 py-3">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand Logo -->
+            <div onclick="navigateTo('menu')" class="flex items-center gap-3 cursor-pointer group">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-pink-500 via-yellow-400 to-cyan-400 border-3 border-black flex items-center justify-center shadow-[3px_3px_0px_#000] group-hover:rotate-12 transition-transform">
+                    <i class="fa-solid fa-earth-americas text-black text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-graffiti text-lg sm:text-2xl tracking-wider text-yellow-300 graffiti-shadow leading-none">
+                        WORLD EXPLORER
+                    </h1>
+                    <span class="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-cyan-300">
+                        DEVELOPED BY D ERVAN FAUZAN
+                    </span>
+                </div>
+            </div>
+
+            <!-- Navigation Pills (Desktop & Tablet) -->
+            <nav class="hidden lg:flex items-center gap-2">
+                <button onclick="navigateTo('menu')" class="nav-pill sticker-btn px-3 py-1.5 rounded-lg bg-purple-600 text-white font-comic font-bold text-sm">
+                    <i class="fa-solid fa-house mr-1"></i> MENU
+                </button>
+                <button onclick="navigateTo('map')" class="nav-pill sticker-btn px-3 py-1.5 rounded-lg bg-cyan-400 text-black font-comic font-bold text-sm">
+                    <i class="fa-solid fa-map-location-dot mr-1"></i> WORLD MAP
+                </button>
+                <button onclick="navigateTo('quiz')" class="nav-pill sticker-btn px-3 py-1.5 rounded-lg bg-pink-500 text-white font-comic font-bold text-sm">
+                    <i class="fa-solid fa-bolt mr-1"></i> QUIZ ARENA
+                </button>
+                <button onclick="navigateTo('passport')" class="nav-pill sticker-btn px-3 py-1.5 rounded-lg bg-yellow-400 text-black font-comic font-bold text-sm">
+                    <i class="fa-solid fa-passport mr-1"></i> PASSPORT
+                </button>
+            </nav>
+
+            <!-- Player HUD & Sound Toggle -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="sound-toggle-btn" onclick="toggleSound()" title="Toggle Efek Suara Arcade" class="sticker-btn w-10 h-10 rounded-xl bg-gray-800 text-cyan-400 flex items-center justify-center">
+                    <i id="sound-icon" class="fa-solid fa-volume-high"></i>
+                </button>
+
+                <div onclick="navigateTo('profile')" class="sticker-btn flex items-center gap-2 bg-[#222534] px-3 py-1.5 rounded-xl border-2 border-cyan-400 cursor-pointer">
+                    <span id="hud-avatar" class="text-xl">🧑‍🚀</span>
+                    <div class="text-left leading-tight">
+                        <div id="hud-name" class="font-comic font-bold text-xs sm:text-sm text-white truncate max-w-[100px] sm:max-w-[140px]">Penjelajah SMK</div>
+                        <div class="text-[11px] font-bold text-yellow-400">
+                            <span id="hud-class" class="text-cyan-300 mr-1">XI</span> • <i class="fa-solid fa-star text-[10px]"></i> <span id="hud-xp">0</span> XP
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Quick Nav Bar -->
+        <div class="flex lg:hidden items-center justify-around gap-1 mt-2 pt-2 border-t border-gray-800 overflow-x-auto">
+            <button onclick="navigateTo('menu')" class="px-3 py-1 rounded bg-purple-600 text-white text-xs font-bold">Menu</button>
+            <button onclick="navigateTo('map')" class="px-3 py-1 rounded bg-cyan-400 text-black text-xs font-bold">Peta</button>
+            <button onclick="navigateTo('quiz')" class="px-3 py-1 rounded bg-pink-500 text-white text-xs font-bold">Kuis</button>
+            <button onclick="navigateTo('passport')" class="px-3 py-1 rounded bg-yellow-400 text-black text-xs font-bold">Paspor</button>
+        </div>
+    </header>
+
+    <!-- STUDENT REGISTRATION OVERLAY MODAL (WAJIB REGISTER SEBELUM MASUK) -->
+    <div id="registration-overlay" class="fixed inset-0 z-50 bg-[#11131c]/95 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-[#222534] border-4 border-black rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-[10px_10px_0px_#000] space-y-5 animate-pop my-auto">
+            <div class="text-center space-y-2">
+                <span class="inline-block bg-yellow-400 text-black font-graffiti text-xs px-3 py-1 rounded-full border-2 border-black -rotate-2">
+                    ★ DEVELOPED BY D ERVAN FAUZAN ★
+                </span>
+                <h2 class="font-graffiti text-3xl sm:text-4xl graffiti-title leading-tight">
+                    WORLD EXPLORER
+                </h2>
+                <p class="font-comic font-bold text-sm sm:text-base text-cyan-300">
+                    Registrasi Data Penjelajah untuk Pencatatan Poin & XP!
+                </p>
+            </div>
+
+            <form onsubmit="handleStudentRegistration(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-yellow-300 mb-1">
+                        <i class="fa-solid fa-user-astronaut mr-1"></i> Nama Lengkap Siswa *
+                    </label>
+                    <input id="reg-student-name" type="text" required value="Iqbal Alif Utama" placeholder="Contoh: Iqbal Alif Utama" class="w-full px-4 py-3 rounded-xl bg-[#141622] border-2 border-black text-white font-bold focus:outline-none focus:border-cyan-400">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase text-yellow-300 mb-1">
+                        <i class="fa-solid fa-graduation-cap mr-1"></i> Kelas *
+                    </label>
+                    <input id="reg-student-class" type="text" required placeholder="Contoh: XI TKJ 1 / XI RPL 2" class="w-full px-4 py-3 rounded-xl bg-[#141622] border-2 border-black text-white font-bold focus:outline-none focus:border-cyan-400">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase text-yellow-300 mb-2">
+                        <i class="fa-solid fa-masks-theater mr-1"></i> Pilih Avatar Karakter
+                    </label>
+                    <div id="reg-avatar-grid" class="grid grid-cols-4 gap-2">
+                        <!-- Avatars injected via JS -->
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full sticker-btn py-4 rounded-2xl bg-gradient-to-r from-lime-400 via-cyan-400 to-yellow-400 text-black font-graffiti text-base sm:text-lg flex items-center justify-center gap-2 mt-2">
+                    <i class="fa-solid fa-rocket"></i> MASUK & MULAI PETUALANGAN
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST / ACHIEVEMENT NOTIFICATION BANNER -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-3 sm:px-6 py-6">
+
+        <!-- =========================================================
+             VIEW 1: MAIN MENU (ARCADE STREET ART HERO)
+        ========================================================== -->
+        <section id="view-menu" class="view-section animate-pop">
+            <div class="relative rounded-3xl bg-[#1d2030] border-4 border-black shadow-[10px_10px_0px_#000] p-6 sm:p-10 overflow-hidden">
+                <!-- Decorative Graffiti Spray Splashes -->
+                <div class="absolute -top-12 -left-12 w-48 h-48 bg-pink-500/30 rounded-full blur-2xl pointer-events-none"></div>
+                <div class="absolute -bottom-16 -right-12 w-64 h-64 bg-cyan-400/30 rounded-full blur-2xl pointer-events-none"></div>
+                <div class="hidden md:block absolute top-6 right-8 rotate-12 bg-yellow-400 text-black font-graffiti text-xs px-3 py-1 border-2 border-black shadow-[3px_3px_0px_#000]">
+                    ★ DEVELOPED BY D ERVAN FAUZAN ★
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+                    <!-- Left Hero Text & Action Buttons -->
+                    <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
+                        <div class="inline-block bg-pink-500 text-white font-comic font-bold text-xs sm:text-sm px-4 py-1.5 rounded-full border-2 border-black shadow-[3px_3px_0px_#000] -rotate-1">
+                            <i class="fa-solid fa-compass mr-1"></i> INTERACTIVE GEOGRAPHY ADVENTURE
+                        </div>
+
+                        <h2 class="font-graffiti text-4xl sm:text-6xl lg:text-7xl leading-none graffiti-title">
+                            WORLD EXPLORER
+                        </h2>
+
+                        <p class="font-comic font-bold text-lg sm:text-2xl text-cyan-300 tracking-wide graffiti-shadow">
+                            "EXPLORE THE WORLD, DISCOVER THE UNKNOWN!"
+                        </p>
+
+                        <p class="text-gray-300 text-sm sm:text-base max-w-2xl mx-auto lg:mx-0">
+                            Jadilah penjelajah dunia! Jelajahi 7 benua, kumpulkan stempel paspor digital, dan taklukkan misi sejarah & budaya dari berbagai negara!
+                        </p>
+
+                        <!-- Primary Arcade Buttons -->
+                        <div class="flex flex-wrap justify-center lg:justify-start gap-4 pt-2">
+                            <button onclick="navigateTo('map')" class="sticker-btn px-7 py-4 rounded-2xl bg-gradient-to-r from-yellow-400 to-orange-500 text-black font-graffiti text-lg sm:text-xl flex items-center gap-3">
+                                <i class="fa-solid fa-rocket text-2xl"></i> START ADVENTURE
+                            </button>
+
+                            <button onclick="navigateTo('quiz')" class="sticker-btn px-6 py-4 rounded-2xl bg-pink-500 text-white font-graffiti text-base sm:text-lg flex items-center gap-2">
+                                <i class="fa-solid fa-bolt"></i> KNOWLEDGE QUIZ
+                            </button>
+                        </div>
+
+                        <!-- Secondary Navigation Stickers -->
+                        <div class="grid grid-cols-2 gap-3 pt-3">
+                            <button onclick="navigateTo('map')" class="sticker-btn p-3 rounded-xl bg-cyan-400 text-black font-comic font-bold text-sm flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-globe"></i> WORLD MAP
+                            </button>
+                            <button onclick="navigateTo('passport')" class="sticker-btn p-3 rounded-xl bg-purple-500 text-white font-comic font-bold text-sm flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-passport"></i> MY PASSPORT
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right Colorful Globe & Explorer Status Card -->
+                    <div class="lg:col-span-5 flex flex-col items-center">
+                        <div class="relative w-64 h-64 sm:w-80 sm:h-80 flex items-center justify-center">
+                            <!-- Sticker Orbit Badges -->
+                            <div class="absolute -top-2 left-4 z-20 bg-lime-400 text-black font-comic font-bold text-xs px-3 py-1 rounded-lg border-2 border-black shadow-[3px_3px_0px_#000] -rotate-12">
+                                ✈️ 7 CONTINENTS
+                            </div>
+                            <div class="absolute bottom-4 -right-2 z-20 bg-cyan-300 text-black font-comic font-bold text-xs px-3 py-1 rounded-lg border-2 border-black shadow-[3px_3px_0px_#000] rotate-6">
+                                🛂 DIGITAL STAMP
+                            </div>
+                            <div class="absolute top-1/2 -left-4 z-20 bg-pink-500 text-white font-comic font-bold text-xs px-3 py-1 rounded-lg border-2 border-black shadow-[3px_3px_0px_#000] -rotate-6">
+                                🏆 XP & BADGES
+                            </div>
+
+                            <!-- Stylized SVG Street-Art Globe -->
+                            <div class="animate-globe w-56 h-56 sm:w-68 sm:h-68 rounded-full bg-gradient-to-br from-cyan-400 via-blue-600 to-purple-800 border-4 border-black shadow-[10px_10px_0px_#000] flex items-center justify-center relative overflow-hidden">
+                                <svg viewBox="0 0 200 200" class="w-full h-full">
+                                    <circle cx="100" cy="100" r="96" fill="none" stroke="#000" stroke-width="4"/>
+                                    <!-- Stylized Continents -->
+                                    <path d="M45,55 Q70,35 95,55 T130,75 Q115,105 85,100 T45,55 Z" fill="#7ae582" stroke="#000" stroke-width="3"/>
+                                    <path d="M125,110 Q155,105 165,130 T135,165 Q110,150 125,110 Z" fill="#fee440" stroke="#000" stroke-width="3"/>
+                                    <path d="M30,115 Q55,110 65,140 T35,165 Z" fill="#ff6b35" stroke="#000" stroke-width="3"/>
+                                    <!-- Latitude/Longitude Graffiti Lines -->
+                                    <ellipse cx="100" cy="100" rx="95" ry="35" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2" stroke-dasharray="6 4"/>
+                                    <ellipse cx="100" cy="100" rx="40" ry="95" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2" stroke-dasharray="6 4"/>
+                                </svg>
+                                <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                                    <span class="font-graffiti text-white text-xl sm:text-2xl graffiti-shadow -rotate-12 bg-black/40 px-3 py-1 rounded-xl border-2 border-yellow-300">
+                                        GLOBAL QUEST
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Player Mini-Banner -->
+                        <div class="w-full mt-4 bg-[#141622] border-3 border-black rounded-2xl p-4 shadow-[5px_5px_0px_#000] flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <span id="menu-avatar" class="text-3xl bg-yellow-400 p-2 rounded-xl border-2 border-black">🧑‍🚀</span>
+                                <div>
+                                    <div class="text-xs text-cyan-400 font-bold uppercase">Kelas: <span id="menu-player-class">XI</span></div>
+                                    <div id="menu-player-name" class="font-comic font-bold text-lg text-white">Penjelajah SMK</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="font-graffiti text-yellow-400 text-xl"><span id="menu-player-xp">0</span> XP</div>
+                                <div class="text-xs text-lime-400 font-bold"><span id="menu-countries-count">0</span> Negara Dieksplorasi</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 2: INTERACTIVE WORLD MAP & COUNTRY PROFILE
+        ========================================================== -->
+        <section id="view-map" class="view-section hidden animate-pop space-y-6">
+            <!-- Header & Continent Filter Bar -->
+            <div class="bg-[#222534] border-4 border-black rounded-2xl p-4 sm:p-6 shadow-[6px_6px_0px_#000]">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+                    <div>
+                        <h2 class="font-graffiti text-2xl sm:text-3xl text-cyan-400 graffiti-shadow">
+                            <i class="fa-solid fa-earth-asia mr-2 text-yellow-400"></i>INTERACTIVE WORLD MAP
+                        </h2>
+                        <p class="text-sm text-gray-300">Pilih benua atau klik negara unggulan di peta untuk memulai misi eksplorasi!</p>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs font-bold">
+                        <span class="inline-flex items-center gap-1 bg-[#141622] px-2.5 py-1 rounded border border-gray-700">
+                            <span class="w-3 h-3 rounded-full bg-[#00bbf9] inline-block"></span> Siap Eksplorasi
+                        </span>
+                        <span class="inline-flex items-center gap-1 bg-[#141622] px-2.5 py-1 rounded border border-gray-700">
+                            <span class="w-3 h-3 rounded-full bg-[#7ae582] inline-block"></span> Selesai
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 7 Continents Filter Pills -->
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="filterContinent('ALL')" class="continent-btn sticker-btn px-3 py-1.5 rounded-xl bg-yellow-400 text-black font-comic font-bold text-xs sm:text-sm" data-cont="ALL">
+                        🌍 SEMUA BENUA (7)
+                    </button>
+                    <button onclick="filterContinent('Asia')" class="continent-btn sticker-btn px-3 py-1.5 rounded-xl bg-[#2d3145] text-white font-comic font-bold text-xs sm:text-sm" data-cont="Asia">
+                        🏯 Asia
+                    </button>
+                    <button onclick="filterContinent('Afrika')" class="continent-btn sticker-btn px-3 py-1.5 rounded-xl bg-[#2d3145] text-white font-comic font-bold text-xs sm:text-sm" data-cont="Afrika">
+                        🦁 Afrika
+                    </button>
+                    <button onclick="filterContinent('Eropa')" class="continent-btn sticker-btn px-3 py-1.5 rounded-xl bg-[#2d3145] text-white font-comic font-bold text-xs sm:text-sm" data-cont="Eropa">
+                        🏰 Eropa
+                    </button>
+                    <button onclick="filterContinent('Amerika Utara')" class="continent-btn sticker-btn px-3 py-1.5 rounded-xl bg-[#2d3145] text-white font-comic font-bold text-xs sm:text-sm" data-cont="Amerika Utara">
+                        🗽 Amerika Utara
+                    </button>
+                    <button onclick="filterContinent('Amerika Selatan')" class="continent-btn sticker-btn px-3 py-1.5 rounded-xl bg-[#2d3145] text-white font-comic font-bold text-xs sm:text-sm" data-cont="Amerika Selatan">
+                        🦜 Amerika Selatan
+                    </button>
+                    <button onclick="filterContinent('Australia dan Oseania')" class="continent-btn sticker-btn px-3 py-1.5 rounded-xl bg-[#2d3145] text-white font-comic font-bold text-xs sm:text-sm" data-cont="Australia dan Oseania">
+                        🦘 Australia & Oseania
+                    </button>
+                    <button onclick="filterContinent('Antarktika')" class="continent-btn sticker-btn px-3 py-1.5 rounded-xl bg-[#2d3145] text-white font-comic font-bold text-xs sm:text-sm" data-cont="Antarktika">
+                        🐧 Antarktika
+                    </button>
+                </div>
+            </div>
+
+            <!-- Interactive Map Canvas + Quick Country Selector -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left: D3 Interactive Map -->
+                <div class="lg:col-span-8 bg-[#141724] border-4 border-black rounded-2xl p-3 shadow-[6px_6px_0px_#000] flex flex-col">
+                    <div class="flex items-center justify-between px-2 pb-2 border-b border-gray-800 text-xs text-gray-400">
+                        <span><i class="fa-solid fa-hand-pointer text-cyan-400 mr-1"></i> Klik negara berwarna biru/hijau pada peta atau pilih di panel kanan</span>
+                        <button onclick="resetMapZoom()" class="bg-gray-800 hover:bg-gray-700 text-white px-2.5 py-1 rounded font-bold">
+                            <i class="fa-solid fa-compress"></i> Reset Zoom
+                        </button>
+                    </div>
+                    <div id="world-map-container" class="w-full h-[320px] sm:h-[430px] relative overflow-hidden rounded-xl bg-[#0d101a] mt-2">
+                        <div id="map-loading" class="absolute inset-0 flex items-center justify-center text-cyan-400 font-graffiti text-lg">
+                            <i class="fa-solid fa-spinner fa-spin mr-2"></i> MEMUAT PETA DUNIA...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Country Deck List -->
+                <div class="lg:col-span-4 bg-[#222534] border-4 border-black rounded-2xl p-4 shadow-[6px_6px_0px_#000] flex flex-col max-h-[500px]">
+                    <h3 class="font-graffiti text-lg text-yellow-400 mb-3 flex items-center justify-between">
+                        <span>DAFTAR DESTINASI</span>
+                        <span id="filtered-count" class="text-xs bg-black px-2 py-1 rounded text-cyan-400">14 Negara</span>
+                    </h3>
+                    <div id="country-cards-list" class="space-y-2.5 overflow-y-auto pr-1 flex-grow">
+                        <!-- Dynamically Populated -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- COUNTRY PROFILE DOSSIER (TORN PAPER / GRAFFITI FILE) -->
+            <div id="country-profile-panel" class="hidden torn-paper rounded-3xl p-5 sm:p-8 animate-pop">
+                <div class="flex flex-col lg:flex-row gap-6">
+                    <!-- Left Column: Flag, Landmark Image, Core Stats -->
+                    <div class="lg:w-5/12 space-y-4">
+                        <div class="flex items-center justify-between bg-black text-white p-3 rounded-2xl">
+                            <div class="flex items-center gap-3">
+                                <span id="cp-flag" class="text-4xl">🇮🇩</span>
+                                <div>
+                                    <span id="cp-continent" class="text-xs font-bold uppercase tracking-wider text-cyan-400">Asia</span>
+                                    <h3 id="cp-name" class="font-graffiti text-2xl sm:text-3xl text-yellow-300 leading-none">INDONESIA</h3>
+                                </div>
+                            </div>
+                            <span id="cp-status-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-pink-500 text-white">
+                                BELUM DIEKSPLORASI
+                            </span>
+                        </div>
+
+                        <!-- Landmark Photo with Fallback -->
+                        <div class="relative rounded-2xl overflow-hidden border-4 border-black shadow-[5px_5px_0px_#000] bg-gray-900 aspect-video">
+                            <img id="cp-landmark-img" src="" alt="Landmark Negara" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/600x360/161822/00f5d4?text=WORLD+LANDMARK';">
+                            <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-3">
+                                <span class="text-xs font-bold text-yellow-300 uppercase"><i class="fa-solid fa-monument mr-1"></i> Landmark Ikonik:</span>
+                                <div id="cp-landmark-name" class="font-comic font-bold text-white text-sm sm:text-base">Candi Borobudur</div>
+                            </div>
+                        </div>
+
+                        <!-- Key Geographical Data Grid -->
+                        <div class="grid grid-cols-2 gap-2.5 text-xs sm:text-sm">
+                            <div class="bg-yellow-100 border-2 border-black p-2.5 rounded-xl">
+                                <div class="text-gray-600 font-bold text-[11px] uppercase">Ibu Kota</div>
+                                <div id="cp-capital" class="font-bold text-black text-sm sm:text-base">Jakarta</div>
+                            </div>
+                            <div class="bg-cyan-100 border-2 border-black p-2.5 rounded-xl">
+                                <div class="text-gray-600 font-bold text-[11px] uppercase">Bahasa Resmi</div>
+                                <div id="cp-language" class="font-bold text-black text-sm sm:text-base">Bahasa Indonesia</div>
+                            </div>
+                            <div class="bg-pink-100 border-2 border-black p-2.5 rounded-xl">
+                                <div class="text-gray-600 font-bold text-[11px] uppercase">Mata Uang</div>
+                                <div id="cp-currency" class="font-bold text-black text-sm sm:text-base">Rupiah (IDR)</div>
+                            </div>
+                            <div class="bg-lime-100 border-2 border-black p-2.5 rounded-xl">
+                                <div class="text-gray-600 font-bold text-[11px] uppercase">Populasi & Sumber</div>
+                                <div id="cp-population" class="font-bold text-black text-xs">279,8 Juta (World Bank, 2024)</div>
+                            </div>
+                            <div class="bg-orange-100 border-2 border-black p-2.5 rounded-xl">
+                                <div class="text-gray-600 font-bold text-[11px] uppercase">Sistem Pemerintahan</div>
+                                <div id="cp-gov" class="font-bold text-black text-xs sm:text-sm">Republik Presidensial</div>
+                            </div>
+                            <div class="bg-purple-100 border-2 border-black p-2.5 rounded-xl">
+                                <div class="text-gray-600 font-bold text-[11px] uppercase">Pemimpin Negara</div>
+                                <div id="cp-leader" class="font-bold text-black text-xs sm:text-sm">Presiden Prabowo Subianto</div>
+                            </div>
+                        </div>
+
+                        <!-- Action Button: EXPLORE THIS COUNTRY -->
+                        <button id="btn-start-mission" onclick="startCountryMission()" class="w-full sticker-btn py-4 rounded-2xl bg-gradient-to-r from-pink-500 via-purple-600 to-indigo-600 text-white font-graffiti text-lg sm:text-xl flex items-center justify-center gap-3">
+                            <i class="fa-solid fa-compass"></i> EXPLORE THIS COUNTRY
+                        </button>
+                    </div>
+
+                    <!-- Right Column: Detailed Dossier Tabs / Info -->
+                    <div class="lg:w-7/12 space-y-4">
+                        <div class="bg-white border-3 border-black rounded-2xl p-4 shadow-[4px_4px_0px_#000]">
+                            <h4 class="font-graffiti text-base text-pink-600 mb-1"><i class="fa-solid fa-bolt mr-1"></i> FAKTA UNIK NEGARA</h4>
+                            <p id="cp-unique-fact" class="text-sm sm:text-base text-gray-800 leading-relaxed"></p>
+                        </div>
+
+                        <div class="bg-white border-3 border-black rounded-2xl p-4 shadow-[4px_4px_0px_#000]">
+                            <h4 class="font-graffiti text-base text-blue-600 mb-1"><i class="fa-solid fa-landmark mr-1"></i> SEJARAH & LATAR BELAKANG NEGARA</h4>
+                            <p id="cp-history" class="text-sm sm:text-base text-gray-800 leading-relaxed"></p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="bg-white border-3 border-black rounded-2xl p-4 shadow-[4px_4px_0px_#000]">
+                                <h4 class="font-graffiti text-sm text-purple-600 mb-1"><i class="fa-solid fa-masks-theater mr-1"></i> BUDAYA & TRADISI</h4>
+                                <p id="cp-culture" class="text-xs sm:text-sm text-gray-800 leading-relaxed"></p>
+                            </div>
+                            <div class="bg-white border-3 border-black rounded-2xl p-4 shadow-[4px_4px_0px_#000]">
+                                <h4 class="font-graffiti text-sm text-orange-600 mb-1"><i class="fa-solid fa-utensils mr-1"></i> KULINER KHAS</h4>
+                                <p id="cp-food" class="text-xs sm:text-sm text-gray-800 leading-relaxed"></p>
+                            </div>
+                        </div>
+
+                        <div class="bg-yellow-300 border-3 border-black rounded-2xl p-4 shadow-[4px_4px_0px_#000]">
+                            <h4 class="font-graffiti text-sm text-black mb-1"><i class="fa-solid fa-microchip mr-1"></i> KEUNIKAN TEKNOLOGI, ALAM & MASYARAKAT</h4>
+                            <p id="cp-innovation" class="text-xs sm:text-sm text-gray-900 font-medium leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 3: COUNTRY EXPLORATION MISSION (5 STAGES)
+        ========================================================== -->
+        <section id="view-mission" class="view-section hidden animate-pop">
+            <div class="max-w-4xl mx-auto bg-[#222534] border-4 border-black rounded-3xl p-5 sm:p-8 shadow-[8px_8px_0px_#000]">
+                <!-- Top Mission Header -->
+                <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b-2 border-gray-700">
+                    <div class="flex items-center gap-3">
+                        <span id="mission-flag" class="text-4xl">🇯🇵</span>
+                        <div>
+                            <div class="text-xs font-bold uppercase text-cyan-400">EXPEDITION MISSION</div>
+                            <h2 id="mission-country-title" class="font-graffiti text-2xl sm:text-3xl text-yellow-400">JEPANG</h2>
+                        </div>
+                    </div>
+                    <button onclick="navigateTo('map')" class="sticker-btn px-4 py-2 rounded-xl bg-gray-700 text-white font-comic font-bold text-xs">
+                        <i class="fa-solid fa-arrow-left mr-1"></i> KEMBALI KE PETA
+                    </button>
+                </div>
+
+                <!-- 5 Mission Progress Stepper -->
+                <div class="grid grid-cols-5 gap-2 my-6" id="mission-stepper">
+                    <!-- Populated via JS -->
+                </div>
+
+                <!-- Active Mission Stage Container -->
+                <div id="mission-stage-content" class="bg-[#161822] border-3 border-black rounded-2xl p-5 sm:p-7 min-h-[300px]">
+                    <!-- Dynamically rendered mission step -->
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 4: RANDOM KNOWLEDGE QUIZ ARENA
+        ========================================================== -->
+        <section id="view-quiz" class="view-section hidden animate-pop">
+            <div class="max-w-4xl mx-auto">
+                <!-- Quiz Setup Screen -->
+                <div id="quiz-setup-screen" class="bg-[#222534] border-4 border-black rounded-3xl p-6 sm:p-10 shadow-[8px_8px_0px_#000] text-center space-y-6">
+                    <div class="inline-block bg-yellow-400 text-black font-graffiti text-xs px-4 py-1.5 rounded-full border-2 border-black -rotate-2">
+                        ⚡ ARCADE TRIVIA CHALLENGE ⚡
+                    </div>
+                    <h2 class="font-graffiti text-3xl sm:text-5xl text-pink-500 graffiti-shadow">
+                        GLOBAL KNOWLEDGE QUIZ
+                    </h2>
+                    <p class="text-gray-300 max-w-xl mx-auto text-sm sm:text-base">
+                        Uji wawasan geografi, sejarah dunia, bendera, landmark, kuliner, dan budaya! Jawab cepat sebelum waktu habis untuk mendapatkan bonus XP!
+                    </p>
+
+                    <!-- Difficulty Selection -->
+                    <div class="max-w-lg mx-auto">
+                        <label class="block font-graffiti text-sm text-cyan-400 mb-3">PILIH TINGKAT KESULITAN:</label>
+                        <div class="grid grid-cols-3 gap-3">
+                            <button onclick="selectQuizDifficulty('Easy')" class="diff-btn sticker-btn p-4 rounded-2xl bg-lime-400 text-black font-graffiti text-sm sm:text-base ring-4 ring-white" data-diff="Easy">
+                                🟢 EASY
+                                <span class="block font-comic text-xs font-bold mt-1">20 Detik • +50 XP</span>
+                            </button>
+                            <button onclick="selectQuizDifficulty('Medium')" class="diff-btn sticker-btn p-4 rounded-2xl bg-yellow-400 text-black font-graffiti text-sm sm:text-base opacity-80" data-diff="Medium">
+                                🟡 MEDIUM
+                                <span class="block font-comic text-xs font-bold mt-1">15 Detik • +80 XP</span>
+                            </button>
+                            <button onclick="selectQuizDifficulty('Hard')" class="diff-btn sticker-btn p-4 rounded-2xl bg-pink-500 text-white font-graffiti text-sm sm:text-base opacity-80" data-diff="Hard">
+                                🔴 HARD
+                                <span class="block font-comic text-xs font-bold mt-1">12 Detik • +120 XP</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="pt-4">
+                        <button onclick="startRandomQuiz()" class="sticker-btn px-10 py-4 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 text-black font-graffiti text-xl">
+                            <i class="fa-solid fa-play mr-2"></i> MULAI KUIS SEKARANG!
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Active Quiz Gameplay Screen -->
+                <div id="quiz-play-screen" class="hidden bg-[#222534] border-4 border-black rounded-3xl p-5 sm:p-8 shadow-[8px_8px_0px_#000] space-y-5">
+                    <!-- Top Bar: Question Counter, Category Badge, Timer, Score -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b-2 border-gray-700">
+                        <div class="flex items-center gap-2">
+                            <span id="quiz-q-counter" class="bg-purple-600 text-white font-graffiti text-xs sm:text-sm px-3 py-1.5 rounded-xl border-2 border-black">
+                                SOAL 1 / 7
+                            </span>
+                            <span id="quiz-category-badge" class="bg-cyan-400 text-black font-comic font-bold text-xs px-3 py-1.5 rounded-xl border-2 border-black">
+                                Geografi
+                            </span>
+                        </div>
+
+                        <div class="flex items-center gap-4">
+                            <div class="bg-[#141622] px-4 py-1.5 rounded-xl border-2 border-yellow-400 font-graffiti text-yellow-400 text-sm">
+                                SKOR: <span id="quiz-live-score">0</span>
+                            </div>
+                            <div id="quiz-timer-box" class="bg-pink-600 px-4 py-1.5 rounded-xl border-2 border-black font-graffiti text-white text-sm flex items-center gap-1.5">
+                                <i class="fa-solid fa-stopwatch"></i> <span id="quiz-timer">15</span>s
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Question Type & Visual Clue (Flag / Emoji / Riddle) -->
+                    <div class="bg-[#141622] border-3 border-black rounded-2xl p-5 sm:p-6 text-center space-y-3">
+                        <div id="quiz-format-label" class="text-xs font-bold uppercase tracking-widest text-yellow-400">
+                            MULTIPLE CHOICE
+                        </div>
+                        <div id="quiz-visual-clue" class="text-5xl sm:text-6xl py-2 hidden">🇯🇵</div>
+                        <h3 id="quiz-question-text" class="font-comic font-bold text-lg sm:text-2xl text-white leading-snug">
+                            Pertanyaan akan muncul di sini...
+                        </h3>
+                    </div>
+
+                    <!-- 4 Options Grid -->
+                    <div id="quiz-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <!-- Options injected via JS -->
+                    </div>
+
+                    <!-- Explanation / Feedback Box -->
+                    <div id="quiz-feedback-box" class="hidden rounded-2xl border-3 border-black p-4 animate-pop">
+                        <div class="flex items-start gap-3">
+                            <div id="quiz-feedback-icon" class="text-2xl">✅</div>
+                            <div class="flex-grow">
+                                <h4 id="quiz-feedback-title" class="font-graffiti text-base">JAWABAN BENAR!</h4>
+                                <p id="quiz-feedback-explanation" class="text-sm mt-1"></p>
+                            </div>
+                        </div>
+                        <div class="mt-4 text-right">
+                            <button onclick="nextQuizQuestion()" class="sticker-btn px-6 py-2.5 rounded-xl bg-yellow-400 text-black font-graffiti text-sm">
+                                LANJUT <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quiz Summary Result Screen -->
+                <div id="quiz-result-screen" class="hidden bg-[#222534] border-4 border-black rounded-3xl p-6 sm:p-10 shadow-[8px_8px_0px_#000] text-center space-y-6 animate-pop">
+                    <div class="text-6xl">🎉</div>
+                    <h2 class="font-graffiti text-3xl sm:text-4xl text-yellow-400 graffiti-shadow">
+                        QUIZ COMPLETED!
+                    </h2>
+                    <div class="grid grid-cols-3 gap-3 max-w-lg mx-auto">
+                        <div class="bg-[#141622] border-2 border-black p-4 rounded-2xl">
+                            <div class="text-xs text-gray-400 font-bold">BENAR</div>
+                            <div id="res-correct" class="font-graffiti text-2xl text-lime-400">0/7</div>
+                        </div>
+                        <div class="bg-[#141622] border-2 border-black p-4 rounded-2xl">
+                            <div class="text-xs text-gray-400 font-bold">SKOR AKHIR</div>
+                            <div id="res-score" class="font-graffiti text-2xl text-cyan-400">0</div>
+                        </div>
+                        <div class="bg-[#141622] border-2 border-black p-4 rounded-2xl">
+                            <div class="text-xs text-gray-400 font-bold">BONUS XP</div>
+                            <div id="res-xp" class="font-graffiti text-2xl text-pink-400">+0</div>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap justify-center gap-4 pt-2">
+                        <button onclick="resetQuizToSetup()" class="sticker-btn px-6 py-3 rounded-xl bg-cyan-400 text-black font-graffiti text-sm">
+                            <i class="fa-solid fa-rotate-right mr-1"></i> MAIN LAGI
+                        </button>
+                        <button onclick="navigateTo('passport')" class="sticker-btn px-6 py-3 rounded-xl bg-yellow-400 text-black font-graffiti text-sm">
+                            <i class="fa-solid fa-passport mr-1"></i> LIHAT PASPOR
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 5: DIGITAL PASSPORT COLLECTION
+        ========================================================== -->
+        <section id="view-passport" class="view-section hidden animate-pop space-y-6">
+            <!-- Passport Booklet Header -->
+            <div class="bg-gradient-to-r from-[#1c233a] via-[#271d3b] to-[#1c233a] border-4 border-black rounded-3xl p-6 sm:p-8 shadow-[8px_8px_0px_#000]">
+                <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                    <div class="flex items-center gap-4">
+                        <div id="pass-avatar" class="w-20 h-20 rounded-2xl bg-yellow-400 border-4 border-black flex items-center justify-center text-5xl shadow-[4px_4px_0px_#000]">
+                            🧑‍🚀
+                        </div>
+                        <div>
+                            <div class="inline-block bg-cyan-400 text-black font-graffiti text-[11px] px-2.5 py-0.5 rounded border border-black mb-1">
+                                OFFICIAL WORLD EXPLORER PASSPORT
+                            </div>
+                            <h2 id="pass-name" class="font-graffiti text-2xl sm:text-3xl text-white">Penjelajah SMK</h2>
+                            <p class="text-pink-400 font-comic font-bold text-sm">
+                                Kelas: <span id="pass-class" class="text-yellow-300">XI</span> • <span id="pass-nickname">"The Rookie Traveler"</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Passport Telemetry Counters -->
+                    <div class="grid grid-cols-3 gap-3 w-full md:w-auto">
+                        <div class="bg-[#11131c] border-2 border-cyan-400 rounded-2xl p-3 text-center">
+                            <div id="pass-countries-count" class="font-graffiti text-2xl text-cyan-400">0</div>
+                            <div class="text-[11px] font-bold text-gray-300 uppercase">Negara</div>
+                        </div>
+                        <div class="bg-[#11131c] border-2 border-lime-400 rounded-2xl p-3 text-center">
+                            <div id="pass-continents-count" class="font-graffiti text-2xl text-lime-400">0/7</div>
+                            <div class="text-[11px] font-bold text-gray-300 uppercase">Benua</div>
+                        </div>
+                        <div class="bg-[#11131c] border-2 border-yellow-400 rounded-2xl p-3 text-center">
+                            <div id="pass-xp-count" class="font-graffiti text-2xl text-yellow-400">0</div>
+                            <div class="text-[11px] font-bold text-gray-300 uppercase">Total XP</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Digital Stamps Grid -->
+            <div class="torn-paper rounded-3xl p-6 sm:p-8">
+                <h3 class="font-graffiti text-xl sm:text-2xl text-black mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-stamp text-pink-600"></i> KOLEKSI STEMPEL NEGARA
+                </h3>
+                <div id="passport-stamps-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                    <!-- Stamps populated dynamically -->
+                </div>
+            </div>
+
+            <!-- Achievement Badges Section -->
+            <div class="bg-[#222534] border-4 border-black rounded-3xl p-6 sm:p-8 shadow-[6px_6px_0px_#000]">
+                <h3 class="font-graffiti text-xl sm:text-2xl text-yellow-400 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-medal text-orange-400"></i> ACHIEVEMENT BADGES
+                </h3>
+                <div id="achievements-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Badges populated dynamically -->
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 6: STUDENT PROFILE & CUSTOMIZATION
+        ========================================================== -->
+        <section id="view-profile" class="view-section hidden animate-pop">
+            <div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-6">
+                <!-- Profile Editor Card -->
+                <div class="md:col-span-6 bg-[#222534] border-4 border-black rounded-3xl p-6 shadow-[6px_6px_0px_#000] space-y-5">
+                    <h2 class="font-graffiti text-2xl text-cyan-400 graffiti-shadow">
+                        <i class="fa-solid fa-id-card mr-2"></i> IDENTITAS PENJELAJAH
+                    </h2>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-gray-300 mb-1">Nama Lengkap Siswa</label>
+                        <input id="input-player-name" type="text" placeholder="Masukkan nama kamu..." class="w-full px-4 py-3 rounded-xl bg-[#141622] border-2 border-black text-white font-bold focus:outline-none focus:border-yellow-400">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-gray-300 mb-1">Kelas</label>
+                        <input id="input-player-class" type="text" placeholder="Contoh: XI TKJ 1" class="w-full px-4 py-3 rounded-xl bg-[#141622] border-2 border-black text-white font-bold focus:outline-none focus:border-yellow-400">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-gray-300 mb-1">Julukan / Nickname</label>
+                        <select id="input-player-nickname" class="w-full px-4 py-3 rounded-xl bg-[#141622] border-2 border-black text-white font-bold focus:outline-none focus:border-yellow-400">
+                            <option value="The Rookie Traveler">🧭 The Rookie Traveler</option>
+                            <option value="Street Art Nomad">🎨 Street Art Nomad</option>
+                            <option value="Atlas Conqueror">🌍 Atlas Conqueror</option>
+                            <option value="History Detective">📜 History Detective</option>
+                            <option value="SMK Global Ambassador">🚀 SMK Global Ambassador</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-gray-300 mb-2">Pilih Avatar Karakter</label>
+                        <div id="avatar-selector-grid" class="grid grid-cols-4 gap-2.5">
+                            <!-- Avatars injected by JS -->
+                        </div>
+                    </div>
+
+                    <button onclick="saveStudentProfile()" class="w-full sticker-btn py-3.5 rounded-xl bg-lime-400 text-black font-graffiti text-base">
+                        <i class="fa-solid fa-floppy-disk mr-1"></i> SIMPAN PROFIL EXPLORER
+                    </button>
+                </div>
+
+                <!-- Quiz & Exploration History -->
+                <div class="md:col-span-6 bg-[#222534] border-4 border-black rounded-3xl p-6 shadow-[6px_6px_0px_#000] flex flex-col justify-between space-y-5">
+                    <div>
+                        <h3 class="font-graffiti text-xl text-yellow-400 mb-3">
+                            <i class="fa-solid fa-clock-rotate-left mr-2"></i> RIWAYAT AKTIVITAS & KUIS
+                        </h3>
+                        <div id="profile-history-list" class="space-y-2.5 max-h-[310px] overflow-y-auto pr-1">
+                            <!-- History items populated via JS -->
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-gray-700 flex items-center justify-between text-xs text-gray-400">
+                        <span>Mode: <strong>INDIVIDUAL EXPLORER</strong></span>
+                        <button onclick="showResetConfirmation()" class="text-pink-400 hover:underline font-bold">
+                            Reset Progres & Registrasi Ulang
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- CUSTOM CONFIRMATION MODAL (NO WINDOW.CONFIRM) -->
+    <div id="custom-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#222534] border-4 border-black rounded-3xl p-6 max-w-md w-full shadow-[8px_8px_0px_#000] text-center space-y-4">
+            <div class="text-4xl">⚠️</div>
+            <h3 id="modal-title" class="font-graffiti text-xl text-yellow-400">KONFIRMASI</h3>
+            <p id="modal-message" class="text-sm text-gray-200">Apakah kamu yakin ingin mereset seluruh progres eksplorasi?</p>
+            <div class="flex justify-center gap-3 pt-2">
+                <button onclick="closeCustomModal()" class="sticker-btn px-5 py-2.5 rounded-xl bg-gray-600 text-white font-bold text-sm">BATAL</button>
+                <button id="modal-confirm-btn" class="sticker-btn px-5 py-2.5 rounded-xl bg-pink-500 text-white font-bold text-sm">YA, LANJUTKAN</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-[#11131c] border-t-4 border-black py-5 px-4 text-center">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div class="font-graffiti text-xs sm:text-sm text-cyan-400">
+                "THE WORLD IS YOUR CLASSROOM!"
+            </div>
+            <div class="text-xs sm:text-sm font-bold text-yellow-300">
+                Educational Adventure Project — SMKS JAMIYATUL AULAD
+            </div>
+        </div>
+    </footer>
+
+    <!-- =========================================================
+         JAVASCRIPT GAME ENGINE & ACCURATE GEOGRAPHIC DATABASE
+    ========================================================== -->
+    <script>
+        /* ============================================================
+           1. ACCURATE GLOBAL GEOGRAPHY DATABASE (7 CONTINENTS)
+           ISO Numeric IDs correspond to world-atlas TopoJSON
+        ============================================================ */
+        const COUNTRIES_DATA = [
+            {
+                id: "IDN",
+                isoNum: "360",
+                name: "Indonesia",
+                continent: "Asia",
+                flag: "🇮🇩",
+                capital: "Jakarta",
+                language: "Bahasa Indonesia",
+                currency: "Rupiah (IDR)",
+                population: "279,8 Juta Jiwa (World Bank, 2024)",
+                governmentSystem: "Republik Presidensial Kesatuan",
+                currentLeader: "Presiden Prabowo Subianto & Wapres Gibran Rakabuming Raka",
+                landmarkName: "Candi Borobudur, Magelang",
+                landmarkImg: "https://images.unsplash.com/photo-1596402184320-417e7178b2cd?auto=format&fit=crop&w=800&q=80",
+                uniqueFacts: [
+                    "Negara kepulauan terbesar di dunia dengan lebih dari 17.000 pulau yang membentang di garis khatulistiwa.",
+                    "Memiliki kadal purba terbesar di dunia yang masih hidup, yaitu Komodo di Nusa Tenggara Timur.",
+                    "Berada di jalur Cincin Api Pasifik (Ring of Fire) dengan lebih dari 120 gunung berapi aktif."
+                ],
+                history: "Berawal dari kejayaan kerajaan maritim dan agraris kuno seperti Kutai, Sriwijaya, dan Majapahit sebagai pusat jalur perdagangan rempah dunia, Nusantara kemudian mengalami era kolonialisme Belanda selama lebih dari tiga abad serta pendudukan Jepang. Kebangkitan nasional yang dipelopori Sumpah Pemuda 1928 berujung pada Proklamasi Kemerdekaan Indonesia pada 17 Agustus 1945 oleh Soekarno dan Mohammad Hatta dengan dasar negara Pancasila dan UUD 1945.",
+                culture: "Semboyan Bhinneka Tunggal Ika menyatukan lebih dari 1.300 suku bangsa dengan tradisi terkenal seperti Wayang Kulit, Batik, Tari Saman, dan gotong royong.",
+                food: "Rendang (dinobatkan sebagai salah satu makanan terlezat di dunia), Nasi Goreng, Sate, dan Gado-gado.",
+                innovation: "Memiliki keanekaragaman hayati laut tertinggi di dunia (Segitiga Terumbu Karang) serta pesatnya ekosistem ekonomi digital di Asia Tenggara.",
+                missionQuiz: [
+                    { q: "Apa semboyan nasional negara Indonesia?", opts: ["Bhinneka Tunggal Ika", "E Pluribus Unum", "Liberté, Égalité", "Unity in Diversity"], ans: 0 },
+                    { q: "Di pulau manakah habitat asli Komodo berada?", opts: ["Pulau Komodo & Rinca (NTT)", "Pulau Kalimantan", "Pulau Sulawesi", "Pulau Bangka"], ans: 0 },
+                    { q: "Kapan Indonesia memproklamasikan kemerdekaannya?", opts: ["17 Agustus 1945", "28 Oktober 1928", "1 Juni 1945", "10 November 1945"], ans: 0 },
+                    { q: "Candi Buddha terbesar di dunia yang terletak di Jawa Tengah adalah...", opts: ["Candi Borobudur", "Candi Prambanan", "Candi Muaro Jambi", "Candi Mendut"], ans: 0 },
+                    { q: "Apa nama mata uang resmi Republik Indonesia?", opts: ["Rupiah (IDR)", "Ringgit (MYR)", "Baht (THB)", "Peso (PHP)"], ans: 0 }
+                ]
+            },
+            {
+                id: "JPN",
+                isoNum: "392",
+                name: "Jepang",
+                continent: "Asia",
+                flag: "🇯🇵",
+                capital: "Tokyo",
+                language: "Bahasa Jepang",
+                currency: "Yen Jepang (JPY)",
+                population: "124,3 Juta Jiwa (Statistics Bureau of Japan, 2024)",
+                governmentSystem: "Monarki Konstitusional Parlementer",
+                currentLeader: "Kaisar Naruhito & Perdana Menteri Shigeru Ishiba",
+                landmarkName: "Gunung Fuji & Pagoda Chureito",
+                landmarkImg: "https://images.unsplash.com/photo-1490806843957-31f4c9a91c65?auto=format&fit=crop&w=800&q=80",
+                uniqueFacts: [
+                    "Memiliki jaringan kereta cepat Shinkansen dengan tingkat ketepatan waktu rata-rata di bawah 1 menit.",
+                    "Terdiri dari 6.852 pulau dengan empat pulau utama: Honshu, Hokkaido, Kyushu, dan Shikoku.",
+                    "Memiliki angka harapan hidup tertinggi di dunia serta budaya kebersihan dan disiplin publik yang sangat kuat."
+                ],
+                history: "Memiliki sejarah kekaisaran tertua yang berkesinambungan sejak abad ke-7 SM dan era feodal samurai di bawah Keshogunan Kamakura hingga Tokugawa (Edo) yang menerapkan politik isolasi Sakoku selama lebih dari 200 tahun. Setelah membuka diri pada Restorasi Meiji (1868), Jepang bertransformasi cepat menjadi negara industri modern, lalu bangkit dari kehancuran Perang Dunia II dengan konstitusi pasifis 1947 hingga menjadi raksasa teknologi dan ekonomi global.",
+                culture: "Perpaduan harmonis antara tradisi kuno seperti Upacara Minum Teh (Chanoyu), Origami, dan Kimono dengan budaya pop modern seperti Anime dan Manga.",
+                food: "Sushi, Ramen, Tempura, Takoyaki, dan Matcha.",
+                innovation: "Pelopor industri robotika, otomasi manufaktur, kendaraan ramah lingkungan, dan sistem mitigasi gempa bumi tercanggih di dunia.",
+                missionQuiz: [
+                    { q: "Apa nama kereta peluru berkecepatan tinggi di Jepang?", opts: ["Shinkansen", "TGV", "Maglev Express", "Eurostar"], ans: 0 },
+                    { q: "Peristiwa modernisasi besar Jepang pada tahun 1868 dikenal sebagai...", opts: ["Restorasi Meiji", "Perang Boshin", "Era Heian", "Deklarasi Kyoto"], ans: 0 },
+                    { q: "Apa nama gunung tertinggi dan paling ikonik di Jepang?", opts: ["Gunung Fuji", "Gunung Kita", "Gunung Aso", "Gunung Tate"], ans: 0 },
+                    { q: "Apa ibu kota negara Jepang?", opts: ["Tokyo", "Osaka", "Kyoto", "Sapporo"], ans: 0 },
+                    { q: "Seni melipat kertas tradisional dari Jepang disebut...", opts: ["Origami", "Ikebana", "Bonsai", "Kabuki"], ans: 0 }
+                ]
+            },
+            {
+                id: "KOR",
+                isoNum: "410",
+                name: "Korea Selatan",
+                continent: "Asia",
+                flag: "🇰🇷",
+                capital: "Seoul",
+                language: "Bahasa Korea",
+                currency: "Won Korea Selatan (KRW)",
+                population: "51,7 Juta Jiwa (KOSIS, 2024)",
+                governmentSystem: "Republik Presidensial Demokratis",
+                currentLeader: "Presiden Yoon Suk Yeol (Pemerintahan Republik Keenam)",
+                landmarkName: "Istana Gyeongbokgung, Seoul",
+                landmarkImg: "https://images.unsplash.com/photo-1538485399081-7191377e8241?auto=format&fit=crop&w=800&q=80",
+                uniqueFacts: [
+                    "Memiliki kecepatan internet rata-rata tercepat di dunia dengan adopsi teknologi 5G hampir merata di seluruh negeri.",
+                    "Sistem alfabet Korea yaitu Hangeul diciptakan secara ilmiah oleh Raja Sejong Agung pada tahun 1443.",
+                    "Transformasi ekonominya pasca-1953 dijuluki 'Keajaiban di Sungai Han'."
+                ],
+                history: "Berakar dari era Tiga Kerajaan Korea (Goguryeo, Baekje, Silla) dan Dinasti Joseon (1392–1897) yang melahirkan aksara Hangeul. Setelah penjajahan Jepang (1910–1945) dan terbelahnya Semenanjung Korea akibat Perang Korea (1950–1953), Republik Korea bangkit melalui industrialisasi pesat dan demokratisasi pada 1987 menjadi kekuatan teknologi serta budaya dunia.",
+                culture: "Gelombang budaya Hallyu (K-Pop dan K-Drama) mendunia, berdampingan dengan pakaian tradisional Hanbok dan seni bela diri Taekwondo.",
+                food: "Kimchi, Bibimbap, Bulgogi, dan Tteokbokki.",
+                innovation: "Pusat inovasi semikonduktor, layar OLED, smartphone, dan industri galangan kapal modern.",
+                missionQuiz: [
+                    { q: "Siapa raja yang menciptakan alfabet Hangeul di Korea?", opts: ["Raja Sejong Agung", "Raja Taejo", "Raja Gojong", "Raja Jeongjo"], ans: 0 },
+                    { q: "Apa nama makanan fermentasi sayuran khas Korea Selatan?", opts: ["Kimchi", "Miso", "Sauerkraut", "Natto"], ans: 0 },
+                    { q: "Apa ibu kota Korea Selatan?", opts: ["Seoul", "Busan", "Incheon", "Daegu"], ans: 0 },
+                    { q: "Seni bela diri tradisional yang berasal dari Korea adalah...", opts: ["Taekwondo", "Karate", "Judo", "Kung Fu"], ans: 0 },
+                    { q: "Kebangkitan ekonomi Korea Selatan dijuluki Keajaiban di Sungai...", opts: ["Sungai Han", "Sungai Nakdong", "Sungai Geum", "Sungai Yalu"], ans: 0 }
+                ]
+            },
+            {
+                id: "SAU",
+                isoNum: "682",
+                name: "Arab Saudi",
+                continent: "Asia",
+                flag: "🇸🇦",
+                capital: "Riyadh",
+                language: "Bahasa Arab",
+                currency: "Riyal Saudi (SAR)",
+                population: "36,9 Juta Jiwa (GASTAT, 2024)",
+                governmentSystem: "Monarki Absolut",
+                currentLeader: "Raja Salman bin Abdulaziz Al Saud & Putra Mahkota / PM Mohammed bin Salman",
+                landmarkName: "Masjidil Haram, Makkah & Al-Ula",
+                landmarkImg: "https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fit=crop&w=800&q=80",
+                uniqueFacts: [
+                    "Merupakan negara terbesar di Semenanjung Arab dan tidak memiliki sungai permanen yang mengalir sepanjang tahun.",
+                    "Menjadi tujuan jutaan umat Muslim dunia setiap tahun untuk menunaikan ibadah Haji dan Umrah di Makkah dan Madinah.",
+                    "Memiliki gurun pasir berkelanjutan terbesar di dunia yaitu Rub' al Khali (Empty Quarter)."
+                ],
+                history: "Merupakan tanah kelahiran agama dan peradaban Islam pada abad ke-7 Masehi di Makkah dan Madinah yang menyatukan suku-suku di Jazirah Arab. Setelah melewati era kekhalifahan dan beberapa negara Saudi terdahulu, Kerajaan Arab Saudi modern resmi disatukan oleh Raja Abdulaziz bin Saud pada 23 September 1932 dan berkembang pesat sejak penemuan cadangan minyak bumi pada 1938.",
+                culture: "Tradisi keramahan Arab dengan jamuan kopi Qahwa dan kurma, serta tarian pedang tradisional Ardah.",
+                food: "Nasi Kabsah, Mandi, Shawarma, dan Kurma Ajwa.",
+                innovation: "Melalui Visi 2030, Arab Saudi mengembangkan energi surya skala raksasa dan kota futuristik ramah lingkungan seperti NEOM.",
+                missionQuiz: [
+                    { q: "Apa ibu kota negara Arab Saudi?", opts: ["Riyadh", "Jeddah", "Makkah", "Dammam"], ans: 0 },
+                    { q: "Apa nama gurun pasir luas di bagian selatan Arab Saudi?", opts: ["Rub' al Khali", "Gurun Gobi", "Gurun Atacama", "Gurun Kalahari"], ans: 0 },
+                    { q: "Apa mata uang resmi Arab Saudi?", opts: ["Riyal Saudi (SAR)", "Dirham (AED)", "Dinar (KWD)", "Rial (OMR)"], ans: 0 },
+                    { q: "Hidangan nasi berbumbu rempah khas Arab Saudi disebut...", opts: ["Nasi Kabsah", "Nasi Briyani", "Paella", "Risotto"], ans: 0 },
+                    { q: "Siapa pendiri Kerajaan Arab Saudi modern pada tahun 1932?", opts: ["Raja Abdulaziz bin Saud", "Raja Faisal", "Raja Salman", "Raja Fahd"], ans: 0 }
+                ]
+            },
+            {
+                id: "EGY",
+                isoNum: "818",
+                name: "Mesir",
+                continent: "Afrika",
+                flag: "🇪🇬",
+                capital: "Kairo",
+                language: "Bahasa Arab",
+                currency: "Pound Mesir (EGP)",
+                population: "112,7 Juta Jiwa (CAPMAS / World Bank, 2024)",
+                governmentSystem: "Republik Semi-Presidensial",
+                currentLeader: "Presiden Abdel Fattah el-Sisi & Perdana Menteri Mostafa Madbouly",
+                landmarkName: "Piramida Giza & Sphinx Agung",
+                landmarkImg: "https://images.unsplash.com/photo-1539650116574-8efeb43e2750?auto=format&fit=crop&w=800&q=80",
+                uniqueFacts: [
+                    "Piramida Agung Giza adalah satu-satunya dari Tujuh Keajaiban Dunia Kuno yang masih bertahan hingga hari ini.",
+                    "Sungai Nil yang membelah Mesir merupakan salah satu sungai terpanjang di dunia (sekitar 6.650 km).",
+                    "Terusan Suez di Mesir menghubungkan Laut Mediterania dan Laut Merah, memangkas jalur pelayaran global."
+                ],
+                history: "Salah satu peradaban tertua di dunia yang berkembang di lembah Sungai Nil sejak penyatuan Mesir Hulu dan Hilir oleh Firaun Narmer sekitar 3100 SM dengan warisan tulisan Hieroglif dan Piramida. Mesir kemudian menjadi pusat peradaban Helenistik, Romawi, serta pusat keilmuan Islam (Universitas Al-Azhar), sebelum meraih kemerdekaan penuh dari pengaruh kolonial Inggris dan menjadi republik pada Revolusi 1952.",
+                culture: "Kairo merupakan pusat seni, sastra, musik, dan perfilman dunia Arab dengan warisan arsitektur Islam dan Mesir Kuno.",
+                food: "Koshari, Ful Medames, Falafel, dan Baklava.",
+                innovation: "Peradaban Mesir Kuno menemukan kalender matahari 365 hari, kertas papirus, dan teknik arsitektur batu raksasa.",
+                missionQuiz: [
+                    { q: "Apa nama sungai terpanjang yang menjadi sumber kehidupan di Mesir?", opts: ["Sungai Nil", "Sungai Kongo", "Sungai Niger", "Sungai Zambezi"], ans: 0 },
+                    { q: "Jalur pelayaran buatan di Mesir yang menghubungkan Laut Mediterania dan Laut Merah adalah...", opts: ["Terusan Suez", "Terusan Panama", "Selat Gibraltar", "Selat Hormuz"], ans: 0 },
+                    { q: "Sistem tulisan bergambar dari peradaban Mesir Kuno disebut...", opts: ["Hieroglif", "Cuneiform", "Sansekerta", "Kanji"], ans: 0 },
+                    { q: "Apa ibu kota negara Mesir?", opts: ["Kairo", "Alexandria", "Luxor", "Giza"], ans: 0 },
+                    { q: "Hidangan nasional Mesir yang terbuat dari campuran nasi, makaroni, dan lentil adalah...", opts: ["Koshari", "Couscous", "Tagine", "Hummus"], ans: 0 }
+                ]
+            },
+            {
+                id: "ZAF",
+                isoNum: "710",
+                name: "Afrika Selatan",
+                continent: "Afrika",
+                flag: "🇿🇦",
+                capital: "Pretoria (Eksekutif), Cape Town (Legislatif), Bloemfontein (Yudikatif)",
+                language: "12 Bahasa Resmi (termasuk Zulu, Xhosa, Afrikaans, Inggris)",
+                currency: "Rand Afrika Selatan (ZAR)",
+                population: "62,0 Juta Jiwa (Stats SA, 2024)",
+                governmentSystem: "Republik Parlementer dengan Presiden Eksekutif",
+                currentLeader: "Presiden Cyril Ramaphosa",
+                landmarkName: "Table Mountain, Cape Town",
+                landmarkImg: "https://images.unsplash.com/photo-1580060839134-75a5edca2e99?auto=format&fit=crop&w=800&q=80",
+                uniqueFacts: [
+                    "Satu-satunya negara di dunia yang memiliki tiga ibu kota resmi untuk cabang pemerintahan yang berbeda.",
+                    "Dijuluki 'Rainbow Nation' karena keragaman etnis, budaya, dan bahasanya.",
+                    "Menjadi lokasi operasi transplantasi jantung manusia pertama di dunia oleh Dr. Christiaan Barnard pada tahun 1967."
+                ],
+                history: "Dihuni oleh masyarakat adat Khoisan dan suku-suku Bantu selama ribuan tahun sebelum kedatangan pemukim Belanda (1652) dan Inggris yang memicu Perang Boer. Sejak 1948, rezim minoritas kulit putih memberlakukan sistem segregasi rasial Apartheid yang ditentang keras oleh gerakan perlawanan pimpinan Nelson Mandela, hingga akhirnya berakhir melalui pemilu multiras demokratis pertama pada tahun 1994.",
+                culture: "Kaya akan musik marimba, tarian tradisional Zulu, serta seni kerajinan manik-manik.",
+                food: "Bobotie, Biltong, Bunny Chow, dan Braai (barbeku tradisional).",
+                innovation: "Memiliki Taman Nasional Kruger sebagai pusat konservasi satwa liar 'Big Five' serta observatorium astronomi terbesar di belahan bumi selatan.",
+                missionQuiz: [
+                    { q: "Siapa tokoh pejuang anti-Apartheid yang menjadi presiden demokratis pertama Afrika Selatan pada 1994?", opts: ["Nelson Mandela", "Desmond Tutu", "Kwame Nkrumah", "Kofi Annan"], ans: 0 },
+                    { q: "Berapa jumlah ibu kota resmi yang dimiliki Afrika Selatan?", opts: ["Tiga ibu kota", "Satu ibu kota", "Dua ibu kota", "Empat ibu kota"], ans: 0 },
+                    { q: "Apa julukan terkenal untuk keragaman budaya di Afrika Selatan?", opts: ["Rainbow Nation", "Land of Smiles", "Emerald Isle", "Pearl of Africa"], ans: 0 },
+                    { q: "Gunung berpuncak datar ikonik di Cape Town disebut...", opts: ["Table Mountain", "Gunung Kilimanjaro", "Gunung Kenya", "Gunung Atlas"], ans: 0 },
+                    { q: "Apa mata uang resmi Afrika Selatan?", opts: ["Rand (ZAR)", "Shilling (KES)", "Naira (NGN)", "Pound (EGP)"], ans: 0 }
+                ]
+            },
+            {
+                id: "FRA",
+                isoNum: "250",
+                name: "Prancis",
+                continent: "Eropa",
+                flag: "🇫🇷",
+                capital: "Paris",
+                language: "Bahasa Prancis",
+                currency: "Euro (EUR)",
+                population: "68,4 Juta Jiwa (INSEE, 2024)",
+                governmentSystem: "Republik Semi-Presidensial Kesatuan",
+                currentLeader: "Presiden Emmanuel Macron & Perdana Menteri François Bayrou",
+                landmarkName: "Menara Eiffel & Museum Louvre, Paris",
+                landmarkImg: "https://images.unsplash.com/photo-1511739001486-6bfe10ce785f?auto=format&fit=crop&w=800&q=80",
+                uniqueFacts: [
+                    "Merupakan negara dengan kunjungan wisatawan internasional terbanyak di dunia setiap tahunnya.",
+                    "Museum Louvre di Paris adalah museum seni terbesar di dunia dan rumah bagi lukisan Mona Lisa.",
+                    "Menara Eiffel awalnya dibangun sebagai pintu masuk sementara untuk Pameran Dunia (Exposition Universelle) tahun 1889."
+                ],
+                history: "Tumbuh dari wilayah Galia kuno dan Kekaisaran Franka di bawah Charlemagne menjadi monarki terkuat di Eropa pada abad pertengahan. Revolusi Prancis tahun 1789 meruntuhkan monarki absolut, melahirkan Deklarasi Hak Asasi Manusia dan Warga Negara dengan semboyan 'Liberté, Égalité, Fraternité', serta membentuk fondasi demokrasi modern dan pendirian Uni Eropa pasca-Perang Dunia II.",
+                culture: "Pusat mode dunia (Haute Couture), seni lukis impresionisme, sastra, dan perfilman.",
+                food: "Croissant, Baguette, Crêpes, Ratatouille, dan Macaron.",
+                innovation: "Pengembang pesawat komersial Airbus, kereta cepat TGV, serta pemimpin energi nuklir bersih di Eropa.",
+                missionQuiz: [
+                    { q: "Apa semboyan nasional hasil Revolusi Prancis tahun 1789?", opts: ["Liberté, Égalité, Fraternité", "Veni, Vidi, Vici", "Carpe Diem", "In God We Trust"], ans: 0 },
+                    { q: "Museum seni terbesar di Paris yang menyimpan lukisan Mona Lisa adalah...", opts: ["Museum Louvre", "Museum Prado", "British Museum", "Uffizi Gallery"], ans: 0 },
+                    { q: "Pada tahun berapa Menara Eiffel selesai dibangun?", opts: ["1889", "1789", "1901", "1850"], ans: 0 },
+                    { q: "Apa mata uang yang digunakan Prancis saat ini?", opts: ["Euro (EUR)", "Franc Prancis", "Poundsterling", "Kroner"], ans: 0 },
+                    { q: "Roti panjang renyah khas Prancis disebut...", opts: ["Baguette", "Ciabatta", "Pretzel", "Naan"], ans: 0 }
+                ]
+            },
+            {
+                id: "DEU",
+                isoNum: "276",
+                name: "Jerman",
+                continent: "Eropa",
+                flag: "🇩🇪",
+                capital: "Berlin",
+                language: "Bahasa Jerman",
+                currency: "Euro (EUR)",
+                population: "84,6 Juta Jiwa (Destatis, 2024)",
+                governmentSystem: "Republik Parlementer Federal",
+                currentLeader: "Presiden Frank-Walter Steinmeier & Kanselir Olaf Scholz",
+                landmarkName: "Gerbang Brandenburg, Berlin",
+                landmarkImg: "https://images.unsplash.com/photo-1560969184-10fe8719e047?auto=format&fit=crop&w=800&q=80",
+                uniqueFacts: [
+                    "Memiliki ekonomi terbesar di Eropa dan terkenal dengan sistem pendidikan vokasi (Ausbildung) yang menjadi rujukan dunia.",
+                    "Jaringan jalan tol Autobahn memiliki banyak ruas tanpa batas kecepatan umum bagi kendaraan pribadi.",
+                    "Memiliki lebih dari 20.000 kastil bersejarah di seluruh wilayahnya."
+                ],
+                history: "Berakar dari Kekaisaran Romawi Suci yang terdiri atas puluhan kerajaan kecil sebelum pertama kali disatukan oleh Otto von Bismarck pada tahun 1871. Setelah mengalami kehancuran akibat dua Perang Dunia dan terpecah menjadi Jerman Barat dan Jerman Timur selama Perang Dingin, Tembok Berlin runtuh pada 9 November 1989 dan Jerman kembali bersatu pada 3 Oktober 1990 sebagai motor utama ekonomi Eropa.",
+                culture: "Tanah kelahiran komposer musik klasik dunia seperti Ludwig van Beethoven dan Johann Sebastian Bach.",
+                food: "Bratwurst, Pretzel (Brezel), Schnitzel, dan Black Forest Cake.",
+                innovation: "Pusat rekayasa otomotif global, mesin industri presisi, dan transisi energi terbarukan (Energiewende).",
+                missionQuiz: [
+                    { q: "Pada tahun berapa Tembok Berlin diruntuhkan?", opts: ["1989", "1945", "1995", "1979"], ans: 0 },
+                    { q: "Apa ibu kota negara Jerman?", opts: ["Berlin", "Munich", "Frankfurt", "Hamburg"], ans: 0 },
+                    { q: "Jaringan jalan bebas hambatan terkenal di Jerman disebut...", opts: ["Autobahn", "Autostrada", "Interstate", "Route 66"], ans: 0 },
+                    { q: "Sistem pendidikan vokasi ganda di Jerman yang memadukan sekolah dan industri disebut...", opts: ["Ausbildung", "Gymnasium", "Abitur", "Erasmus"], ans: 0 },
+                    { q: "Gerbang bersejarah yang menjadi simbol persatuan di Berlin adalah...", opts: ["Gerbang Brandenburg", "Arc de Triomphe", "Puerta de Alcalá", "Marble Arch"], ans: 0 }
+                ]
+            },
+            {
+                id: "USA",
+                isoNum: "840",
+                name: "Amerika Serikat",
+                continent: "Amerika Utara",
+                flag: "🇺🇸",
+                capital: "Washington, D.C.",
+                language: "Bahasa Inggris",
+                currency: "Dolar Amerika Serikat (USD)",
+                population: "336,0 Juta Jiwa (U.S. Census Bureau, 2024)",
+                governmentSystem: "Republik Konstitusional Federal Presidensial",
+                currentLeader: "Presiden Donald Trump & Wakil Presiden JD Vance",
+                landmarkName: "Patung Liberty, New York & Grand Canyon",
+                landmarkImg: "https://images.unsplash.com/photo-1485738422979-f5c462d49f74?auto=format&fit=crop&w=800&q=80",
+                uniqueFacts: [
+                    "Terdiri dari 50 negara bagian dengan bentang alam yang mencakup gurun, pegunungan salju, hingga hutan hujan tropis di Hawaii.",
+                    "Patung Liberty di New York merupakan hadiah persahabatan dari rakyat Prancis pada tahun 1886.",
+                    "Memiliki sistem taman nasional tertua di dunia, dimulai dari Taman Nasional Yellowstone pada tahun 1872."
+                ],
+                history: "Berawal dari 13 koloni Inggris di pesisir Atlantik yang memproklamasikan kemerdekaan pada 4 Juli 1776 di bawah kepemimpinan George Washington dan meratifikasi Konstitusi federal tertua yang masih berlaku pada 1788. Setelah melewati Perang Saudara Amerika (1861–1865) yang menghapuskan perbudakan serta ekspansi ke barat, Amerika Serikat berkembang menjadi negara adidaya industri, sains, dan ekonomi global.",
+                culture: "Sangat beragam sebagai negara imigran, melahirkan genre musik Jazz, Blues, Hip-Hop, dan industri perfilman Hollywood.",
+                food: "Hamburger, Apple Pie, Barbeku Texas, dan Clam Chowder.",
+                innovation: "Rumah bagi Silicon Valley sebagai pusat inovasi komputasi, kecerdasan buatan, dan eksplorasi antariksa NASA.",
+                missionQuiz: [
+                    { q: "Siapa Presiden pertama Amerika Serikat?", opts: ["George Washington", "Abraham Lincoln", "Thomas Jefferson", "John Adams"], ans: 0 },
+                    { q: "Negara manakah yang menghadiahkan Patung Liberty kepada Amerika Serikat?", opts: ["Prancis", "Inggris", "Spanyol", "Belanda"], ans: 0 },
+                    { q: "Apa ibu kota federal Amerika Serikat?", opts: ["Washington, D.C.", "New York City", "Los Angeles", "Chicago"], ans: 0 },
+                    { q: "Taman nasional pertama di dunia yang berada di Amerika Serikat adalah...", opts: ["Yellowstone", "Yosemite", "Grand Canyon", "Everglades"], ans: 0 },
+                    { q: "Kawasan pusat teknologi dan perusahaan digital di California disebut...", opts: ["Silicon Valley", "Wall Street", "Route 128", "Tech Triangle"], ans: 0 }
+                ]
+            },
+            {
+                id: "CAN",
+                isoNum: "124",
+                name: "Kanada",
+                continent: "Amerika Utara",
+                flag: "🇨🇦",
+                capital: "Ottawa",
+                language: "Bahasa Inggris & Bahasa Prancis",
+                currency: "Dolar Kanada (CAD)",
+                population: "41,0 Juta Jiwa (Statistics Canada, 2024)",
+                governmentSystem: "Monarki Konstitusional Federal Parlementer",
+                currentLeader: "Raja Charles III (diwakili Gubjen Mary Simon) & Perdana Menteri Mark Carney",
+                landmarkName: "Air Terjun Niagara & Danau Louise",
+                landmarkImg: "https://images.unsplash.com/photo-1503614472-8c93d56e92ce?auto=format&fit=crop&w=800&q=80",
+                uniqueFacts: [
+                    "Memiliki garis pantai terpanjang di dunia (lebih dari 202.000 km) dan jumlah danau air tawar terbanyak di bumi.",
+                    "Merupakan negara terluas kedua di dunia setelah Rusia.",
+                    "Daun Maple (Maple Leaf) menjadi simbol resmi bendera nasional Kanada sejak tahun 1965."
+                ],
+                history: "Dihuni selama ribuan tahun oleh masyarakat adat First Nations, Inuit, dan Métis sebelum penjelajah Prancis dan Inggris mendirikan koloni perdagangan bulu pada abad ke-16 dan ke-17. Pada 1 Juli 1867, provinsi-provinsi kolonial bersatu membentuk Konfederasi Kanada secara damai dan berkembang menjadi negara multikultural modern yang menjunjung tinggi dwibahasa Inggris-Prancis.",
+                culture: "Terkenal dengan keramahan warganya, olahraga Hoki Es, serta festival musim dingin.",
+                food: "Poutine, Sirup Maple asli, dan Nanaimo Bars.",
+                innovation: "Kontributor utama pengembangan lengan robotik stasiun luar angkasa (Canadarm) serta riset kecerdasan buatan modern.",
+                missionQuiz: [
+                    { q: "Apa ibu kota negara Kanada?", opts: ["Ottawa", "Toronto", "Vancouver", "Montreal"], ans: 0 },
+                    { q: "Daun pohon apa yang terdapat di tengah bendera Kanada?", opts: ["Daun Maple", "Daun Oak", "Daun Pinus", "Daun Palem"], ans: 0 },
+                    { q: "Apa dua bahasa resmi negara Kanada?", opts: ["Inggris dan Prancis", "Inggris dan Spanyol", "Prancis dan Jerman", "Inggris dan Belanda"], ans: 0 },
+                    { q: "Olahraga musim dingin paling populer di Kanada adalah...", opts: ["Hoki Es", "Ski Alpen", "Seluncur Indah", "Curling"], ans: 0 },
+                    { q: "Kanada merupakan negara terluas urutan ke berapa di dunia?", opts: ["Kedua", "Pertama", "Ketiga", "Keempat"], ans: 0 }
+                ]
+            },
+            {
+                id: "BRA",
+                isoNum: "076",
+                name: "Brasil",
+                continent: "Amerika Selatan",
+                flag: "🇧🇷",
+                capital: "Brasília",
+                language: "Bahasa Portugis",
+                currency: "Real Brasil (BRL)",
+                population: "216,4 Juta Jiwa (IBGE / World Bank, 2024)",
+                governmentSystem: "Republik Presidensial Federal",
+                currentLeader: "Presiden Luiz Inácio Lula da Silva",
+                landmarkName: "Patung Kristus Penebus, Rio de Janeiro",
+                landmarkImg: "https://images.unsplash.com/photo-1483729558449-99ef09a8c325?auto=format&fit=crop&w=800&q=80",
+                uniqueFacts: [
+                    "Menampung sekitar 60% dari Hutan Hujan Amazon, hutan hujan tropis terbesar di dunia.",
+                    "Satu-satunya negara di benua Amerika yang menggunakan bahasa Portugis sebagai bahasa resmi.",
+                    "Memegang rekor juara Piala Dunia FIFA terbanyak sepanjang sejarah (5 kali)."
+                ],
+                history: "Dihuni oleh ratusan suku asli Amazon sebelum kedatangan armada penjelajah Portugis pimpinan Pedro Álvares Cabral pada tahun 1500. Setelah menjadi pusat Kekaisaran Portugal dan meraih kemerdekaan pada 7 September 1822, Brasil menghapus perbudakan (1888), berubah menjadi republik pada 1889, dan membangun ibu kota modern terencana Brasília di pedalaman pada tahun 1960 untuk pemerataan pembangunan.",
+                culture: "Terkenal dengan Karnaval Rio de Janeiro, musik Samba, Bossa Nova, dan seni bela diri akrobatik Capoeira.",
+                food: "Feijoada, Churrasco, Pão de Queijo, dan Açaí Bowl.",
+                innovation: "Pelopor penggunaan bahan bakar nabati bioetanol dari tebu untuk transportasi nasional serta energi pembangkit listrik tenaga air.",
+                missionQuiz: [
+                    { q: "Apa bahasa resmi negara Brasil?", opts: ["Bahasa Portugis", "Bahasa Spanyol", "Bahasa Prancis", "Bahasa Inggris"], ans: 0 },
+                    { q: "Hutan hujan tropis terbesar di dunia yang sebagian besar berada di Brasil adalah...", opts: ["Hutan Amazon", "Hutan Kongo", "Hutan Borneo", "Hutan Taiga"], ans: 0 },
+                    { q: "Apa ibu kota resmi negara Brasil?", opts: ["Brasília", "Rio de Janeiro", "São Paulo", "Salvador"], ans: 0 },
+                    { q: "Seni bela diri tradisional Brasil yang memadukan unsur tarian dan musik adalah...", opts: ["Capoeira", "Samba", "Tango", "Jiu-Jitsu"], ans: 0 },
+                    { q: "Berapa kali timnas sepak bola Brasil menjuarai Piala Dunia FIFA?", opts: ["5 kali", "4 kali", "3 kali", "6 kali"], ans: 0 }
+                ]
+            },
+            {
+                id: "PER",
+                isoNum: "604",
+                name: "Peru",
+                continent: "Amerika Selatan",
+                flag: "🇵🇪",
+                capital: "Lima",
+                language: "Bahasa Spanyol, Quechua, Aymara",
+                currency: "Sol Peru (PEN)",
+                population: "34,4 Juta Jiwa (INEI, 2024)",
+                governmentSystem: "Republik Presidensial Kesatuan",
+                currentLeader: "Presiden Dina Boluarte",
+                landmarkName: "Machu Picchu, Pegunungan Andes",
+                landmarkImg: "https://images.unsplash.com/photo-1526392060635-9d6019884377?auto=format&fit=crop&w=800&q=80",
+                uniqueFacts: [
+                    "Memiliki Machu Picchu, benteng kuno Kekaisaran Inca di ketinggian 2.430 meter di atas permukaan laut.",
+                    "Merupakan tempat asal tanaman kentang dan memiliki lebih dari 3.000 varietas kentang lokal.",
+                    "Berbagi Danau Titicaca dengan Bolivia, danau tertinggi di dunia yang dapat dilayari kapal besar."
+                ],
+                history: "Merupakan tempat lahirnya peradaban tertua di Benua Amerika seperti Norte Chico (Caral) dan menjadi jantung Kekaisaran Inca yang megah dengan ibu kota Cusco. Setelah ditaklukkan oleh penjelajah Spanyol pimpinan Francisco Pizarro pada abad ke-16, Peru memproklamasikan kemerdekaannya pada 28 Juli 1821 melalui perjuangan Jenderal José de San Martín dan Simón Bolívar.",
+                culture: "Perpaduan tradisi suku asli Andes (Quechua) dan warisan Spanyol, terkenal dengan tekstil tenun alpaca berwarna cerah.",
+                food: "Ceviche, Lomo Saltado, dan Causa Rellena.",
+                innovation: "Sistem terasering pertanian (Andenes) warisan suku Inca yang mencegah erosi di lereng curam Pegunungan Andes.",
+                missionQuiz: [
+                    { q: "Situs kota kuno Kekaisaran Inca di puncak Pegunungan Andes Peru adalah...", opts: ["Machu Picchu", "Chichen Itza", "Tikal", "Teotihuacan"], ans: 0 },
+                    { q: "Tanaman pangan pokok dunia yang berasal dari wilayah Peru adalah...", opts: ["Kentang", "Gandum", "Padi", "Kedelai"], ans: 0 },
+                    { q: "Apa ibu kota negara Peru?", opts: ["Lima", "Cusco", "Arequipa", "Trujillo"], ans: 0 },
+                    { q: "Hidangan laut segar yang dimarinasi dengan air jeruk nipis khas Peru disebut...", opts: ["Ceviche", "Paella", "Empanada", "Taco"], ans: 0 },
+                    { q: "Pegunungan panjang yang membentang di wilayah Peru adalah...", opts: ["Pegunungan Andes", "Pegunungan Rocky", "Pegunungan Alpen", "Pegunungan Ural"], ans: 0 }
+                ]
+            },
+            {
+                id: "AUS",
+                isoNum: "036",
+                name: "Australia",
+                continent: "Australia dan Oseania",
+                flag: "🇦🇺",
+                capital: "Canberra",
+                language: "Bahasa Inggris",
+                currency: "Dolar Australia (AUD)",
+                population: "26,9 Juta Jiwa (Australian Bureau of Statistics, 2024)",
+                governmentSystem: "Monarki Konstitusional Federal Parlementer",
+                currentLeader: "Raja Charles III (diwakili Gubjen Sam Mostyn) & Perdana Menteri Anthony Albanese",
+                landmarkName: "Sydney Opera House & Great Barrier Reef",
+                landmarkImg: "https://images.unsplash.com/photo-1523482580672-f109ba8cb9be?auto=format&fit=crop&w=800&q=80",
+                uniqueFacts: [
+                    "Satu-satunya negara di dunia yang wilayahnya mencakup satu benua utuh.",
+                    "Memiliki Great Barrier Reef, sistem terumbu karang terbesar di bumi yang dapat terlihat dari luar angkasa.",
+                    "Lebih dari 80% mamalia di Australia bersifat endemik (marsupial), seperti Kanguru, Koala, dan Wombat."
+                ],
+                history: "Dihuni oleh penduduk asli Aborigin dan Penduduk Kepulauan Selat Torres selama lebih dari 65.000 tahun sebagai kebudayaan berkelanjutan tertua di bumi. Setelah kedatangan armada Inggris pimpinan Kapten Arthur Phillip pada tahun 1788 dan berkembangnya enam koloni terpisah, keenam koloni tersebut bersatu membentuk Persemakmuran Australia pada 1 Januari 1901.",
+                culture: "Budaya seni lukis titik Aborigin, alat musik tiup Didgeridoo, serta gaya hidup olahraga luar ruangan dan selancar.",
+                food: "Meat Pie, Lamington, Vegemite, dan Pavlova.",
+                innovation: "Penemu teknologi Wi-Fi modern (oleh tim peneliti CSIRO Australia) serta kotak hitam (Black Box) perekam penerbangan.",
+                missionQuiz: [
+                    { q: "Apa ibu kota resmi negara Australia?", opts: ["Canberra", "Sydney", "Melbourne", "Perth"], ans: 0 },
+                    { q: "Sistem terumbu karang terbesar di dunia yang berada di lepas pantai Australia adalah...", opts: ["Great Barrier Reef", "Raja Ampat", "Belize Barrier Reef", "Apo Reef"], ans: 0 },
+                    { q: "Alat musik tiup tradisional suku Aborigin Australia disebut...", opts: ["Didgeridoo", "Djembe", "Sitar", "Angklung"], ans: 0 },
+                    { q: "Teknologi komunikasi nirkabel modern yang dikembangkan oleh ilmuwan CSIRO Australia adalah...", opts: ["Wi-Fi", "Bluetooth", "GPS", "Fiber Optik"], ans: 0 },
+                    { q: "Hewan berkantung (marsupial) ikonik dari Australia adalah...", opts: ["Kanguru & Koala", "Panda & Tapir", "Llama & Alpaka", "Lemur & Fossa"], ans: 0 }
+                ]
+            },
+            {
+                id: "ATA",
+                isoNum: "010",
+                name: "Antarktika",
+                continent: "Antarktika",
+                flag: "🇦🇶",
+                capital: "Tidak Ada (Wilayah Riset Internasional)",
+                language: "Beragam (Inggris, Rusia, Spanyol, dll. di Stasiun Riset)",
+                currency: "Tidak Ada (Zona Traktat Antarktika)",
+                population: "1.000 – 5.000 Peneliti Musiman (SCAR, 2024)",
+                governmentSystem: "Tata Kelola Internasional (Sistem Traktat Antarktika 1959)",
+                currentLeader: "Tidak Ada Kepala Negara (Dikelola Bersama 50+ Negara Penandatangan Traktat)",
+                landmarkName: "Kutub Selatan & Gunung Erebus",
+                landmarkImg: "https://images.unsplash.com/photo-1516912481808-3406841bd33c?auto=format&fit=crop&w=800&q=80",
+                uniqueFacts: [
+                    "Merupakan benua paling dingin, paling berangin, dan paling kering di bumi (diklasifikasikan sebagai gurun kutub).",
+                    "Menyimpan sekitar 70% cadangan air tawar dunia dalam bentuk lapisan es raksasa.",
+                    "Tidak dimiliki oleh negara mana pun dan dilindungi oleh Traktat Antarktika 1959 khusus untuk penelitian ilmiah damai."
+                ],
+                history: "Menjadi benua terakhir yang ditemukan manusia pada tahun 1820 sebelum penjelajah Norwegia Roald Amundsen berhasil mencapai titik Kutub Selatan geografis pada 14 Desember 1911. Untuk mencegah konflik perebutan wilayah dan militerisasi, 12 negara menandatangani Traktat Antarktika pada 1 Desember 1959 yang menetapkan seluruh benua sebagai cagar alam dan laboratorium sains damai bagi seluruh umat manusia.",
+                culture: "Komunitas ilmuwan internasional dari lebih dari 30 negara bekerja sama di stasiun riset seperti McMurdo dan Amundsen-Scott.",
+                food: "Ransum ekspedisi berenergi tinggi dan sayuran hidroponik yang ditanam di dalam laboratorium stasiun riset.",
+                innovation: "Laboratorium alami untuk mempelajari perubahan iklim global, lapisan ozon, astronomi kutub, dan astrobiologi.",
+                missionQuiz: [
+                    { q: "Siapa penjelajah pertama yang berhasil mencapai Kutub Selatan pada tahun 1911?", opts: ["Roald Amundsen", "Robert Falcon Scott", "Ernest Shackleton", "Edmund Hillary"], ans: 0 },
+                    { q: "Perjanjian internasional tahun 1959 yang menetapkan Antarktika sebagai zona riset damai adalah...", opts: ["Traktat Antarktika", "Protokol Kyoto", "Perjanjian Paris", "Konvensi Jenewa"], ans: 0 },
+                    { q: "Berapa persen cadangan air tawar dunia yang tersimpan dalam es Antarktika?", opts: ["Sekitar 70%", "Sekitar 10%", "Sekitar 25%", "Sekitar 95%"], ans: 0 },
+                    { q: "Hewan burung laut tidak terbang yang menjadi ikon fauna Antarktika adalah...", opts: ["Penguin Kaisar", "Beruang Kutub", "Walrus", "Burung Puffin"], ans: 0 },
+                    { q: "Mengapa Antarktika diklasifikasikan sebagai gurun terbesar di dunia?", opts: ["Curah hujannya sangat rendah", "Suhunya sangat panas", "Banyak bukit pasir", "Tidak ada salju"], ans: 0 }
+                ]
+            }
+        ];
+
+        /* ============================================================
+           2. RANDOM KNOWLEDGE QUIZ BANK (MULTI-CATEGORY & FORMATS)
+        ============================================================ */
+        const DEFAULT_QUIZ_BANK = [
+            {
+                category: "Geografi",
+                difficulty: "Easy",
+                format: "MULTIPLE CHOICE",
+                visual: "🗺️",
+                question: "Benua manakah yang memiliki jumlah penduduk terbanyak di dunia?",
+                options: ["Asia", "Afrika", "Eropa", "Amerika Utara"],
+                correct: 0,
+                explanation: "Benua Asia dihuni oleh lebih dari 4,7 miliar jiwa atau sekitar 60% dari total populasi manusia di bumi."
+            },
+            {
+                category: "Bendera Negara",
+                difficulty: "Easy",
+                format: "TEBAK BENDERA",
+                visual: "🇯🇵",
+                question: "Bendera dengan lingkaran merah di tengah latar putih ini milik negara mana?",
+                options: ["Jepang", "Korea Selatan", "Bangladesh", "Palau"],
+                correct: 0,
+                explanation: "Bendera Jepang disebut Nisshōki atau Hinomaru yang melambangkan matahari terbit."
+            },
+            {
+                category: "Landmark",
+                difficulty: "Easy",
+                format: "TEBAK LANDMARK",
+                visual: "🗼",
+                question: "Di kota manakah Menara Eiffel berada?",
+                options: ["Paris, Prancis", "Roma, Italia", "Madrid, Spanyol", "Berlin, Jerman"],
+                correct: 0,
+                explanation: "Menara Eiffel berdiri di Champ de Mars, Paris, Prancis dan dibangun pada tahun 1889."
+            },
+            {
+                category: "Geografi",
+                difficulty: "Easy",
+                format: "TRUE OR FALSE",
+                visual: "❄️",
+                question: "BENAR atau SALAH: Beruang kutub hidup secara alami di benua Antarktika.",
+                options: ["SALAH (Beruang kutub hanya ada di Arktik Utara)", "BENAR (Mereka hidup bersama penguin)", "BENAR (Di sekitar Gunung Erebus)", "SALAH (Mereka hidup di Australia)"],
+                correct: 0,
+                explanation: "Beruang kutub hanya hidup di kawasan Arktik (Kutub Utara), sedangkan Penguin hidup di belahan bumi selatan seperti Antarktika."
+            },
+            {
+                category: "Kuliner",
+                difficulty: "Medium",
+                format: "MULTIPLE CHOICE",
+                visual: "🍲",
+                question: "Hidangan khas Sumatera Barat, Indonesia yang diakui sebagai salah satu makanan terlezat di dunia adalah...",
+                options: ["Rendang", "Kimchi", "Ceviche", "Koshari"],
+                correct: 0,
+                explanation: "Rendang dimasak perlahan dengan santan dan rempah-rempah Nusantara sehingga menghasilkan cita rasa kaya dan tahan lama."
+            },
+            {
+                category: "Teknologi",
+                difficulty: "Medium",
+                format: "TEBAK NEGARA DARI PETUNJUK",
+                visual: "📡",
+                question: "Petunjuk: Negara benua di belahan selatan ini adalah tempat ilmuwan CSIRO mengembangkan teknologi Wi-Fi modern.",
+                options: ["Australia", "Selandia Baru", "Kanada", "Swedia"],
+                correct: 0,
+                explanation: "Peneliti radio-astronomi dari CSIRO Australia mematenkan teknologi dasar Wi-Fi berkecepatan tinggi pada tahun 1990-an."
+            },
+            {
+                category: "Sejarah Dunia",
+                difficulty: "Medium",
+                format: "MULTIPLE CHOICE",
+                visual: "🧱",
+                question: "Peristiwa runtuhnya tembok pemisah pada November 1989 menandai berakhirnya Perang Dingin di negara...",
+                options: ["Jerman", "Korea Selatan", "Vietnam", "Polandia"],
+                correct: 0,
+                explanation: "Runtuhnya Tembok Berlin pada 9 November 1989 membuka jalan bagi reunifikasi Jerman pada tahun 1990."
+            },
+            {
+                category: "Keunikan Alam",
+                difficulty: "Medium",
+                format: "GUESS THE COUNTRY",
+                visual: "🌿",
+                question: "Guess the Country: Negara ini memiliki 60% wilayah Hutan Hujan Amazon dan merupakan satu-satunya negara berbahasa Portugis di Benua Amerika.",
+                options: ["Brasil", "Argentina", "Kolombia", "Peru"],
+                correct: 0,
+                explanation: "Brasil adalah negara terbesar di Amerika Selatan yang menggunakan bahasa Portugis sebagai bahasa resmi."
+            },
+            {
+                category: "Tokoh Bersejarah",
+                difficulty: "Hard",
+                format: "MULTIPLE CHOICE",
+                visual: "🧭",
+                question: "Siapakah penjelajah asal Norwegia yang memimpin ekspedisi pertama mencapai Kutub Selatan pada Desember 1911?",
+                options: ["Roald Amundsen", "Ferdinand Magellan", "Vasco da Gama", "Marco Polo"],
+                correct: 0,
+                explanation: "Roald Amundsen mencapai Kutub Selatan pada 14 Desember 1911, satu bulan lebih awal dari ekspedisi Robert Falcon Scott."
+            },
+            {
+                category: "Fakta Menarik",
+                difficulty: "Hard",
+                format: "GUESS THE COUNTRY",
+                visual: "🏛️",
+                question: "Guess the Country: Satu-satunya negara di dunia yang memiliki tiga ibu kota resmi (Pretoria, Cape Town, dan Bloemfontein).",
+                options: ["Afrika Selatan", "Swiss", "Bolivia", "Belanda"],
+                correct: 0,
+                explanation: "Afrika Selatan membagi pusat eksekutif (Pretoria), legislatif (Cape Town), dan yudikatif (Bloemfontein) di tiga kota berbeda."
+            },
+            {
+                category: "Budaya",
+                difficulty: "Hard",
+                format: "MULTIPLE CHOICE",
+                visual: "✍️",
+                question: "Sistem aksara fonetik Korea yang diciptakan oleh Raja Sejong Agung pada abad ke-15 bernama...",
+                options: ["Hangeul", "Hiragana", "Katakana", "Hanzi"],
+                correct: 0,
+                explanation: "Hangeul diciptakan pada tahun 1443 agar seluruh lapisan rakyat Korea dapat membaca dan menulis dengan mudah."
+            }
+        ];
+
+        /* ============================================================
+           3. ACHIEVEMENT DEFINITIONS
+        ============================================================ */
+        const ACHIEVEMENTS_LIST = [
+            { id: "first_explorer", title: "First Explorer", desc: "Menyelesaikan eksplorasi negara pertama.", icon: "🧭", color: "bg-cyan-400", check: (s) => s.exploredCountries.length >= 1 },
+            { id: "asian_explorer", title: "Asian Explorer", desc: "Mengeksplorasi minimal 2 negara di Benua Asia.", icon: "🏯", color: "bg-yellow-400", check: (s) => countByContinent(s, "Asia") >= 2 },
+            { id: "history_master", title: "History Master", desc: "Menyelesaikan minimal 3 misi negara.", icon: "📜", color: "bg-orange-400", check: (s) => s.missionsCompleted >= 3 },
+            { id: "culture_hunter", title: "Culture Hunter", desc: "Mengeksplorasi negara dari minimal 3 benua berbeda.", icon: "🎭", color: "bg-pink-500 text-white", check: (s) => getExploredContinentsCount(s) >= 3 },
+            { id: "geography_genius", title: "Geography Genius", desc: "Menjawab benar minimal 10 soal di Knowledge Quiz.", icon: "🧠", color: "bg-purple-500 text-white", check: (s) => s.quizCorrectTotal >= 10 },
+            { id: "world_champion", title: "World Explorer Champion", desc: "Mengumpulkan minimal 1.500 XP petualangan.", icon: "👑", color: "bg-lime-400", check: (s) => s.xp >= 1500 }
+        ];
+
+        const AVATAR_OPTIONS = ["🧑‍🚀", "🕵️", "🎒", "🦸", "🥷", "👩‍🎓", "🧑‍🎓", "🤖"];
+
+        /* ============================================================
+           4. APPLICATION STATE & LOCALSTORAGE PERSISTENCE
+        ============================================================ */
+        const STORAGE_KEY = "world_explorer_ervan_state_v2";
+
+        let gameState = {
+            isRegistered: false,
+            playerName: "Siswa Penjelajah",
+            playerClass: "XI SMK",
+            nickname: "The Rookie Traveler",
+            avatar: "🧑‍🚀",
+            xp: 100,
+            exploredCountries: [], // array of country IDs e.g. ["IDN"]
+            missionsCompleted: 0,
+            quizCorrectTotal: 0,
+            quizHighScore: 0,
+            unlockedAchievements: [],
+            history: []
+        };
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    gameState = { ...gameState, ...parsed };
+                }
+            } catch (e) {
+                console.warn("Gagal memuat penyimpanan lokal:", e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(gameState));
+            } catch (e) {
+                console.warn("Gagal menyimpan progres:", e);
+            }
+            updateAllHUD();
+        }
+
+        /* ============================================================
+           4B. STUDENT REGISTRATION GATEWAY
+        ============================================================ */
+        let regSelectedAvatar = "🧑‍🚀";
+
+        function initRegistrationModal() {
+            const overlay = document.getElementById("registration-overlay");
+            if (gameState.isRegistered) {
+                overlay.classList.add("hidden");
+                return;
+            }
+            overlay.classList.remove("hidden");
+            const grid = document.getElementById("reg-avatar-grid");
+            grid.innerHTML = AVATAR_OPTIONS.map(av => `
+                <button type="button" onclick="selectRegAvatar('${av}')" class="reg-av-btn sticker-btn p-2.5 rounded-xl text-2xl flex items-center justify-center ${
+                    av === regSelectedAvatar ? "bg-yellow-400 ring-2 ring-white" : "bg-[#141622]"
+                }" data-av="${av}">
+                    ${av}
+                </button>
+            `).join("");
+        }
+
+        function selectRegAvatar(av) {
+            playArcadeSound("click");
+            regSelectedAvatar = av;
+            document.querySelectorAll(".reg-av-btn").forEach(btn => {
+                if (btn.dataset.av === av) {
+                    btn.classList.remove("bg-[#141622]");
+                    btn.classList.add("bg-yellow-400", "ring-2", "ring-white");
+                } else {
+                    btn.classList.add("bg-[#141622]");
+                    btn.classList.remove("bg-yellow-400", "ring-2", "ring-white");
+                }
+            });
+        }
+
+        function handleStudentRegistration(event) {
+            event.preventDefault();
+            const nameVal = document.getElementById("reg-student-name").value.trim();
+            const classVal = document.getElementById("reg-student-class").value.trim();
+
+            if (!nameVal || !classVal) {
+                showToast("Harap isi Nama Siswa dan Kelas terlebih dahulu!", "bg-pink-500 text-white");
+                return;
+            }
+
+            gameState.isRegistered = true;
+            gameState.playerName = nameVal;
+            gameState.playerClass = classVal.toUpperCase();
+            gameState.avatar = regSelectedAvatar;
+            gameState.xp = 100;
+            gameState.history = [
+                {
+                    time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+                    text: `Registrasi berhasil: ${nameVal} (${gameState.playerClass}) (+100 XP Awal)`
+                }
+            ];
+
+            saveState();
+            document.getElementById("registration-overlay").classList.add("hidden");
+            playArcadeSound("victory");
+            triggerConfetti();
+            showToast(`Selamat datang, ${nameVal} (${gameState.playerClass})! +100 XP`, "bg-lime-400 text-black");
+        }
+
+        /* ============================================================
+           5. ARCADE SOUND SYNTHESIZER (TONE.JS - NO EXTERNAL URLS)
+        ============================================================ */
+        let soundEnabled = true;
+        let synth = null;
+
+        function playArcadeSound(type) {
+            if (!soundEnabled || typeof Tone === "undefined") return;
+            try {
+                if (Tone.context.state !== "running") Tone.start();
+                if (!synth) synth = new Tone.PolySynth(Tone.Synth).toDestination();
+
+                const now = Tone.now();
+                if (type === "click") {
+                    synth.triggerAttackRelease("C5", "32n", now);
+                } else if (type === "correct") {
+                    synth.triggerAttackRelease(["E5", "G5", "C6"], "16n", now);
+                } else if (type === "wrong") {
+                    synth.triggerAttackRelease(["F3", "E3"], "8n", now);
+                } else if (type === "victory") {
+                    synth.triggerAttackRelease("C5", "16n", now);
+                    synth.triggerAttackRelease("E5", "16n", now + 0.1);
+                    synth.triggerAttackRelease("G5", "16n", now + 0.2);
+                    synth.triggerAttackRelease("C6", "8n", now + 0.3);
+                }
+            } catch (e) {
+                // Ignore audio context restriction errors before user gesture
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById("sound-icon");
+            icon.className = soundEnabled ? "fa-solid fa-volume-high" : "fa-solid fa-volume-xmark text-pink-500";
+            showToast(soundEnabled ? "Efek Suara Arcade: AKTIF 🔊" : "Efek Suara Arcade: NONAKTIF 🔇", "bg-cyan-400 text-black");
+        }
+
+        /* ============================================================
+           6. XP, ACHIEVEMENTS & TOAST NOTIFICATION ENGINE
+        ============================================================ */
+        function addXP(amount, reasonText) {
+            gameState.xp += amount;
+            if (reasonText) {
+                gameState.history.unshift({
+                    time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+                    text: `${reasonText} (+${amount} XP)`
+                });
+                if (gameState.history.length > 25) gameState.history.pop();
+            }
+            checkAchievements();
+            saveState();
+            showToast(`+${amount} XP! ${reasonText || ""}`, "bg-yellow-400 text-black");
+        }
+
+        function checkAchievements() {
+            ACHIEVEMENTS_LIST.forEach(ach => {
+                if (!gameState.unlockedAchievements.includes(ach.id) && ach.check(gameState)) {
+                    gameState.unlockedAchievements.push(ach.id);
+                    playArcadeSound("victory");
+                    triggerConfetti();
+                    showToast(`🏆 BADGE TERBUKA: ${ach.title}!`, "bg-pink-500 text-white");
+                }
+            });
+        }
+
+        function countByContinent(state, continentName) {
+            return state.exploredCountries.filter(cid => {
+                const c = COUNTRIES_DATA.find(item => item.id === cid);
+                return c && c.continent === continentName;
+            }).length;
+        }
+
+        function getExploredContinentsCount(state) {
+            const set = new Set();
+            state.exploredCountries.forEach(cid => {
+                const c = COUNTRIES_DATA.find(item => item.id === cid);
+                if (c) set.add(c.continent);
+            });
+            return set.size;
+        }
+
+        function showToast(message, colorClasses = "bg-cyan-400 text-black") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            toast.className = `sticker-box ${colorClasses} px-4 py-3 rounded-2xl font-comic font-bold text-sm flex items-center justify-between gap-2 animate-pop pointer-events-auto`;
+            toast.innerHTML = `<span>${message}</span><i class="fa-solid fa-sparkles"></i>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transform = "translateY(10px)";
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function triggerConfetti() {
+            if (typeof confetti === "function") {
+                confetti({
+                    particleCount: 80,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ["#00f5d4", "#f15bb5", "#fee440", "#00bbf9", "#7ae582"]
+                });
+            }
+        }
+
+        /* ============================================================
+           7. NAVIGATION & VIEW ROUTER
+        ============================================================ */
+        function navigateTo(viewId) {
+            playArcadeSound("click");
+            document.querySelectorAll(".view-section").forEach(sec => sec.classList.add("hidden"));
+            const target = document.getElementById(`view-${viewId}`);
+            if (target) target.classList.remove("hidden");
+
+            if (viewId === "map") {
+                renderCountryCards("ALL");
+                updateMapColors();
+            } else if (viewId === "passport") {
+                renderPassportView();
+            } else if (viewId === "profile") {
+                renderProfileView();
+            }
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function updateAllHUD() {
+            document.getElementById("hud-name").textContent = gameState.playerName;
+            document.getElementById("hud-class").textContent = gameState.playerClass;
+            document.getElementById("hud-avatar").textContent = gameState.avatar;
+            document.getElementById("hud-xp").textContent = gameState.xp.toLocaleString("id-ID");
+
+            document.getElementById("menu-player-name").textContent = gameState.playerName;
+            document.getElementById("menu-player-class").textContent = gameState.playerClass;
+            document.getElementById("menu-avatar").textContent = gameState.avatar;
+            document.getElementById("menu-player-xp").textContent = gameState.xp.toLocaleString("id-ID");
+            document.getElementById("menu-countries-count").textContent = gameState.exploredCountries.length;
+        }
+
+        /* ============================================================
+           8. INTERACTIVE WORLD MAP (D3.JS + TOPOJSON)
+        ============================================================ */
+        let mapSvg, mapG, mapZoom;
+        let selectedCountryId = null;
+
+        async function initWorldMap() {
+            const container = document.getElementById("world-map-container");
+            const width = container.clientWidth || 800;
+            const height = container.clientHeight || 420;
+
+            mapSvg = d3.select("#world-map-container")
+                .append("svg")
+                .attr("viewBox", `0 0 ${width} ${height}`)
+                .attr("preserveAspectRatio", "xMidYMid meet");
+
+            mapG = mapSvg.append("g");
+
+            mapZoom = d3.zoom()
+                .scaleExtent([1, 6])
+                .on("zoom", (event) => {
+                    mapG.attr("transform", event.transform);
+                });
+
+            mapSvg.call(mapZoom);
+
+            const projection = d3.geoNaturalEarth1()
+                .scale(width / 5.4)
+                .translate([width / 2, height / 1.85]);
+
+            const pathGenerator = d3.geoPath().projection(projection);
+
+            try {
+                const worldData = await d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json");
+                document.getElementById("map-loading").classList.add("hidden");
+
+                const countriesGeo = topojson.feature(worldData, worldData.objects.countries).features;
+
+                mapG.selectAll("path")
+                    .data(countriesGeo)
+                    .enter()
+                    .append("path")
+                    .attr("d", pathGenerator)
+                    .attr("class", d => {
+                        const iso = String(d.id).padStart(3, "0");
+                        const found = COUNTRIES_DATA.find(c => c.isoNum === iso);
+                        if (!found) return "country-path";
+                        return gameState.exploredCountries.includes(found.id)
+                            ? "country-path country-explored"
+                            : "country-path country-featured";
+                    })
+                    .attr("data-iso", d => String(d.id).padStart(3, "0"))
+                    .on("click", (event, d) => {
+                        const iso = String(d.id).padStart(3, "0");
+                        const found = COUNTRIES_DATA.find(c => c.isoNum === iso);
+                        if (found) {
+                            selectCountry(found.id);
+                        } else {
+                            const propsName = d.properties && d.properties.name ? d.properties.name : "Wilayah ini";
+                            showToast(`📍 ${propsName}: Klik negara berwarna biru/hijau untuk misi lengkap!`, "bg-purple-600 text-white");
+                        }
+                    })
+                    .append("title")
+                    .text(d => {
+                        const iso = String(d.id).padStart(3, "0");
+                        const found = COUNTRIES_DATA.find(c => c.isoNum === iso);
+                        return found ? `${found.flag} ${found.name} (${found.continent})` : (d.properties?.name || "Wilayah Dunia");
+                    });
+
+            } catch (err) {
+                document.getElementById("map-loading").innerHTML = `
+                    <div class="text-center p-4">
+                        <p class="text-yellow-400 text-sm mb-2">Mode Peta Offline Aktif — Pilih negara langsung dari daftar destinasi di samping!</p>
+                    </div>
+                `;
+            }
+        }
+
+        function resetMapZoom() {
+            if (mapSvg && mapZoom) {
+                mapSvg.transition().duration(500).call(mapZoom.transform, d3.zoomIdentity);
+            }
+        }
+
+        function updateMapColors() {
+            if (!mapG) return;
+            mapG.selectAll("path").attr("class", function() {
+                const iso = this.getAttribute("data-iso");
+                const found = COUNTRIES_DATA.find(c => c.isoNum === iso);
+                if (!found) return "country-path";
+                let cls = "country-path ";
+                if (found.id === selectedCountryId) cls += "country-selected ";
+                else if (gameState.exploredCountries.includes(found.id)) cls += "country-explored ";
+                else cls += "country-featured ";
+                return cls;
+            });
+        }
+
+        function filterContinent(continentName) {
+            playArcadeSound("click");
+            document.querySelectorAll(".continent-btn").forEach(btn => {
+                if (btn.dataset.cont === continentName) {
+                    btn.classList.remove("bg-[#2d3145]", "text-white");
+                    btn.classList.add("bg-yellow-400", "text-black");
+                } else {
+                    btn.classList.add("bg-[#2d3145]", "text-white");
+                    btn.classList.remove("bg-yellow-400", "text-black");
+                }
+            });
+            renderCountryCards(continentName);
+        }
+
+        function renderCountryCards(continentFilter) {
+            const listEl = document.getElementById("country-cards-list");
+            const filtered = continentFilter === "ALL"
+                ? COUNTRIES_DATA
+                : COUNTRIES_DATA.filter(c => c.continent === continentFilter);
+
+            document.getElementById("filtered-count").textContent = `${filtered.length} Negara`;
+            listEl.innerHTML = "";
+
+            filtered.forEach(country => {
+                const isExplored = gameState.exploredCountries.includes(country.id);
+                const isSelected = selectedCountryId === country.id;
+                const card = document.createElement("div");
+                card.className = `sticker-btn p-3 rounded-xl flex items-center justify-between ${
+                    isSelected ? "bg-pink-500 text-white" : "bg-[#141622] text-white hover:bg-[#1e2235]"
+                }`;
+                card.onclick = () => selectCountry(country.id);
+                card.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">${country.flag}</span>
+                        <div>
+                            <div class="font-comic font-bold text-sm leading-tight">${country.name}</div>
+                            <div class="text-[11px] ${isSelected ? "text-yellow-200" : "text-cyan-400"}">${country.continent}</div>
+                        </div>
+                    </div>
+                    <div>
+                        ${isExplored
+                            ? '<span class="bg-lime-400 text-black text-[10px] font-graffiti px-2 py-1 rounded border border-black">STAMPED ✓</span>'
+                            : '<span class="bg-yellow-400 text-black text-[10px] font-graffiti px-2 py-1 rounded border border-black">EXPLORE</span>'
+                        }
+                    </div>
+                `;
+                listEl.appendChild(card);
+            });
+        }
+
+        function selectCountry(countryId) {
+            playArcadeSound("click");
+            const country = COUNTRIES_DATA.find(c => c.id === countryId);
+            if (!country) return;
+
+            selectedCountryId = countryId;
+            updateMapColors();
+            renderCountryCards(document.querySelector(".continent-btn.bg-yellow-400")?.dataset.cont || "ALL");
+
+            // Populate Country Profile Dossier
+            const panel = document.getElementById("country-profile-panel");
+            panel.classList.remove("hidden");
+
+            document.getElementById("cp-flag").textContent = country.flag;
+            document.getElementById("cp-continent").textContent = country.continent;
+            document.getElementById("cp-name").textContent = country.name.toUpperCase();
+            document.getElementById("cp-landmark-img").src = country.landmarkImg;
+            document.getElementById("cp-landmark-name").textContent = country.landmarkName;
+            document.getElementById("cp-capital").textContent = country.capital;
+            document.getElementById("cp-language").textContent = country.language;
+            document.getElementById("cp-currency").textContent = country.currency;
+            document.getElementById("cp-population").textContent = country.population;
+            document.getElementById("cp-gov").textContent = country.governmentSystem;
+            document.getElementById("cp-leader").textContent = country.currentLeader;
+            document.getElementById("cp-unique-fact").textContent = country.uniqueFacts[0];
+            document.getElementById("cp-history").textContent = country.history;
+            document.getElementById("cp-culture").textContent = country.culture;
+            document.getElementById("cp-food").textContent = country.food;
+            document.getElementById("cp-innovation").textContent = country.innovation;
+
+            const isExplored = gameState.exploredCountries.includes(country.id);
+            const statusBadge = document.getElementById("cp-status-badge");
+            if (isExplored) {
+                statusBadge.textContent = "STEMPEL TERKUMPUL ✓";
+                statusBadge.className = "px-3 py-1 rounded-full text-xs font-bold bg-lime-400 text-black";
+            } else {
+                statusBadge.textContent = "MISI TERSEDIA";
+                statusBadge.className = "px-3 py-1 rounded-full text-xs font-bold bg-pink-500 text-white";
+            }
+
+            panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+
+        /* ============================================================
+           9. COUNTRY EXPLORATION MISSION (5 STAGES)
+        ============================================================ */
+        let activeMissionCountry = null;
+        let currentMissionStep = 1; // 1..5
+        let missionQuizIdx = 0;
+        let missionQuizScore = 0;
+
+        function startCountryMission() {
+            if (!selectedCountryId) return;
+            activeMissionCountry = COUNTRIES_DATA.find(c => c.id === selectedCountryId);
+            if (!activeMissionCountry) return;
+
+            currentMissionStep = 1;
+            missionQuizIdx = 0;
+            missionQuizScore = 0;
+
+            document.getElementById("mission-flag").textContent = activeMissionCountry.flag;
+            document.getElementById("mission-country-title").textContent = `MISI EKSPLORASI: ${activeMissionCountry.name.toUpperCase()}`;
+
+            navigateTo("mission");
+            renderMissionStage();
+        }
+
+        function renderMissionStage() {
+            const c = activeMissionCountry;
+            const stepsMeta = [
+                { num: 1, label: "IDENTITY" },
+                { num: 2, label: "FACTS" },
+                { num: 3, label: "HISTORY" },
+                { num: 4, label: "CULTURE" },
+                { num: 5, label: "CHALLENGE" }
+            ];
+
+            // Render Stepper
+            const stepper = document.getElementById("mission-stepper");
+            stepper.innerHTML = stepsMeta.map(st => {
+                let bg = "bg-gray-800 text-gray-400";
+                if (st.num < currentMissionStep) bg = "bg-lime-400 text-black";
+                else if (st.num === currentMissionStep) bg = "bg-yellow-400 text-black ring-2 ring-white";
+                return `
+                    <div class="${bg} border-2 border-black rounded-xl p-2 text-center font-graffiti text-[10px] sm:text-xs">
+                        <div>M0${st.num}</div>
+                        <div class="hidden sm:block text-[10px] font-comic font-bold">${st.label}</div>
+                    </div>
+                `;
+            }).join("");
+
+            const stageBox = document.getElementById("mission-stage-content");
+
+            if (currentMissionStep === 1) {
+                stageBox.innerHTML = `
+                    <div class="space-y-4 animate-pop">
+                        <span class="bg-cyan-400 text-black font-graffiti text-xs px-3 py-1 rounded border border-black">MISSION 01 — COUNTRY IDENTITY</span>
+                        <h3 class="font-graffiti text-2xl text-white">Mengenali Identitas Geografis ${c.name}</h3>
+                        <p class="text-gray-300 text-sm">Pelajari kartu identitas resmi negara tujuanmu sebelum melangkah ke misi berikutnya:</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#222534] p-4 rounded-2xl border-2 border-black">
+                            <div><span class="text-xs text-gray-400 block">Nama Resmi & Bendera:</span><strong class="text-lg text-yellow-300">${c.flag} ${c.name}</strong></div>
+                            <div><span class="text-xs text-gray-400 block">Benua:</span><strong class="text-white">${c.continent}</strong></div>
+                            <div><span class="text-xs text-gray-400 block">Ibu Kota:</span><strong class="text-cyan-300">${c.capital}</strong></div>
+                            <div><span class="text-xs text-gray-400 block">Mata Uang & Bahasa:</span><strong class="text-lime-300">${c.currency} • ${c.language}</strong></div>
+                            <div><span class="text-xs text-gray-400 block">Sistem Pemerintahan:</span><strong class="text-orange-300">${c.governmentSystem}</strong></div>
+                            <div><span class="text-xs text-gray-400 block">Pemimpin Negara Saat Ini:</span><strong class="text-purple-300">${c.currentLeader}</strong></div>
+                            <div class="sm:col-span-2"><span class="text-xs text-gray-400 block">Populasi:</span><strong class="text-pink-300">${c.population}</strong></div>
+                        </div>
+                        <div class="text-right pt-2">
+                            <button onclick="completeMissionStep(1, 30)" class="sticker-btn px-6 py-3 rounded-xl bg-lime-400 text-black font-graffiti text-sm">
+                                IDENTITAS DIPAHAMI (+30 XP) <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else if (currentMissionStep === 2) {
+                stageBox.innerHTML = `
+                    <div class="space-y-4 animate-pop">
+                        <span class="bg-yellow-400 text-black font-graffiti text-xs px-3 py-1 rounded border border-black">MISSION 02 — AMAZING FACTS</span>
+                        <h3 class="font-graffiti text-2xl text-white">3 Fakta Unik Tentang ${c.name}</h3>
+                        <div class="space-y-3">
+                            ${c.uniqueFacts.map((fact, idx) => `
+                                <div class="bg-[#222534] border-2 border-black p-4 rounded-2xl flex items-start gap-3">
+                                    <span class="bg-pink-500 text-white font-graffiti w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border border-black">${idx + 1}</span>
+                                    <p class="text-sm sm:text-base text-gray-100">${fact}</p>
+                                </div>
+                            `).join("")}
+                        </div>
+                        <div class="text-right pt-2">
+                            <button onclick="completeMissionStep(2, 40)" class="sticker-btn px-6 py-3 rounded-xl bg-lime-400 text-black font-graffiti text-sm">
+                                FAKTA DIKUASAI (+40 XP) <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else if (currentMissionStep === 3) {
+                stageBox.innerHTML = `
+                    <div class="space-y-4 animate-pop">
+                        <span class="bg-orange-500 text-white font-graffiti text-xs px-3 py-1 rounded border border-black">MISSION 03 — HISTORY TIME</span>
+                        <h3 class="font-graffiti text-2xl text-white">Jejak Sejarah & Peristiwa Penting</h3>
+                        <div class="bg-[#222534] border-2 border-black p-5 rounded-2xl space-y-3">
+                            <p class="text-sm sm:text-base text-gray-100 leading-relaxed">${c.history}</p>
+                            <div class="p-3 rounded-xl bg-black/50 border border-yellow-400/50 text-xs text-yellow-300">
+                                <i class="fa-solid fa-lightbulb mr-1"></i> <strong>Catatan Penjelajah:</strong> Sejarah membentuk identitas bahasa, arsitektur, dan sistem pemerintahan ${c.name} hingga era modern.
+                            </div>
+                        </div>
+                        <div class="text-right pt-2">
+                            <button onclick="completeMissionStep(3, 40)" class="sticker-btn px-6 py-3 rounded-xl bg-lime-400 text-black font-graffiti text-sm">
+                                SEJARAH DIPELAJARI (+40 XP) <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else if (currentMissionStep === 4) {
+                stageBox.innerHTML = `
+                    <div class="space-y-4 animate-pop">
+                        <span class="bg-purple-500 text-white font-graffiti text-xs px-3 py-1 rounded border border-black">MISSION 04 — CULTURE DISCOVERY</span>
+                        <h3 class="font-graffiti text-2xl text-white">Budaya, Tradisi & Kuliner ${c.name}</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="bg-[#222534] border-2 border-black p-4 rounded-2xl">
+                                <h4 class="font-graffiti text-sm text-cyan-400 mb-2">🎭 BUDAYA & TRADISI</h4>
+                                <p class="text-sm text-gray-200">${c.culture}</p>
+                            </div>
+                            <div class="bg-[#222534] border-2 border-black p-4 rounded-2xl">
+                                <h4 class="font-graffiti text-sm text-yellow-400 mb-2">🍽️ KULINER KHAS</h4>
+                                <p class="text-sm text-gray-200">${c.food}</p>
+                            </div>
+                        </div>
+                        <div class="bg-[#222534] border-2 border-black p-4 rounded-2xl">
+                            <h4 class="font-graffiti text-sm text-lime-400 mb-1">🚀 INOVASI & KEUNIKAN MASYARAKAT</h4>
+                            <p class="text-sm text-gray-200">${c.innovation}</p>
+                        </div>
+                        <div class="text-right pt-2">
+                            <button onclick="completeMissionStep(4, 40)" class="sticker-btn px-6 py-3 rounded-xl bg-lime-400 text-black font-graffiti text-sm">
+                                LANJUT KE TANTANGAN AKHIR (+40 XP) <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else if (currentMissionStep === 5) {
+                renderMissionChallengeQuestion();
+            }
+        }
+
+        function completeMissionStep(stepNum, xpReward) {
+            playArcadeSound("correct");
+            addXP(xpReward, `Misi 0${stepNum} (${activeMissionCountry.name})`);
+            currentMissionStep = stepNum + 1;
+            renderMissionStage();
+        }
+
+        function renderMissionChallengeQuestion() {
+            const c = activeMissionCountry;
+            const stageBox = document.getElementById("mission-stage-content");
+
+            if (missionQuizIdx >= c.missionQuiz.length) {
+                // Mission 05 Finished! Award Digital Passport Stamp
+                const alreadyExplored = gameState.exploredCountries.includes(c.id);
+                if (!alreadyExplored) {
+                    gameState.exploredCountries.push(c.id);
+                }
+                gameState.missionsCompleted += 1;
+                playArcadeSound("victory");
+                triggerConfetti();
+                addXP(150, `Stempel Paspor: ${c.name}`);
+
+                stageBox.innerHTML = `
+                    <div class="text-center py-6 space-y-5 animate-pop">
+                        <div class="inline-block passport-stamp text-lime-400 px-6 py-3 text-2xl sm:text-3xl bg-black/60 rounded-xl">
+                            ${c.flag} STAMPED: ${c.name.toUpperCase()}
+                        </div>
+                        <h3 class="font-graffiti text-2xl sm:text-3xl text-yellow-400">
+                            SELURUH MISI EKSPLORASI SELESAI!
+                        </h3>
+                        <p class="text-gray-300 max-w-md mx-auto text-sm">
+                            Kamu berhasil menjawab <strong>${missionQuizScore} dari ${c.missionQuiz.length}</strong> tantangan wawasan ${c.name} dan mendapatkan stempel resmi di Paspor Digitalmu!
+                        </p>
+                        <div class="flex flex-wrap justify-center gap-3 pt-2">
+                            <button onclick="navigateTo('passport')" class="sticker-btn px-6 py-3 rounded-xl bg-yellow-400 text-black font-graffiti text-sm">
+                                <i class="fa-solid fa-passport mr-1"></i> LIHAT STEMPEL DI PASPOR
+                            </button>
+                            <button onclick="navigateTo('map')" class="sticker-btn px-6 py-3 rounded-xl bg-cyan-400 text-black font-graffiti text-sm">
+                                <i class="fa-solid fa-earth-americas mr-1"></i> JELAJAHI NEGARA LAIN
+                            </button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            const qObj = c.missionQuiz[missionQuizIdx];
+            // Shuffle options while preserving correct answer tracking
+            const indexedOpts = qObj.opts.map((text, idx) => ({ text, isCorrect: idx === qObj.ans }));
+            indexedOpts.sort(() => Math.random() - 0.5);
+
+            stageBox.innerHTML = `
+                <div class="space-y-4 animate-pop">
+                    <div class="flex items-center justify-between">
+                        <span class="bg-pink-500 text-white font-graffiti text-xs px-3 py-1 rounded border border-black">MISSION 05 — KNOWLEDGE CHALLENGE</span>
+                        <span class="text-xs font-bold text-cyan-400">Pertanyaan ${missionQuizIdx + 1} / ${c.missionQuiz.length}</span>
+                    </div>
+                    <h3 class="font-comic font-bold text-lg sm:text-xl text-white">${qObj.q}</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                        ${indexedOpts.map((opt, i) => `
+                            <button onclick="answerMissionChallenge(${opt.isCorrect}, this)" data-correct="${opt.isCorrect}" data-text="${opt.text.replace(/"/g, '&quot;')}" class="sticker-btn p-4 rounded-xl bg-[#222534] hover:bg-[#2e3347] text-left font-comic font-bold text-sm sm:text-base text-white">
+                                <span class="text-yellow-400 mr-2">${String.fromCharCode(65 + i)}.</span> ${opt.text}
+                            </button>
+                        `).join("")}
+                    </div>
+                    <div id="mission-quiz-feedback" class="hidden rounded-2xl border-3 border-black p-4 mt-4 animate-pop"></div>
+                </div>
+            `;
+        }
+
+        function answerMissionChallenge(isCorrect, btnEl) {
+            const buttons = btnEl.parentElement.querySelectorAll("button");
+            let correctAnswerText = "";
+            buttons.forEach(b => {
+                b.disabled = true;
+                if (b.dataset.correct === "true") {
+                    correctAnswerText = b.dataset.text;
+                    b.classList.remove("bg-[#222534]");
+                    b.classList.add("bg-lime-400", "text-black");
+                }
+            });
+
+            const fbEl = document.getElementById("mission-quiz-feedback");
+            fbEl.classList.remove("hidden");
+
+            if (isCorrect) {
+                missionQuizScore++;
+                playArcadeSound("correct");
+                fbEl.className = "rounded-2xl border-3 border-black p-4 mt-4 animate-pop bg-lime-400 text-black flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3";
+                fbEl.innerHTML = `
+                    <div>
+                        <div class="font-graffiti text-sm">🔥 JAWABAN TEPAT!</div>
+                        <div class="text-xs sm:text-sm font-bold mt-0.5">Mantap! Pemahamanmu tentang ${activeMissionCountry.name} sangat baik.</div>
+                    </div>
+                    <button onclick="nextMissionChallengeStep()" class="sticker-btn px-4 py-2 rounded-xl bg-black text-yellow-400 font-graffiti text-xs shrink-0">
+                        LANJUT <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </button>
+                `;
+            } else {
+                btnEl.classList.remove("bg-[#222534]");
+                btnEl.classList.add("bg-pink-600", "text-white");
+                playArcadeSound("wrong");
+                fbEl.className = "rounded-2xl border-3 border-black p-4 mt-4 animate-pop bg-pink-600 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3";
+                fbEl.innerHTML = `
+                    <div>
+                        <div class="font-graffiti text-sm">💥 KURANG TEPAT — CATATAN LITERASI:</div>
+                        <div class="text-xs sm:text-sm mt-1">Jawaban yang benar adalah: <strong class="bg-yellow-300 text-black px-2 py-0.5 rounded">${correctAnswerText}</strong></div>
+                    </div>
+                    <button onclick="nextMissionChallengeStep()" class="sticker-btn px-4 py-2 rounded-xl bg-yellow-400 text-black font-graffiti text-xs shrink-0">
+                        PAHAM & LANJUT <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </button>
+                `;
+            }
+        }
+
+        function nextMissionChallengeStep() {
+            playArcadeSound("click");
+            missionQuizIdx++;
+            renderMissionChallengeQuestion();
+        }
+
+        /* ============================================================
+           10. RANDOM KNOWLEDGE QUIZ ARENA (TIMER & DIFFICULTY)
+        ============================================================ */
+        let selectedQuizDiff = "Easy";
+        let quizSessionQuestions = [];
+        let quizCurrentIdx = 0;
+        let quizSessionScore = 0;
+        let quizSessionCorrect = 0;
+        let quizTimerInterval = null;
+        let quizTimeLeft = 15;
+
+        function selectQuizDifficulty(diff) {
+            playArcadeSound("click");
+            selectedQuizDiff = diff;
+            document.querySelectorAll(".diff-btn").forEach(btn => {
+                if (btn.dataset.diff === diff) {
+                    btn.classList.add("ring-4", "ring-white");
+                    btn.classList.remove("opacity-80");
+                } else {
+                    btn.classList.remove("ring-4", "ring-white");
+                    btn.classList.add("opacity-80");
+                }
+            });
+        }
+
+        function getFullQuizBank() {
+            return DEFAULT_QUIZ_BANK;
+        }
+
+        function startRandomQuiz() {
+            playArcadeSound("click");
+            const fullBank = getFullQuizBank();
+            // Prioritize selected difficulty, then fill with random questions up to 7
+            let pool = fullBank.filter(q => q.difficulty === selectedQuizDiff);
+            const others = fullBank.filter(q => q.difficulty !== selectedQuizDiff);
+            pool = [...pool.sort(() => Math.random() - 0.5), ...others.sort(() => Math.random() - 0.5)];
+            quizSessionQuestions = pool.slice(0, 7);
+
+            quizCurrentIdx = 0;
+            quizSessionScore = 0;
+            quizSessionCorrect = 0;
+
+            document.getElementById("quiz-setup-screen").classList.add("hidden");
+            document.getElementById("quiz-result-screen").classList.add("hidden");
+            document.getElementById("quiz-play-screen").classList.remove("hidden");
+
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            clearInterval(quizTimerInterval);
+            const q = quizSessionQuestions[quizCurrentIdx];
+            document.getElementById("quiz-feedback-box").classList.add("hidden");
+
+            document.getElementById("quiz-q-counter").textContent = `SOAL ${quizCurrentIdx + 1} / ${quizSessionQuestions.length}`;
+            document.getElementById("quiz-category-badge").textContent = `${q.category} • ${selectedQuizDiff}`;
+            document.getElementById("quiz-live-score").textContent = quizSessionScore;
+            document.getElementById("quiz-format-label").textContent = q.format || "MULTIPLE CHOICE";
+
+            const visualEl = document.getElementById("quiz-visual-clue");
+            if (q.visual) {
+                visualEl.textContent = q.visual;
+                visualEl.classList.remove("hidden");
+            } else {
+                visualEl.classList.add("hidden");
+            }
+
+            document.getElementById("quiz-question-text").textContent = q.question;
+
+            // Shuffle options
+            const opts = q.options.map((text, idx) => ({ text, isCorrect: idx === q.correct }));
+            opts.sort(() => Math.random() - 0.5);
+
+            const grid = document.getElementById("quiz-options-grid");
+            grid.innerHTML = opts.map((opt, idx) => `
+                <button onclick="handleQuizAnswer(${opt.isCorrect}, this)" data-correct="${opt.isCorrect}" class="quiz-opt-btn sticker-btn p-4 rounded-2xl bg-[#141622] hover:bg-[#1e2235] text-left font-comic font-bold text-sm sm:text-base text-white flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-lg bg-cyan-400 text-black font-graffiti flex items-center justify-center shrink-0 border border-black">
+                        ${String.fromCharCode(65 + idx)}
+                    </span>
+                    <span>${opt.text}</span>
+                </button>
+            `).join("");
+
+            // Start Timer
+            quizTimeLeft = selectedQuizDiff === "Easy" ? 20 : (selectedQuizDiff === "Medium" ? 15 : 12);
+            document.getElementById("quiz-timer").textContent = quizTimeLeft;
+            quizTimerInterval = setInterval(() => {
+                quizTimeLeft--;
+                document.getElementById("quiz-timer").textContent = quizTimeLeft;
+                if (quizTimeLeft <= 0) {
+                    clearInterval(quizTimerInterval);
+                    handleQuizTimeout();
+                }
+            }, 1000);
+        }
+
+        function handleQuizAnswer(isCorrect, btnEl) {
+            clearInterval(quizTimerInterval);
+            const q = quizSessionQuestions[quizCurrentIdx];
+            const correctAnswerText = q.options[q.correct];
+            const allBtns = document.querySelectorAll(".quiz-opt-btn");
+            allBtns.forEach(b => {
+                b.disabled = true;
+                if (b.dataset.correct === "true") {
+                    b.classList.remove("bg-[#141622]");
+                    b.classList.add("bg-lime-400", "text-black");
+                }
+            });
+
+            const fbBox = document.getElementById("quiz-feedback-box");
+            fbBox.classList.remove("hidden", "bg-lime-400", "bg-pink-600", "bg-orange-500", "text-black", "text-white");
+
+            if (isCorrect) {
+                playArcadeSound("correct");
+                const basePts = selectedQuizDiff === "Easy" ? 50 : (selectedQuizDiff === "Medium" ? 80 : 120);
+                const speedBonus = quizTimeLeft * 3;
+                const earned = basePts + speedBonus;
+                quizSessionScore += earned;
+                quizSessionCorrect++;
+                document.getElementById("quiz-live-score").textContent = quizSessionScore;
+
+                fbBox.classList.add("bg-lime-400", "text-black");
+                document.getElementById("quiz-feedback-icon").textContent = "🔥";
+                document.getElementById("quiz-feedback-title").textContent = `TEPAT SEKALI! +${earned} POIN (Bonus Waktu +${speedBonus})`;
+                document.getElementById("quiz-feedback-explanation").innerHTML = `<strong>Info Literasi:</strong> ${q.explanation}`;
+            } else {
+                playArcadeSound("wrong");
+                btnEl.classList.remove("bg-[#141622]");
+                btnEl.classList.add("bg-pink-600", "text-white");
+
+                fbBox.classList.add("bg-pink-600", "text-white");
+                document.getElementById("quiz-feedback-icon").textContent = "💥";
+                document.getElementById("quiz-feedback-title").textContent = "KURANG TEPAT! YUK SIMAK JAWABANNYA:";
+                document.getElementById("quiz-feedback-explanation").innerHTML = `
+                    <div class="mb-1.5">Jawaban yang benar adalah: <strong class="bg-yellow-300 text-black px-2 py-0.5 rounded">${correctAnswerText}</strong></div>
+                    <div><strong>Info Literasi:</strong> ${q.explanation}</div>
+                `;
+            }
+        }
+
+        function handleQuizTimeout() {
+            playArcadeSound("wrong");
+            const q = quizSessionQuestions[quizCurrentIdx];
+            const correctAnswerText = q.options[q.correct];
+            document.querySelectorAll(".quiz-opt-btn").forEach(b => {
+                b.disabled = true;
+                if (b.dataset.correct === "true") {
+                    b.classList.remove("bg-[#141622]");
+                    b.classList.add("bg-lime-400", "text-black");
+                }
+            });
+
+            const fbBox = document.getElementById("quiz-feedback-box");
+            fbBox.classList.remove("hidden", "bg-lime-400", "bg-pink-600", "text-black");
+            fbBox.classList.add("bg-orange-500", "text-white");
+            document.getElementById("quiz-feedback-icon").textContent = "⏰";
+            document.getElementById("quiz-feedback-title").textContent = "WAKTU HABIS! INI JAWABAN YANG BENAR:";
+            document.getElementById("quiz-feedback-explanation").innerHTML = `
+                <div class="mb-1.5">Jawaban yang benar adalah: <strong class="bg-yellow-300 text-black px-2 py-0.5 rounded">${correctAnswerText}</strong></div>
+                <div><strong>Info Literasi:</strong> ${q.explanation}</div>
+            `;
+        }
+
+        function nextQuizQuestion() {
+            playArcadeSound("click");
+            quizCurrentIdx++;
+            if (quizCurrentIdx < quizSessionQuestions.length) {
+                renderQuizQuestion();
+            } else {
+                finishRandomQuiz();
+            }
+        }
+
+        function finishRandomQuiz() {
+            document.getElementById("quiz-play-screen").classList.add("hidden");
+            document.getElementById("quiz-result-screen").classList.remove("hidden");
+
+            const xpEarned = Math.round(quizSessionScore * 0.5) + (quizSessionCorrect * 15);
+            gameState.quizCorrectTotal += quizSessionCorrect;
+            if (quizSessionScore > gameState.quizHighScore) {
+                gameState.quizHighScore = quizSessionScore;
+            }
+
+            document.getElementById("res-correct").textContent = `${quizSessionCorrect}/${quizSessionQuestions.length}`;
+            document.getElementById("res-score").textContent = quizSessionScore;
+            document.getElementById("res-xp").textContent = `+${xpEarned}`;
+
+            playArcadeSound("victory");
+            triggerConfetti();
+            addXP(xpEarned, `Knowledge Quiz (${quizSessionCorrect}/${quizSessionQuestions.length} Benar)`);
+        }
+
+        function resetQuizToSetup() {
+            document.getElementById("quiz-result-screen").classList.add("hidden");
+            document.getElementById("quiz-setup-screen").classList.remove("hidden");
+        }
+
+        /* ============================================================
+           11. PASSPORT & ACHIEVEMENTS VIEW
+        ============================================================ */
+        function renderPassportView() {
+            document.getElementById("pass-avatar").textContent = gameState.avatar;
+            document.getElementById("pass-name").textContent = gameState.playerName;
+            document.getElementById("pass-class").textContent = gameState.playerClass;
+            document.getElementById("pass-nickname").textContent = `"${gameState.nickname}"`;
+            document.getElementById("pass-countries-count").textContent = gameState.exploredCountries.length;
+            document.getElementById("pass-continents-count").textContent = `${getExploredContinentsCount(gameState)}/7`;
+            document.getElementById("pass-xp-count").textContent = gameState.xp.toLocaleString("id-ID");
+
+            // Render Stamps
+            const stampsGrid = document.getElementById("passport-stamps-grid");
+            if (gameState.exploredCountries.length === 0) {
+                stampsGrid.innerHTML = `
+                    <div class="col-span-full text-center py-8 bg-gray-100 rounded-2xl border-2 border-dashed border-gray-400">
+                        <p class="font-comic font-bold text-gray-700 mb-3">Belum ada stempel negara di paspormu!</p>
+                        <button onclick="navigateTo('map')" class="sticker-btn px-5 py-2.5 rounded-xl bg-cyan-400 text-black font-graffiti text-xs">
+                            JELAJAHI PETA DUNIA SEKARANG
+                        </button>
+                    </div>
+                `;
+            } else {
+                const stampColors = ["text-pink-600", "text-blue-700", "text-emerald-700", "text-purple-700", "text-red-600"];
+                stampsGrid.innerHTML = gameState.exploredCountries.map((cid, idx) => {
+                    const c = COUNTRIES_DATA.find(item => item.id === cid);
+                    if (!c) return "";
+                    const color = stampColors[idx % stampColors.length];
+                    return `
+                        <div class="passport-stamp ${color} bg-white p-3 rounded-xl text-center shadow-sm">
+                            <div class="text-3xl mb-1">${c.flag}</div>
+                            <div class="text-xs leading-tight">${c.name.toUpperCase()}</div>
+                            <div class="text-[9px] font-sans font-bold uppercase mt-1 opacity-75">VERIFIED • ${gameState.playerClass}</div>
+                        </div>
+                    `;
+                }).join("");
+            }
+
+            // Render Achievements
+            const achGrid = document.getElementById("achievements-grid");
+            achGrid.innerHTML = ACHIEVEMENTS_LIST.map(ach => {
+                const unlocked = gameState.unlockedAchievements.includes(ach.id) || ach.check(gameState);
+                return `
+                    <div class="border-3 border-black rounded-2xl p-4 flex items-center gap-4 ${
+                        unlocked ? `${ach.color} text-black shadow-[4px_4px_0px_#000]` : "bg-[#141622] text-gray-500 opacity-60"
+                    }">
+                        <div class="text-3xl bg-black/20 w-12 h-12 rounded-xl flex items-center justify-center shrink-0">
+                            ${unlocked ? ach.icon : "🔒"}
+                        </div>
+                        <div>
+                            <div class="font-graffiti text-sm">${ach.title}</div>
+                            <div class="text-xs font-medium mt-0.5">${ach.desc}</div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        /* ============================================================
+           12. STUDENT PROFILE VIEW
+        ============================================================ */
+        let tempSelectedAvatar = gameState.avatar;
+
+        function renderProfileView() {
+            document.getElementById("input-player-name").value = gameState.playerName;
+            document.getElementById("input-player-class").value = gameState.playerClass;
+            document.getElementById("input-player-nickname").value = gameState.nickname;
+            tempSelectedAvatar = gameState.avatar;
+
+            const avatarGrid = document.getElementById("avatar-selector-grid");
+            avatarGrid.innerHTML = AVATAR_OPTIONS.map(av => `
+                <button type="button" onclick="selectAvatarOption('${av}')" class="avatar-opt sticker-btn p-3 rounded-xl text-2xl flex items-center justify-center ${
+                    av === tempSelectedAvatar ? "bg-yellow-400 ring-2 ring-white" : "bg-[#141622]"
+                }" data-av="${av}">
+                    ${av}
+                </button>
+            `).join("");
+
+            const histList = document.getElementById("profile-history-list");
+            histList.innerHTML = gameState.history.map(item => `
+                <div class="bg-[#141622] border border-gray-800 p-3 rounded-xl flex items-center justify-between gap-2 text-xs">
+                    <span class="text-gray-200">${item.text}</span>
+                    <span class="text-cyan-400 font-bold shrink-0">${item.time}</span>
+                </div>
+            `).join("");
+        }
+
+        function selectAvatarOption(av) {
+            playArcadeSound("click");
+            tempSelectedAvatar = av;
+            document.querySelectorAll(".avatar-opt").forEach(btn => {
+                if (btn.dataset.av === av) {
+                    btn.classList.remove("bg-[#141622]");
+                    btn.classList.add("bg-yellow-400", "ring-2", "ring-white");
+                } else {
+                    btn.classList.add("bg-[#141622]");
+                    btn.classList.remove("bg-yellow-400", "ring-2", "ring-white");
+                }
+            });
+        }
+
+        function saveStudentProfile() {
+            const newName = document.getElementById("input-player-name").value.trim();
+            const newClass = document.getElementById("input-player-class").value.trim();
+            if (!newName || !newClass) {
+                showToast("Nama siswa dan kelas tidak boleh kosong!", "bg-pink-500 text-white");
+                return;
+            }
+            gameState.playerName = newName;
+            gameState.playerClass = newClass.toUpperCase();
+            gameState.nickname = document.getElementById("input-player-nickname").value;
+            gameState.avatar = tempSelectedAvatar;
+            saveState();
+            playArcadeSound("correct");
+            showToast("Profil Explorer berhasil diperbarui! ✨", "bg-lime-400 text-black");
+        }
+
+        function showResetConfirmation() {
+            const modal = document.getElementById("custom-modal");
+            modal.classList.remove("hidden");
+            document.getElementById("modal-confirm-btn").onclick = () => {
+                localStorage.removeItem(STORAGE_KEY);
+                location.reload();
+            };
+        }
+
+        function closeCustomModal() {
+            document.getElementById("custom-modal").classList.add("hidden");
+        }
+
+        /* ============================================================
+           14. WINDOW INITIALIZATION
+        ============================================================ */
+        window.onload = function() {
+            loadState();
+            initRegistrationModal();
+            updateAllHUD();
+            initWorldMap();
+            renderCountryCards("ALL");
+        };
+    </script>
+</body>
+</html>
