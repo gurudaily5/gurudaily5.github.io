@@ -921,9 +921,69 @@
         </div>
     </div>
 
+    <!-- Peringatan Kustom Klik Kanan (Anti Copy-Paste dengan Pesan Ide & AI) -->
+    <div id="context-warning-toast" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+        <div class="bg-slate-900 border-2 border-amber-400 rounded-3xl max-w-sm w-full p-6 shadow-[0_0_40px_rgba(251,191,36,0.45)] text-center transform transition-all scale-95 opacity-0" id="context-warning-card">
+            <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-amber-400/20 border border-amber-400/50 flex items-center justify-center text-4xl animate-bounce">
+                💡
+            </div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-amber-300 mb-2">
+                Eits, Ketahuan! 😄
+            </h3>
+            <p class="text-white font-bold text-base sm:text-lg leading-snug mb-4">
+                "setiap orang bisa kok pakai AI tapi Ide nya jangan copy juga kalee"
+            </p>
+            <button id="close-context-warning" type="button"
+                class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 font-extrabold text-sm transition active:scale-95 cursor-pointer shadow-lg shadow-amber-500/25">
+                Siap, Kreatif Sendiri! ✨
+            </button>
+        </div>
+    </div>
+
     <!-- Script PWA Manifest Generator, Instalasi Shortcut, Fullscreen & Animasi Pac-Man -->
     <script>
         (function() {
+            // ==========================================
+            // 0. PROTEKSI KLIK KANAN + WARNING KOPI
+            // ==========================================
+            const warningToast = document.getElementById('context-warning-toast');
+            const warningCard = document.getElementById('context-warning-card');
+            const closeWarningBtn = document.getElementById('close-context-warning');
+            let warningTimeout = null;
+
+            function showCoffeeWarning() {
+                warningToast.classList.remove('hidden');
+                warningToast.classList.add('flex');
+                requestAnimationFrame(() => {
+                    warningCard.classList.remove('scale-95', 'opacity-0');
+                    warningCard.classList.add('scale-100', 'opacity-100');
+                });
+
+                clearTimeout(warningTimeout);
+                warningTimeout = setTimeout(hideCoffeeWarning, 3500);
+            }
+
+            function hideCoffeeWarning() {
+                warningCard.classList.remove('scale-100', 'opacity-100');
+                warningCard.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => {
+                    warningToast.classList.add('hidden');
+                    warningToast.classList.remove('flex');
+                }, 200);
+            }
+
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+                showCoffeeWarning();
+            });
+
+            closeWarningBtn.addEventListener('click', hideCoffeeWarning);
+            warningToast.addEventListener('click', function(e) {
+                if (e.target === warningToast) {
+                    hideCoffeeWarning();
+                }
+            });
+
             // ==========================================
             // 1. GENERATOR IKON & MANIFEST PWA DINAMIS
             // ==========================================
