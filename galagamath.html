@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Galaga Math IFP — Kimi no Na wa Edition</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0b0e26;
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    .font-arcade {
+      font-family: 'Press Start 2P', monospace;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      touch-action: none;
+    }
+
+    /* Retro arcade button styling */
+    .arcade-btn {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.45), 0 0 20px rgba(255, 255, 255, 0.12);
+    }
+    .arcade-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.55);
+    }
+
+    .glass-panel {
+      background: linear-gradient(160deg, rgba(16, 20, 52, 0.88) 0%, rgba(35, 22, 66, 0.85) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 2px solid rgba(255, 196, 232, 0.32);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), inset 0 0 30px rgba(147, 197, 253, 0.12);
+    }
+
+    .comet-title {
+      background: linear-gradient(90deg, #bae6fd 0%, #fbcfe8 48%, #fde68a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 14px rgba(244, 114, 182, 0.45));
+    }
+
+    /* Custom subtle scanlines overlay */
+    .scanlines {
+      pointer-events: none;
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.14) 50%
+      );
+      background-size: 100% 4px;
+    }
+  </style>
+</head>
+<body class="relative w-screen h-screen overflow-hidden text-white">
+
+  <!-- Main Fullscreen Interactive Canvas -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Subtle Retro CRT Scanlines -->
+  <div class="scanlines fixed inset-0 z-10"></div>
+
+  <!-- Top Utility Controls (Fullscreen & Audio Toggle) -->
+  <div class="fixed top-3 right-3 z-30 flex items-center gap-2">
+    <button id="soundToggleBtn" type="button"
+      class="arcade-btn px-3.5 py-2.5 rounded-xl bg-indigo-950/85 border border-pink-300/40 text-pink-100 text-sm md:text-base font-bold flex items-center gap-2 hover:bg-indigo-900">
+      <span id="soundIcon">🔊</span>
+      <span class="hidden sm:inline">SFX</span>
+    </button>
+    <button id="fullscreenBtn" type="button"
+      class="arcade-btn px-3.5 py-2.5 rounded-xl bg-indigo-950/85 border border-sky-300/40 text-sky-100 text-sm md:text-base font-bold flex items-center gap-2 hover:bg-indigo-900">
+      <span>⛶</span>
+      <span class="hidden sm:inline">Fullscreen</span>
+    </button>
+  </div>
+
+  <!-- Top Left Home / Back to Mode Menu Button during Gameplay -->
+  <div id="topLeftHomeOverlay" class="hidden fixed top-3 left-3 z-30">
+    <button id="backMenuBtn" type="button"
+      class="arcade-btn px-4 py-2.5 rounded-xl bg-rose-950/90 border-2 border-pink-300/60 text-pink-100 text-xs sm:text-sm md:text-base font-bold flex items-center gap-2 hover:bg-rose-900 shadow-lg">
+      <span>🏠</span>
+      <span>HOME / PILIH MODE</span>
+    </button>
+  </div>
+
+  <!-- HUD Timer during Gameplay -->
+  <div id="hudOverlay" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3 pointer-events-none">
+    <div class="px-5 py-2 rounded-2xl bg-slate-950/85 border-2 border-amber-300/60 shadow-lg flex items-center gap-3">
+      <span class="text-amber-300 text-xs md:text-sm font-arcade">TIME</span>
+      <span id="timerDisplay" class="font-arcade text-xl md:text-2xl text-white tracking-wider">60</span>
+    </div>
+  </div>
+
+  <!-- START MENU OVERLAY -->
+  <div id="startScreen" class="fixed inset-0 z-20 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-panel w-full max-w-4xl rounded-3xl p-6 md:p-9 text-center relative">
+      <!-- Decorative Comet Badge -->
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-pink-500/20 border border-pink-300/40 text-pink-200 text-xs md:text-sm font-semibold mb-3">
+        <span>☄️</span>
+        <span>KATAWARE-DOKI ARCADE EDITION • MULTI-TOUCH IFP</span>
+      </div>
+
+      <h1 class="font-arcade comet-title text-2xl sm:text-4xl md:text-5xl leading-snug mb-2">
+        GALAGA MATH
+      </h1>
+      <p class="text-sky-100/90 text-sm sm:text-base md:text-lg max-w-2xl mx-auto mb-6">
+        Sentuh langsung pesawat alien yang membawa <strong>jawaban penjumlahan benar</strong> di jalurmu! Mendukung hingga 4 pemain sekaligus di layar sentuh.
+      </p>
+
+      <!-- Player Count Selection -->
+      <div class="mb-6">
+        <div class="text-xs sm:text-sm font-arcade text-pink-200 mb-3 tracking-wide">
+          1. PILIH JUMLAH PEMAIN
+        </div>
+        <div id="playerCountGroup" class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto">
+          <button type="button" data-players="1"
+            class="player-opt arcade-btn py-4 px-3 rounded-2xl border-2 border-white/25 bg-slate-900/70 text-white font-bold text-lg md:text-xl">
+            1 PLAYER
+          </button>
+          <button type="button" data-players="2"
+            class="player-opt arcade-btn py-4 px-3 rounded-2xl border-2 border-white/25 bg-slate-900/70 text-white font-bold text-lg md:text-xl">
+            2 PLAYERS
+          </button>
+          <button type="button" data-players="3"
+            class="player-opt arcade-btn py-4 px-3 rounded-2xl border-2 border-white/25 bg-slate-900/70 text-white font-bold text-lg md:text-xl">
+            3 PLAYERS
+          </button>
+          <button type="button" data-players="4"
+            class="player-opt arcade-btn py-4 px-3 rounded-2xl border-2 border-amber-300 bg-gradient-to-b from-pink-500 to-indigo-600 text-white font-bold text-lg md:text-xl">
+            4 PLAYERS
+          </button>
+        </div>
+      </div>
+
+      <!-- Difficulty Selection -->
+      <div class="mb-7">
+        <div class="text-xs sm:text-sm font-arcade text-sky-200 mb-3 tracking-wide">
+          2. TINGKAT KESULITAN (ANGKA PENJUMLAHAN)
+        </div>
+        <div id="difficultyGroup" class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto">
+          <button type="button" data-max="10"
+            class="diff-opt arcade-btn py-4 px-4 rounded-2xl border-2 border-emerald-300 bg-gradient-to-b from-emerald-500 to-teal-700 text-white font-bold text-base md:text-lg">
+            MUDAH (1 – 10)
+          </button>
+          <button type="button" data-max="50"
+            class="diff-opt arcade-btn py-4 px-4 rounded-2xl border-2 border-white/25 bg-slate-900/70 text-white font-bold text-base md:text-lg">
+            SEDANG (1 – 50)
+          </button>
+          <button type="button" data-max="100"
+            class="diff-opt arcade-btn py-4 px-4 rounded-2xl border-2 border-white/25 bg-slate-900/70 text-white font-bold text-base md:text-lg">
+            SULIT (1 – 100)
+          </button>
+        </div>
+      </div>
+
+      <!-- Player Color Legend -->
+      <div class="flex flex-wrap justify-center gap-3 mb-7 text-xs sm:text-sm">
+        <span class="px-3 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 font-bold">🚀 P1: Biru Komet</span>
+        <span class="px-3 py-1.5 rounded-xl bg-pink-500/20 border border-pink-400/50 text-pink-200 font-bold">🚀 P2: Merah Muda Senja</span>
+        <span class="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-200 font-bold">🚀 P3: Emas Bintang</span>
+        <span class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 font-bold">🚀 P4: Hijau Aurora</span>
+      </div>
+
+      <!-- Start Game CTA -->
+      <button id="startGameBtn" type="button"
+        class="arcade-btn w-full max-w-md mx-auto py-5 px-8 rounded-2xl bg-gradient-to-r from-pink-500 via-purple-500 to-sky-500 border-2 border-white/60 font-arcade text-lg sm:text-xl md:text-2xl text-white tracking-wider hover:brightness-110">
+        ▶ MULAI MAIN (60s)
+      </button>
+
+      <!-- Developer Credit Footer -->
+      <div class="mt-6 pt-4 border-t border-white/15">
+        <p class="text-xs sm:text-sm font-semibold tracking-wider text-pink-200/90 uppercase">
+          Developed by D. Ervan Fauzan, S.Sos
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME OVER / WINNER OVERLAY -->
+  <div id="gameOverScreen" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-panel w-full max-w-3xl rounded-3xl p-6 md:p-9 text-center">
+      <div class="text-4xl md:text-5xl mb-2">🏆</div>
+      <h2 class="font-arcade comet-title text-2xl sm:text-3xl md:text-4xl mb-2">
+        WAKTU HABIS!
+      </h2>
+      <p id="winnerAnnouncement" class="text-lg sm:text-2xl font-bold text-amber-300 mb-6">
+        PEMENANG: PLAYER 1!
+      </p>
+
+      <!-- Leaderboard Cards -->
+      <div id="leaderboardGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-7">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <button id="playAgainBtn" type="button"
+          class="arcade-btn py-4 px-8 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 border-2 border-emerald-200 font-arcade text-sm sm:text-base text-white">
+          ↻ MAIN LAGI
+        </button>
+        <button id="changeSettingsBtn" type="button"
+          class="arcade-btn py-4 px-8 rounded-2xl bg-gradient-to-r from-pink-600 to-indigo-700 border-2 border-pink-300/60 font-arcade text-sm sm:text-base text-white">
+          🏠 HOME / PILIH MODE
+        </button>
+      </div>
+
+      <!-- Developer Credit Footer -->
+      <div class="mt-6 pt-4 border-t border-white/15">
+        <p class="text-xs sm:text-sm font-semibold tracking-wider text-pink-200/90 uppercase">
+          Developed by D. Ervan Fauzan, S.Sos
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. RETRO ARCADE WEB AUDIO SYNTHESIZER
+    // ==========================================
+    class RetroAudio {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, endFreq, duration, type = 'square', volume = 0.12) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq !== freq) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+        }
+
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      playLaser() {
+        this.playTone(920, 220, 0.14, 'square', 0.11);
+      }
+
+      playExplosion() {
+        this.playTone(180, 42, 0.28, 'sawtooth', 0.16);
+        setTimeout(() => this.playTone(580, 880, 0.16, 'triangle', 0.12), 60);
+      }
+
+      playWrong() {
+        this.playTone(140, 85, 0.25, 'sawtooth', 0.16);
+      }
+
+      playStart() {
+        const notes = [440, 554, 659, 880];
+        notes.forEach((n, idx) => {
+          setTimeout(() => this.playTone(n, n, 0.12, 'square', 0.11), idx * 75);
+        });
+      }
+
+      playWin() {
+        const notes = [523, 659, 784, 1046, 784, 1046];
+        notes.forEach((n, idx) => {
+          setTimeout(() => this.playTone(n, n, 0.16, 'triangle', 0.14), idx * 110);
+        });
+      }
+    }
+
+    const audio = new RetroAudio();
+
+    // ==========================================
+    // 2. CANVAS & THEME CONFIGURATION
+    // ==========================================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      initBackgroundStars();
+    }
+
+    const PLAYER_THEMES = [
+      {
+        name: 'PLAYER 1',
+        primary: '#38bdf8',
+        secondary: '#0284c7',
+        glow: 'rgba(56, 189, 248, 0.55)',
+        laser: '#7dd3fc',
+        badgeBg: 'rgba(14, 116, 144, 0.75)'
+      },
+      {
+        name: 'PLAYER 2',
+        primary: '#f472b6',
+        secondary: '#db2777',
+        glow: 'rgba(244, 114, 182, 0.55)',
+        laser: '#fbcfe8',
+        badgeBg: 'rgba(157, 23, 77, 0.75)'
+      },
+      {
+        name: 'PLAYER 3',
+        primary: '#fbbf24',
+        secondary: '#d97706',
+        glow: 'rgba(251, 191, 36, 0.55)',
+        laser: '#fef08a',
+        badgeBg: 'rgba(146, 64, 14, 0.75)'
+      },
+      {
+        name: 'PLAYER 4',
+        primary: '#34d399',
+        secondary: '#059669',
+        glow: 'rgba(52, 211, 153, 0.55)',
+        laser: '#a7f3d0',
+        badgeBg: 'rgba(6, 95, 70, 0.75)'
+      }
+    ];
+
+    // ==========================================
+    // 3. KIMI NO NA WA (YOUR NAME) TWILIGHT BACKGROUND
+    // ==========================================
+    let stars = [];
+    let shootingStars = [];
+
+    function initBackgroundStars() {
+      stars = [];
+      const count = Math.floor((width * height) / 9000);
+      for (let i = 0; i < count; i++) {
+        stars.push({
+          x: Math.random() * width,
+          y: Math.random() * (height * 0.72),
+          size: Math.random() < 0.2 ? 3 : 2,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.02 + Math.random() * 0.04,
+          color: Math.random() < 0.35 ? '#fbcfe8' : (Math.random() < 0.5 ? '#bae6fd' : '#ffffff')
+        });
+      }
+    }
+
+    function drawKimiNoNaWaBackground(timeSec) {
+      // 1. Kataware-doki twilight sky gradient
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, height * 0.82);
+      skyGrad.addColorStop(0.0, '#070a24');
+      skyGrad.addColorStop(0.28, '#17194a');
+      skyGrad.addColorStop(0.54, '#4c266d');
+      skyGrad.addColorStop(0.74, '#b84a7a');
+      skyGrad.addColorStop(0.88, '#f59e6c');
+      skyGrad.addColorStop(1.0, '#fde68a');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      // 2. Twinkling pixel stars
+      for (const s of stars) {
+        const alpha = 0.35 + 0.65 * Math.abs(Math.sin(timeSec * 2 + s.phase));
+        ctx.fillStyle = s.color;
+        ctx.globalAlpha = alpha;
+        ctx.fillRect(Math.floor(s.x), Math.floor(s.y), s.size, s.size);
+      }
+      ctx.globalAlpha = 1;
+
+      // 3. Tiamat Comet & Split Fragment across the twilight sky
+      const cometX = width * 0.68 + Math.sin(timeSec * 0.25) * 14;
+      const cometY = height * 0.21 + Math.cos(timeSec * 0.25) * 6;
+
+      ctx.save();
+      ctx.translate(cometX, cometY);
+      ctx.rotate(-0.42);
+
+      // Outer ethereal comet tail
+      const mainTail = ctx.createLinearGradient(0, 0, -width * 0.48, 0);
+      mainTail.addColorStop(0, 'rgba(224, 242, 254, 0.92)');
+      mainTail.addColorStop(0.25, 'rgba(147, 197, 253, 0.55)');
+      mainTail.addColorStop(0.6, 'rgba(244, 114, 182, 0.25)');
+      mainTail.addColorStop(1, 'rgba(244, 114, 182, 0)');
+
+      ctx.fillStyle = mainTail;
+      ctx.beginPath();
+      ctx.moveTo(12, 0);
+      ctx.lineTo(-width * 0.48, -26);
+      ctx.lineTo(-width * 0.45, 22);
+      ctx.closePath();
+      ctx.fill();
+
+      // Secondary split comet fragment tail (iconic Kimi no Na wa split)
+      const splitTail = ctx.createLinearGradient(-25, 22, -width * 0.36, 68);
+      splitTail.addColorStop(0, 'rgba(253, 224, 71, 0.85)');
+      splitTail.addColorStop(0.45, 'rgba(251, 113, 133, 0.45)');
+      splitTail.addColorStop(1, 'rgba(251, 113, 133, 0)');
+
+      ctx.fillStyle = splitTail;
+      ctx.beginPath();
+      ctx.moveTo(-18, 18);
+      ctx.lineTo(-width * 0.36, 48);
+      ctx.lineTo(-width * 0.33, 76);
+      ctx.closePath();
+      ctx.fill();
+
+      // Glowing comet head
+      const coreGlow = ctx.createRadialGradient(0, 0, 2, 0, 0, 34);
+      coreGlow.addColorStop(0, '#ffffff');
+      coreGlow.addColorStop(0.35, '#bae6fd');
+      coreGlow.addColorStop(0.7, 'rgba(244, 114, 182, 0.35)');
+      coreGlow.addColorStop(1, 'rgba(244, 114, 182, 0)');
+      ctx.fillStyle = coreGlow;
+      ctx.beginPath();
+      ctx.arc(0, 0, 34, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Split fragment glow
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.arc(-18, 18, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // 4. Soft twilight clouds
+      ctx.fillStyle = 'rgba(251, 207, 232, 0.14)';
+      for (let i = 0; i < 5; i++) {
+        const cx = ((i * width * 0.26) + timeSec * 8) % (width + 260) - 130;
+        const cy = height * (0.58 + (i % 3) * 0.05);
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 130, 16, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 5. Distant Itomori Crater Mountains Silhouette
+      const horizonY = height * 0.78;
+      ctx.fillStyle = '#151230';
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY);
+      ctx.lineTo(0, horizonY - 48);
+      ctx.lineTo(width * 0.14, horizonY - 82);
+      ctx.lineTo(width * 0.28, horizonY - 38);
+      ctx.lineTo(width * 0.44, horizonY - 64);
+      ctx.lineTo(width * 0.56, horizonY - 22);
+      ctx.lineTo(width * 0.72, horizonY - 76);
+      ctx.lineTo(width * 0.88, horizonY - 46);
+      ctx.lineTo(width, horizonY - 68);
+      ctx.lineTo(width, horizonY);
+      ctx.closePath();
+      ctx.fill();
+
+      // 6. Lake Itomori Reflection
+      const lakeGrad = ctx.createLinearGradient(0, horizonY, 0, height);
+      lakeGrad.addColorStop(0, '#3b2459');
+      lakeGrad.addColorStop(0.45, '#1d1842');
+      lakeGrad.addColorStop(1, '#090b1f');
+      ctx.fillStyle = lakeGrad;
+      ctx.fillRect(0, horizonY, width, height - horizonY);
+
+      // Shimmering comet reflection in Lake Itomori
+      ctx.fillStyle = 'rgba(251, 207, 232, 0.18)';
+      for (let r = 0; r < 9; r++) {
+        const ry = horizonY + 10 + r * ((height - horizonY) / 10);
+        const rw = 90 - r * 7 + Math.sin(timeSec * 3 + r) * 14;
+        ctx.fillRect(cometX - rw / 2, ry, rw, 2.5);
+      }
+    }
+
+    // ==========================================
+    // 4. RETRO PIXEL ART SPRITE RENDERERS
+    // ==========================================
+    const SHIP_SPRITE = [
+      '00000100000',
+      '00001110000',
+      '00001210000',
+      '00101110100',
+      '00101310100',
+      '10111111101',
+      '10112121101',
+      '11111111111',
+      '11011111011',
+      '10010001001'
+    ];
+
+    const ALIEN_SPRITES = [
+      [
+        '00100000100',
+        '00010001000',
+        '00111111100',
+        '01121112110',
+        '11111111111',
+        '10111111101',
+        '10100000101',
+        '00011011000'
+      ],
+      [
+        '00011111000',
+        '01111111110',
+        '11121112111',
+        '11111111111',
+        '00110101100',
+        '01100000110',
+        '11000000011',
+        '00110001100'
+      ],
+      [
+        '00001110000',
+        '00111111100',
+        '01111111110',
+        '11221112211',
+        '11111111111',
+        '00101110100',
+        '01000000010',
+        '10100000101'
+      ]
+    ];
+
+    function drawPixelMatrix(matrix, cx, cy, pixelSize, palette) {
+      const rows = matrix.length;
+      const cols = matrix[0].length;
+      const startX = cx - (cols * pixelSize) / 2;
+      const startY = cy - (rows * pixelSize) / 2;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const ch = matrix[r][c];
+          if (ch === '0') continue;
+          ctx.fillStyle = palette[ch] || '#ffffff';
+          ctx.fillRect(
+            Math.floor(startX + c * pixelSize),
+            Math.floor(startY + r * pixelSize),
+            Math.ceil(pixelSize),
+            Math.ceil(pixelSize)
+          );
+        }
+      }
+    }
+
+    function drawPlayerShip(cx, cy, theme, scale, thrusterPhase) {
+      ctx.save();
+      ctx.shadowColor = theme.glow;
+      ctx.shadowBlur = 16;
+
+      drawPixelMatrix(SHIP_SPRITE, cx, cy, scale, {
+        '1': '#f8fafc',
+        '2': theme.primary,
+        '3': '#ef4444'
+      });
+
+      // Twin thruster flames
+      const flameH = scale * (1.8 + Math.sin(thrusterPhase) * 0.7);
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(cx - scale * 2.2, cy + scale * 5, scale * 1.3, flameH);
+      ctx.fillRect(cx + scale * 0.9, cy + scale * 5, scale * 1.3, flameH);
+      ctx.restore();
+    }
+
+    function drawEnemyAlien(alien, theme, animFrame) {
+      const sprite = ALIEN_SPRITES[alien.variant % ALIEN_SPRITES.length];
+      const scale = alien.pixelScale;
+
+      ctx.save();
+      // Subtle glow around alien
+      ctx.shadowColor = alien.hovered ? '#fde047' : 'rgba(244, 114, 182, 0.45)';
+      ctx.shadowBlur = 12;
+
+      // Bobbing animation
+      const bobY = Math.sin(animFrame * 4 + alien.slotIndex) * 3;
+      drawPixelMatrix(sprite, alien.x, alien.y + bobY, scale, {
+        '1': alien.bodyColor,
+        '2': '#fef08a'
+      });
+      ctx.restore();
+
+      // Number badge carried by the alien
+      const badgeW = Math.max(58, scale * 11.5);
+      const badgeH = Math.max(36, scale * 6.5);
+      const badgeY = alien.y + bobY + scale * 6.5;
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(10, 14, 38, 0.92)';
+      ctx.strokeStyle = theme.primary;
+      ctx.lineWidth = 2.5;
+      roundRect(ctx, alien.x - badgeW / 2, badgeY - badgeH / 2, badgeW, badgeH, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `700 ${Math.max(18, Math.floor(badgeH * 0.62))}px "Fredoka", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(alien.value), alien.x, badgeY + 1);
+      ctx.restore();
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    // ==========================================
+    // 5. GAME STATE & MATH QUESTION GENERATOR
+    // ==========================================
+    const state = {
+      screen: 'MENU', // MENU | PLAYING | GAMEOVER
+      playerCount: 4,
+      maxNumber: 10,
+      timeLeft: 60,
+      lanes: [],
+      lasers: [],
+      particles: [],
+      floatingTexts: []
+    };
+
+    function randomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function generateAdditionWave(laneIndex, totalLanes) {
+      const maxVal = state.maxNumber;
+      const a = randomInt(1, maxVal);
+      const b = randomInt(1, maxVal);
+      const correct = a + b;
+
+      // Generate 2 distinct plausible distractors
+      const distractors = new Set();
+      while (distractors.size < 2) {
+        const offset = randomInt(-Math.max(5, Math.floor(maxVal * 0.25)), Math.max(5, Math.floor(maxVal * 0.25)));
+        const candidate = correct + (offset === 0 ? 1 : offset);
+        if (candidate > 0 && candidate !== correct) {
+          distractors.add(candidate);
+        }
+      }
+
+      const answers = [
+        { value: correct, isCorrect: true },
+        ...Array.from(distractors).map(v => ({ value: v, isCorrect: false }))
+      ];
+
+      // Shuffle answers across the 3 horizontal slots in the lane
+      for (let i = answers.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [answers[i], answers[j]] = [answers[j], answers[i]];
+      }
+
+      const laneWidth = width / totalLanes;
+      const laneLeft = laneIndex * laneWidth;
+      const pixelScale = Math.max(3.4, Math.min(5.8, laneWidth / 64));
+      const alienPalette = ['#38bdf8', '#f472b6', '#a78bfa', '#fb923c'];
+
+      const enemies = answers.map((ans, idx) => {
+        const slotX = laneLeft + ((idx + 0.5) / 3) * laneWidth;
+        return {
+          slotIndex: idx,
+          x: slotX,
+          y: 125 + idx * 14,
+          value: ans.value,
+          isCorrect: ans.isCorrect,
+          variant: (laneIndex + idx) % 3,
+          bodyColor: alienPalette[(laneIndex + idx) % alienPalette.length],
+          pixelScale,
+          alive: true
+        };
+      });
+
+      return {
+        questionText: `${a} + ${b} = ?`,
+        correctAnswer: correct,
+        enemies
+      };
+    }
+
+    function createLane(index, totalLanes) {
+      const wave = generateAdditionWave(index, totalLanes);
+      return {
+        index,
+        theme: PLAYER_THEMES[index],
+        score: 0,
+        combo: 0,
+        shakeTimer: 0,
+        flashTimer: 0,
+        shipXRatio: 0.5, // 0..1 within lane
+        targetShipXRatio: 0.5,
+        questionText: wave.questionText,
+        correctAnswer: wave.correctAnswer,
+        enemies: wave.enemies
+      };
+    }
+
+    // ==========================================
+    // 6. MULTI-TOUCH & CLICK INPUT HANDLING
+    // ==========================================
+    function triggerExplosion(x, y, color) {
+      for (let i = 0; i < 24; i++) {
+        const angle = (Math.PI * 2 * i) / 24 + Math.random() * 0.3;
+        const speed = 90 + Math.random() * 260;
+        state.particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: 4 + Math.random() * 5,
+          alpha: 1,
+          color: i % 2 === 0 ? color : '#fde047'
+        });
+      }
+    }
+
+    function addFloatingText(x, y, text, color) {
+      state.floatingTexts.push({
+        x,
+        y,
+        text,
+        color,
+        alpha: 1,
+        vy: -65
+      });
+    }
+
+    function handleScreenTap(clientX, clientY) {
+      if (state.screen !== 'PLAYING') return;
+
+      const rect = canvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+
+      const totalLanes = state.playerCount;
+      const laneWidth = width / totalLanes;
+      const laneIndex = Math.floor(x / laneWidth);
+
+      if (laneIndex < 0 || laneIndex >= totalLanes) return;
+      const lane = state.lanes[laneIndex];
+      if (!lane) return;
+
+      // Move player's ship horizontally towards tapped X inside their column
+      const laneLeft = laneIndex * laneWidth;
+      const clampedRatio = Math.max(0.16, Math.min(0.84, (x - laneLeft) / laneWidth));
+      lane.targetShipXRatio = clampedRatio;
+
+      // Check hit against the 3 enemies in this lane (generous touch radius for IFP fingers)
+      let hitEnemy = null;
+      let minDist = Infinity;
+      const hitRadius = Math.max(54, laneWidth * 0.17);
+
+      for (const enemy of lane.enemies) {
+        if (!enemy.alive) continue;
+        // Center hit area slightly lower to cover both alien sprite and number badge
+        const dx = x - enemy.x;
+        const dy = y - (enemy.y + 14);
+        const dist = Math.hypot(dx, dy);
+        if (dist <= hitRadius && dist < minDist) {
+          minDist = dist;
+          hitEnemy = enemy;
+        }
+      }
+
+      if (!hitEnemy) return;
+
+      const shipX = laneLeft + lane.targetShipXRatio * laneWidth;
+      const shipY = height - 118;
+
+      if (hitEnemy.isCorrect) {
+        // Correct answer! Fire laser, explode enemy, award points, spawn next wave
+        audio.playLaser();
+        setTimeout(() => audio.playExplosion(), 75);
+
+        state.lasers.push({
+          x1: shipX,
+          y1: shipY - 22,
+          x2: hitEnemy.x,
+          y2: hitEnemy.y,
+          color: lane.theme.laser,
+          alpha: 1
+        });
+
+        lane.combo += 1;
+        const points = lane.combo >= 3 ? 15 : 10;
+        lane.score += points;
+        lane.flashTimer = 0.25;
+
+        triggerExplosion(hitEnemy.x, hitEnemy.y + 8, lane.theme.primary);
+        addFloatingText(
+          hitEnemy.x,
+          hitEnemy.y - 16,
+          lane.combo >= 3 ? `+${points} COMBO!` : `+${points}`,
+          '#fde047'
+        );
+
+        // Immediately generate a new math problem & 3 new aliens for this player's lane
+        const nextWave = generateAdditionWave(laneIndex, totalLanes);
+        lane.questionText = nextWave.questionText;
+        lane.correctAnswer = nextWave.correctAnswer;
+        lane.enemies = nextWave.enemies;
+      } else {
+        // Wrong answer! Shake column, deduct points, reset combo
+        audio.playWrong();
+        lane.combo = 0;
+        lane.score = Math.max(0, lane.score - 5);
+        lane.shakeTimer = 0.35;
+
+        addFloatingText(hitEnemy.x, hitEnemy.y - 12, '-5 SALAH!', '#fb7185');
+      }
+    }
+
+    // Multi-touch support: iterate through all simultaneous changedTouches so 4 players never block each other
+    canvas.addEventListener('touchstart', (e) => {
+      if (state.screen === 'PLAYING') {
+        e.preventDefault();
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const t = e.changedTouches[i];
+          handleScreenTap(t.clientX, t.clientY);
+        }
+      }
+    }, { passive: false });
+
+    // Mouse click fallback for desktop/interactive whiteboard pen testing
+    canvas.addEventListener('mousedown', (e) => {
+      if (state.screen === 'PLAYING') {
+        handleScreenTap(e.clientX, e.clientY);
+      }
+    });
+
+    // ==========================================
+    // 7. UPDATE & RENDER LOOP
+    // ==========================================
+    let lastTimestamp = 0;
+    let totalElapsed = 0;
+
+    function update(dt) {
+      totalElapsed += dt;
+
+      if (state.screen !== 'PLAYING') return;
+
+      // Countdown timer
+      state.timeLeft -= dt;
+      if (state.timeLeft <= 0) {
+        state.timeLeft = 0;
+        document.getElementById('timerDisplay').textContent = '0';
+        endGame();
+        return;
+      }
+      document.getElementById('timerDisplay').textContent = String(Math.ceil(state.timeLeft));
+
+      const totalLanes = state.playerCount;
+      const laneWidth = width / totalLanes;
+      const bottomLimit = height - 185;
+      // Speed scales slightly with difficulty
+      const baseFallSpeed = state.maxNumber === 10 ? 36 : (state.maxNumber === 50 ? 42 : 46);
+
+      for (const lane of state.lanes) {
+        // Smooth ship movement
+        lane.shipXRatio += (lane.targetShipXRatio - lane.shipXRatio) * Math.min(1, dt * 16);
+
+        if (lane.shakeTimer > 0) lane.shakeTimer = Math.max(0, lane.shakeTimer - dt);
+        if (lane.flashTimer > 0) lane.flashTimer = Math.max(0, lane.flashTimer - dt);
+
+        let reachedBottom = false;
+        const laneLeft = lane.index * laneWidth;
+
+        for (let i = 0; i < lane.enemies.length; i++) {
+          const enemy = lane.enemies[i];
+          // Keep enemies aligned on resize
+          enemy.x = laneLeft + ((i + 0.5) / 3) * laneWidth;
+          enemy.pixelScale = Math.max(3.4, Math.min(5.8, laneWidth / 64));
+          enemy.y += baseFallSpeed * dt;
+
+          if (enemy.y >= bottomLimit) {
+            reachedBottom = true;
+          }
+        }
+
+        // If aliens reach the bottom without being answered, refresh wave cleanly
+        if (reachedBottom) {
+          const nextWave = generateAdditionWave(lane.index, totalLanes);
+          lane.questionText = nextWave.questionText;
+          lane.correctAnswer = nextWave.correctAnswer;
+          lane.enemies = nextWave.enemies;
+        }
+      }
+
+      // Update laser beams
+      for (let i = state.lasers.length - 1; i >= 0; i--) {
+        state.lasers[i].alpha -= dt * 5.5;
+        if (state.lasers[i].alpha <= 0) {
+          state.lasers.splice(i, 1);
+        }
+      }
+
+      // Update explosion particles
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.alpha -= dt * 2.2;
+        if (p.alpha <= 0) {
+          state.particles.splice(i, 1);
+        }
+      }
+
+      // Update floating score texts
+      for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = state.floatingTexts[i];
+        ft.y += ft.vy * dt;
+        ft.alpha -= dt * 1.4;
+        if (ft.alpha <= 0) {
+          state.floatingTexts.splice(i, 1);
+        }
+      }
+    }
+
+    function drawGameplay() {
+      const totalLanes = state.playerCount;
+      const laneWidth = width / totalLanes;
+
+      for (let i = 0; i < totalLanes; i++) {
+        const lane = state.lanes[i];
+        if (!lane) continue;
+
+        const laneLeft = i * laneWidth;
+        const shakeX = lane.shakeTimer > 0 ? (Math.random() - 0.5) * 18 : 0;
+        const shakeY = lane.shakeTimer > 0 ? (Math.random() - 0.5) * 14 : 0;
+
+        ctx.save();
+        ctx.translate(shakeX, shakeY);
+
+        // Wrong answer red tint feedback
+        if (lane.shakeTimer > 0) {
+          ctx.fillStyle = 'rgba(244, 63, 94, 0.22)';
+          ctx.fillRect(laneLeft, 0, laneWidth, height);
+        } else if (lane.flashTimer > 0) {
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+          ctx.fillRect(laneLeft, 0, laneWidth, height);
+        }
+
+        // Vertical lane divider line
+        if (i > 0) {
+          ctx.strokeStyle = 'rgba(255, 228, 242, 0.35)';
+          ctx.lineWidth = 3;
+          ctx.setLineDash([12, 10]);
+          ctx.beginPath();
+          ctx.moveTo(laneLeft, 0);
+          ctx.lineTo(laneLeft, height);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Top Player Score Header inside each column (positioned below top HUD buttons)
+        const headerY = 62;
+        const headerW = Math.min(laneWidth - 18, 250);
+        const headerH = 44;
+        const laneCenterX = laneLeft + laneWidth / 2;
+
+        ctx.fillStyle = 'rgba(11, 15, 42, 0.84)';
+        ctx.strokeStyle = lane.theme.primary;
+        ctx.lineWidth = 2;
+        roundRect(ctx, laneCenterX - headerW / 2, headerY, headerW, headerH, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = lane.theme.primary;
+        ctx.font = `700 ${Math.max(11, Math.min(14, laneWidth / 22))}px "Press Start 2P", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`P${i + 1}: ${lane.score}`, laneCenterX, headerY + headerH / 2 + 1);
+
+        // Draw 3 descending enemy ships carrying numbers
+        for (const enemy of lane.enemies) {
+          if (enemy.alive) {
+            drawEnemyAlien(enemy, lane.theme, totalElapsed);
+          }
+        }
+
+        // Bottom Math Question Box near player's ship
+        const qBoxW = Math.min(laneWidth - 20, 290);
+        const qBoxH = 54;
+        const qBoxY = height - 72;
+
+        ctx.fillStyle = 'rgba(10, 14, 38, 0.92)';
+        ctx.strokeStyle = lane.theme.primary;
+        ctx.lineWidth = 3;
+        roundRect(ctx, laneCenterX - qBoxW / 2, qBoxY, qBoxW, qBoxH, 16);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `700 ${Math.max(22, Math.min(34, laneWidth / 9.5))}px "Fredoka", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(lane.questionText, laneCenterX, qBoxY + qBoxH / 2 + 1);
+
+        // Draw Player's Galaga Ship above the question box
+        const shipX = laneLeft + lane.shipXRatio * laneWidth;
+        const shipY = height - 118;
+        const shipScale = Math.max(3.6, Math.min(5.6, laneWidth / 68));
+        drawPlayerShip(shipX, shipY, lane.theme, shipScale, totalElapsed * 18);
+
+        ctx.restore();
+      }
+
+      // Draw active laser shots
+      for (const laser of state.lasers) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, laser.alpha);
+        ctx.strokeStyle = laser.color;
+        ctx.shadowColor = laser.color;
+        ctx.shadowBlur = 16;
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(laser.x1, laser.y1);
+        ctx.lineTo(laser.x2, laser.y2);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw explosion particles
+      for (const p of state.particles) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+        ctx.restore();
+      }
+
+      // Draw floating score popups
+      for (const ft of state.floatingTexts) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.alpha);
+        ctx.font = '700 22px "Fredoka", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.strokeStyle = '#090d24';
+        ctx.lineWidth = 4;
+        ctx.strokeText(ft.text, ft.x, ft.y);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      }
+    }
+
+    function gameLoop(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+      lastTimestamp = timestamp;
+
+      update(dt);
+      drawKimiNoNaWaBackground(totalElapsed);
+
+      if (state.screen === 'PLAYING') {
+        drawGameplay();
+      }
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    // ==========================================
+    // 8. UI CONTROLS, FULLSCREEN & GAME STATE FLOW
+    // ==========================================
+    const startScreen = document.getElementById('startScreen');
+    const gameOverScreen = document.getElementById('gameOverScreen');
+    const hudOverlay = document.getElementById('hudOverlay');
+    const topLeftHomeOverlay = document.getElementById('topLeftHomeOverlay');
+
+    function returnToHome() {
+      hudOverlay.classList.add('hidden');
+      topLeftHomeOverlay.classList.add('hidden');
+      gameOverScreen.classList.add('hidden');
+      startScreen.classList.remove('hidden');
+      state.screen = 'MENU';
+    }
+
+    function startGame() {
+      audio.init();
+      audio.playStart();
+
+      state.timeLeft = 60;
+      state.lasers = [];
+      state.particles = [];
+      state.floatingTexts = [];
+      state.lanes = [];
+
+      for (let i = 0; i < state.playerCount; i++) {
+        state.lanes.push(createLane(i, state.playerCount));
+      }
+
+      document.getElementById('timerDisplay').textContent = '60';
+      startScreen.classList.add('hidden');
+      gameOverScreen.classList.add('hidden');
+      hudOverlay.classList.remove('hidden');
+      topLeftHomeOverlay.classList.remove('hidden');
+
+      state.screen = 'PLAYING';
+    }
+
+    function endGame() {
+      state.screen = 'GAMEOVER';
+      audio.playWin();
+      hudOverlay.classList.add('hidden');
+      topLeftHomeOverlay.classList.add('hidden');
+      gameOverScreen.classList.remove('hidden');
+
+      // Sort lanes by highest score to determine winner(s)
+      const ranked = [...state.lanes].sort((a, b) => b.score - a.score);
+      const topScore = ranked[0].score;
+      const winners = ranked.filter(l => l.score === topScore);
+
+      const announcement = document.getElementById('winnerAnnouncement');
+      if (topScore === 0) {
+        announcement.textContent = 'SERI! AYO COBA LAGI!';
+      } else if (winners.length > 1) {
+        announcement.textContent = `SERI JUARA: ${winners.map(w => w.theme.name).join(' & ')}!`;
+      } else {
+        announcement.textContent = `PEMENANG: ${winners[0].theme.name}!`;
+      }
+
+      const leaderboardGrid = document.getElementById('leaderboardGrid');
+      leaderboardGrid.innerHTML = '';
+
+      ranked.forEach((lane, rankIdx) => {
+        const isWinner = lane.score === topScore && topScore > 0;
+        const card = document.createElement('div');
+        card.className = `p-4 rounded-2xl border-2 flex items-center justify-between ${
+          isWinner
+            ? 'bg-amber-500/20 border-amber-300 shadow-lg'
+            : 'bg-slate-900/75 border-white/20'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-center gap-3 text-left">
+            <span class="text-2xl">${rankIdx === 0 ? '👑' : '🚀'}</span>
+            <div>
+              <div class="font-arcade text-xs sm:text-sm" style="color: ${lane.theme.primary}">
+                ${lane.theme.name}
+              </div>
+              <div class="text-xs text-sky-200/80">
+                ${isWinner ? 'Juara Pertandingan' : `Peringkat #${rankIdx + 1}`}
+              </div>
+            </div>
+          </div>
+          <div class="font-arcade text-lg sm:text-2xl text-white">
+            ${lane.score}
+          </div>
+        `;
+        leaderboardGrid.appendChild(card);
+      });
+    }
+
+    // Player count button selection
+    document.querySelectorAll('.player-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.playerCount = Number(btn.dataset.players);
+        document.querySelectorAll('.player-opt').forEach(b => {
+          b.className = 'player-opt arcade-btn py-4 px-3 rounded-2xl border-2 border-white/25 bg-slate-900/70 text-white font-bold text-lg md:text-xl';
+        });
+        btn.className = 'player-opt arcade-btn py-4 px-3 rounded-2xl border-2 border-amber-300 bg-gradient-to-b from-pink-500 to-indigo-600 text-white font-bold text-lg md:text-xl';
+        audio.playTone(620, 620, 0.07, 'square', 0.08);
+      });
+    });
+
+    // Difficulty button selection
+    document.querySelectorAll('.diff-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.maxNumber = Number(btn.dataset.max);
+        document.querySelectorAll('.diff-opt').forEach(b => {
+          b.className = 'diff-opt arcade-btn py-4 px-4 rounded-2xl border-2 border-white/25 bg-slate-900/70 text-white font-bold text-base md:text-lg';
+        });
+        btn.className = 'diff-opt arcade-btn py-4 px-4 rounded-2xl border-2 border-emerald-300 bg-gradient-to-b from-emerald-500 to-teal-700 text-white font-bold text-base md:text-lg';
+        audio.playTone(720, 720, 0.07, 'square', 0.08);
+      });
+    });
+
+    // Main menu & game over buttons
+    document.getElementById('startGameBtn').addEventListener('click', startGame);
+    document.getElementById('playAgainBtn').addEventListener('click', startGame);
+    document.getElementById('changeSettingsBtn').addEventListener('click', returnToHome);
+    document.getElementById('backMenuBtn').addEventListener('click', returnToHome);
+
+    // Sound toggle
+    document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      audio.enabled = !audio.enabled;
+      document.getElementById('soundIcon').textContent = audio.enabled ? '🔊' : '🔇';
+      if (audio.enabled) audio.playTone(660, 880, 0.1, 'square', 0.08);
+    });
+
+    // Fullscreen toggle for IFP
+    document.getElementById('fullscreenBtn').addEventListener('click', async () => {
+      try {
+        if (!document.fullscreenElement) {
+          await document.documentElement.requestFullscreen();
+        } else {
+          await document.exitFullscreen();
+        }
+      } catch (err) {
+        // Ignore if blocked by iframe sandbox
+      }
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+    window.onload = function () {
+      resizeCanvas();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
