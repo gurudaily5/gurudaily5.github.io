@@ -101,6 +101,11 @@
             box-shadow: 0 12px 30px -5px rgba(129, 140, 248, 0.45);
         }
 
+        .card-amber:hover, .card-amber:active {
+            border-color: #f59e0b;
+            box-shadow: 0 12px 30px -5px rgba(245, 158, 11, 0.45);
+        }
+
         /* Animasi Floating Halus untuk Ikon */
         @keyframes float {
             0%, 100% { transform: translateY(0px); }
@@ -284,10 +289,22 @@
             <p class="text-slate-300 text-xs sm:text-sm md:text-base max-w-2xl mx-auto mt-2">
                 Sentuh salah satu kartu permainan di bawah ini untuk memulai keseruan bersama!
             </p>
+
+            <!-- Navigasi Halaman 1 & Halaman 2 (Ramah Sentuhan IFP) -->
+            <div class="mt-3 inline-flex items-center gap-2 p-1.5 rounded-2xl bg-slate-900/90 border border-blue-500/40 shadow-lg backdrop-blur-md">
+                <button id="btn-page-1" type="button"
+                    class="px-4 py-1.5 rounded-xl bg-yellow-400 text-slate-950 font-extrabold text-xs sm:text-sm transition active:scale-95 cursor-pointer shadow">
+                    Halaman 1 (Game 1–6)
+                </button>
+                <button id="btn-page-2" type="button"
+                    class="px-4 py-1.5 rounded-xl bg-transparent hover:bg-slate-800 text-slate-300 font-bold text-xs sm:text-sm transition active:scale-95 cursor-pointer">
+                    Halaman 2 ✨
+                </button>
+            </div>
         </header>
 
-        <!-- Grid 6 Menu Game (Tata letak simetris 3x2 pada layar besar IFP) -->
-        <section aria-label="Daftar Permainan" class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-3.5 lg:gap-4 max-w-6xl mx-auto">
+        <!-- HALAMAN 1: Grid 6 Menu Game (Tata letak simetris 3x2 pada layar besar IFP) -->
+        <section id="page-1" aria-label="Daftar Permainan Halaman 1" class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-3.5 lg:gap-4 max-w-6xl mx-auto">
             
             <!-- GAME 1: Tebak Kata -->
             <a href="https://gurudaily5.github.io/tebakkata.html" target="_blank" rel="noopener noreferrer" 
@@ -533,6 +550,84 @@
                 </div>
             </a>
 
+        </section>
+
+        <!-- HALAMAN 2: Developed By Pak Ervan -->
+        <section id="page-2" aria-label="Daftar Permainan Halaman 2" class="hidden w-full max-w-5xl mx-auto flex-col items-center">
+            <!-- Header Halaman 2 -->
+            <div class="mb-4 px-5 py-1.5 rounded-full bg-gradient-to-r from-amber-500/20 via-yellow-400/20 to-red-500/20 border border-yellow-400/50 shadow-md">
+                <span class="text-xs sm:text-sm font-extrabold tracking-wider text-yellow-300 uppercase">
+                    🕹️ Developed By Pak Ervan
+                </span>
+            </div>
+
+            <!-- Grid Menu Halaman 2 -->
+            <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 max-w-4xl mx-auto">
+                
+                <!-- MENU 1 HALAMAN 2: Super Pac Man -->
+                <a href="https://gurudaily5.github.io/hapur.html" target="_blank" rel="noopener noreferrer" 
+                   class="game-card card-amber rounded-3xl p-4 sm:p-5 flex flex-col items-center text-center group relative overflow-hidden">
+                    
+                    <!-- Badge Tema Game -->
+                    <span class="px-3.5 py-1 rounded-full text-[11px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/40 mb-3">
+                        🍄 MARIO × RETRO PACMAN
+                    </span>
+
+                    <!-- Ikon Kustom SVG Super Pac-Man bertopi Mario -->
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-red-500/25 via-yellow-400/20 to-amber-600/25 border border-yellow-400/40 flex items-center justify-center mb-3 icon-float group-hover:scale-110 transition-transform">
+                        <svg class="w-12 h-12 sm:w-14 sm:h-14" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Badan Pac-Man Kuning -->
+                            <path d="M32 36L52 24C48.5 16.5 40.9 12 32 12C19.8 12 10 21.8 10 34C10 46.2 19.8 56 32 56C41.2 56 49.1 50.4 52.3 42.4L32 36Z" fill="#FACC15" stroke="#FEF08A" stroke-width="2"/>
+                            <!-- Topi Merah ala Mario -->
+                            <path d="M14 21C14 13 22 8 32 8C42 8 48 13 48 21H14Z" fill="#EF4444" stroke="#FCA5A5" stroke-width="1.5"/>
+                            <rect x="26" y="18" width="26" height="4.5" rx="2.2" fill="#DC2626"/>
+                            <!-- Emblem Lingkaran Putih Topi -->
+                            <circle cx="33" cy="14.5" r="3.8" fill="#FFFFFF"/>
+                            <text x="30.6" y="16.8" fill="#DC2626" font-family="sans-serif" font-weight="900" font-size="6.5">M</text>
+                            <!-- Mata Pac-Man -->
+                            <circle cx="35" cy="25" r="2.6" fill="#090D16"/>
+                            <!-- Pellet / Koin Emas -->
+                            <circle cx="56" cy="34" r="4" fill="#FBBF24" stroke="#FEF08A" stroke-width="1.5"/>
+                        </svg>
+                    </div>
+
+                    <!-- Judul & Deskripsi -->
+                    <h2 class="text-lg sm:text-xl font-extrabold text-white group-hover:text-yellow-400 transition-colors mb-1.5">
+                        Super Pac Man
+                    </h2>
+                    <p class="text-slate-300 text-xs sm:text-sm mb-4 flex-grow leading-relaxed">
+                        Inspired from Mario & Retro Pacman! Petualangan seru gabungan dunia jamur klasik dan labirin retro.
+                    </p>
+
+                    <!-- Tombol Aksi Besar -->
+                    <div class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-yellow-400 to-amber-500 text-slate-950 font-extrabold text-xs sm:text-sm tracking-wide flex items-center justify-center gap-2 group-hover:from-yellow-300 group-hover:to-amber-400 transition-colors shadow-lg shadow-yellow-400/25">
+                        <span>MAIN SEKARANG</span>
+                        <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                        </svg>
+                    </div>
+                </a>
+
+                <!-- SLOT MENU 2 HALAMAN 2 (Siap ditambahkan) -->
+                <div class="game-card rounded-3xl p-4 sm:p-5 flex flex-col items-center justify-center text-center border-dashed border-2 border-slate-700/80 bg-slate-900/50">
+                    <span class="px-3.5 py-1 rounded-full text-[11px] font-bold bg-blue-400/15 text-blue-300 border border-blue-400/30 mb-3">
+                        🚀 SEGERA HADIR
+                    </span>
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-slate-800/80 border border-slate-700 flex items-center justify-center mb-3 text-3xl">
+                        🎮
+                    </div>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-slate-300 mb-1.5">
+                        Game Baru Berikutnya
+                    </h2>
+                    <p class="text-slate-400 text-xs sm:text-sm mb-4 max-w-xs leading-relaxed">
+                        Slot menu ke-2 siap diisi dengan mini game interaktif terbaru karya Pak Ervan.
+                    </p>
+                    <div class="w-full py-3 px-4 rounded-2xl bg-slate-800 text-slate-400 font-bold text-xs sm:text-sm tracking-wide">
+                        MENUNGGU UPDATE
+                    </div>
+                </div>
+
+            </div>
         </section>
     </main>
 
@@ -887,6 +982,37 @@
             };
             document.addEventListener('pointerdown', unlockAudioOnFirstTouch);
             document.addEventListener('keydown', unlockAudioOnFirstTouch);
+
+            // ==========================================
+            // 2C. NAVIGASI HALAMAN 1 & HALAMAN 2
+            // ==========================================
+            const btnPage1 = document.getElementById('btn-page-1');
+            const btnPage2 = document.getElementById('btn-page-2');
+            const page1 = document.getElementById('page-1');
+            const page2 = document.getElementById('page-2');
+
+            function switchPage(pageNumber) {
+                if (pageNumber === 1) {
+                    page1.classList.remove('hidden');
+                    page1.classList.add('grid');
+                    page2.classList.add('hidden');
+                    page2.classList.remove('flex');
+
+                    btnPage1.className = 'px-4 py-1.5 rounded-xl bg-yellow-400 text-slate-950 font-extrabold text-xs sm:text-sm transition active:scale-95 cursor-pointer shadow';
+                    btnPage2.className = 'px-4 py-1.5 rounded-xl bg-transparent hover:bg-slate-800 text-slate-300 font-bold text-xs sm:text-sm transition active:scale-95 cursor-pointer';
+                } else {
+                    page1.classList.add('hidden');
+                    page1.classList.remove('grid');
+                    page2.classList.remove('hidden');
+                    page2.classList.add('flex');
+
+                    btnPage2.className = 'px-4 py-1.5 rounded-xl bg-yellow-400 text-slate-950 font-extrabold text-xs sm:text-sm transition active:scale-95 cursor-pointer shadow';
+                    btnPage1.className = 'px-4 py-1.5 rounded-xl bg-transparent hover:bg-slate-800 text-slate-300 font-bold text-xs sm:text-sm transition active:scale-95 cursor-pointer';
+                }
+            }
+
+            btnPage1.addEventListener('click', () => switchPage(1));
+            btnPage2.addEventListener('click', () => switchPage(2));
 
             // ==========================================
             // 3. ANIMASI LATAR BELAKANG PAC-MAN
