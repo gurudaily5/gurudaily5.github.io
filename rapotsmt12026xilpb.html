@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -143,7 +144,7 @@
               <input
                 id="passwordInput"
                 type="password"
-                value="xilpb"
+                value=""
                 placeholder="Masukkan kata sandi..."
                 class="w-full pl-10 pr-10 py-3 rounded-2xl bg-slate-900/75 border border-white/20 text-white placeholder-slate-400 text-sm font-bold focus:outline-none focus:border-sky-400 transition"
                 autocomplete="off"
@@ -159,7 +160,7 @@
             </div>
             <p id="passwordError" class="hidden mt-2 text-xs font-semibold text-rose-300 flex items-center gap-1.5">
               <i class="fa-solid fa-circle-exclamation"></i>
-              <span>Kata sandi salah! Gunakan kata sandi default: <strong>xilpb</strong></span>
+              <span>Kata sandi salah! Silakan masukkan kata sandi yang benar.</span>
             </p>
           </div>
 
@@ -331,19 +332,34 @@
             </div>
           </button>
 
-          <!-- 6. Download Laporan Individu -->
-          <button onclick="navigateTo('page-download', 1)" class="menu-tile bg-gradient-to-br from-rose-600 via-rose-600 to-pink-700 text-white rounded-3xl p-4 text-left shadow-lg shadow-rose-600/25 cursor-pointer flex flex-col justify-between min-h-[134px] relative overflow-hidden group">
-            <div class="absolute -right-4 -bottom-4 w-16 h-16 rounded-full bg-white/10 group-hover:scale-125 transition-transform"></div>
+          <!-- 6. Mata Pelajaran (Menu Baru) -->
+          <button onclick="navigateTo('page-subjects', 1)" class="menu-tile bg-white border border-slate-200/90 hover:border-cyan-400 rounded-3xl p-4 text-left shadow-sm cursor-pointer flex flex-col justify-between min-h-[134px] relative overflow-hidden group">
+            <div class="absolute -right-4 -bottom-4 w-16 h-16 rounded-full bg-cyan-50 group-hover:scale-125 transition-transform"></div>
             <div class="flex items-center justify-between relative z-10">
-              <div class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-sm text-white flex items-center justify-center text-lg border border-white/25">
-                <i class="fa-solid fa-file-pdf"></i>
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-500 to-teal-600 text-white flex items-center justify-center text-lg shadow-md shadow-cyan-500/25">
+                <i class="fa-solid fa-book-open"></i>
               </div>
-              <i class="fa-solid fa-download text-xs text-rose-200 group-hover:translate-y-0.5 transition"></i>
+              <span class="px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-800 text-[9px] font-black uppercase">Baru</span>
             </div>
             <div class="mt-3 relative z-10">
-              <span class="text-base font-black block leading-tight">Laporan Individu</span>
-              <span class="text-[11px] font-semibold text-rose-100 block mt-0.5">Preview &amp; Unduh PDF</span>
+              <span class="text-xl font-black text-slate-900 block">15 Mapel</span>
+              <span class="text-xs font-bold text-slate-500 block">Daftar Mata Pelajaran</span>
             </div>
+          </button>
+
+          <!-- 7. Download Laporan Individu -->
+          <button onclick="navigateTo('page-download', 1)" class="col-span-2 menu-tile bg-gradient-to-br from-rose-600 via-rose-600 to-pink-700 text-white rounded-3xl p-4 text-left shadow-lg shadow-rose-600/25 cursor-pointer flex items-center justify-between relative overflow-hidden group">
+            <div class="absolute -right-4 -bottom-4 w-20 h-20 rounded-full bg-white/10 group-hover:scale-125 transition-transform"></div>
+            <div class="flex items-center gap-3.5 relative z-10">
+              <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm text-white flex items-center justify-center text-xl border border-white/25 shrink-0">
+                <i class="fa-solid fa-file-pdf"></i>
+              </div>
+              <div>
+                <span class="text-base font-black block leading-tight">Download Laporan Individu</span>
+                <span class="text-[11px] font-semibold text-rose-100 block mt-0.5">Preview &amp; Unduh Rapor PDF 1 Lembar A4</span>
+              </div>
+            </div>
+            <i class="fa-solid fa-download text-sm text-rose-200 group-hover:translate-y-0.5 transition relative z-10"></i>
           </button>
         </div>
       </section>
@@ -547,36 +563,66 @@
               </div>
             </div>
 
+            <!-- Legend Donut Nilai -->
             <div class="space-y-1.5 flex-1 text-[11px]">
-              <div onclick="filterByCategoryAndGo('SB')" onmouseenter="highlightGradeDonut('20,6%', 'Sangat Baik')" onmouseleave="resetGradeDonut()" class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 cursor-pointer">
-                <span class="font-bold text-emerald-900 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>&ge; 85</span>
+              <div onclick="filterByCategoryAndGo('SB')" onmouseenter="highlightGradeDonut('20,6%', 'Sangat Baik')" onmouseleave="resetGradeDonut()" class="flex items-center justify-between p-1.5 rounded-xl bg-emerald-50 border border-emerald-100 cursor-pointer">
+                <span class="font-bold text-emerald-900 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> &ge; 85</span>
                 <span class="font-black text-emerald-900">7 (20,6%)</span>
               </div>
-              <div onclick="filterByCategoryAndGo('B')" onmouseenter="highlightGradeDonut('29,4%', 'Baik')" onmouseleave="resetGradeDonut()" class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-teal-50 border border-teal-200 cursor-pointer">
-                <span class="font-bold text-teal-900 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-teal-500"></span>80–84,9</span>
+              <div onclick="filterByCategoryAndGo('B')" onmouseenter="highlightGradeDonut('29,4%', 'Baik')" onmouseleave="resetGradeDonut()" class="flex items-center justify-between p-1.5 rounded-xl bg-teal-50 border border-teal-100 cursor-pointer">
+                <span class="font-bold text-teal-900 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-teal-500"></span> 80–84,9</span>
                 <span class="font-black text-teal-900">10 (29,4%)</span>
               </div>
-              <div onclick="filterByCategoryAndGo('C')" onmouseenter="highlightGradeDonut('41,2%', 'Cukup')" onmouseleave="resetGradeDonut()" class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer">
-                <span class="font-bold text-amber-900 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-500"></span>73–79,9</span>
+              <div onclick="filterByCategoryAndGo('C')" onmouseenter="highlightGradeDonut('41,2%', 'Cukup')" onmouseleave="resetGradeDonut()" class="flex items-center justify-between p-1.5 rounded-xl bg-amber-50 border border-amber-100 cursor-pointer">
+                <span class="font-bold text-amber-900 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span> 73–79,9</span>
                 <span class="font-black text-amber-900">14 (41,2%)</span>
               </div>
-              <div onclick="filterByCategoryAndGo('BT')" onmouseenter="highlightGradeDonut('8,8%', '< 73')" onmouseleave="resetGradeDonut()" class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-rose-50 border border-rose-200 cursor-pointer">
-                <span class="font-bold text-rose-900 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span>&lt; 73</span>
+              <div onclick="filterByCategoryAndGo('BT')" onmouseenter="highlightGradeDonut('8,8%', '< 73')" onmouseleave="resetGradeDonut()" class="flex items-center justify-between p-1.5 rounded-xl bg-rose-50 border border-rose-100 cursor-pointer">
+                <span class="font-bold text-rose-900 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span> &lt; 73</span>
                 <span class="font-black text-rose-900">3 (8,8%)</span>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Sebaran Predikat Nilai -->
+        <!-- Grafik Batang Distribusi -->
         <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80">
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 mb-1">Diagram Distribusi Nilai Siswa</h3>
-          <p class="text-[11px] text-slate-500 mb-4">Ketuk kategori untuk melihat daftar siswa terkait</p>
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 mb-3">Rincian Distribusi Kategori Nilai</h3>
           <div id="distributionChartContainer" class="space-y-3"></div>
         </div>
       </section>
 
-      <!-- HALAMAN 8: DOWNLOAD LAPORAN INDIVIDU -->
+      <!-- HALAMAN 8: MATA PELAJARAN LENGKAP -->
+      <section id="page-subjects" class="page-view p-4 space-y-3">
+        <div class="bg-gradient-to-r from-cyan-600 to-teal-700 text-white rounded-3xl p-4 shadow-md">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-100 block">Rekapitulasi Seluruh Mapel</span>
+              <h3 class="text-base font-black mt-0.5">Mata Pelajaran Umum &amp; Kejuruan</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-xl bg-white/20 text-white text-xs font-extrabold">KKM 73</span>
+          </div>
+          <p class="text-[11px] text-cyan-50 mt-1.5">Ketuk kartu mata pelajaran untuk melihat daftar siswa yang lulus maupun kurang nilainya.</p>
+        </div>
+
+        <!-- Filter Kategori Mapel -->
+        <div class="flex gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-sm">
+          <button id="subjCatAll" onclick="setSubjectCategoryFilter('ALL')" class="flex-1 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition cursor-pointer">
+            Semua (15)
+          </button>
+          <button id="subjCatUmum" onclick="setSubjectCategoryFilter('UMUM')" class="flex-1 py-1.5 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+            Umum (6)
+          </button>
+          <button id="subjCatKejuruan" onclick="setSubjectCategoryFilter('KEJURUAN')" class="flex-1 py-1.5 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+            Kejuruan (9)
+          </button>
+        </div>
+
+        <!-- Daftar Kartu Mata Pelajaran -->
+        <div id="allSubjectsCardsContainer" class="space-y-2.5 pb-4"></div>
+      </section>
+
+      <!-- HALAMAN 9: DOWNLOAD LAPORAN INDIVIDU -->
       <section id="page-download" class="page-view p-4 space-y-3">
         <!-- Search & Filter Controls -->
         <div class="bg-white rounded-3xl p-3.5 shadow-sm border border-slate-200/80 space-y-2.5">
@@ -982,6 +1028,7 @@
       { id: 'page-highest', title: 'Nilai Tertinggi' },
       { id: 'page-top10', title: 'Top 10 Siswa Terbaik' },
       { id: 'page-pass', title: 'Ketuntasan Belajar (KKM 73)' },
+      { id: 'page-subjects', title: 'Daftar Mata Pelajaran' },
       { id: 'page-download', title: 'Laporan Individu & PDF' }
     ];
 
@@ -989,6 +1036,7 @@
     let currentPageIndex = 0;
     let currentSelectedStudent = null;
     let currentCategoryFilter = 'ALL';
+    let currentSubjectCatFilter = 'ALL';
 
     function showToast(msg) {
       const toast = document.getElementById('toastNotification');
@@ -1097,7 +1145,91 @@
       if (targetId === 'page-highest') renderHighestSummary();
       if (targetId === 'page-top10') renderTop10List();
       if (targetId === 'page-pass') renderDistributionBars();
+      if (targetId === 'page-subjects') renderAllSubjectsPage();
       if (targetId === 'page-download') renderStudentCards();
+    }
+    function setSubjectCategoryFilter(cat) {
+      currentSubjectCatFilter = cat;
+      renderAllSubjectsPage();
+    }
+
+    function renderAllSubjectsPage() {
+      const container = document.getElementById('allSubjectsCardsContainer');
+      if (!container) return;
+
+      const allSubjectsMeta = [
+        { key: 'PAI', name: 'Pendidikan Agama Islam (PAI)', group: 'UMUM' },
+        { key: 'Pancasila', name: 'Pendidikan Pancasila', group: 'UMUM' },
+        { key: 'B. Indonesia', name: 'Bahasa Indonesia', group: 'UMUM' },
+        { key: 'Penjas', name: 'Pendidikan Jasmani (Penjas)', group: 'UMUM' },
+        { key: 'Sejarah', name: 'Sejarah', group: 'UMUM' },
+        { key: 'B. Sunda', name: 'Bahasa Sunda', group: 'UMUM' },
+        { key: 'Matematika', name: 'Matematika', group: 'KEJURUAN' },
+        { key: 'B. Inggris', name: 'Bahasa Inggris (Wajib)', group: 'KEJURUAN' },
+        { key: 'KIK', name: 'Kreativitas, Inovasi & Kewirausahaan (KIK)', group: 'KEJURUAN' },
+        { key: 'LP', name: 'Layanan Perbankan (LP)', group: 'KEJURUAN' },
+        { key: 'Akuntansi', name: 'Akuntansi (Pilihan)', group: 'KEJURUAN' },
+        { key: 'Desain Grafis', name: 'Desain Grafis (Pilihan)', group: 'KEJURUAN' },
+        { key: 'Desain Prod. Busana', name: 'Desain Produksi Busana (Pilihan)', group: 'KEJURUAN' },
+        { key: 'Bahasa Inggris', name: 'Bahasa Inggris (Pilihan)', group: 'KEJURUAN' },
+        { key: 'TKRO', name: 'TKRO (Pilihan)', group: 'KEJURUAN' }
+      ];
+
+      const btnAll = document.getElementById('subjCatAll');
+      const btnUmum = document.getElementById('subjCatUmum');
+      const btnKej = document.getElementById('subjCatKejuruan');
+      if (btnAll && btnUmum && btnKej) {
+        btnAll.className = `flex-1 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${currentSubjectCatFilter === 'ALL' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'}`;
+        btnUmum.className = `flex-1 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${currentSubjectCatFilter === 'UMUM' ? 'bg-cyan-600 text-white' : 'text-slate-600 hover:bg-slate-100'}`;
+        btnKej.className = `flex-1 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${currentSubjectCatFilter === 'KEJURUAN' ? 'bg-teal-600 text-white' : 'text-slate-600 hover:bg-slate-100'}`;
+      }
+
+      const filtered = allSubjectsMeta.filter(m => currentSubjectCatFilter === 'ALL' || m.group === currentSubjectCatFilter);
+      container.innerHTML = '';
+
+      filtered.forEach(sub => {
+        const participants = studentsData.filter(s => s.scores[sub.key] !== undefined);
+        if (!participants.length) return;
+
+        const scores = participants.map(s => s.scores[sub.key]);
+        const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
+        const maxVal = Math.max(...scores);
+        const minVal = Math.min(...scores);
+        const passCount = scores.filter(v => v >= KKM_SCORE).length;
+        const failCount = scores.length - passCount;
+        const passPct = Math.round((passCount / scores.length) * 100);
+
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl p-3.5 border border-slate-200/90 hover:border-cyan-400 shadow-sm cursor-pointer transition active:scale-[0.99]';
+        card.onclick = () => openSubjectDetailModal(sub.key, sub.name);
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <div class="min-w-0">
+              <span class="inline-block px-2 py-0.5 rounded-md text-[9px] font-extrabold uppercase tracking-wider mb-1 ${
+                sub.group === 'UMUM' ? 'bg-sky-50 text-sky-700 border border-sky-200' : 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+              }">${sub.group} • ${participants.length} Siswa</span>
+              <h4 class="text-xs font-extrabold text-slate-900 leading-snug">${sub.name}</h4>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="text-[9px] font-bold uppercase text-slate-400 block">Rata-Rata</span>
+              <span class="text-base font-black ${avg >= KKM_SCORE ? 'text-cyan-700' : 'text-rose-600'}">${avg.toFixed(1).replace('.', ',')}</span>
+            </div>
+          </div>
+
+          <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mb-2.5">
+            <div class="h-full rounded-full ${passPct === 100 ? 'bg-emerald-500' : passPct >= 75 ? 'bg-cyan-500' : 'bg-amber-500'}" style="width: ${passPct}%;"></div>
+          </div>
+
+          <div class="flex items-center justify-between text-[10px] font-bold pt-2 border-t border-slate-100">
+            <div class="flex items-center gap-2">
+              <span class="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">Lulus: ${passCount}</span>
+              <span class="${failCount > 0 ? 'text-rose-700 bg-rose-50 px-2 py-0.5 rounded-md' : 'text-slate-400'}">Kurang: ${failCount}</span>
+            </div>
+            <span class="text-slate-500">Min ${minVal} • Max ${maxVal}</span>
+          </div>
+        `;
+        container.appendChild(card);
+      });
     }
 
     function animateStatCounters() {
@@ -1810,3 +1942,4 @@
   </script>
 </body>
 </html>
+```
