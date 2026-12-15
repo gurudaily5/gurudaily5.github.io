@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Galaga Math IFP — Kimi no Na wa Edition</title>
+  <title>Galaga Math IFP </title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,6 +15,11 @@
       -webkit-user-select: none;
       -webkit-touch-callout: none;
       touch-action: manipulation;
+    }
+
+    input {
+      user-select: text;
+      -webkit-user-select: text;
     }
 
     html, body {
@@ -41,18 +46,18 @@
     /* Retro arcade button styling */
     .arcade-btn {
       transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
-      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.45), 0 0 20px rgba(255, 255, 255, 0.12);
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.45), 0 0 18px rgba(255, 255, 255, 0.12);
     }
     .arcade-btn:active {
-      transform: translateY(4px);
+      transform: translateY(3px);
       box-shadow: 0 2px 0 rgba(0, 0, 0, 0.55);
     }
 
     .glass-panel {
-      background: linear-gradient(160deg, rgba(16, 20, 52, 0.88) 0%, rgba(35, 22, 66, 0.85) 100%);
+      background: linear-gradient(160deg, rgba(16, 20, 52, 0.90) 0%, rgba(35, 22, 66, 0.88) 100%);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border: 2px solid rgba(255, 196, 232, 0.32);
+      border: 2px solid rgba(255, 196, 232, 0.35);
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), inset 0 0 30px rgba(147, 197, 253, 0.12);
     }
 
@@ -82,116 +87,221 @@
   <!-- Subtle Retro CRT Scanlines -->
   <div class="scanlines fixed inset-0 z-10"></div>
 
-  <!-- Top Utility Controls (Fullscreen & Audio Toggle) -->
-  <div class="fixed top-3 right-3 z-30 flex items-center gap-2">
+  <!-- Top Utility Controls (Pause, BGM, SFX, Fullscreen) -->
+  <div class="fixed top-3 right-3 z-30 flex items-center gap-1.5 sm:gap-2">
+    <button id="pauseToggleBtn" type="button"
+      class="hidden arcade-btn px-3 py-2.5 rounded-xl bg-amber-950/90 border border-amber-300/60 text-amber-200 text-xs sm:text-sm md:text-base font-bold flex items-center gap-1.5 hover:bg-amber-900">
+      <span id="pauseIcon">⏸</span>
+      <span id="pauseLabel" class="hidden md:inline">Pause</span>
+    </button>
+    <button id="bgmToggleBtn" type="button"
+      class="arcade-btn px-3 py-2.5 rounded-xl bg-indigo-950/85 border border-purple-300/40 text-purple-100 text-xs sm:text-sm md:text-base font-bold flex items-center gap-1.5 hover:bg-indigo-900">
+      <span id="bgmIcon">🎵</span>
+      <span class="hidden md:inline">BGM</span>
+    </button>
     <button id="soundToggleBtn" type="button"
-      class="arcade-btn px-3.5 py-2.5 rounded-xl bg-indigo-950/85 border border-pink-300/40 text-pink-100 text-sm md:text-base font-bold flex items-center gap-2 hover:bg-indigo-900">
+      class="arcade-btn px-3 py-2.5 rounded-xl bg-indigo-950/85 border border-pink-300/40 text-pink-100 text-xs sm:text-sm md:text-base font-bold flex items-center gap-1.5 hover:bg-indigo-900">
       <span id="soundIcon">🔊</span>
-      <span class="hidden sm:inline">SFX</span>
+      <span class="hidden md:inline">SFX</span>
     </button>
     <button id="fullscreenBtn" type="button"
-      class="arcade-btn px-3.5 py-2.5 rounded-xl bg-indigo-950/85 border border-sky-300/40 text-sky-100 text-sm md:text-base font-bold flex items-center gap-2 hover:bg-indigo-900">
+      class="arcade-btn px-3 py-2.5 rounded-xl bg-indigo-950/85 border border-sky-300/40 text-sky-100 text-xs sm:text-sm md:text-base font-bold flex items-center gap-1.5 hover:bg-indigo-900">
       <span>⛶</span>
-      <span class="hidden sm:inline">Fullscreen</span>
+      <span class="hidden md:inline">Fullscreen</span>
     </button>
   </div>
 
   <!-- Top Left Home / Back to Mode Menu Button during Gameplay -->
   <div id="topLeftHomeOverlay" class="hidden fixed top-3 left-3 z-30">
     <button id="backMenuBtn" type="button"
-      class="arcade-btn px-4 py-2.5 rounded-xl bg-rose-950/90 border-2 border-pink-300/60 text-pink-100 text-xs sm:text-sm md:text-base font-bold flex items-center gap-2 hover:bg-rose-900 shadow-lg">
+      class="arcade-btn px-3.5 py-2.5 rounded-xl bg-rose-950/90 border-2 border-pink-300/60 text-pink-100 text-xs sm:text-sm md:text-base font-bold flex items-center gap-2 hover:bg-rose-900 shadow-lg">
       <span>🏠</span>
-      <span>HOME / PILIH MODE</span>
+      <span class="hidden sm:inline">HOME / MODE</span>
     </button>
   </div>
 
   <!-- HUD Timer during Gameplay -->
   <div id="hudOverlay" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3 pointer-events-none">
-    <div class="px-5 py-2 rounded-2xl bg-slate-950/85 border-2 border-amber-300/60 shadow-lg flex items-center gap-3">
+    <div id="timerBox" class="px-4 sm:px-5 py-2 rounded-2xl bg-slate-950/85 border-2 border-amber-300/60 shadow-lg flex items-center gap-2.5 transition-colors">
       <span class="text-amber-300 text-xs md:text-sm font-arcade">TIME</span>
-      <span id="timerDisplay" class="font-arcade text-xl md:text-2xl text-white tracking-wider">60</span>
+      <span id="timerDisplay" class="font-arcade text-lg sm:text-xl md:text-2xl text-white tracking-wider">60</span>
+    </div>
+  </div>
+
+  <!-- PAUSE OVERLAY FOR TEACHER -->
+  <div id="pauseOverlay" class="hidden fixed inset-0 z-25 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel max-w-md w-full rounded-3xl p-7 text-center border-2 border-amber-300/60">
+      <div class="text-5xl mb-3">⏸️</div>
+      <h2 class="font-arcade text-xl sm:text-2xl text-amber-300 mb-2">PERMAINAN DIJEDA</h2>
+      <p class="text-sky-100/90 text-sm sm:text-base mb-6">
+        Waktu dan pergerakan alien dihentikan sementara oleh guru.
+      </p>
+      <div class="flex flex-col gap-3">
+        <button id="resumeGameBtn" type="button"
+          class="arcade-btn py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 border-2 border-emerald-200 font-arcade text-sm sm:text-base text-white">
+          ▶ LANJUTKAN MAIN
+        </button>
+        <button id="pauseHomeBtn" type="button"
+          class="arcade-btn py-3.5 px-6 rounded-2xl bg-rose-950/90 border-2 border-pink-300/50 font-arcade text-xs sm:text-sm text-pink-100">
+          🏠 KEMBALI KE MENU
+        </button>
+      </div>
     </div>
   </div>
 
   <!-- START MENU OVERLAY -->
-  <div id="startScreen" class="fixed inset-0 z-20 flex items-center justify-center p-4 overflow-y-auto">
-    <div class="glass-panel w-full max-w-4xl rounded-3xl p-6 md:p-9 text-center relative">
+  <div id="startScreen" class="fixed inset-0 z-20 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="glass-panel w-full max-w-5xl rounded-3xl p-5 sm:p-7 md:p-8 text-center relative my-auto">
       <!-- Decorative Comet Badge -->
-      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-pink-500/20 border border-pink-300/40 text-pink-200 text-xs md:text-sm font-semibold mb-3">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-pink-500/20 border border-pink-300/40 text-pink-200 text-xs font-semibold mb-2">
         <span>☄️</span>
         <span>KATAWARE-DOKI ARCADE EDITION • MULTI-TOUCH IFP</span>
       </div>
 
-      <h1 class="font-arcade comet-title text-2xl sm:text-4xl md:text-5xl leading-snug mb-2">
+      <h1 class="font-arcade comet-title text-xl sm:text-3xl md:text-4xl leading-snug mb-1.5">
         GALAGA MATH
       </h1>
-      <p class="text-sky-100/90 text-sm sm:text-base md:text-lg max-w-2xl mx-auto mb-6">
-        Sentuh langsung pesawat alien yang membawa <strong>jawaban penjumlahan benar</strong> di jalurmu! Mendukung hingga 4 pemain sekaligus di layar sentuh.
+      <p class="text-sky-100/90 text-xs sm:text-sm md:text-base max-w-2xl mx-auto mb-4">
+        Sentuh alien pembawa <strong>jawaban benar</strong> di lajurmu! Tembak <strong>Alien Emas / Komet</strong> untuk bonus <strong>+5s</strong> atau <strong>2x Poin</strong>.
       </p>
 
-      <!-- Player Count Selection -->
-      <div class="mb-6">
-        <div class="text-xs sm:text-sm font-arcade text-pink-200 mb-3 tracking-wide">
-          1. PILIH JUMLAH PEMAIN
+      <!-- Row 1: Player Count & Duration -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-4">
+        <!-- Player Count -->
+        <div class="lg:col-span-7">
+          <div class="text-xs font-arcade text-pink-200 mb-2 tracking-wide">
+            1. JUMLAH PEMAIN
+          </div>
+          <div id="playerCountGroup" class="grid grid-cols-4 gap-2">
+            <button type="button" data-players="1"
+              class="player-opt arcade-btn py-3 px-2 rounded-xl border-2 border-white/25 bg-slate-900/70 text-white font-bold text-sm sm:text-base">
+              1P
+            </button>
+            <button type="button" data-players="2"
+              class="player-opt arcade-btn py-3 px-2 rounded-xl border-2 border-white/25 bg-slate-900/70 text-white font-bold text-sm sm:text-base">
+              2P
+            </button>
+            <button type="button" data-players="3"
+              class="player-opt arcade-btn py-3 px-2 rounded-xl border-2 border-white/25 bg-slate-900/70 text-white font-bold text-sm sm:text-base">
+              3P
+            </button>
+            <button type="button" data-players="4"
+              class="player-opt arcade-btn py-3 px-2 rounded-xl border-2 border-amber-300 bg-gradient-to-b from-pink-500 to-indigo-600 text-white font-bold text-sm sm:text-base">
+              4P
+            </button>
+          </div>
         </div>
-        <div id="playerCountGroup" class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto">
-          <button type="button" data-players="1"
-            class="player-opt arcade-btn py-4 px-3 rounded-2xl border-2 border-white/25 bg-slate-900/70 text-white font-bold text-lg md:text-xl">
-            1 PLAYER
+
+        <!-- Game Duration -->
+        <div class="lg:col-span-5">
+          <div class="text-xs font-arcade text-amber-200 mb-2 tracking-wide">
+            2. DURASI WAKTU
+          </div>
+          <div id="durationGroup" class="grid grid-cols-3 gap-2">
+            <button type="button" data-duration="30"
+              class="dur-opt arcade-btn py-3 px-2 rounded-xl border-2 border-white/25 bg-slate-900/70 text-white font-bold text-sm sm:text-base">
+              30 Detik
+            </button>
+            <button type="button" data-duration="60"
+              class="dur-opt arcade-btn py-3 px-2 rounded-xl border-2 border-amber-300 bg-gradient-to-b from-amber-500 to-orange-600 text-white font-bold text-sm sm:text-base">
+              60 Detik
+            </button>
+            <button type="button" data-duration="90"
+              class="dur-opt arcade-btn py-3 px-2 rounded-xl border-2 border-white/25 bg-slate-900/70 text-white font-bold text-sm sm:text-base">
+              90 Detik
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: Math Operation Mode -->
+      <div class="mb-4">
+        <div class="text-xs font-arcade text-purple-200 mb-2 tracking-wide">
+          3. MODE OPERASI HITUNG
+        </div>
+        <div id="operationGroup" class="grid grid-cols-2 sm:grid-cols-5 gap-2 max-w-4xl mx-auto">
+          <button type="button" data-op="ADD"
+            class="op-opt arcade-btn py-2.5 px-2 rounded-xl border-2 border-purple-300 bg-gradient-to-b from-purple-500 to-indigo-700 text-white font-bold text-xs sm:text-sm">
+            ➕ TAMBAH (+)
           </button>
-          <button type="button" data-players="2"
-            class="player-opt arcade-btn py-4 px-3 rounded-2xl border-2 border-white/25 bg-slate-900/70 text-white font-bold text-lg md:text-xl">
-            2 PLAYERS
+          <button type="button" data-op="SUB"
+            class="op-opt arcade-btn py-2.5 px-2 rounded-xl border-2 border-white/25 bg-slate-900/70 text-white font-bold text-xs sm:text-sm">
+            ➖ KURANG (-)
           </button>
-          <button type="button" data-players="3"
-            class="player-opt arcade-btn py-4 px-3 rounded-2xl border-2 border-white/25 bg-slate-900/70 text-white font-bold text-lg md:text-xl">
-            3 PLAYERS
+          <button type="button" data-op="MUL"
+            class="op-opt arcade-btn py-2.5 px-2 rounded-xl border-2 border-white/25 bg-slate-900/70 text-white font-bold text-xs sm:text-sm">
+            ✖️ KALI (×)
           </button>
-          <button type="button" data-players="4"
-            class="player-opt arcade-btn py-4 px-3 rounded-2xl border-2 border-amber-300 bg-gradient-to-b from-pink-500 to-indigo-600 text-white font-bold text-lg md:text-xl">
-            4 PLAYERS
+          <button type="button" data-op="DIV"
+            class="op-opt arcade-btn py-2.5 px-2 rounded-xl border-2 border-white/25 bg-slate-900/70 text-white font-bold text-xs sm:text-sm">
+            ➗ BAGI (÷)
+          </button>
+          <button type="button" data-op="MIX"
+            class="op-opt arcade-btn col-span-2 sm:col-span-1 py-2.5 px-2 rounded-xl border-2 border-white/25 bg-slate-900/70 text-white font-bold text-xs sm:text-sm">
+            🎲 CAMPURAN
           </button>
         </div>
       </div>
 
-      <!-- Difficulty Selection -->
-      <div class="mb-7">
-        <div class="text-xs sm:text-sm font-arcade text-sky-200 mb-3 tracking-wide">
-          2. TINGKAT KESULITAN (ANGKA PENJUMLAHAN)
+      <!-- Row 3: Difficulty Selection -->
+      <div class="mb-4">
+        <div class="text-xs font-arcade text-sky-200 mb-2 tracking-wide">
+          4. TINGKAT KESULITAN
         </div>
-        <div id="difficultyGroup" class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto">
+        <div id="difficultyGroup" class="grid grid-cols-3 gap-2 max-w-3xl mx-auto">
           <button type="button" data-max="10"
-            class="diff-opt arcade-btn py-4 px-4 rounded-2xl border-2 border-emerald-300 bg-gradient-to-b from-emerald-500 to-teal-700 text-white font-bold text-base md:text-lg">
+            class="diff-opt arcade-btn py-2.5 px-3 rounded-xl border-2 border-emerald-300 bg-gradient-to-b from-emerald-500 to-teal-700 text-white font-bold text-xs sm:text-sm md:text-base">
             MUDAH (1 – 10)
           </button>
           <button type="button" data-max="50"
-            class="diff-opt arcade-btn py-4 px-4 rounded-2xl border-2 border-white/25 bg-slate-900/70 text-white font-bold text-base md:text-lg">
+            class="diff-opt arcade-btn py-2.5 px-3 rounded-xl border-2 border-white/25 bg-slate-900/70 text-white font-bold text-xs sm:text-sm md:text-base">
             SEDANG (1 – 50)
           </button>
           <button type="button" data-max="100"
-            class="diff-opt arcade-btn py-4 px-4 rounded-2xl border-2 border-white/25 bg-slate-900/70 text-white font-bold text-base md:text-lg">
+            class="diff-opt arcade-btn py-2.5 px-3 rounded-xl border-2 border-white/25 bg-slate-900/70 text-white font-bold text-xs sm:text-sm md:text-base">
             SULIT (1 – 100)
           </button>
         </div>
       </div>
 
-      <!-- Player Color Legend -->
-      <div class="flex flex-wrap justify-center gap-3 mb-7 text-xs sm:text-sm">
-        <span class="px-3 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 font-bold">🚀 P1: Biru Komet</span>
-        <span class="px-3 py-1.5 rounded-xl bg-pink-500/20 border border-pink-400/50 text-pink-200 font-bold">🚀 P2: Merah Muda Senja</span>
-        <span class="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-200 font-bold">🚀 P3: Emas Bintang</span>
-        <span class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 font-bold">🚀 P4: Hijau Aurora</span>
+      <!-- Row 4: Editable Player / Team Names -->
+      <div class="mb-5">
+        <div class="text-xs font-arcade text-emerald-200 mb-2 tracking-wide">
+          5. NAMA SISWA / KELOMPOK (OPSIONAL)
+        </div>
+        <div id="playerNameInputs" class="grid grid-cols-2 sm:grid-cols-4 gap-2 max-w-4xl mx-auto">
+          <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-cyan-950/60 border border-cyan-400/50">
+            <span>🚀</span>
+            <input type="text" data-player-idx="0" maxlength="14" value="PLAYER 1" placeholder="Player 1"
+              class="player-name-input w-full bg-transparent text-cyan-100 font-bold text-xs sm:text-sm focus:outline-none" />
+          </div>
+          <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-pink-950/60 border border-pink-400/50">
+            <span>🚀</span>
+            <input type="text" data-player-idx="1" maxlength="14" value="PLAYER 2" placeholder="Player 2"
+              class="player-name-input w-full bg-transparent text-pink-100 font-bold text-xs sm:text-sm focus:outline-none" />
+          </div>
+          <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-950/60 border border-amber-400/50">
+            <span>🚀</span>
+            <input type="text" data-player-idx="2" maxlength="14" value="PLAYER 3" placeholder="Player 3"
+              class="player-name-input w-full bg-transparent text-amber-100 font-bold text-xs sm:text-sm focus:outline-none" />
+          </div>
+          <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-950/60 border border-emerald-400/50">
+            <span>🚀</span>
+            <input type="text" data-player-idx="3" maxlength="14" value="PLAYER 4" placeholder="Player 4"
+              class="player-name-input w-full bg-transparent text-emerald-100 font-bold text-xs sm:text-sm focus:outline-none" />
+          </div>
+        </div>
       </div>
 
       <!-- Start Game CTA -->
       <button id="startGameBtn" type="button"
-        class="arcade-btn w-full max-w-md mx-auto py-5 px-8 rounded-2xl bg-gradient-to-r from-pink-500 via-purple-500 to-sky-500 border-2 border-white/60 font-arcade text-lg sm:text-xl md:text-2xl text-white tracking-wider hover:brightness-110">
+        class="arcade-btn w-full max-w-md mx-auto py-4 px-8 rounded-2xl bg-gradient-to-r from-pink-500 via-purple-500 to-sky-500 border-2 border-white/60 font-arcade text-base sm:text-lg md:text-xl text-white tracking-wider hover:brightness-110">
         ▶ MULAI MAIN (60s)
       </button>
 
       <!-- Developer Credit Footer -->
-      <div class="mt-6 pt-4 border-t border-white/15">
-        <p class="text-xs sm:text-sm font-semibold tracking-wider text-pink-200/90 uppercase">
+      <div class="mt-4 pt-3 border-t border-white/15">
+        <p class="text-xs font-semibold tracking-wider text-pink-200/90 uppercase">
           Developed by D. Ervan Fauzan, S.Sos
         </p>
       </div>
@@ -236,12 +346,16 @@
 
   <script>
     // ==========================================
-    // 1. RETRO ARCADE WEB AUDIO SYNTHESIZER
+    // 1. RETRO ARCADE WEB AUDIO SYNTHESIZER (SFX + BGM)
     // ==========================================
     class RetroAudio {
       constructor() {
         this.ctx = null;
-        this.enabled = true;
+        this.sfxEnabled = true;
+        this.bgmEnabled = true;
+        this.bgmTimer = null;
+        this.bgmStep = 0;
+        this.isPlayingBgm = false;
       }
 
       init() {
@@ -256,8 +370,8 @@
         }
       }
 
-      playTone(freq, endFreq, duration, type = 'square', volume = 0.12) {
-        if (!this.enabled) return;
+      playTone(freq, endFreq, duration, type = 'square', volume = 0.12, force = false) {
+        if (!force && !this.sfxEnabled) return;
         this.init();
         if (!this.ctx) return;
 
@@ -281,6 +395,38 @@
         osc.stop(now + duration);
       }
 
+      startBgm() {
+        this.isPlayingBgm = true;
+        if (this.bgmTimer) clearInterval(this.bgmTimer);
+        // Upbeat dreamy retro chiptune arpeggio inspired by twilight synthwave
+        const melody = [
+          523.25, 659.25, 783.99, 987.77, 783.99, 659.25, 587.33, 783.99,
+          493.88, 659.25, 783.99, 987.77, 880.00, 783.99, 659.25, 587.33
+        ];
+        const bass = [
+          130.81, 130.81, 164.81, 164.81, 146.83, 146.83, 196.00, 196.00,
+          123.47, 123.47, 164.81, 164.81, 110.00, 110.00, 146.83, 196.00
+        ];
+
+        this.bgmTimer = setInterval(() => {
+          if (!this.bgmEnabled || !this.isPlayingBgm) return;
+          const idx = this.bgmStep % melody.length;
+          this.playTone(melody[idx], melody[idx], 0.14, 'triangle', 0.035, true);
+          if (idx % 2 === 0) {
+            this.playTone(bass[idx], bass[idx], 0.22, 'sine', 0.045, true);
+          }
+          this.bgmStep++;
+        }, 210);
+      }
+
+      stopBgm() {
+        this.isPlayingBgm = false;
+        if (this.bgmTimer) {
+          clearInterval(this.bgmTimer);
+          this.bgmTimer = null;
+        }
+      }
+
       playLaser() {
         this.playTone(920, 220, 0.14, 'square', 0.11);
       }
@@ -290,8 +436,19 @@
         setTimeout(() => this.playTone(580, 880, 0.16, 'triangle', 0.12), 60);
       }
 
+      playPowerUp() {
+        const notes = [587.33, 783.99, 987.77, 1174.66];
+        notes.forEach((n, idx) => {
+          setTimeout(() => this.playTone(n, n * 1.05, 0.12, 'square', 0.13), idx * 55);
+        });
+      }
+
       playWrong() {
         this.playTone(140, 85, 0.25, 'sawtooth', 0.16);
+      }
+
+      playEscape() {
+        this.playTone(260, 110, 0.2, 'triangle', 0.12);
       }
 
       playStart() {
@@ -332,36 +489,32 @@
 
     const PLAYER_THEMES = [
       {
-        name: 'PLAYER 1',
+        defaultName: 'PLAYER 1',
         primary: '#38bdf8',
         secondary: '#0284c7',
         glow: 'rgba(56, 189, 248, 0.55)',
-        laser: '#7dd3fc',
-        badgeBg: 'rgba(14, 116, 144, 0.75)'
+        laser: '#7dd3fc'
       },
       {
-        name: 'PLAYER 2',
+        defaultName: 'PLAYER 2',
         primary: '#f472b6',
         secondary: '#db2777',
         glow: 'rgba(244, 114, 182, 0.55)',
-        laser: '#fbcfe8',
-        badgeBg: 'rgba(157, 23, 77, 0.75)'
+        laser: '#fbcfe8'
       },
       {
-        name: 'PLAYER 3',
+        defaultName: 'PLAYER 3',
         primary: '#fbbf24',
         secondary: '#d97706',
         glow: 'rgba(251, 191, 36, 0.55)',
-        laser: '#fef08a',
-        badgeBg: 'rgba(146, 64, 14, 0.75)'
+        laser: '#fef08a'
       },
       {
-        name: 'PLAYER 4',
+        defaultName: 'PLAYER 4',
         primary: '#34d399',
         secondary: '#059669',
         glow: 'rgba(52, 211, 153, 0.55)',
-        laser: '#a7f3d0',
-        badgeBg: 'rgba(6, 95, 70, 0.75)'
+        laser: '#a7f3d0'
       }
     ];
 
@@ -380,13 +533,63 @@
           y: Math.random() * (height * 0.72),
           size: Math.random() < 0.2 ? 3 : 2,
           phase: Math.random() * Math.PI * 2,
-          speed: 0.02 + Math.random() * 0.04,
           color: Math.random() < 0.35 ? '#fbcfe8' : (Math.random() < 0.5 ? '#bae6fd' : '#ffffff')
         });
       }
     }
 
-    function drawKimiNoNaWaBackground(timeSec) {
+    function updateAndDrawShootingStars(dt) {
+      // Spawn occasional shooting star
+      if (Math.random() < dt * 0.75 && shootingStars.length < 4) {
+        shootingStars.push({
+          x: Math.random() * width * 0.85 + width * 0.1,
+          y: Math.random() * height * 0.32,
+          vx: -(360 + Math.random() * 260),
+          vy: 150 + Math.random() * 120,
+          length: 65 + Math.random() * 65,
+          life: 1.0,
+          color: Math.random() < 0.5 ? '#bae6fd' : '#fbcfe8'
+        });
+      }
+
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const ss = shootingStars[i];
+        ss.x += ss.vx * dt;
+        ss.y += ss.vy * dt;
+        ss.life -= dt * 1.15;
+
+        if (ss.life <= 0 || ss.x < -150 || ss.y > height * 0.78) {
+          shootingStars.splice(i, 1);
+          continue;
+        }
+
+        const angle = Math.atan2(ss.vy, ss.vx);
+        const tailX = ss.x - Math.cos(angle) * ss.length;
+        const tailY = ss.y - Math.sin(angle) * ss.length;
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ss.life);
+        const grad = ctx.createLinearGradient(ss.x, ss.y, tailX, tailY);
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.35, ss.color);
+        grad.addColorStop(1, 'rgba(255,255,255,0)');
+
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(ss.x, ss.y);
+        ctx.lineTo(tailX, tailY);
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(ss.x, ss.y, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function drawKimiNoNaWaBackground(timeSec, dt) {
       // 1. Kataware-doki twilight sky gradient
       const skyGrad = ctx.createLinearGradient(0, 0, 0, height * 0.82);
       skyGrad.addColorStop(0.0, '#070a24');
@@ -407,6 +610,9 @@
       }
       ctx.globalAlpha = 1;
 
+      // 2b. Animated Shooting Stars
+      updateAndDrawShootingStars(dt);
+
       // 3. Tiamat Comet & Split Fragment across the twilight sky
       const cometX = width * 0.68 + Math.sin(timeSec * 0.25) * 14;
       const cometY = height * 0.21 + Math.cos(timeSec * 0.25) * 6;
@@ -415,7 +621,6 @@
       ctx.translate(cometX, cometY);
       ctx.rotate(-0.42);
 
-      // Outer ethereal comet tail
       const mainTail = ctx.createLinearGradient(0, 0, -width * 0.48, 0);
       mainTail.addColorStop(0, 'rgba(224, 242, 254, 0.92)');
       mainTail.addColorStop(0.25, 'rgba(147, 197, 253, 0.55)');
@@ -430,7 +635,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Secondary split comet fragment tail (iconic Kimi no Na wa split)
       const splitTail = ctx.createLinearGradient(-25, 22, -width * 0.36, 68);
       splitTail.addColorStop(0, 'rgba(253, 224, 71, 0.85)');
       splitTail.addColorStop(0.45, 'rgba(251, 113, 133, 0.45)');
@@ -444,7 +648,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Glowing comet head
       const coreGlow = ctx.createRadialGradient(0, 0, 2, 0, 0, 34);
       coreGlow.addColorStop(0, '#ffffff');
       coreGlow.addColorStop(0.35, '#bae6fd');
@@ -455,7 +658,6 @@
       ctx.arc(0, 0, 34, 0, Math.PI * 2);
       ctx.fill();
 
-      // Split fragment glow
       ctx.fillStyle = '#fef08a';
       ctx.beginPath();
       ctx.arc(-18, 18, 4.5, 0, Math.PI * 2);
@@ -497,7 +699,6 @@
       ctx.fillStyle = lakeGrad;
       ctx.fillRect(0, horizonY, width, height - horizonY);
 
-      // Shimmering comet reflection in Lake Itomori
       ctx.fillStyle = 'rgba(251, 207, 232, 0.18)';
       for (let r = 0; r < 9; r++) {
         const ry = horizonY + 10 + r * ((height - horizonY) / 10);
@@ -555,6 +756,18 @@
       ]
     ];
 
+    // Special Crowned Boss / Comet Bonus Alien Sprite
+    const BONUS_ALIEN_SPRITE = [
+      '00100100100',
+      '00111111100',
+      '01121112110',
+      '11111311111',
+      '11111111111',
+      '10111111101',
+      '00110001100',
+      '01100000110'
+    ];
+
     function drawPixelMatrix(matrix, cx, cy, pixelSize, palette) {
       const rows = matrix.length;
       const cols = matrix[0].length;
@@ -576,41 +789,55 @@
       }
     }
 
-    function drawPlayerShip(cx, cy, theme, scale, thrusterPhase) {
+    function drawPlayerShip(cx, cy, theme, scale, thrusterPhase, hasDoublePoints) {
       ctx.save();
-      ctx.shadowColor = theme.glow;
-      ctx.shadowBlur = 16;
+      ctx.shadowColor = hasDoublePoints ? '#fde047' : theme.glow;
+      ctx.shadowBlur = hasDoublePoints ? 24 : 16;
 
       drawPixelMatrix(SHIP_SPRITE, cx, cy, scale, {
-        '1': '#f8fafc',
+        '1': hasDoublePoints ? '#fef08a' : '#f8fafc',
         '2': theme.primary,
         '3': '#ef4444'
       });
 
-      // Twin thruster flames
       const flameH = scale * (1.8 + Math.sin(thrusterPhase) * 0.7);
-      ctx.fillStyle = '#f59e0b';
+      ctx.fillStyle = hasDoublePoints ? '#38bdf8' : '#f59e0b';
       ctx.fillRect(cx - scale * 2.2, cy + scale * 5, scale * 1.3, flameH);
       ctx.fillRect(cx + scale * 0.9, cy + scale * 5, scale * 1.3, flameH);
       ctx.restore();
     }
 
     function drawEnemyAlien(alien, theme, animFrame) {
-      const sprite = ALIEN_SPRITES[alien.variant % ALIEN_SPRITES.length];
+      const isBonus = Boolean(alien.bonusType);
+      const sprite = isBonus ? BONUS_ALIEN_SPRITE : ALIEN_SPRITES[alien.variant % ALIEN_SPRITES.length];
       const scale = alien.pixelScale;
+      const bobY = Math.sin(animFrame * (isBonus ? 7 : 4) + alien.slotIndex) * (isBonus ? 4.5 : 3);
 
       ctx.save();
-      // Subtle glow around alien
-      ctx.shadowColor = alien.hovered ? '#fde047' : 'rgba(244, 114, 182, 0.45)';
-      ctx.shadowBlur = 12;
+      ctx.shadowColor = isBonus ? '#fde047' : 'rgba(244, 114, 182, 0.45)';
+      ctx.shadowBlur = isBonus ? 22 : 12;
 
-      // Bobbing animation
-      const bobY = Math.sin(animFrame * 4 + alien.slotIndex) * 3;
       drawPixelMatrix(sprite, alien.x, alien.y + bobY, scale, {
-        '1': alien.bodyColor,
-        '2': '#fef08a'
+        '1': isBonus ? '#fbbf24' : alien.bodyColor,
+        '2': isBonus ? '#ffffff' : '#fef08a',
+        '3': '#f43f5e'
       });
       ctx.restore();
+
+      // Bonus tag above special alien
+      if (isBonus) {
+        const tagText = alien.bonusType === 'TIME' ? '⏱ +5s' : '⚡ 2X';
+        ctx.save();
+        ctx.fillStyle = '#fde047';
+        ctx.font = '700 12px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.strokeStyle = '#090d24';
+        ctx.lineWidth = 3.5;
+        const tagY = alien.y + bobY - scale * 5.2;
+        ctx.strokeText(tagText, alien.x, tagY);
+        ctx.fillText(tagText, alien.x, tagY);
+        ctx.restore();
+      }
 
       // Number badge carried by the alien
       const badgeW = Math.max(58, scale * 11.5);
@@ -618,14 +845,14 @@
       const badgeY = alien.y + bobY + scale * 6.5;
 
       ctx.save();
-      ctx.fillStyle = 'rgba(10, 14, 38, 0.92)';
-      ctx.strokeStyle = theme.primary;
-      ctx.lineWidth = 2.5;
+      ctx.fillStyle = isBonus ? 'rgba(69, 26, 3, 0.95)' : 'rgba(10, 14, 38, 0.92)';
+      ctx.strokeStyle = isBonus ? '#fde047' : theme.primary;
+      ctx.lineWidth = isBonus ? 3 : 2.5;
       roundRect(ctx, alien.x - badgeW / 2, badgeY - badgeH / 2, badgeW, badgeH, 10);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = isBonus ? '#fef08a' : '#ffffff';
       ctx.font = `700 ${Math.max(18, Math.floor(badgeH * 0.62))}px "Fredoka", sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -644,13 +871,17 @@
     }
 
     // ==========================================
-    // 5. GAME STATE & MATH QUESTION GENERATOR
+    // 5. GAME STATE & MULTI-OPERATION QUESTION GENERATOR
     // ==========================================
     const state = {
-      screen: 'MENU', // MENU | PLAYING | GAMEOVER
+      screen: 'MENU', // MENU | PLAYING | PAUSED | GAMEOVER
       playerCount: 4,
+      duration: 60,
+      operation: 'ADD', // ADD | SUB | MUL | DIV | MIX
       maxNumber: 10,
+      playerNames: ['PLAYER 1', 'PLAYER 2', 'PLAYER 3', 'PLAYER 4'],
       timeLeft: 60,
+      hitStopTimer: 0,
       lanes: [],
       lasers: [],
       particles: [],
@@ -661,28 +892,79 @@
       return Math.floor(Math.random() * (max - min + 1)) + min;
     }
 
-    function generateAdditionWave(laneIndex, totalLanes) {
+    function buildMathProblem() {
+      const ops = ['ADD', 'SUB', 'MUL', 'DIV'];
+      const chosenOp = state.operation === 'MIX'
+        ? ops[randomInt(0, ops.length - 1)]
+        : state.operation;
+
       const maxVal = state.maxNumber;
-      const a = randomInt(1, maxVal);
-      const b = randomInt(1, maxVal);
-      const correct = a + b;
+      let a = 1;
+      let b = 1;
+      let correct = 2;
+      let symbol = '+';
+
+      if (chosenOp === 'ADD') {
+        a = randomInt(1, maxVal);
+        b = randomInt(1, maxVal);
+        correct = a + b;
+        symbol = '+';
+      } else if (chosenOp === 'SUB') {
+        a = randomInt(2, maxVal);
+        b = randomInt(1, a); // Ensures non-negative result
+        correct = a - b;
+        symbol = '-';
+      } else if (chosenOp === 'MUL') {
+        // Scale multiplication factors cleanly so they remain playable on IFP
+        const mulMax = maxVal === 10 ? 6 : (maxVal === 50 ? 10 : 12);
+        a = randomInt(2, mulMax);
+        b = randomInt(2, mulMax);
+        correct = a * b;
+        symbol = '×';
+      } else if (chosenOp === 'DIV') {
+        // Generate exact integer division (dividend ÷ divisor = quotient)
+        const divMax = maxVal === 10 ? 5 : (maxVal === 50 ? 9 : 12);
+        b = randomInt(2, divMax);
+        correct = randomInt(1, divMax);
+        a = b * correct;
+        symbol = '÷';
+      }
+
+      return {
+        questionText: `${a} ${symbol} ${b} = ?`,
+        correctAnswer: correct
+      };
+    }
+
+    function generateMathWave(laneIndex, totalLanes, waveNumber = 1) {
+      const { questionText, correctAnswer } = buildMathProblem();
 
       // Generate 2 distinct plausible distractors
       const distractors = new Set();
-      while (distractors.size < 2) {
-        const offset = randomInt(-Math.max(5, Math.floor(maxVal * 0.25)), Math.max(5, Math.floor(maxVal * 0.25)));
-        const candidate = correct + (offset === 0 ? 1 : offset);
-        if (candidate > 0 && candidate !== correct) {
+      const spread = Math.max(4, Math.floor(Math.max(10, correctAnswer) * 0.3));
+      let guard = 0;
+      while (distractors.size < 2 && guard < 60) {
+        guard++;
+        const offset = randomInt(-spread, spread);
+        const candidate = correctAnswer + (offset === 0 ? 1 : offset);
+        if (candidate >= 0 && candidate !== correctAnswer) {
           distractors.add(candidate);
         }
       }
+      while (distractors.size < 2) {
+        distractors.add(correctAnswer + distractors.size + 1);
+      }
+
+      // Every 3rd wave spawns a special Gold Bonus Alien on the correct answer
+      const isBonusWave = waveNumber > 1 && waveNumber % 3 === 0;
+      const bonusType = isBonusWave ? (Math.random() < 0.5 ? 'TIME' : 'DOUBLE') : null;
 
       const answers = [
-        { value: correct, isCorrect: true },
-        ...Array.from(distractors).map(v => ({ value: v, isCorrect: false }))
+        { value: correctAnswer, isCorrect: true, bonusType },
+        ...Array.from(distractors).map(v => ({ value: v, isCorrect: false, bonusType: null }))
       ];
 
-      // Shuffle answers across the 3 horizontal slots in the lane
+      // Shuffle across the 3 horizontal slots in the lane
       for (let i = answers.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [answers[i], answers[j]] = [answers[j], answers[i]];
@@ -701,6 +983,7 @@
           y: 125 + idx * 14,
           value: ans.value,
           isCorrect: ans.isCorrect,
+          bonusType: ans.bonusType,
           variant: (laneIndex + idx) % 3,
           bodyColor: alienPalette[(laneIndex + idx) % alienPalette.length],
           pixelScale,
@@ -709,22 +992,26 @@
       });
 
       return {
-        questionText: `${a} + ${b} = ?`,
-        correctAnswer: correct,
+        questionText,
+        correctAnswer,
         enemies
       };
     }
 
     function createLane(index, totalLanes) {
-      const wave = generateAdditionWave(index, totalLanes);
+      const wave = generateMathWave(index, totalLanes, 1);
+      const customName = (state.playerNames[index] || '').trim() || PLAYER_THEMES[index].defaultName;
       return {
         index,
+        displayName: customName.toUpperCase(),
         theme: PLAYER_THEMES[index],
         score: 0,
         combo: 0,
+        waveCount: 1,
+        doublePointsTimer: 0,
         shakeTimer: 0,
         flashTimer: 0,
-        shipXRatio: 0.5, // 0..1 within lane
+        shipXRatio: 0.5,
         targetShipXRatio: 0.5,
         questionText: wave.questionText,
         correctAnswer: wave.correctAnswer,
@@ -735,10 +1022,10 @@
     // ==========================================
     // 6. MULTI-TOUCH & CLICK INPUT HANDLING
     // ==========================================
-    function triggerExplosion(x, y, color) {
-      for (let i = 0; i < 24; i++) {
-        const angle = (Math.PI * 2 * i) / 24 + Math.random() * 0.3;
-        const speed = 90 + Math.random() * 260;
+    function triggerExplosion(x, y, color, count = 24) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+        const speed = 90 + Math.random() * 280;
         state.particles.push({
           x,
           y,
@@ -758,7 +1045,7 @@
         text,
         color,
         alpha: 1,
-        vy: -65
+        vy: -68
       });
     }
 
@@ -789,7 +1076,6 @@
 
       for (const enemy of lane.enemies) {
         if (!enemy.alive) continue;
-        // Center hit area slightly lower to cover both alien sprite and number badge
         const dx = x - enemy.x;
         const dy = y - (enemy.y + 14);
         const dist = Math.hypot(dx, dy);
@@ -805,34 +1091,54 @@
       const shipY = height - 118;
 
       if (hitEnemy.isCorrect) {
-        // Correct answer! Fire laser, explode enemy, award points, spawn next wave
         audio.playLaser();
-        setTimeout(() => audio.playExplosion(), 75);
 
         state.lasers.push({
           x1: shipX,
           y1: shipY - 22,
           x2: hitEnemy.x,
           y2: hitEnemy.y,
-          color: lane.theme.laser,
+          color: hitEnemy.bonusType ? '#fde047' : lane.theme.laser,
           alpha: 1
         });
 
         lane.combo += 1;
-        const points = lane.combo >= 3 ? 15 : 10;
+        const basePoints = lane.combo >= 3 ? 15 : 10;
+        const multiplier = lane.doublePointsTimer > 0 ? 2 : 1;
+        const points = basePoints * multiplier;
         lane.score += points;
         lane.flashTimer = 0.25;
 
-        triggerExplosion(hitEnemy.x, hitEnemy.y + 8, lane.theme.primary);
-        addFloatingText(
-          hitEnemy.x,
-          hitEnemy.y - 16,
-          lane.combo >= 3 ? `+${points} COMBO!` : `+${points}`,
-          '#fde047'
-        );
+        if (hitEnemy.bonusType) {
+          audio.playPowerUp();
+          // Brief arcade hit-stop punch on bonus alien kill
+          state.hitStopTimer = 0.055;
+          triggerExplosion(hitEnemy.x, hitEnemy.y + 8, '#fde047', 36);
 
-        // Immediately generate a new math problem & 3 new aliens for this player's lane
-        const nextWave = generateAdditionWave(laneIndex, totalLanes);
+          if (hitEnemy.bonusType === 'TIME') {
+            state.timeLeft += 5;
+            document.getElementById('timerDisplay').textContent = String(Math.ceil(state.timeLeft));
+            addFloatingText(hitEnemy.x, hitEnemy.y - 18, `+${points} & +5 DETIK!`, '#fde047');
+          } else {
+            lane.doublePointsTimer = 10;
+            addFloatingText(hitEnemy.x, hitEnemy.y - 18, `+${points} & 2X POIN!`, '#38bdf8');
+          }
+        } else {
+          setTimeout(() => audio.playExplosion(), 65);
+          triggerExplosion(hitEnemy.x, hitEnemy.y + 8, lane.theme.primary, 24);
+          addFloatingText(
+            hitEnemy.x,
+            hitEnemy.y - 16,
+            multiplier > 1
+              ? `+${points} (2X!)`
+              : (lane.combo >= 3 ? `+${points} COMBO!` : `+${points}`),
+            '#fde047'
+          );
+        }
+
+        // Immediately generate next wave for this lane
+        lane.waveCount += 1;
+        const nextWave = generateMathWave(laneIndex, totalLanes, lane.waveCount);
         lane.questionText = nextWave.questionText;
         lane.correctAnswer = nextWave.correctAnswer;
         lane.enemies = nextWave.enemies;
@@ -858,7 +1164,7 @@
       }
     }, { passive: false });
 
-    // Mouse click fallback for desktop/interactive whiteboard pen testing
+    // Mouse click fallback
     canvas.addEventListener('mousedown', (e) => {
       if (state.screen === 'PLAYING') {
         handleScreenTap(e.clientX, e.clientY);
@@ -876,6 +1182,12 @@
 
       if (state.screen !== 'PLAYING') return;
 
+      // Hit-stop freeze frame for impactful bonus alien destruction
+      if (state.hitStopTimer > 0) {
+        state.hitStopTimer = Math.max(0, state.hitStopTimer - dt);
+        return;
+      }
+
       // Countdown timer
       state.timeLeft -= dt;
       if (state.timeLeft <= 0) {
@@ -884,27 +1196,30 @@
         endGame();
         return;
       }
-      document.getElementById('timerDisplay').textContent = String(Math.ceil(state.timeLeft));
+      const ceilTime = Math.ceil(state.timeLeft);
+      const timerEl = document.getElementById('timerDisplay');
+      timerEl.textContent = String(ceilTime);
+      timerEl.className = ceilTime <= 10
+        ? 'font-arcade text-lg sm:text-xl md:text-2xl text-rose-400 tracking-wider animate-pulse'
+        : 'font-arcade text-lg sm:text-xl md:text-2xl text-white tracking-wider';
 
       const totalLanes = state.playerCount;
       const laneWidth = width / totalLanes;
       const bottomLimit = height - 185;
-      // Speed scales slightly with difficulty
       const baseFallSpeed = state.maxNumber === 10 ? 36 : (state.maxNumber === 50 ? 42 : 46);
 
       for (const lane of state.lanes) {
-        // Smooth ship movement
         lane.shipXRatio += (lane.targetShipXRatio - lane.shipXRatio) * Math.min(1, dt * 16);
 
         if (lane.shakeTimer > 0) lane.shakeTimer = Math.max(0, lane.shakeTimer - dt);
         if (lane.flashTimer > 0) lane.flashTimer = Math.max(0, lane.flashTimer - dt);
+        if (lane.doublePointsTimer > 0) lane.doublePointsTimer = Math.max(0, lane.doublePointsTimer - dt);
 
         let reachedBottom = false;
         const laneLeft = lane.index * laneWidth;
 
         for (let i = 0; i < lane.enemies.length; i++) {
           const enemy = lane.enemies[i];
-          // Keep enemies aligned on resize
           enemy.x = laneLeft + ((i + 0.5) / 3) * laneWidth;
           enemy.pixelScale = Math.max(3.4, Math.min(5.8, laneWidth / 64));
           enemy.y += baseFallSpeed * dt;
@@ -914,9 +1229,16 @@
           }
         }
 
-        // If aliens reach the bottom without being answered, refresh wave cleanly
+        // Penalty when aliens slip past the bottom defense line
         if (reachedBottom) {
-          const nextWave = generateAdditionWave(lane.index, totalLanes);
+          audio.playEscape();
+          lane.combo = 0;
+          lane.score = Math.max(0, lane.score - 3);
+          lane.shakeTimer = 0.28;
+          addFloatingText(laneLeft + laneWidth / 2, bottomLimit - 10, '-3 LOLOS!', '#fda4af');
+
+          lane.waveCount += 1;
+          const nextWave = generateMathWave(lane.index, totalLanes, lane.waveCount);
           lane.questionText = nextWave.questionText;
           lane.correctAnswer = nextWave.correctAnswer;
           lane.enemies = nextWave.enemies;
@@ -968,7 +1290,6 @@
         ctx.save();
         ctx.translate(shakeX, shakeY);
 
-        // Wrong answer red tint feedback
         if (lane.shakeTimer > 0) {
           ctx.fillStyle = 'rgba(244, 63, 94, 0.22)';
           ctx.fillRect(laneLeft, 0, laneWidth, height);
@@ -989,24 +1310,32 @@
           ctx.setLineDash([]);
         }
 
-        // Top Player Score Header inside each column (positioned below top HUD buttons)
+        // Top Player Score Header inside each column
         const headerY = 62;
-        const headerW = Math.min(laneWidth - 18, 250);
-        const headerH = 44;
+        const headerW = Math.min(laneWidth - 16, 270);
+        const headerH = 48;
         const laneCenterX = laneLeft + laneWidth / 2;
 
-        ctx.fillStyle = 'rgba(11, 15, 42, 0.84)';
-        ctx.strokeStyle = lane.theme.primary;
-        ctx.lineWidth = 2;
+        ctx.fillStyle = 'rgba(11, 15, 42, 0.86)';
+        ctx.strokeStyle = lane.doublePointsTimer > 0 ? '#fde047' : lane.theme.primary;
+        ctx.lineWidth = lane.doublePointsTimer > 0 ? 3 : 2;
         roundRect(ctx, laneCenterX - headerW / 2, headerY, headerW, headerH, 12);
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = lane.theme.primary;
-        ctx.font = `700 ${Math.max(11, Math.min(14, laneWidth / 22))}px "Press Start 2P", monospace`;
+        // Player Name (small top line) & Score (main line)
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = `700 ${Math.max(10, Math.min(13, laneWidth / 24))}px "Fredoka", sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(`P${i + 1}: ${lane.score}`, laneCenterX, headerY + headerH / 2 + 1);
+        const badgeTitle = lane.doublePointsTimer > 0
+          ? `${lane.displayName} • 2X (${Math.ceil(lane.doublePointsTimer)}s)`
+          : lane.displayName;
+        ctx.fillText(badgeTitle, laneCenterX, headerY + 14);
+
+        ctx.fillStyle = lane.doublePointsTimer > 0 ? '#fde047' : lane.theme.primary;
+        ctx.font = `700 ${Math.max(12, Math.min(16, laneWidth / 20))}px "Press Start 2P", monospace`;
+        ctx.fillText(`${lane.score}`, laneCenterX, headerY + 34);
 
         // Draw 3 descending enemy ships carrying numbers
         for (const enemy of lane.enemies) {
@@ -1037,7 +1366,7 @@
         const shipX = laneLeft + lane.shipXRatio * laneWidth;
         const shipY = height - 118;
         const shipScale = Math.max(3.6, Math.min(5.6, laneWidth / 68));
-        drawPlayerShip(shipX, shipY, lane.theme, shipScale, totalElapsed * 18);
+        drawPlayerShip(shipX, shipY, lane.theme, shipScale, totalElapsed * 18, lane.doublePointsTimer > 0);
 
         ctx.restore();
       }
@@ -1074,7 +1403,7 @@
       for (const ft of state.floatingTexts) {
         ctx.save();
         ctx.globalAlpha = Math.max(0, ft.alpha);
-        ctx.font = '700 22px "Fredoka", sans-serif';
+        ctx.font = '700 20px "Fredoka", sans-serif';
         ctx.textAlign = 'center';
         ctx.strokeStyle = '#090d24';
         ctx.lineWidth = 4;
@@ -1090,10 +1419,12 @@
       const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
       lastTimestamp = timestamp;
 
-      update(dt);
-      drawKimiNoNaWaBackground(totalElapsed);
+      // Freeze game updates while paused, while keeping background serene
+      const activeDt = state.screen === 'PAUSED' ? 0 : dt;
+      update(activeDt);
+      drawKimiNoNaWaBackground(totalElapsed, activeDt);
 
-      if (state.screen === 'PLAYING') {
+      if (state.screen === 'PLAYING' || state.screen === 'PAUSED') {
         drawGameplay();
       }
 
@@ -1101,26 +1432,61 @@
     }
 
     // ==========================================
-    // 8. UI CONTROLS, FULLSCREEN & GAME STATE FLOW
+    // 8. UI CONTROLS, PAUSE, AUDIO & GAME STATE FLOW
     // ==========================================
     const startScreen = document.getElementById('startScreen');
     const gameOverScreen = document.getElementById('gameOverScreen');
+    const pauseOverlay = document.getElementById('pauseOverlay');
     const hudOverlay = document.getElementById('hudOverlay');
     const topLeftHomeOverlay = document.getElementById('topLeftHomeOverlay');
+    const pauseToggleBtn = document.getElementById('pauseToggleBtn');
+    const startGameBtn = document.getElementById('startGameBtn');
+
+    function updateStartButtonLabel() {
+      startGameBtn.textContent = `▶ MULAI MAIN (${state.duration}s)`;
+    }
 
     function returnToHome() {
+      audio.stopBgm();
       hudOverlay.classList.add('hidden');
       topLeftHomeOverlay.classList.add('hidden');
+      pauseToggleBtn.classList.add('hidden');
+      pauseOverlay.classList.add('hidden');
       gameOverScreen.classList.add('hidden');
       startScreen.classList.remove('hidden');
       state.screen = 'MENU';
     }
 
+    function togglePause() {
+      if (state.screen === 'PLAYING') {
+        state.screen = 'PAUSED';
+        pauseOverlay.classList.remove('hidden');
+        document.getElementById('pauseIcon').textContent = '▶';
+        document.getElementById('pauseLabel').textContent = 'Resume';
+        audio.playTone(440, 330, 0.1, 'square', 0.08);
+      } else if (state.screen === 'PAUSED') {
+        state.screen = 'PLAYING';
+        pauseOverlay.classList.add('hidden');
+        document.getElementById('pauseIcon').textContent = '⏸';
+        document.getElementById('pauseLabel').textContent = 'Pause';
+        lastTimestamp = performance.now();
+        audio.playTone(330, 520, 0.1, 'square', 0.08);
+      }
+    }
+
     function startGame() {
+      // Read latest custom player/team names from input fields
+      document.querySelectorAll('.player-name-input').forEach(inp => {
+        const idx = Number(inp.dataset.playerIdx);
+        state.playerNames[idx] = inp.value.trim() || PLAYER_THEMES[idx].defaultName;
+      });
+
       audio.init();
       audio.playStart();
+      audio.startBgm();
 
-      state.timeLeft = 60;
+      state.timeLeft = state.duration;
+      state.hitStopTimer = 0;
       state.lasers = [];
       state.particles = [];
       state.floatingTexts = [];
@@ -1130,23 +1496,30 @@
         state.lanes.push(createLane(i, state.playerCount));
       }
 
-      document.getElementById('timerDisplay').textContent = '60';
+      document.getElementById('timerDisplay').textContent = String(state.duration);
+      document.getElementById('pauseIcon').textContent = '⏸';
+      document.getElementById('pauseLabel').textContent = 'Pause';
+
       startScreen.classList.add('hidden');
       gameOverScreen.classList.add('hidden');
+      pauseOverlay.classList.add('hidden');
       hudOverlay.classList.remove('hidden');
       topLeftHomeOverlay.classList.remove('hidden');
+      pauseToggleBtn.classList.remove('hidden');
 
       state.screen = 'PLAYING';
     }
 
     function endGame() {
       state.screen = 'GAMEOVER';
+      audio.stopBgm();
       audio.playWin();
       hudOverlay.classList.add('hidden');
       topLeftHomeOverlay.classList.add('hidden');
+      pauseToggleBtn.classList.add('hidden');
+      pauseOverlay.classList.add('hidden');
       gameOverScreen.classList.remove('hidden');
 
-      // Sort lanes by highest score to determine winner(s)
       const ranked = [...state.lanes].sort((a, b) => b.score - a.score);
       const topScore = ranked[0].score;
       const winners = ranked.filter(l => l.score === topScore);
@@ -1155,9 +1528,9 @@
       if (topScore === 0) {
         announcement.textContent = 'SERI! AYO COBA LAGI!';
       } else if (winners.length > 1) {
-        announcement.textContent = `SERI JUARA: ${winners.map(w => w.theme.name).join(' & ')}!`;
+        announcement.textContent = `SERI JUARA: ${winners.map(w => w.displayName).join(' & ')}!`;
       } else {
-        announcement.textContent = `PEMENANG: ${winners[0].theme.name}!`;
+        announcement.textContent = `PEMENANG: ${winners[0].displayName}!`;
       }
 
       const leaderboardGrid = document.getElementById('leaderboardGrid');
@@ -1177,7 +1550,7 @@
             <span class="text-2xl">${rankIdx === 0 ? '👑' : '🚀'}</span>
             <div>
               <div class="font-arcade text-xs sm:text-sm" style="color: ${lane.theme.primary}">
-                ${lane.theme.name}
+                ${lane.displayName}
               </div>
               <div class="text-xs text-sky-200/80">
                 ${isWinner ? 'Juara Pertandingan' : `Peringkat #${rankIdx + 1}`}
@@ -1197,10 +1570,37 @@
       btn.addEventListener('click', () => {
         state.playerCount = Number(btn.dataset.players);
         document.querySelectorAll('.player-opt').forEach(b => {
-          b.className = 'player-opt arcade-btn py-4 px-3 rounded-2xl border-2 border-white/25 bg-slate-900/70 text-white font-bold text-lg md:text-xl';
+          b.className = 'player-opt arcade-btn py-3 px-2 rounded-xl border-2 border-white/25 bg-slate-900/70 text-white font-bold text-sm sm:text-base';
         });
-        btn.className = 'player-opt arcade-btn py-4 px-3 rounded-2xl border-2 border-amber-300 bg-gradient-to-b from-pink-500 to-indigo-600 text-white font-bold text-lg md:text-xl';
+        btn.className = 'player-opt arcade-btn py-3 px-2 rounded-xl border-2 border-amber-300 bg-gradient-to-b from-pink-500 to-indigo-600 text-white font-bold text-sm sm:text-base';
         audio.playTone(620, 620, 0.07, 'square', 0.08);
+      });
+    });
+
+    // Duration selection
+    document.querySelectorAll('.dur-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.duration = Number(btn.dataset.duration);
+        document.querySelectorAll('.dur-opt').forEach(b => {
+          b.className = 'dur-opt arcade-btn py-3 px-2 rounded-xl border-2 border-white/25 bg-slate-900/70 text-white font-bold text-sm sm:text-base';
+        });
+        btn.className = 'dur-opt arcade-btn py-3 px-2 rounded-xl border-2 border-amber-300 bg-gradient-to-b from-amber-500 to-orange-600 text-white font-bold text-sm sm:text-base';
+        updateStartButtonLabel();
+        audio.playTone(680, 680, 0.07, 'square', 0.08);
+      });
+    });
+
+    // Operation mode selection
+    document.querySelectorAll('.op-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.operation = btn.dataset.op;
+        document.querySelectorAll('.op-opt').forEach(b => {
+          const isMix = b.dataset.op === 'MIX';
+          b.className = `op-opt arcade-btn ${isMix ? 'col-span-2 sm:col-span-1 ' : ''}py-2.5 px-2 rounded-xl border-2 border-white/25 bg-slate-900/70 text-white font-bold text-xs sm:text-sm`;
+        });
+        const isMix = btn.dataset.op === 'MIX';
+        btn.className = `op-opt arcade-btn ${isMix ? 'col-span-2 sm:col-span-1 ' : ''}py-2.5 px-2 rounded-xl border-2 border-purple-300 bg-gradient-to-b from-purple-500 to-indigo-700 text-white font-bold text-xs sm:text-sm`;
+        audio.playTone(700, 700, 0.07, 'square', 0.08);
       });
     });
 
@@ -1209,24 +1609,36 @@
       btn.addEventListener('click', () => {
         state.maxNumber = Number(btn.dataset.max);
         document.querySelectorAll('.diff-opt').forEach(b => {
-          b.className = 'diff-opt arcade-btn py-4 px-4 rounded-2xl border-2 border-white/25 bg-slate-900/70 text-white font-bold text-base md:text-lg';
+          b.className = 'diff-opt arcade-btn py-2.5 px-3 rounded-xl border-2 border-white/25 bg-slate-900/70 text-white font-bold text-xs sm:text-sm md:text-base';
         });
-        btn.className = 'diff-opt arcade-btn py-4 px-4 rounded-2xl border-2 border-emerald-300 bg-gradient-to-b from-emerald-500 to-teal-700 text-white font-bold text-base md:text-lg';
-        audio.playTone(720, 720, 0.07, 'square', 0.08);
+        btn.className = 'diff-opt arcade-btn py-2.5 px-3 rounded-xl border-2 border-emerald-300 bg-gradient-to-b from-emerald-500 to-teal-700 text-white font-bold text-xs sm:text-sm md:text-base';
+        audio.playTone(740, 740, 0.07, 'square', 0.08);
       });
     });
 
-    // Main menu & game over buttons
-    document.getElementById('startGameBtn').addEventListener('click', startGame);
+    // Main menu, pause & game over buttons
+    startGameBtn.addEventListener('click', startGame);
     document.getElementById('playAgainBtn').addEventListener('click', startGame);
     document.getElementById('changeSettingsBtn').addEventListener('click', returnToHome);
     document.getElementById('backMenuBtn').addEventListener('click', returnToHome);
+    document.getElementById('pauseHomeBtn').addEventListener('click', returnToHome);
+    pauseToggleBtn.addEventListener('click', togglePause);
+    document.getElementById('resumeGameBtn').addEventListener('click', togglePause);
 
-    // Sound toggle
+    // BGM toggle (independent from SFX)
+    document.getElementById('bgmToggleBtn').addEventListener('click', () => {
+      audio.bgmEnabled = !audio.bgmEnabled;
+      document.getElementById('bgmIcon').textContent = audio.bgmEnabled ? '🎵' : '🔕';
+      if (audio.bgmEnabled && (state.screen === 'PLAYING' || state.screen === 'PAUSED') && !audio.bgmTimer) {
+        audio.startBgm();
+      }
+    });
+
+    // SFX toggle
     document.getElementById('soundToggleBtn').addEventListener('click', () => {
-      audio.enabled = !audio.enabled;
-      document.getElementById('soundIcon').textContent = audio.enabled ? '🔊' : '🔇';
-      if (audio.enabled) audio.playTone(660, 880, 0.1, 'square', 0.08);
+      audio.sfxEnabled = !audio.sfxEnabled;
+      document.getElementById('soundIcon').textContent = audio.sfxEnabled ? '🔊' : '🔇';
+      if (audio.sfxEnabled) audio.playTone(660, 880, 0.1, 'square', 0.08);
     });
 
     // Fullscreen toggle for IFP
