@@ -193,15 +193,15 @@
     <div class="fixed inset-0 bg-gradient-to-b from-slate-950/65 via-slate-950/45 to-slate-950/85 z-0 pointer-events-none"></div>
 
     <!-- Top Bar: Kontrol Musik, Tombol Instal Shortcut & Fullscreen untuk IFP -->
-    <div class="relative z-20 w-full px-4 sm:px-8 pt-3 sm:pt-4 flex flex-wrap items-center justify-between gap-2">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-950/85 border border-blue-500/60 maze-border">
-            <span class="w-2.5 h-2.5 rounded-full bg-yellow-400 animate-ping"></span>
-            <span class="text-xs sm:text-sm font-extrabold tracking-widest text-blue-200 uppercase">
+    <div class="relative z-20 w-full px-4 sm:px-6 pt-2.5 sm:pt-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-950/85 border border-blue-500/60 maze-border">
+            <span class="w-2 h-2 rounded-full bg-yellow-400 animate-ping"></span>
+            <span class="text-[11px] sm:text-xs font-extrabold tracking-widest text-blue-200 uppercase">
                 SMKS JAMIYATUL AULAD
             </span>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <!-- Kontrol Musik Background (Pufino - Enjoy) -->
             <div class="flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-yellow-400/40 shadow-lg backdrop-blur-md">
                 <!-- Tombol Play / Pause Musik -->
@@ -231,653 +231,545 @@
                     </div>
                 </a>
 
-                <!-- Tombol Turunkan Volume (-) -->
-                <button id="btn-vol-down" type="button" title="Turunkan Volume"
-                    class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-extrabold text-sm flex items-center justify-center transition active:scale-90 cursor-pointer">
-                    −
-                </button>
-
-                <!-- Slider Volume -->
-                <input id="volume-slider" type="range" min="0" max="100" value="65" aria-label="Pengatur Volume Musik"
-                    class="volume-slider w-16 sm:w-20">
-
-                <!-- Tombol Naikkan Volume (+) -->
-                <button id="btn-vol-up" type="button" title="Naikkan Volume"
-                    class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-extrabold text-sm flex items-center justify-center transition active:scale-90 cursor-pointer">
-                    +
-                </button>
-
-                <!-- Persentase Volume -->
-                <span id="volume-label" class="text-[11px] font-bold text-yellow-300 w-8 text-right select-none">65%</span>
+                <!-- Pengatur Volume Naik / Turun -->
+                <div class="flex items-center gap-1 pl-1 border-l border-slate-700/80">
+                    <button id="btn-vol-down" type="button" title="Turunkan Volume"
+                        class="w-6 h-6 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center transition active:scale-90 cursor-pointer">
+                        −
+                    </button>
+                    <input id="volume-slider" type="range" min="0" max="100" value="75" aria-label="Volume Musik Latar"
+                        class="volume-slider w-16 sm:w-20">
+                    <button id="btn-vol-up" type="button" title="Naikkan Volume"
+                        class="w-6 h-6 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center transition active:scale-90 cursor-pointer">
+                        +
+                    </button>
+                    <span id="volume-label" class="text-[10px] font-bold text-yellow-300 w-7 text-right tabular-nums">75%</span>
+                </div>
             </div>
 
-            <!-- Tombol Layar Penuh (Sangat berguna di browser IFP) -->
-            <button id="btn-fullscreen" type="button" title="Mode Layar Penuh"
-                class="px-3 py-2 rounded-xl bg-slate-800/85 hover:bg-slate-700 border border-slate-600/70 text-slate-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
-                <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+            <!-- Tombol Instal Shortcut ke Layar Utama IFP -->
+            <button id="btn-install" type="button" title="Pasang Shortcut ke Layar Utama"
+                class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-yellow-400/15 hover:bg-yellow-400/25 border border-yellow-400/50 text-yellow-300 text-xs font-bold transition active:scale-95 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                 </svg>
-                <span class="hidden xl:inline">Layar Penuh</span>
+                <span>Instal Shortcut</span>
             </button>
 
-            <!-- Tombol Instal / Tambah ke Layar Utama -->
-            <button id="btn-install" type="button"
-                class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-300 hover:to-amber-400 text-slate-950 text-xs sm:text-sm font-extrabold flex items-center gap-1.5 shadow-lg shadow-yellow-400/25 transition active:scale-95 cursor-pointer">
+            <!-- Tombol Layar Penuh (Fullscreen) untuk IFP -->
+            <button id="btn-fullscreen" type="button" title="Mode Layar Penuh IFP"
+                class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-600/60 text-slate-200 text-xs font-bold transition active:scale-95 cursor-pointer">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
                 </svg>
-                <span class="hidden sm:inline">Instal Shortcut</span>
+                <span class="hidden sm:inline">Layar Penuh</span>
             </button>
         </div>
     </div>
 
-    <!-- Konten Utama (Proporsional & Pas di Layar IFP) -->
-    <main class="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 py-2 sm:py-4 flex-grow flex flex-col items-center justify-center max-w-[90rem]">
+    <!-- Konten Utama -->
+    <main class="relative z-10 container mx-auto px-3 sm:px-5 py-1 flex-grow flex flex-col items-center justify-center max-w-[98rem]">
         
-        <!-- Header / Banner Judul -->
-        <header class="text-center max-w-5xl mx-auto mb-5 sm:mb-6 lg:mb-7">
-            <div class="inline-block px-4 py-1 mb-2 rounded-full bg-blue-500/15 border border-blue-400/40 text-blue-300 font-extrabold text-xs sm:text-sm md:text-base tracking-[0.2em] uppercase">
+        <!-- Header Judul -->
+        <header class="text-center mb-2 sm:mb-2.5 max-w-5xl mx-auto">
+            <div class="inline-block px-3 py-0.5 mb-1 rounded-full bg-yellow-400/15 border border-yellow-400/50 text-yellow-300 font-extrabold text-[10px] sm:text-xs tracking-[0.2em] uppercase">
                 MEDIA PEMBELAJARAN
             </div>
-            <h1 class="text-2xl sm:text-4xl md:text-5xl lg:text-[3.1rem] font-extrabold tracking-tight text-white leading-tight">
-                Mini Game & <span class="text-yellow-400 neon-text-yellow">Ice Breaking</span>
-                <span class="block text-base sm:text-xl md:text-2xl lg:text-[1.85rem] mt-2 text-blue-400 neon-text-blue font-arcade tracking-normal leading-snug">
-                    UNTUK PID <span class="font-sans font-bold text-blue-200 text-sm sm:text-lg md:text-xl lg:text-2xl block sm:inline">(Papan Interaktif Digital)</span>
+            <h1 class="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
+                <span class="bg-clip-text text-transparent bg-gradient-to-r from-yellow-300 via-amber-400 to-yellow-200 neon-text-yellow">
+                    Mini Game &amp; Ice Breaking
+                </span>
+                <span class="block text-sm sm:text-base md:text-lg lg:text-xl text-blue-300 neon-text-blue mt-0.5 font-extrabold tracking-wide">
+                    UNTUK PID <span class="text-slate-200 font-bold">(Papan Interaktif Digital)</span>
                 </span>
             </h1>
-
-            <p class="text-slate-300 text-xs sm:text-sm md:text-base max-w-2xl mx-auto mt-2">
-                Sentuh salah satu kartu permainan di bawah ini untuk memulai keseruan bersama!
-            </p>
-
-            <!-- Navigasi Halaman 1 & Halaman 2 (Ramah Sentuhan IFP) -->
-            <div class="mt-3 inline-flex items-center gap-2 p-1.5 rounded-2xl bg-slate-900/90 border border-blue-500/40 shadow-lg backdrop-blur-md">
-                <button id="btn-page-1" type="button"
-                    class="px-4 py-1.5 rounded-xl bg-yellow-400 text-slate-950 font-extrabold text-xs sm:text-sm transition active:scale-95 cursor-pointer shadow">
-                    Halaman 1 (Game 1–6)
-                </button>
-                <button id="btn-page-2" type="button"
-                    class="px-4 py-1.5 rounded-xl bg-transparent hover:bg-slate-800 text-slate-300 font-bold text-xs sm:text-sm transition active:scale-95 cursor-pointer">
-                    Halaman 2 ✨
-                </button>
-            </div>
         </header>
 
-        <!-- HALAMAN 1: Grid 6 Menu Game (Tata letak simetris 3x2 pada layar besar IFP) -->
-        <section id="page-1" aria-label="Daftar Permainan Halaman 1" class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-3.5 lg:gap-4 max-w-6xl mx-auto">
+        <!-- SATU HALAMAN PENUH: Gabungan Seluruh 14 Menu Game (Grid Proporsional pada Layar IFP) + Tombol Bulat Request -->
+        <section id="all-games" aria-label="Daftar Lengkap Permainan PID" class="w-full flex flex-col xl:flex-row items-center justify-center gap-2 sm:gap-2.5 mx-auto">
             
-            <!-- GAME 1: Tebak Kata -->
-            <a href="https://gurudaily5.github.io/tebakkata.html" target="_blank" rel="noopener noreferrer" 
-               class="game-card card-yellow rounded-3xl p-3.5 lg:p-4 flex flex-col items-center text-center group relative overflow-hidden">
+            <div class="w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-1.5 sm:gap-2 flex-grow">
                 
-                <!-- Badge Jumlah Pemain -->
-                <span class="px-3 py-0.5 rounded-full text-[11px] font-bold bg-yellow-400/20 text-yellow-300 border border-yellow-400/40 mb-2">
-                    👥 MULTIPLAYER
-                </span>
-
-                <!-- Ikon Kustom SVG Tebak Kata -->
-                <div class="w-14 h-14 lg:w-16 lg:h-16 rounded-2xl bg-gradient-to-br from-yellow-400/20 to-amber-600/20 border border-yellow-400/30 flex items-center justify-center mb-2 icon-float group-hover:scale-110 transition-transform">
-                    <svg class="w-9 h-9 lg:w-10 lg:h-10 text-yellow-400" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <rect x="8" y="12" width="32" height="26" rx="6" fill="#FACC15" fill-opacity="0.2" stroke="#FACC15" stroke-width="3"/>
-                        <path d="M16 38L12 46L24 38" fill="#FACC15" fill-opacity="0.2" stroke="#FACC15" stroke-width="3" stroke-linejoin="round"/>
-                        <text x="17" y="30" fill="#FACC15" font-family="monospace" font-weight="bold" font-size="16">A B</text>
-                        <rect x="28" y="26" width="28" height="22" rx="6" fill="#090D16" stroke="#38BDF8" stroke-width="3"/>
-                        <path d="M48 48L52 54L40 48" fill="#090D16" stroke="#38BDF8" stroke-width="3" stroke-linejoin="round"/>
-                        <text x="37" y="42" fill="#38BDF8" font-family="monospace" font-weight="bold" font-size="15">?</text>
-                    </svg>
-                </div>
-
-                <!-- Judul & Deskripsi -->
-                <h2 class="text-base lg:text-lg font-extrabold text-white group-hover:text-yellow-400 transition-colors mb-1">
-                    Tebak Kata
-                </h2>
-                <p class="text-slate-300 text-xs mb-3 flex-grow leading-snug">
-                    Seru-seruan menebak kata rahasia bersama banyak pemain secara real-time.
-                </p>
-
-                <!-- Tombol Aksi Besar (Ramah Sentuhan Jari/Stylus IFP) -->
-                <div class="w-full py-2.5 px-3 rounded-2xl bg-yellow-400 text-slate-950 font-extrabold text-xs tracking-wide flex items-center justify-center gap-1.5 group-hover:bg-yellow-300 transition-colors shadow-lg shadow-yellow-400/20">
-                    <span>MAIN SEKARANG</span>
-                    <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                    </svg>
-                </div>
-            </a>
-
-            <!-- GAME 2: Tebak Gambar -->
-            <a href="https://gurudaily5.github.io/tebakgambar.html" target="_blank" rel="noopener noreferrer" 
-               class="game-card card-purple rounded-3xl p-3.5 lg:p-4 flex flex-col items-center text-center group relative overflow-hidden">
-                
-                <!-- Badge Mode Permainan -->
-                <span class="px-3 py-0.5 rounded-full text-[11px] font-bold bg-purple-400/20 text-purple-300 border border-purple-400/40 mb-2">
-                    🖼️ ASAH IMAJINASI
-                </span>
-
-                <!-- Ikon Kustom SVG Tebak Gambar -->
-                <div class="w-14 h-14 lg:w-16 lg:h-16 rounded-2xl bg-gradient-to-br from-purple-400/20 to-fuchsia-600/20 border border-purple-400/30 flex items-center justify-center mb-2 icon-float group-hover:scale-110 transition-transform" style="animation-delay: 0.2s;">
-                    <svg class="w-9 h-9 lg:w-10 lg:h-10" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <!-- Bingkai Gambar -->
-                        <rect x="8" y="12" width="42" height="34" rx="6" fill="#A855F7" fill-opacity="0.2" stroke="#C084FC" stroke-width="3"/>
-                        <!-- Matahari -->
-                        <circle cx="20" cy="23" r="4" fill="#FACC15"/>
-                        <!-- Gunung / Ilustrasi -->
-                        <path d="M12 41L23 29L31 37L37 32L46 41H12Z" fill="#C084FC"/>
-                        <!-- Lencana Tanda Tanya -->
-                        <circle cx="46" cy="44" r="11" fill="#090D16" stroke="#FACC15" stroke-width="3"/>
-                        <text x="42" y="49" fill="#FACC15" font-family="monospace" font-weight="bold" font-size="14">?</text>
-                    </svg>
-                </div>
-
-                <!-- Judul & Deskripsi -->
-                <h2 class="text-base lg:text-lg font-extrabold text-white group-hover:text-purple-400 transition-colors mb-1">
-                    Tebak Gambar
-                </h2>
-                <p class="text-slate-300 text-xs mb-3 flex-grow leading-snug">
-                    Uji ketajaman logika & kreativitas dengan merangkai makna dari petunjuk visual!
-                </p>
-
-                <!-- Tombol Aksi Besar -->
-                <div class="w-full py-2.5 px-3 rounded-2xl bg-purple-500 text-white font-extrabold text-xs tracking-wide flex items-center justify-center gap-1.5 group-hover:bg-purple-400 transition-colors shadow-lg shadow-purple-500/20">
-                    <span>MAIN SEKARANG</span>
-                    <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                    </svg>
-                </div>
-            </a>
-
-            <!-- GAME 3: Ular Ularan -->
-            <a href="https://gurudaily5.github.io/ularularan.html" target="_blank" rel="noopener noreferrer" 
-               class="game-card card-emerald rounded-3xl p-3.5 lg:p-4 flex flex-col items-center text-center group relative overflow-hidden">
-                
-                <!-- Badge Jumlah Pemain & Inspirasi -->
-                <span class="px-3 py-0.5 rounded-full text-[11px] font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/40 mb-2">
-                    🎮 2 PLAYER • NOKIA
-                </span>
-
-                <!-- Ikon Kustom SVG Ular Retro Nokia -->
-                <div class="w-14 h-14 lg:w-16 lg:h-16 rounded-2xl bg-gradient-to-br from-emerald-400/20 to-teal-600/20 border border-emerald-400/30 flex items-center justify-center mb-2 icon-float group-hover:scale-110 transition-transform" style="animation-delay: 0.4s;">
-                    <svg class="w-9 h-9 lg:w-10 lg:h-10" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <rect x="8" y="8" width="48" height="48" rx="8" fill="#10B981" fill-opacity="0.15" stroke="#10B981" stroke-width="3"/>
-                        <rect x="16" y="38" width="8" height="8" rx="1.5" fill="#10B981"/>
-                        <rect x="24" y="38" width="8" height="8" rx="1.5" fill="#10B981"/>
-                        <rect x="32" y="38" width="8" height="8" rx="1.5" fill="#10B981"/>
-                        <rect x="32" y="30" width="8" height="8" rx="1.5" fill="#10B981"/>
-                        <rect x="32" y="22" width="8" height="8" rx="1.5" fill="#34D399"/>
-                        <rect x="40" y="22" width="8" height="8" rx="2" fill="#6EE7B7"/>
-                        <circle cx="45" cy="24.5" r="1.2" fill="#064E3B"/>
-                        <rect x="18" y="20" width="6" height="6" rx="3" fill="#FACC15"/>
-                    </svg>
-                </div>
-
-                <!-- Judul & Deskripsi -->
-                <h2 class="text-base lg:text-lg font-extrabold text-white group-hover:text-emerald-400 transition-colors mb-1">
-                    Ular Ularan
-                </h2>
-                <p class="text-slate-300 text-xs mb-3 flex-grow leading-snug">
-                    Nostalgia game klasik ala Nokia! Adu kelincahan dalam mode 2 Pemain.
-                </p>
-
-                <!-- Tombol Aksi Besar -->
-                <div class="w-full py-2.5 px-3 rounded-2xl bg-emerald-500 text-slate-950 font-extrabold text-xs tracking-wide flex items-center justify-center gap-1.5 group-hover:bg-emerald-400 transition-colors shadow-lg shadow-emerald-500/20">
-                    <span>MAIN SEKARANG</span>
-                    <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                    </svg>
-                </div>
-            </a>
-
-            <!-- GAME 4: Ular Tangga -->
-            <a href="https://gurudaily5.github.io/ulartetangga.html" target="_blank" rel="noopener noreferrer" 
-               class="game-card card-rose rounded-3xl p-3.5 lg:p-4 flex flex-col items-center text-center group relative overflow-hidden">
-                
-                <!-- Badge Jumlah Pemain -->
-                <span class="px-3 py-0.5 rounded-full text-[11px] font-bold bg-rose-400/20 text-rose-300 border border-rose-400/40 mb-2">
-                    🎲 4 PLAYER • KUIS
-                </span>
-
-                <!-- Ikon Kustom SVG Ular Tangga & Dadu -->
-                <div class="w-14 h-14 lg:w-16 lg:h-16 rounded-2xl bg-gradient-to-br from-rose-500/20 to-orange-500/20 border border-rose-400/30 flex items-center justify-center mb-2 icon-float group-hover:scale-110 transition-transform" style="animation-delay: 0.6s;">
-                    <svg class="w-9 h-9 lg:w-10 lg:h-10" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <line x1="16" y1="52" x2="28" y2="12" stroke="#FBBF24" stroke-width="3.5" stroke-linecap="round"/>
-                        <line x1="28" y1="54" x2="40" y2="14" stroke="#FBBF24" stroke-width="3.5" stroke-linecap="round"/>
-                        <line x1="19" y1="43" x2="31" y2="45" stroke="#FBBF24" stroke-width="3"/>
-                        <line x1="22" y1="32" x2="34" y2="34" stroke="#FBBF24" stroke-width="3"/>
-                        <line x1="25" y1="21" x2="37" y2="23" stroke="#FBBF24" stroke-width="3"/>
-                        <rect x="34" y="32" width="22" height="22" rx="5" fill="#F43F5E" stroke="#FFE4E6" stroke-width="2.5"/>
-                        <circle cx="40" cy="38" r="2" fill="white"/>
-                        <circle cx="50" cy="38" r="2" fill="white"/>
-                        <circle cx="45" cy="43" r="2" fill="white"/>
-                        <circle cx="40" cy="48" r="2" fill="white"/>
-                        <circle cx="50" cy="48" r="2" fill="white"/>
-                    </svg>
-                </div>
-
-                <!-- Judul & Deskripsi -->
-                <h2 class="text-base lg:text-lg font-extrabold text-white group-hover:text-rose-400 transition-colors mb-1">
-                    Ular Tangga
-                </h2>
-                <p class="text-slate-300 text-xs mb-3 flex-grow leading-snug">
-                    Permainan papan hingga 4 Pemain dengan tantangan kuis seru SMKS Jamiyatul Aulad!
-                </p>
-
-                <!-- Tombol Aksi Besar -->
-                <div class="w-full py-2.5 px-3 rounded-2xl bg-rose-500 text-white font-extrabold text-xs tracking-wide flex items-center justify-center gap-1.5 group-hover:bg-rose-400 transition-colors shadow-lg shadow-rose-500/20">
-                    <span>MAIN SEKARANG</span>
-                    <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                    </svg>
-                </div>
-            </a>
-
-            <!-- GAME 5: Petualangan Garuda (Pelajaran PKN) -->
-            <a href="https://gurudaily5.github.io/petualangangaruda.html" target="_blank" rel="noopener noreferrer" 
-               class="game-card card-sky rounded-3xl p-3.5 lg:p-4 flex flex-col items-center text-center group relative overflow-hidden">
-                
-                <!-- Badge Mata Pelajaran PKN -->
-                <span class="px-3 py-0.5 rounded-full text-[11px] font-bold bg-sky-400/20 text-sky-300 border border-sky-400/40 mb-2">
-                    🦅 PELAJARAN PKN
-                </span>
-
-                <!-- Ikon Kustom SVG Perisai & Sayap Garuda -->
-                <div class="w-14 h-14 lg:w-16 lg:h-16 rounded-2xl bg-gradient-to-br from-sky-400/20 to-amber-500/20 border border-sky-400/30 flex items-center justify-center mb-2 icon-float group-hover:scale-110 transition-transform" style="animation-delay: 0.8s;">
-                    <svg class="w-9 h-9 lg:w-10 lg:h-10" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <!-- Sayap Kiri & Kanan Emas -->
-                        <path d="M18 22C10 22 6 28 8 36C12 34 15 34 18 36" stroke="#FBBF24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M46 22C54 22 58 28 56 36C52 34 49 34 46 36" stroke="#FBBF24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                        <!-- Perisai Pancasila -->
-                        <path d="M32 10L48 17V31C48 42.5 41.2 51.5 32 55C22.8 51.5 16 42.5 16 31V17L32 10Z" fill="#0F172A" stroke="#38BDF8" stroke-width="3" stroke-linejoin="round"/>
-                        <!-- Garis Silang Perisai -->
-                        <line x1="32" y1="12" x2="32" y2="53" stroke="#38BDF8" stroke-width="2" stroke-opacity="0.6"/>
-                        <line x1="17" y1="30" x2="47" y2="30" stroke="#38BDF8" stroke-width="2" stroke-opacity="0.6"/>
-                        <!-- Bintang Tengah Emas -->
-                        <polygon points="32,22 34.3,27.2 40,27.8 35.7,31.6 36.9,37.2 32,34.2 27.1,37.2 28.3,31.6 24,27.8 29.7,27.2" fill="#FACC15"/>
-                    </svg>
-                </div>
-
-                <!-- Judul & Deskripsi -->
-                <h2 class="text-base lg:text-lg font-extrabold text-white group-hover:text-sky-400 transition-colors mb-1">
-                    Petualangan Garuda
-                </h2>
-                <p class="text-slate-300 text-xs mb-3 flex-grow leading-snug">
-                    Jelajahi tantangan edukatif wawasan kebangsaan & nilai Pancasila untuk PKN!
-                </p>
-
-                <!-- Tombol Aksi Besar -->
-                <div class="w-full py-2.5 px-3 rounded-2xl bg-sky-400 text-slate-950 font-extrabold text-xs tracking-wide flex items-center justify-center gap-1.5 group-hover:bg-sky-300 transition-colors shadow-lg shadow-sky-400/20">
-                    <span>MAIN SEKARANG</span>
-                    <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                    </svg>
-                </div>
-            </a>
-
-            <!-- GAME 6: Who Wants To Be A Millionaire -->
-            <a href="https://gurudaily5.github.io/wwtba.html" target="_blank" rel="noopener noreferrer" 
-               class="game-card card-indigo rounded-3xl p-3.5 lg:p-4 flex flex-col items-center text-center group relative overflow-hidden">
-                
-                <!-- Badge Mode Kuis -->
-                <span class="px-3 py-0.5 rounded-full text-[11px] font-bold bg-indigo-400/20 text-indigo-300 border border-indigo-400/40 mb-2">
-                    💎 KUIS JUTAWAN
-                </span>
-
-                <!-- Ikon Kustom SVG Berlian & Mahkota Kuis Jutawan -->
-                <div class="w-14 h-14 lg:w-16 lg:h-16 rounded-2xl bg-gradient-to-br from-indigo-500/25 to-amber-500/20 border border-indigo-400/35 flex items-center justify-center mb-2 icon-float group-hover:scale-110 transition-transform" style="animation-delay: 1s;">
-                    <svg class="w-9 h-9 lg:w-10 lg:h-10" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <!-- Lingkaran Cahaya Kuis -->
-                        <circle cx="32" cy="32" r="24" stroke="#818CF8" stroke-width="2" stroke-dasharray="4 4"/>
-                        <!-- Berlian Utama -->
-                        <polygon points="20,18 44,18 54,30 32,52 10,30" fill="#1E1B4B" stroke="#38BDF8" stroke-width="2.8" stroke-linejoin="round"/>
-                        <!-- Faset Berlian -->
-                        <polyline points="10,30 54,30" stroke="#38BDF8" stroke-width="2"/>
-                        <polyline points="20,18 24,30 32,52 40,30 44,18" stroke="#FACC15" stroke-width="2" stroke-linejoin="round"/>
-                        <!-- Kilau Emas -->
-                        <circle cx="32" cy="24" r="2.5" fill="#FACC15"/>
-                    </svg>
-                </div>
-
-                <!-- Judul & Deskripsi -->
-                <h2 class="text-base lg:text-lg font-extrabold text-white group-hover:text-indigo-300 transition-colors mb-1 leading-tight">
-                    Who Wants To Be A Millionaire
-                </h2>
-                <p class="text-slate-300 text-xs mb-3 flex-grow leading-snug">
-                    Uji wawasan & ketangkasan menjawab pertanyaan bertingkat menuju hadiah utama!
-                </p>
-
-                <!-- Tombol Aksi Besar -->
-                <div class="w-full py-2.5 px-3 rounded-2xl bg-gradient-to-r from-indigo-500 to-blue-500 text-white font-extrabold text-xs tracking-wide flex items-center justify-center gap-1.5 group-hover:from-indigo-400 group-hover:to-blue-400 transition-colors shadow-lg shadow-indigo-500/25">
-                    <span>MAIN SEKARANG</span>
-                    <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                    </svg>
-                </div>
-            </a>
-        </section>
-
-        <!-- HALAMAN 2: Developed By Pak Ervan & Koleksi Game Ekstra -->
-        <section id="page-2" aria-label="Daftar Permainan Halaman 2" class="w-full hidden flex-col items-center max-w-6xl mx-auto">
-            <!-- Label Developer Halaman 2 -->
-            <div class="mb-3 px-4 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 font-extrabold text-xs sm:text-sm tracking-wider uppercase shadow">
-                ✨ Developed By Pak Ervan
-            </div>
-
-            <!-- Grid Menu Halaman 2 (Grid 3 Kolom Proporsional + Tombol Bulat Pop-Up di Samping) -->
-            <div class="w-full flex flex-col lg:flex-row items-center justify-center gap-3.5 sm:gap-4 max-w-6xl mx-auto">
-                
-                <div class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-3.5 flex-grow">
-                <!-- MENU 1 HALAMAN 2: Super Pac Man -->
-                <a href="https://gurudaily5.github.io/hapur.html" target="_blank" rel="noopener noreferrer" 
-                   class="game-card card-amber rounded-3xl p-3 sm:p-3.5 flex flex-col items-center text-center group relative overflow-hidden">
-                    
-                    <!-- Badge Tema Game -->
-                    <span class="px-3 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/40 mb-1.5">
-                        🍄 MARIO × RETRO PACMAN
+                <!-- GAME 1: Tebak Kata -->
+                <a href="https://gurudaily5.github.io/tebakkata.html" target="_blank" rel="noopener noreferrer" 
+                   class="game-card card-yellow rounded-2xl p-2 lg:p-2.5 flex flex-col items-center text-center group relative overflow-hidden">
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-yellow-400/20 text-yellow-300 border border-yellow-400/40 mb-1">
+                        👥 MULTIPLAYER
                     </span>
-
-                    <!-- Ikon Kustom SVG Super Pac-Man bertopi Mario -->
-                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-red-500/25 via-yellow-400/20 to-amber-600/25 border border-yellow-400/40 flex items-center justify-center mb-1.5 icon-float group-hover:scale-110 transition-transform">
-                        <svg class="w-8 h-8 sm:w-9 sm:h-9" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <!-- Badan Pac-Man Kuning -->
-                            <path d="M32 36L52 24C48.5 16.5 40.9 12 32 12C19.8 12 10 21.8 10 34C10 46.2 19.8 56 32 56C41.2 56 49.1 50.4 52.3 42.4L32 36Z" fill="#FACC15" stroke="#FEF08A" stroke-width="2"/>
-                            <!-- Topi Merah ala Mario -->
-                            <path d="M14 21C14 13 22 8 32 8C42 8 48 13 48 21H14Z" fill="#EF4444" stroke="#FCA5A5" stroke-width="1.5"/>
-                            <rect x="26" y="18" width="26" height="4.5" rx="2.2" fill="#DC2626"/>
-                            <!-- Emblem Lingkaran Putih Topi -->
-                            <circle cx="33" cy="14.5" r="3.8" fill="#FFFFFF"/>
-                            <text x="30.6" y="16.8" fill="#DC2626" font-family="sans-serif" font-weight="900" font-size="6.5">M</text>
-                            <!-- Mata Pac-Man -->
-                            <circle cx="35" cy="25" r="2.6" fill="#090D16"/>
-                            <!-- Pellet / Koin Emas -->
-                            <circle cx="56" cy="34" r="4" fill="#FBBF24" stroke="#FEF08A" stroke-width="1.5"/>
+                    <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-gradient-to-br from-yellow-400/20 to-amber-600/20 border border-yellow-400/30 flex items-center justify-center mb-1 icon-float group-hover:scale-110 transition-transform">
+                        <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="8" y="12" width="32" height="26" rx="6" fill="#FACC15" fill-opacity="0.2" stroke="#FACC15" stroke-width="3"/>
+                            <path d="M16 38L12 46L24 38" fill="#FACC15" fill-opacity="0.2" stroke="#FACC15" stroke-width="3" stroke-linejoin="round"/>
+                            <text x="17" y="30" fill="#FACC15" font-family="monospace" font-weight="bold" font-size="16">A B</text>
+                            <rect x="28" y="26" width="28" height="22" rx="6" fill="#090D16" stroke="#38BDF8" stroke-width="3"/>
+                            <path d="M48 48L52 54L40 48" fill="#090D16" stroke="#38BDF8" stroke-width="3" stroke-linejoin="round"/>
+                            <text x="37" y="42" fill="#38BDF8" font-family="monospace" font-weight="bold" font-size="15">?</text>
                         </svg>
                     </div>
-
-                    <!-- Judul & Deskripsi -->
-                    <h2 class="text-sm sm:text-base font-extrabold text-white group-hover:text-yellow-400 transition-colors mb-1">
-                        Super Pac Man
+                    <h2 class="text-xs font-extrabold text-white group-hover:text-yellow-400 transition-colors mb-0.5 line-clamp-1">
+                        Tebak Kata
                     </h2>
-                    <p class="text-slate-300 text-[11px] sm:text-xs mb-2.5 flex-grow leading-snug">
-                        Inspired from Mario & Retro Pacman! Petualangan seru gabungan dunia jamur klasik dan labirin retro.
+                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">
+                        Seru-seruan menebak kata rahasia bersama banyak pemain secara real-time.
                     </p>
-
-                    <!-- Tombol Aksi Besar -->
-                    <div class="w-full py-2 px-3 rounded-2xl bg-gradient-to-r from-yellow-400 to-amber-500 text-slate-950 font-extrabold text-xs tracking-wide flex items-center justify-center gap-1.5 group-hover:from-yellow-300 group-hover:to-amber-400 transition-colors shadow-lg shadow-yellow-400/25">
+                    <div class="w-full py-1 px-2 rounded-xl bg-yellow-400 text-slate-950 font-extrabold text-[10px] tracking-wide flex items-center justify-center gap-1 group-hover:bg-yellow-300 transition-colors shadow">
                         <span>MAIN SEKARANG</span>
-                        <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-3 h-3 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
                         </svg>
                     </div>
                 </a>
 
-                <!-- MENU 2 HALAMAN 2: Galaga Math (4 Player) -->
+                <!-- GAME 2: Tebak Gambar -->
+                <a href="https://gurudaily5.github.io/tebakgambar.html" target="_blank" rel="noopener noreferrer" 
+                   class="game-card card-purple rounded-2xl p-2 lg:p-2.5 flex flex-col items-center text-center group relative overflow-hidden">
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-purple-400/20 text-purple-300 border border-purple-400/40 mb-1">
+                        🖼️ ASAH IMAJINASI
+                    </span>
+                    <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-gradient-to-br from-purple-400/20 to-fuchsia-600/20 border border-purple-400/30 flex items-center justify-center mb-1 icon-float group-hover:scale-110 transition-transform" style="animation-delay: 0.15s;">
+                        <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="8" y="12" width="42" height="34" rx="6" fill="#A855F7" fill-opacity="0.2" stroke="#C084FC" stroke-width="3"/>
+                            <circle cx="20" cy="23" r="4" fill="#FACC15"/>
+                            <path d="M12 41L23 29L31 37L37 32L46 41H12Z" fill="#C084FC"/>
+                            <circle cx="46" cy="44" r="11" fill="#090D16" stroke="#FACC15" stroke-width="3"/>
+                            <text x="42" y="49" fill="#FACC15" font-family="monospace" font-weight="bold" font-size="14">?</text>
+                        </svg>
+                    </div>
+                    <h2 class="text-xs font-extrabold text-white group-hover:text-purple-400 transition-colors mb-0.5 line-clamp-1">
+                        Tebak Gambar
+                    </h2>
+                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">
+                        Uji ketajaman logika & kreativitas merangkai makna dari petunjuk visual!
+                    </p>
+                    <div class="w-full py-1 px-2 rounded-xl bg-purple-500 text-white font-extrabold text-[10px] tracking-wide flex items-center justify-center gap-1 group-hover:bg-purple-400 transition-colors shadow">
+                        <span>MAIN SEKARANG</span>
+                        <svg class="w-3 h-3 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                        </svg>
+                    </div>
+                </a>
+
+                <!-- GAME 3: Ular Ularan -->
+                <a href="https://gurudaily5.github.io/ularularan.html" target="_blank" rel="noopener noreferrer" 
+                   class="game-card card-emerald rounded-2xl p-2 lg:p-2.5 flex flex-col items-center text-center group relative overflow-hidden">
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/40 mb-1">
+                        🎮 2 PLAYER • NOKIA
+                    </span>
+                    <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-gradient-to-br from-emerald-400/20 to-teal-600/20 border border-emerald-400/30 flex items-center justify-center mb-1 icon-float group-hover:scale-110 transition-transform" style="animation-delay: 0.3s;">
+                        <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="8" y="8" width="48" height="48" rx="8" fill="#10B981" fill-opacity="0.15" stroke="#10B981" stroke-width="3"/>
+                            <rect x="16" y="38" width="8" height="8" rx="1.5" fill="#10B981"/>
+                            <rect x="24" y="38" width="8" height="8" rx="1.5" fill="#10B981"/>
+                            <rect x="32" y="38" width="8" height="8" rx="1.5" fill="#10B981"/>
+                            <rect x="32" y="30" width="8" height="8" rx="1.5" fill="#10B981"/>
+                            <rect x="32" y="22" width="8" height="8" rx="1.5" fill="#34D399"/>
+                            <rect x="40" y="22" width="8" height="8" rx="2" fill="#6EE7B7"/>
+                            <circle cx="45" cy="24.5" r="1.2" fill="#064E3B"/>
+                            <rect x="18" y="20" width="6" height="6" rx="3" fill="#FACC15"/>
+                        </svg>
+                    </div>
+                    <h2 class="text-xs font-extrabold text-white group-hover:text-emerald-400 transition-colors mb-0.5 line-clamp-1">
+                        Ular Ularan
+                    </h2>
+                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">
+                        Nostalgia game klasik ala Nokia! Adu kelincahan dalam mode 2 Pemain.
+                    </p>
+                    <div class="w-full py-1 px-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-[10px] tracking-wide flex items-center justify-center gap-1 group-hover:bg-emerald-400 transition-colors shadow">
+                        <span>MAIN SEKARANG</span>
+                        <svg class="w-3 h-3 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                        </svg>
+                    </div>
+                </a>
+
+                <!-- GAME 4: Ular Tangga -->
+                <a href="https://gurudaily5.github.io/ulartetangga.html" target="_blank" rel="noopener noreferrer" 
+                   class="game-card card-rose rounded-2xl p-2 lg:p-2.5 flex flex-col items-center text-center group relative overflow-hidden">
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-rose-400/20 text-rose-300 border border-rose-400/40 mb-1">
+                        🎲 4 PLAYER • KUIS
+                    </span>
+                    <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-gradient-to-br from-rose-500/20 to-orange-500/20 border border-rose-400/30 flex items-center justify-center mb-1 icon-float group-hover:scale-110 transition-transform" style="animation-delay: 0.45s;">
+                        <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <line x1="16" y1="52" x2="28" y2="12" stroke="#FBBF24" stroke-width="3.5" stroke-linecap="round"/>
+                            <line x1="28" y1="54" x2="40" y2="14" stroke="#FBBF24" stroke-width="3.5" stroke-linecap="round"/>
+                            <line x1="19" y1="43" x2="31" y2="45" stroke="#FBBF24" stroke-width="3"/>
+                            <line x1="22" y1="32" x2="34" y2="34" stroke="#FBBF24" stroke-width="3"/>
+                            <line x1="25" y1="21" x2="37" y2="23" stroke="#FBBF24" stroke-width="3"/>
+                            <rect x="34" y="32" width="22" height="22" rx="5" fill="#F43F5E" stroke="#FFE4E6" stroke-width="2.5"/>
+                            <circle cx="40" cy="38" r="2" fill="white"/>
+                            <circle cx="50" cy="38" r="2" fill="white"/>
+                            <circle cx="45" cy="43" r="2" fill="white"/>
+                            <circle cx="40" cy="48" r="2" fill="white"/>
+                            <circle cx="50" cy="48" r="2" fill="white"/>
+                        </svg>
+                    </div>
+                    <h2 class="text-xs font-extrabold text-white group-hover:text-rose-400 transition-colors mb-0.5 line-clamp-1">
+                        Ular Tangga
+                    </h2>
+                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">
+                        Permainan papan hingga 4 Pemain dengan tantangan kuis seru SMKS Jamiyatul Aulad!
+                    </p>
+                    <div class="w-full py-1 px-2 rounded-xl bg-rose-500 text-white font-extrabold text-[10px] tracking-wide flex items-center justify-center gap-1 group-hover:bg-rose-400 transition-colors shadow">
+                        <span>MAIN SEKARANG</span>
+                        <svg class="w-3 h-3 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                        </svg>
+                    </div>
+                </a>
+
+                <!-- GAME 5: Petualangan Garuda (Pelajaran PKN) -->
+                <a href="https://gurudaily5.github.io/petualangangaruda.html" target="_blank" rel="noopener noreferrer" 
+                   class="game-card card-sky rounded-2xl p-2 lg:p-2.5 flex flex-col items-center text-center group relative overflow-hidden">
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-sky-400/20 text-sky-300 border border-sky-400/40 mb-1">
+                        🦅 PELAJARAN PKN
+                    </span>
+                    <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-gradient-to-br from-sky-400/20 to-amber-500/20 border border-sky-400/30 flex items-center justify-center mb-1 icon-float group-hover:scale-110 transition-transform" style="animation-delay: 0.6s;">
+                        <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M18 22C10 22 6 28 8 36C12 34 15 34 18 36" stroke="#FBBF24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M46 22C54 22 58 28 56 36C52 34 49 34 46 36" stroke="#FBBF24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M32 10L48 17V31C48 42.5 41.2 51.5 32 55C22.8 51.5 16 42.5 16 31V17L32 10Z" fill="#0F172A" stroke="#38BDF8" stroke-width="3" stroke-linejoin="round"/>
+                            <line x1="32" y1="12" x2="32" y2="53" stroke="#38BDF8" stroke-width="2" stroke-opacity="0.6"/>
+                            <line x1="17" y1="30" x2="47" y2="30" stroke="#38BDF8" stroke-width="2" stroke-opacity="0.6"/>
+                            <polygon points="32,22 34.3,27.2 40,27.8 35.7,31.6 36.9,37.2 32,34.2 27.1,37.2 28.3,31.6 24,27.8 29.7,27.2" fill="#FACC15"/>
+                        </svg>
+                    </div>
+                    <h2 class="text-xs font-extrabold text-white group-hover:text-sky-400 transition-colors mb-0.5 line-clamp-1">
+                        Petualangan Garuda
+                    </h2>
+                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">
+                        Jelajahi tantangan edukatif wawasan kebangsaan & nilai Pancasila untuk PKN!
+                    </p>
+                    <div class="w-full py-1 px-2 rounded-xl bg-sky-400 text-slate-950 font-extrabold text-[10px] tracking-wide flex items-center justify-center gap-1 group-hover:bg-sky-300 transition-colors shadow">
+                        <span>MAIN SEKARANG</span>
+                        <svg class="w-3 h-3 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                        </svg>
+                    </div>
+                </a>
+
+                <!-- GAME 6: Who Wants To Be A Millionaire -->
+                <a href="https://gurudaily5.github.io/wwtba.html" target="_blank" rel="noopener noreferrer" 
+                   class="game-card card-indigo rounded-2xl p-2 lg:p-2.5 flex flex-col items-center text-center group relative overflow-hidden">
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-indigo-400/20 text-indigo-300 border border-indigo-400/40 mb-1">
+                        💎 KUIS JUTAWAN
+                    </span>
+                    <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-gradient-to-br from-indigo-500/25 to-amber-500/20 border border-indigo-400/35 flex items-center justify-center mb-1 icon-float group-hover:scale-110 transition-transform" style="animation-delay: 0.75s;">
+                        <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="32" cy="32" r="24" stroke="#818CF8" stroke-width="2" stroke-dasharray="4 4"/>
+                            <polygon points="20,18 44,18 54,30 32,52 10,30" fill="#1E1B4B" stroke="#38BDF8" stroke-width="2.8" stroke-linejoin="round"/>
+                            <polyline points="10,30 54,30" stroke="#38BDF8" stroke-width="2"/>
+                            <polyline points="20,18 24,30 32,52 40,30 44,18" stroke="#FACC15" stroke-width="2" stroke-linejoin="round"/>
+                            <circle cx="32" cy="24" r="2.5" fill="#FACC15"/>
+                        </svg>
+                    </div>
+                    <h2 class="text-xs font-extrabold text-white group-hover:text-indigo-300 transition-colors mb-0.5 line-clamp-1">
+                        Who Wants To Be A Millionaire
+                    </h2>
+                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">
+                        Uji wawasan & ketangkasan menjawab pertanyaan bertingkat menuju hadiah utama!
+                    </p>
+                    <div class="w-full py-1 px-2 rounded-xl bg-gradient-to-r from-indigo-500 to-blue-500 text-white font-extrabold text-[10px] tracking-wide flex items-center justify-center gap-1 group-hover:from-indigo-400 group-hover:to-blue-400 transition-colors shadow">
+                        <span>MAIN SEKARANG</span>
+                        <svg class="w-3 h-3 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                        </svg>
+                    </div>
+                </a>
+
+                <!-- GAME 7: Super Pac Man -->
+                <a href="https://gurudaily5.github.io/hapur.html" target="_blank" rel="noopener noreferrer" 
+                   class="game-card card-amber rounded-2xl p-2 lg:p-2.5 flex flex-col items-center text-center group relative overflow-hidden">
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/40 mb-1">
+                        🍄 MARIO × PACMAN
+                    </span>
+                    <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-gradient-to-br from-red-500/25 via-yellow-400/20 to-amber-600/25 border border-yellow-400/40 flex items-center justify-center mb-1 icon-float group-hover:scale-110 transition-transform" style="animation-delay: 0.9s;">
+                        <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M32 36L52 24C48.5 16.5 40.9 12 32 12C19.8 12 10 21.8 10 34C10 46.2 19.8 56 32 56C41.2 56 49.1 50.4 52.3 42.4L32 36Z" fill="#FACC15" stroke="#FEF08A" stroke-width="2"/>
+                            <path d="M14 21C14 13 22 8 32 8C42 8 48 13 48 21H14Z" fill="#EF4444" stroke="#FCA5A5" stroke-width="1.5"/>
+                            <rect x="26" y="18" width="26" height="4.5" rx="2.2" fill="#DC2626"/>
+                            <circle cx="33" cy="14.5" r="3.8" fill="#FFFFFF"/>
+                            <text x="30.6" y="16.8" fill="#DC2626" font-family="sans-serif" font-weight="900" font-size="6.5">M</text>
+                            <circle cx="35" cy="25" r="2.6" fill="#090D16"/>
+                            <circle cx="56" cy="34" r="4" fill="#FBBF24" stroke="#FEF08A" stroke-width="1.5"/>
+                        </svg>
+                    </div>
+                    <h2 class="text-xs font-extrabold text-white group-hover:text-yellow-400 transition-colors mb-0.5 line-clamp-1">
+                        Super Pac Man
+                    </h2>
+                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">
+                        Inspired from Mario & Retro Pacman! Petualangan seru gabungan dunia jamur dan labirin retro.
+                    </p>
+                    <div class="w-full py-1 px-2 rounded-xl bg-gradient-to-r from-yellow-400 to-amber-500 text-slate-950 font-extrabold text-[10px] tracking-wide flex items-center justify-center gap-1 group-hover:from-yellow-300 group-hover:to-amber-400 transition-colors shadow">
+                        <span>MAIN SEKARANG</span>
+                        <svg class="w-3 h-3 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                        </svg>
+                    </div>
+                </a>
+
+                <!-- GAME 8: Galaga Math (4 Player) -->
                 <a href="https://gurudaily5.github.io/galagamath.html" target="_blank" rel="noopener noreferrer" 
-                   class="game-card card-sky rounded-3xl p-3 sm:p-3.5 flex flex-col items-center text-center group relative overflow-hidden">
-                    
-                    <!-- Badge Jumlah Pemain & Tema -->
-                    <span class="px-3 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-sky-400/20 text-sky-300 border border-sky-400/40 mb-1.5">
+                   class="game-card card-sky rounded-2xl p-2 lg:p-2.5 flex flex-col items-center text-center group relative overflow-hidden">
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-sky-400/20 text-sky-300 border border-sky-400/40 mb-1">
                         🚀 4 PLAYER • MATEMATIKA
                     </span>
-
-                    <!-- Ikon Kustom SVG Pesawat Luar Angkasa Galaga & Simbol Matematika -->
-                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-sky-500/25 via-blue-600/20 to-rose-500/20 border border-sky-400/40 flex items-center justify-center mb-1.5 icon-float group-hover:scale-110 transition-transform" style="animation-delay: 0.25s;">
-                        <svg class="w-8 h-8 sm:w-9 sm:h-9" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <!-- Tembakan Laser -->
+                    <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-gradient-to-br from-sky-500/25 via-blue-600/20 to-rose-500/20 border border-sky-400/40 flex items-center justify-center mb-1 icon-float group-hover:scale-110 transition-transform" style="animation-delay: 1.05s;">
+                        <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <rect x="30.5" y="6" width="3" height="8" rx="1.5" fill="#FACC15"/>
-                            <!-- Sayap & Badan Pesawat Galaga -->
                             <path d="M32 14L38 28L52 36L52 46L39 42L36 52H28L25 42L12 46L12 36L26 28L32 14Z" fill="#F8FAFC" stroke="#38BDF8" stroke-width="2.2" stroke-linejoin="round"/>
-                            <!-- Aksen Merah Sayap -->
                             <path d="M12 36L19 32V43L12 46V36Z" fill="#EF4444"/>
                             <path d="M52 36L45 32V43L52 46V36Z" fill="#EF4444"/>
-                            <!-- Kokpit Biru -->
                             <path d="M32 21L35 29H29L32 21Z" fill="#0284C7"/>
-                            <!-- Simbol Matematika Melayang -->
                             <text x="10" y="21" fill="#FACC15" font-family="monospace" font-weight="bold" font-size="11">+</text>
                             <text x="47" y="21" fill="#38BDF8" font-family="monospace" font-weight="bold" font-size="11">×</text>
                             <text x="14" y="57" fill="#34D399" font-family="monospace" font-weight="bold" font-size="11">−</text>
                             <text x="45" y="57" fill="#F43F5E" font-family="monospace" font-weight="bold" font-size="11">÷</text>
                         </svg>
                     </div>
-
-                    <!-- Judul & Deskripsi -->
-                    <h2 class="text-sm sm:text-base font-extrabold text-white group-hover:text-sky-400 transition-colors mb-1">
+                    <h2 class="text-xs font-extrabold text-white group-hover:text-sky-400 transition-colors mb-0.5 line-clamp-1">
                         Galaga Math
                     </h2>
-                    <p class="text-slate-300 text-[11px] sm:text-xs mb-2.5 flex-grow leading-snug">
-                        Permainan matematika 4 siswa! Adu cepat berhitung sambil menembak pesawat musuh di luar angkasa.
+                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">
+                        Permainan matematika 4 siswa! Adu cepat berhitung sambil menembak pesawat musuh.
                     </p>
-
-                    <!-- Tombol Aksi Besar -->
-                    <div class="w-full py-2 px-3 rounded-2xl bg-gradient-to-r from-sky-400 to-blue-500 text-slate-950 font-extrabold text-xs tracking-wide flex items-center justify-center gap-1.5 group-hover:from-sky-300 group-hover:to-blue-400 transition-colors shadow-lg shadow-sky-400/25">
+                    <div class="w-full py-1 px-2 rounded-xl bg-gradient-to-r from-sky-400 to-blue-500 text-slate-950 font-extrabold text-[10px] tracking-wide flex items-center justify-center gap-1 group-hover:from-sky-300 group-hover:to-blue-400 transition-colors shadow">
                         <span>MAIN SEKARANG</span>
-                        <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-3 h-3 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
                         </svg>
                     </div>
                 </a>
 
-                <!-- MENU 3 HALAMAN 2: Jelajah Indonesia (Sebelum World Explorer) -->
+                <!-- GAME 9: Jelajah Indonesia (Sebelum World Explorer) -->
                 <a href="https://gurudaily5.github.io/indoexplorer.html" target="_blank" rel="noopener noreferrer" 
-                   class="game-card card-emerald rounded-3xl p-3 sm:p-3.5 flex flex-col items-center text-center group relative overflow-hidden">
-                    
-                    <!-- Badge Tema Nusantara 38 Provinsi -->
-                    <span class="px-3 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/40 mb-1.5">
+                   class="game-card card-emerald rounded-2xl p-2 lg:p-2.5 flex flex-col items-center text-center group relative overflow-hidden">
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/40 mb-1">
                         🇮🇩 NUSANTARA • 38 PROVINSI
                     </span>
-
-                    <!-- Ikon Kustom SVG Kepulauan Nusantara & Pin Lokasi -->
-                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-red-500/25 via-emerald-500/20 to-amber-400/25 border border-emerald-400/40 flex items-center justify-center mb-1.5 icon-float group-hover:scale-110 transition-transform" style="animation-delay: 0.32s;">
-                        <svg class="w-8 h-8 sm:w-9 sm:h-9" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <!-- Latar Laut Nusantara -->
+                    <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-gradient-to-br from-red-500/25 via-emerald-500/20 to-amber-400/25 border border-emerald-400/40 flex items-center justify-center mb-1 icon-float group-hover:scale-110 transition-transform" style="animation-delay: 1.2s;">
+                        <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <rect x="8" y="12" width="48" height="40" rx="10" fill="#0F172A" stroke="#34D399" stroke-width="2.5"/>
-                            <!-- Siluet Pulau-Pulau Indonesia (Sumatera, Jawa, Kalimantan, Sulawesi, Papua) -->
                             <path d="M13 24L20 31L18 34L11 27Z" fill="#10B981"/>
                             <path d="M21 38H32V41H21Z" fill="#34D399"/>
                             <path d="M26 23H34L35 31H26Z" fill="#10B981"/>
                             <path d="M38 25H42V33H38Z" fill="#34D399"/>
                             <path d="M46 28L53 31V37L46 35Z" fill="#10B981"/>
-                            <!-- Pin Bendera Merah Putih di Atas Nusantara -->
                             <circle cx="32" cy="18" r="6" fill="#EF4444" stroke="#FFFFFF" stroke-width="2"/>
                             <path d="M26.3 18C26.3 21.1 28.9 23.7 32 23.7C35.1 23.7 37.7 21.1 37.7 18H26.3Z" fill="#FFFFFF"/>
                         </svg>
                     </div>
-
-                    <!-- Judul & Deskripsi -->
-                    <h2 class="text-sm sm:text-base font-extrabold text-white group-hover:text-emerald-300 transition-colors mb-1">
+                    <h2 class="text-xs font-extrabold text-white group-hover:text-emerald-300 transition-colors mb-0.5 line-clamp-1">
                         Jelajah Indonesia
                     </h2>
-                    <p class="text-slate-300 text-[11px] sm:text-xs mb-2.5 flex-grow leading-snug">
+                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">
                         Explore dan Kenali Wilayah di Indonesia dari 38 Provinsi yang ada di Indonesia!
                     </p>
-
-                    <!-- Tombol Aksi Besar: Oke Lets go -->
-                    <div class="w-full py-2 px-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 font-extrabold text-xs tracking-wide flex items-center justify-center gap-1.5 group-hover:from-emerald-300 group-hover:to-teal-300 transition-colors shadow-lg shadow-emerald-400/25">
+                    <div class="w-full py-1 px-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 font-extrabold text-[10px] tracking-wide flex items-center justify-center gap-1 group-hover:from-emerald-300 group-hover:to-teal-300 transition-colors shadow">
                         <span>Oke Lets go</span>
-                        <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-3 h-3 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
                         </svg>
                     </div>
                 </a>
 
-                <!-- MENU 4 HALAMAN 2: WORLD EXPLORER -->
+                <!-- GAME 10: WORLD EXPLORER -->
                 <a href="https://gurudaily5.github.io/worldexplorer.html" target="_blank" rel="noopener noreferrer" 
-                   class="game-card card-indigo rounded-3xl p-3 sm:p-3.5 flex flex-col items-center text-center group relative overflow-hidden">
-                    
-                    <!-- Badge Tema Literasi & Pop Quiz -->
-                    <span class="px-3 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-indigo-400/20 text-indigo-300 border border-indigo-400/40 mb-1.5">
+                   class="game-card card-indigo rounded-2xl p-2 lg:p-2.5 flex flex-col items-center text-center group relative overflow-hidden">
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-indigo-400/20 text-indigo-300 border border-indigo-400/40 mb-1">
                         🌍 LITERASI & POP QUIZ
                     </span>
-
-                    <!-- Ikon Kustom SVG Bola Dunia & Kompas -->
-                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-indigo-500/25 via-cyan-500/20 to-emerald-500/20 border border-indigo-400/40 flex items-center justify-center mb-1.5 icon-float group-hover:scale-110 transition-transform" style="animation-delay: 0.4s;">
-                        <svg class="w-8 h-8 sm:w-9 sm:h-9" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <!-- Lingkaran Bola Dunia -->
+                    <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-gradient-to-br from-indigo-500/25 via-cyan-500/20 to-emerald-500/20 border border-indigo-400/40 flex items-center justify-center mb-1 icon-float group-hover:scale-110 transition-transform" style="animation-delay: 1.35s;">
+                        <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <circle cx="30" cy="34" r="20" fill="#0F172A" stroke="#38BDF8" stroke-width="2.8"/>
-                            <!-- Garis Lintang & Bujur -->
                             <ellipse cx="30" cy="34" rx="10" ry="20" stroke="#38BDF8" stroke-width="2" stroke-opacity="0.75"/>
                             <line x1="10" y1="34" x2="50" y2="34" stroke="#38BDF8" stroke-width="2" stroke-opacity="0.75"/>
-                            <!-- Daratan / Benua -->
                             <path d="M19 25C22 23 26 24 27 27C28 30 24 32 22 31C20 30 17 27 19 25Z" fill="#34D399"/>
                             <path d="M33 23C37 22 41 25 40 29C39 33 35 32 34 29C33 27 31 24 33 23Z" fill="#34D399"/>
                             <path d="M27 37C31 36 36 39 35 44C34 47 29 47 27 44C25 41 24 38 27 37Z" fill="#34D399"/>
-                            <!-- Lencana Pin / Kompas Pop Quiz -->
                             <circle cx="48" cy="18" r="10" fill="#1E1B4B" stroke="#FACC15" stroke-width="2.5"/>
                             <polygon points="48,11 50.5,18 48,25 45.5,18" fill="#FACC15"/>
                         </svg>
                     </div>
-
-                    <!-- Judul & Deskripsi -->
-                    <h2 class="text-sm sm:text-base font-extrabold text-white group-hover:text-indigo-300 transition-colors mb-1">
+                    <h2 class="text-xs font-extrabold text-white group-hover:text-indigo-300 transition-colors mb-0.5 line-clamp-1">
                         WORLD EXPLORER
                     </h2>
-                    <p class="text-slate-300 text-[11px] sm:text-xs mb-2.5 flex-grow leading-snug">
+                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">
                         Literasi Menjelajah Dunia dan juga POP Quiz Tentang Dunia dan Negara!
                     </p>
-
-                    <!-- Tombol Aksi Besar -->
-                    <div class="w-full py-2 px-3 rounded-2xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white font-extrabold text-xs tracking-wide flex items-center justify-center gap-1.5 group-hover:from-indigo-400 group-hover:to-cyan-400 transition-colors shadow-lg shadow-indigo-500/25">
+                    <div class="w-full py-1 px-2 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white font-extrabold text-[10px] tracking-wide flex items-center justify-center gap-1 group-hover:from-indigo-400 group-hover:to-cyan-400 transition-colors shadow">
                         <span>MAIN SEKARANG</span>
-                        <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-3 h-3 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
                         </svg>
                     </div>
                 </a>
 
-                <!-- MENU 4 HALAMAN 2: Blue Lock Penalty (4 Player & Permainan Angka) -->
+                <!-- GAME 11: Blue Lock Penalty (4 Player & Permainan Angka) -->
                 <a href="https://gurudaily5.github.io/bluelockpenalty.html" target="_blank" rel="noopener noreferrer" 
-                   class="game-card card-sky rounded-3xl p-3 sm:p-3.5 flex flex-col items-center text-center group relative overflow-hidden">
-                    
-                    <!-- Badge Jumlah Pemain & Fitur Angka -->
-                    <span class="px-3 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-blue-500/25 text-cyan-300 border border-cyan-400/40 mb-1.5">
+                   class="game-card card-sky rounded-2xl p-2 lg:p-2.5 flex flex-col items-center text-center group relative overflow-hidden">
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-blue-500/25 text-cyan-300 border border-cyan-400/40 mb-1">
                         ⚽ 4 PLAYER • GAME ANGKA
                     </span>
-
-                    <!-- Ikon Kustom SVG Bola Penalti Blue Lock & Angka -->
-                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-blue-600/30 via-cyan-500/20 to-indigo-600/25 border border-cyan-400/45 flex items-center justify-center mb-1.5 icon-float group-hover:scale-110 transition-transform" style="animation-delay: 0.55s;">
-                        <svg class="w-8 h-8 sm:w-9 sm:h-9" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <!-- Tiang Gawang Neon Biru -->
+                    <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-gradient-to-br from-blue-600/30 via-cyan-500/20 to-indigo-600/25 border border-cyan-400/45 flex items-center justify-center mb-1 icon-float group-hover:scale-110 transition-transform" style="animation-delay: 1.5s;">
+                        <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M10 24V12H54V24" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                            <!-- Jaring Gawang Halus -->
                             <line x1="21" y1="12" x2="21" y2="23" stroke="#38BDF8" stroke-width="1.2" stroke-opacity="0.45"/>
                             <line x1="32" y1="12" x2="32" y2="23" stroke="#38BDF8" stroke-width="1.2" stroke-opacity="0.45"/>
                             <line x1="43" y1="12" x2="43" y2="23" stroke="#38BDF8" stroke-width="1.2" stroke-opacity="0.45"/>
-                            <!-- Aura Biru Listrik di Sekitar Bola -->
                             <circle cx="32" cy="39" r="16" stroke="#06B6D4" stroke-width="2" stroke-dasharray="5 3"/>
-                            <!-- Bola Sepak -->
                             <circle cx="32" cy="39" r="12" fill="#F8FAFC" stroke="#0284C7" stroke-width="2.5"/>
-                            <!-- Pentagon Tengah Bola -->
                             <polygon points="32,33 37,37 35,43 29,43 27,37" fill="#0F172A"/>
-                            <!-- Lencana Angka Seru (123) -->
                             <rect x="42" y="42" width="16" height="14" rx="4" fill="#0F172A" stroke="#FACC15" stroke-width="2"/>
                             <text x="44.5" y="52" fill="#FACC15" font-family="monospace" font-weight="bold" font-size="9">123</text>
                         </svg>
                     </div>
-
-                    <!-- Judul & Deskripsi -->
-                    <h2 class="text-sm sm:text-base font-extrabold text-white group-hover:text-cyan-300 transition-colors mb-1">
+                    <h2 class="text-xs font-extrabold text-white group-hover:text-cyan-300 transition-colors mb-0.5 line-clamp-1">
                         Blue Lock Penalty
                     </h2>
-                    <p class="text-slate-300 text-[11px] sm:text-xs mb-2.5 flex-grow leading-snug">
+                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">
                         Bisa dimainkan 4 orang dengan fitur dan permainan angka yang seru dimainkan 4 siswa!
                     </p>
-
-                    <!-- Tombol Aksi Besar -->
-                    <div class="w-full py-2 px-3 rounded-2xl bg-gradient-to-r from-blue-500 to-cyan-400 text-slate-950 font-extrabold text-xs tracking-wide flex items-center justify-center gap-1.5 group-hover:from-blue-400 group-hover:to-cyan-300 transition-colors shadow-lg shadow-cyan-500/25">
+                    <div class="w-full py-1 px-2 rounded-xl bg-gradient-to-r from-blue-500 to-cyan-400 text-slate-950 font-extrabold text-[10px] tracking-wide flex items-center justify-center gap-1 group-hover:from-blue-400 group-hover:to-cyan-300 transition-colors shadow">
                         <span>MAIN SEKARANG</span>
-                        <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-3 h-3 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
                         </svg>
                     </div>
                 </a>
 
-                <!-- MENU 6 HALAMAN 2: Seberapa Paham Lo Sama Marvel Cinematic Universe? -->
+                <!-- GAME 12: Seberapa Paham Lo Sama Marvel Cinematic Universe? -->
                 <a href="https://gurudaily5.github.io/mcu_trivia_beforedoom.html" target="_blank" rel="noopener noreferrer" 
-                   class="game-card card-rose rounded-3xl p-3 sm:p-3.5 flex flex-col items-center text-center group relative overflow-hidden">
-                    
-                    <!-- Badge Tema Trivia MCU -->
-                    <span class="px-3 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-rose-500/25 text-rose-300 border border-rose-400/40 mb-1.5">
+                   class="game-card card-rose rounded-2xl p-2 lg:p-2.5 flex flex-col items-center text-center group relative overflow-hidden">
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-rose-500/25 text-rose-300 border border-rose-400/40 mb-1">
                         🦸 TRIVIA • MARVEL MCU
                     </span>
-
-                    <!-- Ikon Kustom SVG Perisai & Portal Multiverse MCU -->
-                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-rose-600/30 via-red-500/20 to-amber-500/25 border border-rose-400/45 flex items-center justify-center mb-1.5 icon-float group-hover:scale-110 transition-transform" style="animation-delay: 0.7s;">
-                        <svg class="w-8 h-8 sm:w-9 sm:h-9" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <!-- Portal Percikan Multiverse -->
+                    <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-gradient-to-br from-rose-600/30 via-red-500/20 to-amber-500/25 border border-rose-400/45 flex items-center justify-center mb-1 icon-float group-hover:scale-110 transition-transform" style="animation-delay: 1.65s;">
+                        <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <circle cx="32" cy="32" r="24" stroke="#F59E0B" stroke-width="2" stroke-dasharray="4 3"/>
-                            <!-- Perisai Vibranium Berlapis -->
                             <circle cx="32" cy="32" r="19" fill="#DC2626" stroke="#FCA5A5" stroke-width="1.5"/>
                             <circle cx="32" cy="32" r="14" fill="#F8FAFC"/>
                             <circle cx="32" cy="32" r="9.5" fill="#DC2626"/>
                             <circle cx="32" cy="32" r="5.5" fill="#1D4ED8"/>
-                            <!-- Bintang Tengah Putih -->
                             <polygon points="32,27 33.4,30.2 37,30.5 34.2,32.8 35,36.2 32,34.4 29,36.2 29.8,32.8 27,30.5 30.6,30.2" fill="#FFFFFF"/>
                         </svg>
                     </div>
-
-                    <!-- Judul & Deskripsi -->
-                    <h2 class="text-sm sm:text-base font-extrabold text-white group-hover:text-rose-300 transition-colors mb-1 leading-tight">
+                    <h2 class="text-xs font-extrabold text-white group-hover:text-rose-300 transition-colors mb-0.5 line-clamp-1">
                         Seberapa Paham Lo Sama Marvel Cinematic Universe?
                     </h2>
-                    <p class="text-slate-300 text-[11px] sm:text-xs mb-2.5 flex-grow leading-snug">
-                        Uji seberapa nempel detail semesta MCU di kepala lo—mulai dari era awal Infinity Saga, kekacauan Multiverse, sampai serial eksklusif Disney+!
+                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">
+                        Uji seberapa nempel detail semesta MCU di kepala lo—mulai dari era awal Infinity Saga, Multiverse, sampai serial Disney+!
                     </p>
-
-                    <!-- Tombol Aksi Besar -->
-                    <div class="w-full py-2 px-3 rounded-2xl bg-gradient-to-r from-rose-600 to-red-500 text-white font-extrabold text-xs tracking-wide flex items-center justify-center gap-1.5 group-hover:from-rose-500 group-hover:to-red-400 transition-colors shadow-lg shadow-rose-500/25">
+                    <div class="w-full py-1 px-2 rounded-xl bg-gradient-to-r from-rose-600 to-red-500 text-white font-extrabold text-[10px] tracking-wide flex items-center justify-center gap-1 group-hover:from-rose-500 group-hover:to-red-400 transition-colors shadow">
                         <span>MAIN SEKARANG</span>
-                        <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-3 h-3 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
                         </svg>
                     </div>
                 </a>
-                </div>
 
-                <!-- MENU BULAT MENONJOL + POP-UP: Request & Ide Masukan Game Selanjutnya via WhatsApp -->
-                <div class="relative group flex items-center justify-center shrink-0 mt-2 lg:mt-0 lg:ml-2">
-                    <!-- Pop-Up Tooltip saat Disorot / Hover -->
-                    <div class="pointer-events-none opacity-0 scale-75 translate-y-3 group-hover:opacity-100 group-hover:scale-100 group-hover:translate-y-0 transition-all duration-300 ease-out absolute bottom-full mb-3.5 w-64 p-3.5 rounded-2xl bg-slate-900/95 border-2 border-emerald-400 shadow-[0_12px_32px_rgba(16,185,129,0.55)] text-center z-30 backdrop-blur-md">
-                        <div class="text-xs font-extrabold text-yellow-300 uppercase tracking-wider mb-1">
-                            💡 Game Selanjutnya?
-                        </div>
-                        <p class="text-[11px] text-slate-200 leading-snug mb-1.5">
-                            Kirim request & ide masukan game baru langsung ke <strong class="text-emerald-300">Pak Ervan</strong> via WhatsApp!
-                        </p>
-                        <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[10px] font-bold text-emerald-300">
-                            Klik untuk Chat WA →
-                        </span>
-                        <!-- Panah Bawah Pop-Up -->
-                        <div class="w-3.5 h-3.5 bg-slate-900 border-r-2 border-b-2 border-emerald-400 rotate-45 absolute -bottom-2 left-1/2 -translate-x-1/2"></div>
+                <!-- GAME 13: GAME BAHASA INGGRIS (4 Player) -->
+                <a href="https://gurudaily5.github.io/englishgametotoro.html" target="_blank" rel="noopener noreferrer" 
+                   class="game-card card-sky rounded-2xl p-2 lg:p-2.5 flex flex-col items-center text-center group relative overflow-hidden">
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-sky-500/25 text-sky-300 border border-sky-400/40 mb-1">
+                        🇬🇧 4 PLAYER • ENGLISH
+                    </span>
+                    <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-gradient-to-br from-blue-600/30 via-sky-500/20 to-rose-500/25 border border-sky-400/45 flex items-center justify-center mb-1 icon-float group-hover:scale-110 transition-transform" style="animation-delay: 1.8s;">
+                        <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="8" y="12" width="48" height="34" rx="8" fill="#1E3A8A" stroke="#38BDF8" stroke-width="2.8"/>
+                            <path d="M22 46L17 54L30 46" fill="#1E3A8A" stroke="#38BDF8" stroke-width="2.8" stroke-linejoin="round"/>
+                            <text x="15" y="34" fill="#FACC15" font-family="sans-serif" font-weight="900" font-size="15">ABC</text>
+                            <circle cx="48" cy="16" r="6" fill="#EF4444" stroke="#FFFFFF" stroke-width="1.5"/>
+                        </svg>
                     </div>
+                    <h2 class="text-xs font-extrabold text-white group-hover:text-sky-300 transition-colors mb-0.5 line-clamp-1">
+                        GAME BAHASA INGGRIS
+                    </h2>
+                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">
+                        Seru-seruan belajar kosakata & tantangan Bahasa Inggris untuk 4 Player sekaligus!
+                    </p>
+                    <div class="w-full py-1 px-2 rounded-xl bg-gradient-to-r from-blue-500 to-sky-400 text-slate-950 font-extrabold text-[10px] tracking-wide flex items-center justify-center gap-1 group-hover:from-blue-400 group-hover:to-sky-300 transition-colors shadow">
+                        <span>MAIN SEKARANG</span>
+                        <svg class="w-3 h-3 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                        </svg>
+                    </div>
+                </a>
 
-                    <!-- Tombol Lingkaran Menonjol (Neon Gradient + Pulse Ring) -->
-                    <a href="https://wa.me/6282112121707?text=Assalamualaikum%20Pak%20Ervan,%20saya%20ingin%20request%20/%20memberikan%20ide%20masukan%20untuk%20game%20pembelajaran%20selanjutnya:" 
-                       target="_blank" rel="noopener noreferrer"
-                       aria-label="Request dan Ide Masukan Game Selanjutnya via WhatsApp"
-                       class="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-emerald-400 via-teal-500 to-amber-400 p-1 shadow-[0_0_30px_rgba(16,185,129,0.65)] group-hover:shadow-[0_0_45px_rgba(250,204,21,0.9)] group-hover:scale-110 group-hover:-translate-y-2 active:scale-95 transition-all duration-300 flex items-center justify-center cursor-pointer">
-                        
-                        <!-- Efek Cincin Berdenyut -->
-                        <span class="absolute inset-0 rounded-full bg-emerald-400/40 animate-ping pointer-events-none" style="animation-duration: 2.6s;"></span>
-
-                        <!-- Lingkaran Dalam Kontras Tinggi -->
-                        <div class="relative w-full h-full rounded-full bg-slate-950/90 group-hover:bg-slate-900/95 flex flex-col items-center justify-center p-2 text-center border border-white/20">
-                            <!-- Ikon Bohlam + WhatsApp -->
-                            <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-emerald-500 to-lime-400 text-slate-950 flex items-center justify-center shadow-md mb-1 group-hover:rotate-12 transition-transform">
-                                <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.758.459 3.473 1.332 4.986L2 22l5.184-1.359a9.927 9.927 0 0 0 4.847 1.262h.004c5.515 0 9.969-4.454 9.969-9.97 0-2.663-1.037-5.167-2.92-7.05A9.905 9.905 0 0 0 12.031 2zm5.817 14.273c-.245.69-1.425 1.32-1.976 1.404-.507.077-1.148.109-1.853-.115-.428-.136-.977-.317-1.681-.621-2.958-1.277-4.89-4.256-5.038-4.453-.148-.197-1.203-1.6-1.203-3.053 0-1.452.762-2.166 1.032-2.462.271-.296.591-.37.788-.37.197 0 .394.002.566.01.182.009.425-.069.665.507.246.591.837 2.043.911 2.191.074.148.123.32.025.517-.099.197-.148.32-.296.493-.148.172-.311.385-.444.517-.148.148-.302.308-.13.604.173.296.767 1.265 1.647 2.05 1.132 1.009 2.086 1.322 2.382 1.47.296.148.468.123.64-.074.173-.197.739-.862.936-1.158.197-.296.394-.246.665-.148.271.099 1.724.813 2.02.961.296.148.493.222.566.345.074.123.074.714-.171 1.404z"/>
-                                </svg>
-                            </div>
-                            <span class="text-[10px] sm:text-[11px] font-extrabold text-yellow-300 leading-tight uppercase tracking-wide">
-                                Request<br>& Ide Game
-                            </span>
-                        </div>
-                    </a>
-                </div>
+                <!-- GAME 14: Aburaya Kecap Bahasa Sunda (4 Pamaén) -->
+                <a href="https://gurudaily5.github.io/kosakatabahasasunda.html" target="_blank" rel="noopener noreferrer" 
+                   class="game-card card-emerald rounded-2xl p-2 lg:p-2.5 flex flex-col items-center text-center group relative overflow-hidden">
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 mb-1">
+                        🎋 4 PAMAÉN • BASA SUNDA
+                    </span>
+                    <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-gradient-to-br from-emerald-500/30 via-lime-500/20 to-amber-400/25 border border-emerald-400/45 flex items-center justify-center mb-1 icon-float group-hover:scale-110 transition-transform" style="animation-delay: 1.95s;">
+                        <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Kujang / Simbol Khas Sunda & Aksara -->
+                            <path d="M36 10C44 16 46 28 38 38C33 44 26 47 22 54L18 50C23 42 26 35 28 27C30 19 32 14 36 10Z" fill="#FACC15" stroke="#FEF08A" stroke-width="2" stroke-linejoin="round"/>
+                            <circle cx="34" cy="24" r="2.2" fill="#064E3B"/>
+                            <circle cx="32" cy="31" r="2.2" fill="#064E3B"/>
+                            <rect x="10" y="14" width="16" height="16" rx="4" fill="#064E3B" stroke="#34D399" stroke-width="2"/>
+                            <text x="13" y="26" fill="#6EE7B7" font-family="sans-serif" font-weight="900" font-size="11">ᮞᮥ</text>
+                        </svg>
+                    </div>
+                    <h2 class="text-xs font-extrabold text-white group-hover:text-emerald-300 transition-colors mb-0.5 line-clamp-1">
+                        Aburaya Kecap Bahasa Sunda
+                    </h2>
+                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">
+                        Game ngadu kapinteran kosakata Basa Sunda pikeun 4 Pamaén sakaligus!
+                    </p>
+                    <div class="w-full py-1 px-2 rounded-xl bg-gradient-to-r from-emerald-400 to-lime-400 text-slate-950 font-extrabold text-[10px] tracking-wide flex items-center justify-center gap-1 group-hover:from-emerald-300 group-hover:to-lime-300 transition-colors shadow">
+                        <span>MAÉN AYEUNA</span>
+                        <svg class="w-3 h-3 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                        </svg>
+                    </div>
+                </a>
 
             </div>
+
+            <!-- MENU BULAT MENONJOL + POP-UP: Request & Ide Masukan Game Selanjutnya via WhatsApp -->
+            <div class="relative group flex items-center justify-center shrink-0 mt-1 xl:mt-0 xl:ml-1">
+                <!-- Pop-Up Tooltip saat Disorot / Hover -->
+                <div class="pointer-events-none opacity-0 scale-75 translate-y-3 group-hover:opacity-100 group-hover:scale-100 group-hover:translate-y-0 transition-all duration-300 ease-out absolute bottom-full xl:right-0 xl:left-auto mb-3 w-64 p-3.5 rounded-2xl bg-slate-900/95 border-2 border-emerald-400 shadow-[0_12px_32px_rgba(16,185,129,0.55)] text-center z-30 backdrop-blur-md">
+                    <div class="text-xs font-extrabold text-yellow-300 uppercase tracking-wider mb-1">
+                        💡 Game Selanjutnya?
+                    </div>
+                    <p class="text-[11px] text-slate-200 leading-snug mb-1.5">
+                        Kirim request & ide masukan game baru langsung ke <strong class="text-emerald-300">Pak Ervan</strong> via WhatsApp!
+                    </p>
+                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[10px] font-bold text-emerald-300">
+                        Klik untuk Chat WA →
+                    </span>
+                    <div class="w-3.5 h-3.5 bg-slate-900 border-r-2 border-b-2 border-emerald-400 rotate-45 absolute -bottom-2 left-1/2 xl:left-auto xl:right-11 -translate-x-1/2 xl:translate-x-0"></div>
+                </div>
+
+                <!-- Tombol Lingkaran Menonjol -->
+                <a href="https://wa.me/6282112121707?text=Assalamualaikum%20Pak%20Ervan,%20saya%20ingin%20request%20/%20memberikan%20ide%20masukan%20untuk%20game%20pembelajaran%20selanjutnya:" 
+                   target="_blank" rel="noopener noreferrer"
+                   aria-label="Request dan Ide Masukan Game Selanjutnya via WhatsApp"
+                   class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-emerald-400 via-teal-500 to-amber-400 p-1 shadow-[0_0_28px_rgba(16,185,129,0.65)] group-hover:shadow-[0_0_42px_rgba(250,204,21,0.9)] group-hover:scale-110 group-hover:-translate-y-1.5 active:scale-95 transition-all duration-300 flex items-center justify-center cursor-pointer">
+                    
+                    <span class="absolute inset-0 rounded-full bg-emerald-400/40 animate-ping pointer-events-none" style="animation-duration: 2.6s;"></span>
+
+                    <div class="relative w-full h-full rounded-full bg-slate-950/90 group-hover:bg-slate-900/95 flex flex-col items-center justify-center p-2 text-center border border-white/20">
+                        <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-emerald-500 to-lime-400 text-slate-950 flex items-center justify-center shadow-md mb-1 group-hover:rotate-12 transition-transform">
+                            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.758.459 3.473 1.332 4.986L2 22l5.184-1.359a9.927 9.927 0 0 0 4.847 1.262h.004c5.515 0 9.969-4.454 9.969-9.97 0-2.663-1.037-5.167-2.92-7.05A9.905 9.905 0 0 0 12.031 2zm5.817 14.273c-.245.69-1.425 1.32-1.976 1.404-.507.077-1.148.109-1.853-.115-.428-.136-.977-.317-1.681-.621-2.958-1.277-4.89-4.256-5.038-4.453-.148-.197-1.203-1.6-1.203-3.053 0-1.452.762-2.166 1.032-2.462.271-.296.591-.37.788-.37.197 0 .394.002.566.01.182.009.425-.069.665.507.246.591.837 2.043.911 2.191.074.148.123.32.025.517-.099.197-.148.32-.296.493-.148.172-.311.385-.444.517-.148.148-.302.308-.13.604.173.296.767 1.265 1.647 2.05 1.132 1.009 2.086 1.322 2.382 1.47.296.148.468.123.64-.074.173-.197.739-.862.936-1.158.197-.296.394-.246.665-.148.271.099 1.724.813 2.02.961.296.148.493.222.566.345.074.123.074.714-.171 1.404z"/>
+                            </svg>
+                        </div>
+                        <span class="text-[9px] sm:text-[10px] font-extrabold text-yellow-300 leading-tight uppercase tracking-wide">
+                            Request<br>& Ide Game
+                        </span>
+                    </div>
+                </a>
+            </div>
+
         </section>
     </main>
 
     <!-- Footer Kredit Developer & Kontak WhatsApp -->
-    <footer class="relative z-10 py-3 sm:py-3.5 px-4 text-center border-t border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
-        <div class="container mx-auto flex flex-col md:flex-row items-center justify-between gap-2.5 max-w-[90rem]">
+    <footer class="relative z-10 py-2 sm:py-2.5 px-4 text-center border-t border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
+        <div class="container mx-auto flex flex-col md:flex-row items-center justify-between gap-2 max-w-[96rem]">
             <!-- Kredit Pengembang -->
             <div class="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs sm:text-sm text-slate-300">
                 <span>oleh <strong class="text-yellow-400 tracking-wide">D. ERVAN FAUZAN, S. Sos</strong></span>
@@ -888,10 +780,10 @@
             <!-- Tombol Kontak WhatsApp -->
             <a href="https://wa.me/6282112121707?text=Assalamualaikum%20Pak%20Ervan,%20saya%20berminat%20membuat%20Media%20Pembelajaran%20/%20Mini%20Game%20untuk%20PID." 
                target="_blank" rel="noopener noreferrer"
-               class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 hover:text-white text-xs sm:text-sm font-semibold transition active:scale-95 shadow-md shadow-emerald-950/50">
+               class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 hover:text-white text-xs sm:text-sm font-semibold transition active:scale-95 shadow-md shadow-emerald-950/50">
                 <!-- Ikon WhatsApp SVG -->
-                <span class="w-6 h-6 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center shrink-0">
-                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <span class="w-5 h-5 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center shrink-0">
+                    <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                         <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.758.459 3.473 1.332 4.986L2 22l5.184-1.359a9.927 9.927 0 0 0 4.847 1.262h.004c5.515 0 9.969-4.454 9.969-9.97 0-2.663-1.037-5.167-2.92-7.05A9.905 9.905 0 0 0 12.031 2zm5.817 14.273c-.245.69-1.425 1.32-1.976 1.404-.507.077-1.148.109-1.853-.115-.428-.136-.977-.317-1.681-.621-2.958-1.277-4.89-4.256-5.038-4.453-.148-.197-1.203-1.6-1.203-3.053 0-1.452.762-2.166 1.032-2.462.271-.296.591-.37.788-.37.197 0 .394.002.566.01.182.009.425-.069.665.507.246.591.837 2.043.911 2.191.074.148.123.32.025.517-.099.197-.148.32-.296.493-.148.172-.311.385-.444.517-.148.148-.302.308-.13.604.173.296.767 1.265 1.647 2.05 1.132 1.009 2.086 1.322 2.382 1.47.296.148.468.123.64-.074.173-.197.739-.862.936-1.158.197-.296.394-.246.665-.148.271.099 1.724.813 2.02.961.296.148.493.222.566.345.074.123.074.714-.171 1.404z"/>
                     </svg>
                 </span>
@@ -1286,37 +1178,6 @@
             };
             document.addEventListener('pointerdown', unlockAudioOnFirstTouch);
             document.addEventListener('keydown', unlockAudioOnFirstTouch);
-
-            // ==========================================
-            // 2C. NAVIGASI HALAMAN 1 & HALAMAN 2
-            // ==========================================
-            const btnPage1 = document.getElementById('btn-page-1');
-            const btnPage2 = document.getElementById('btn-page-2');
-            const page1 = document.getElementById('page-1');
-            const page2 = document.getElementById('page-2');
-
-            function switchPage(pageNumber) {
-                if (pageNumber === 1) {
-                    page1.classList.remove('hidden');
-                    page1.classList.add('grid');
-                    page2.classList.add('hidden');
-                    page2.classList.remove('flex');
-
-                    btnPage1.className = 'px-4 py-1.5 rounded-xl bg-yellow-400 text-slate-950 font-extrabold text-xs sm:text-sm transition active:scale-95 cursor-pointer shadow';
-                    btnPage2.className = 'px-4 py-1.5 rounded-xl bg-transparent hover:bg-slate-800 text-slate-300 font-bold text-xs sm:text-sm transition active:scale-95 cursor-pointer';
-                } else {
-                    page1.classList.add('hidden');
-                    page1.classList.remove('grid');
-                    page2.classList.remove('hidden');
-                    page2.classList.add('flex');
-
-                    btnPage2.className = 'px-4 py-1.5 rounded-xl bg-yellow-400 text-slate-950 font-extrabold text-xs sm:text-sm transition active:scale-95 cursor-pointer shadow';
-                    btnPage1.className = 'px-4 py-1.5 rounded-xl bg-transparent hover:bg-slate-800 text-slate-300 font-bold text-xs sm:text-sm transition active:scale-95 cursor-pointer';
-                }
-            }
-
-            btnPage1.addEventListener('click', () => switchPage(1));
-            btnPage2.addEventListener('click', () => switchPage(2));
 
             // ==========================================
             // 3. ANIMASI LATAR BELAKANG PAC-MAN
