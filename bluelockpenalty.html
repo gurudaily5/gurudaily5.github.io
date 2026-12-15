@@ -17,6 +17,11 @@
       touch-action: manipulation;
     }
 
+    input {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
     html, body {
       margin: 0;
       padding: 0;
@@ -48,7 +53,7 @@
     }
 
     .glass-panel {
-      background: linear-gradient(160deg, rgba(2, 12, 34, 0.92) 0%, rgba(7, 25, 66, 0.90) 100%);
+      background: linear-gradient(160deg, rgba(2, 12, 34, 0.94) 0%, rgba(7, 25, 66, 0.92) 100%);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 2px solid rgba(56, 189, 248, 0.5);
@@ -70,6 +75,32 @@
       );
       background-size: 100% 4px;
     }
+
+    @keyframes pulseAwaken {
+      0%, 100% { box-shadow: 0 0 20px rgba(244, 63, 94, 0.75); border-color: #fda4af; }
+      50% { box-shadow: 0 0 34px rgba(251, 191, 36, 0.95); border-color: #fde047; }
+    }
+
+    .awaken-hud {
+      animation: pulseAwaken 0.7s infinite;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #gameOverScreen, #gameOverScreen * {
+        visibility: visible !important;
+      }
+      #gameOverScreen {
+        position: static !important;
+        background: #020617 !important;
+        overflow: visible !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
   </style>
 </head>
 <body class="relative w-screen h-screen overflow-hidden text-white">
@@ -80,8 +111,13 @@
   <!-- Subtle Retro CRT Scanlines -->
   <div class="scanlines fixed inset-0 z-10"></div>
 
-  <!-- Top Right Controls (Audio & Fullscreen) -->
-  <div class="fixed top-3 right-3 z-30 flex items-center gap-2">
+  <!-- Top Right Controls (Top Scorer, Audio & Fullscreen) -->
+  <div class="no-print fixed top-3 right-3 z-30 flex items-center gap-2">
+    <button id="hallOfFameBtn" type="button"
+      class="arcade-btn px-3 py-2.5 rounded-xl bg-slate-950/90 border border-amber-400/60 text-amber-200 text-xs md:text-sm font-bold flex items-center gap-1.5 hover:bg-amber-950/70">
+      <span>🏆</span>
+      <span class="hidden sm:inline">TOP SCORER</span>
+    </button>
     <button id="soundToggleBtn" type="button"
       class="arcade-btn px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-sky-400/50 text-sky-100 text-sm md:text-base font-bold flex items-center gap-2 hover:bg-sky-950">
       <span id="soundIcon">🔊</span>
@@ -95,7 +131,7 @@
   </div>
 
   <!-- Top Left Home / Back to Mode Menu Button during Gameplay -->
-  <div id="topLeftHomeOverlay" class="hidden fixed top-3 left-3 z-30">
+  <div id="topLeftHomeOverlay" class="no-print hidden fixed top-3 left-3 z-30">
     <button id="backMenuBtn" type="button"
       class="arcade-btn px-4 py-2.5 rounded-xl bg-slate-950/90 border-2 border-sky-400/70 text-sky-100 text-xs sm:text-sm md:text-base font-bold flex items-center gap-2 hover:bg-sky-900 shadow-lg">
       <span>🏠</span>
@@ -104,19 +140,22 @@
   </div>
 
   <!-- Center Top Match Clock HUD -->
-  <div id="hudOverlay" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3 pointer-events-none">
-    <div class="px-5 py-2 rounded-2xl bg-slate-950/95 border-2 border-sky-400/80 shadow-[0_0_20px_rgba(56,189,248,0.4)] flex items-center gap-3">
-      <span class="text-sky-400 text-xs md:text-sm font-arcade">⏱ EGO CLOCK</span>
+  <div id="hudOverlay" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-1 pointer-events-none">
+    <div id="hudBox" class="px-5 py-2 rounded-2xl bg-slate-950/95 border-2 border-sky-400/80 shadow-[0_0_20px_rgba(56,189,248,0.4)] flex items-center gap-3">
+      <span id="hudModeLabel" class="text-sky-400 text-xs md:text-sm font-arcade">⏱ EGO CLOCK</span>
       <span id="timerDisplay" class="font-arcade text-xl md:text-2xl text-white tracking-wider">60</span>
+    </div>
+    <div id="awakenBanner" class="hidden px-3 py-0.5 rounded-full bg-gradient-to-r from-rose-600 via-amber-500 to-rose-600 text-[11px] sm:text-xs font-arcade text-white shadow-lg">
+      🔥 FINAL CLUTCH AWAKEN • 2X GOL!!
     </div>
   </div>
 
   <!-- START MENU OVERLAY -->
   <div id="startScreen" class="fixed inset-0 z-20 flex items-center justify-center p-2 sm:p-4 overflow-hidden">
-    <div class="glass-panel w-full max-w-[96vw] xl:max-w-[1440px] max-h-[96vh] rounded-3xl p-4 sm:p-5 lg:p-6 text-center relative flex flex-col justify-between overflow-y-auto lg:overflow-hidden">
+    <div class="glass-panel w-full max-w-[96vw] xl:max-w-[1440px] max-h-[96vh] rounded-3xl p-4 sm:p-5 lg:p-6 text-center relative flex flex-col justify-between overflow-y-auto">
       <!-- Top Header Section -->
-      <div class="mb-2 lg:mb-3">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-200 text-[11px] sm:text-xs font-semibold mb-1.5">
+      <div class="mb-2">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-200 text-[11px] sm:text-xs font-semibold mb-1">
           <span>⬠</span>
           <span>BLUE LOCK FACILITY • MULTI-TOUCH IFP 4 STRIKER EGOIST</span>
           <span class="hidden md:inline text-sky-300 font-bold ml-1">| Developed by D. Ervan Fauzan, S.Sos</span>
@@ -129,13 +168,13 @@
           Developed by D. Ervan Fauzan, S.Sos
         </p>
         <p class="text-sky-100/90 text-xs sm:text-sm max-w-4xl mx-auto mt-1">
-          Sentuh cepat <strong>bola target jawaban yang benar</strong> sebelum dihadang bek lawan untuk melepaskan tendangan melengkung <strong>EGOIST GOAL!!</strong>
+          Sentuh cepat <strong>bola target jawaban benar</strong> (termasuk <strong>Bola Emas +2 Gol</strong>) sebelum dihadang 3 bek lawan!
         </p>
       </div>
 
       <!-- Main Widescreen 2-Column Configuration & Egoist Guide Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-5 items-stretch my-auto">
-        <!-- Left Column (7 cols): Player Count, Level, Duration -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-4 items-stretch my-auto">
+        <!-- Left Column (7 cols): Player Count, Custom Names, Level, Duration -->
         <div class="lg:col-span-7 flex flex-col justify-between gap-2.5 bg-slate-950/55 border border-sky-400/30 rounded-2xl p-3.5 sm:p-4">
           <!-- 1. Player Count Selection -->
           <div>
@@ -144,49 +183,84 @@
             </div>
             <div id="playerCountGroup" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
               <button type="button" data-players="1"
-                class="player-opt arcade-btn py-2.5 px-2 rounded-xl border-2 border-white/25 bg-slate-900/75 text-white font-bold text-sm sm:text-base">
+                class="player-opt arcade-btn py-2 px-2 rounded-xl border-2 border-white/25 bg-slate-900/75 text-white font-bold text-xs sm:text-sm">
                 1 STRIKER
               </button>
               <button type="button" data-players="2"
-                class="player-opt arcade-btn py-2.5 px-2 rounded-xl border-2 border-white/25 bg-slate-900/75 text-white font-bold text-sm sm:text-base">
+                class="player-opt arcade-btn py-2 px-2 rounded-xl border-2 border-white/25 bg-slate-900/75 text-white font-bold text-xs sm:text-sm">
                 2 STRIKER
               </button>
               <button type="button" data-players="3"
-                class="player-opt arcade-btn py-2.5 px-2 rounded-xl border-2 border-white/25 bg-slate-900/75 text-white font-bold text-sm sm:text-base">
+                class="player-opt arcade-btn py-2 px-2 rounded-xl border-2 border-white/25 bg-slate-900/75 text-white font-bold text-xs sm:text-sm">
                 3 STRIKER
               </button>
               <button type="button" data-players="4"
-                class="player-opt arcade-btn py-2.5 px-2 rounded-xl border-2 border-sky-300 bg-gradient-to-b from-sky-500 to-blue-800 text-white font-bold text-sm sm:text-base">
+                class="player-opt arcade-btn py-2 px-2 rounded-xl border-2 border-sky-300 bg-gradient-to-b from-sky-500 to-blue-800 text-white font-bold text-xs sm:text-sm">
                 4 STRIKER
               </button>
             </div>
           </div>
 
-          <!-- 2. Difficulty Selection -->
+          <!-- 2. Custom Player / Team Names (Saved in localStorage) -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] sm:text-xs font-arcade text-amber-300 tracking-wide text-left">
+                2. NAMA STRIKER / KELOMPOK (TERSIMPAN OTOMATIS)
+              </span>
+              <button id="resetNamesBtn" type="button"
+                class="text-[11px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-white/20 text-sky-200 font-semibold">
+                ↺ Reset Default
+              </button>
+            </div>
+            <div id="playerNamesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div class="flex flex-col text-left">
+                <label for="nameInput0" class="text-[10px] font-bold text-sky-300 mb-0.5">P1 • TEAM Z</label>
+                <input id="nameInput0" data-idx="0" type="text" maxlength="16" placeholder="PLAYER 1"
+                  class="player-name-input w-full px-2.5 py-1.5 rounded-lg bg-slate-900/90 border border-sky-400/60 text-white text-xs sm:text-sm font-bold focus:outline-none focus:border-sky-300" />
+              </div>
+              <div class="flex flex-col text-left">
+                <label for="nameInput1" class="text-[10px] font-bold text-rose-300 mb-0.5">P2 • TEAM V</label>
+                <input id="nameInput1" data-idx="1" type="text" maxlength="16" placeholder="PLAYER 2"
+                  class="player-name-input w-full px-2.5 py-1.5 rounded-lg bg-slate-900/90 border border-rose-400/60 text-white text-xs sm:text-sm font-bold focus:outline-none focus:border-rose-300" />
+              </div>
+              <div class="flex flex-col text-left">
+                <label for="nameInput2" class="text-[10px] font-bold text-emerald-300 mb-0.5">P3 • TEAM W</label>
+                <input id="nameInput2" data-idx="2" type="text" maxlength="16" placeholder="PLAYER 3"
+                  class="player-name-input w-full px-2.5 py-1.5 rounded-lg bg-slate-900/90 border border-emerald-400/60 text-white text-xs sm:text-sm font-bold focus:outline-none focus:border-emerald-300" />
+              </div>
+              <div class="flex flex-col text-left">
+                <label for="nameInput3" class="text-[10px] font-bold text-amber-300 mb-0.5">P4 • TEAM X</label>
+                <input id="nameInput3" data-idx="3" type="text" maxlength="16" placeholder="PLAYER 4"
+                  class="player-name-input w-full px-2.5 py-1.5 rounded-lg bg-slate-900/90 border border-amber-400/60 text-white text-xs sm:text-sm font-bold focus:outline-none focus:border-amber-300" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Difficulty Selection -->
           <div>
             <div class="text-[11px] sm:text-xs font-arcade text-cyan-300 mb-1.5 tracking-wide text-left">
-              2. SELEKSI LEVEL PENJUMLAHAN
+              3. SELEKSI LEVEL PENJUMLAHAN
             </div>
             <div id="difficultyGroup" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <button type="button" data-max="10"
-                class="diff-opt arcade-btn py-2.5 px-3 rounded-xl border-2 border-sky-300 bg-gradient-to-b from-sky-500 to-blue-700 text-white font-bold text-xs sm:text-sm">
+                class="diff-opt arcade-btn py-2 px-3 rounded-xl border-2 border-sky-300 bg-gradient-to-b from-sky-500 to-blue-700 text-white font-bold text-xs sm:text-sm">
                 FIRST SELECTION (1–10)
               </button>
               <button type="button" data-max="50"
-                class="diff-opt arcade-btn py-2.5 px-3 rounded-xl border-2 border-white/25 bg-slate-900/75 text-white font-bold text-xs sm:text-sm">
+                class="diff-opt arcade-btn py-2 px-3 rounded-xl border-2 border-white/25 bg-slate-900/75 text-white font-bold text-xs sm:text-sm">
                 SECOND SELECTION (1–50)
               </button>
               <button type="button" data-max="100"
-                class="diff-opt arcade-btn py-2.5 px-3 rounded-xl border-2 border-white/25 bg-slate-900/75 text-white font-bold text-xs sm:text-sm">
+                class="diff-opt arcade-btn py-2 px-3 rounded-xl border-2 border-white/25 bg-slate-900/75 text-white font-bold text-xs sm:text-sm">
                 NEO EGOIST (1–100)
               </button>
             </div>
           </div>
 
-          <!-- 3. Match Duration Selection -->
+          <!-- 4. Match Duration Selection -->
           <div>
             <div class="text-[11px] sm:text-xs font-arcade text-sky-200 mb-1.5 tracking-wide text-left">
-              3. DURASI PERTANDINGAN
+              4. DURASI PERTANDINGAN
             </div>
             <div id="durationGroup" class="grid grid-cols-3 gap-2">
               <button type="button" data-time="45"
@@ -205,17 +279,22 @@
           </div>
         </div>
 
-        <!-- Right Column (5 cols): Team Stratum Legend & Egoist Skill Progression -->
+        <!-- Right Column (5 cols): Special Match Events & Egoist Skill Progression -->
         <div class="lg:col-span-5 flex flex-col justify-between gap-2.5 bg-slate-950/65 border border-sky-400/30 rounded-2xl p-3.5 sm:p-4 text-left">
           <div>
-            <div class="text-[11px] sm:text-xs font-arcade text-sky-300 mb-2">
-              ⬠ PEMBAGIAN JALUR TIM STRIKER
+            <div class="text-[11px] sm:text-xs font-arcade text-amber-300 mb-1.5">
+              🔥 EVENT & RINTANGAN ARENA BARU
             </div>
-            <div class="grid grid-cols-2 gap-1.5 text-[11px] sm:text-xs">
-              <span class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/50 text-sky-200 font-bold">⬠ P1: TEAM Z (BIRU)</span>
-              <span class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 border border-rose-400/50 text-rose-200 font-bold">⬠ P2: TEAM V (MERAH)</span>
-              <span class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 font-bold">⬠ P3: TEAM W (HIJAU)</span>
-              <span class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-200 font-bold">⬠ P4: TEAM X (EMAS)</span>
+            <div class="grid grid-cols-1 gap-1.5 text-[11px] sm:text-xs">
+              <div class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/50 text-amber-100">
+                <strong class="text-amber-300">🌟 BOLA EMAS (GOLDEN BALL):</strong> Muncul berkala di target jawaban dengan bonus instan <strong>+2 Gol</strong>!
+              </div>
+              <div class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 border border-rose-400/50 text-rose-100">
+                <strong class="text-rose-300">⚡ FINAL CLUTCH AWAKEN (15 Detik Terakhir):</strong> Tempo waktu meningkat, Kiper masuk mode Raksasa Awaken, dan <strong>semua gol bernilai 2X LIPAT</strong>!
+              </div>
+              <div class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 border border-sky-400/50 text-sky-100">
+                <strong class="text-sky-300">⚔️ GOLDEN GOAL (SUDDEN DEATH):</strong> Jika skor tertinggi seri, tersedia babak penentuan <strong>15 detik</strong> khusus pemain seri!
+              </div>
             </div>
           </div>
 
@@ -224,23 +303,23 @@
               ⚡ EVOLUSI JURUS EGOIST
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] sm:text-xs">
-              <div class="px-2.5 py-1.5 rounded-lg bg-sky-500/10 border border-sky-400/30 flex items-center justify-between">
+              <div class="px-2.5 py-1 rounded-lg bg-sky-500/10 border border-sky-400/30 flex items-center justify-between">
                 <span class="font-bold text-sky-300">🌀 DIRECT CURVE</span>
                 <span class="text-slate-300">0–1 Gol (+1)</span>
               </div>
-              <div class="px-2.5 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-400/30 flex items-center justify-between">
+              <div class="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-400/30 flex items-center justify-between">
                 <span class="font-bold text-emerald-300">🐉 MONSTER SPIN</span>
                 <span class="text-slate-300">2–3 Gol (+1)</span>
               </div>
-              <div class="px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-400/30 flex items-center justify-between">
+              <div class="px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-400/30 flex items-center justify-between">
                 <span class="font-bold text-amber-300">👑 KAISER IMPACT</span>
                 <span class="text-slate-300">4–5 Gol (+2)</span>
               </div>
-              <div class="px-2.5 py-1.5 rounded-lg bg-cyan-500/10 border border-cyan-400/30 flex items-center justify-between">
+              <div class="px-2.5 py-1 rounded-lg bg-cyan-500/10 border border-cyan-400/30 flex items-center justify-between">
                 <span class="font-bold text-cyan-300">❄️ FLOW FREEZE</span>
                 <span class="text-slate-300">6–7 Gol (+2)</span>
               </div>
-              <div class="sm:col-span-2 px-2.5 py-1.5 rounded-lg bg-indigo-500/20 border border-sky-300/50 flex items-center justify-between">
+              <div class="sm:col-span-2 px-2.5 py-1 rounded-lg bg-indigo-500/20 border border-sky-300/50 flex items-center justify-between">
                 <span class="font-bold text-sky-200">👁️ METAVISION EGOIST ULTRA</span>
                 <span class="text-sky-100 font-semibold">8+ Gol (+3 Gol & Aura Biru)</span>
               </div>
@@ -259,42 +338,170 @@
     </div>
   </div>
 
+  <!-- HALL OF FAME / ALL-TIME TOP SCORER MODAL -->
+  <div id="hallOfFameModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="glass-panel w-full max-w-2xl rounded-3xl p-5 sm:p-7 text-center">
+      <div class="inline-block px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200 text-xs font-bold mb-2">
+        🏆 BLUE LOCK IFP CLASSROOM RECORDS
+      </div>
+      <h2 class="font-arcade comet-title text-lg sm:text-2xl mb-1">
+        TOP SCORER SEPANJANG MASA
+      </h2>
+      <p class="text-xs sm:text-sm text-sky-200/80 mb-4">
+        Rekor gol tertinggi yang tercatat di perangkat Interactive Flat Panel ini
+      </p>
+
+      <div id="allTimeList" class="space-y-2 max-h-[52vh] overflow-y-auto pr-1 mb-5 text-left"></div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button id="clearRecordsBtn" type="button"
+          class="arcade-btn py-2.5 px-4 rounded-xl bg-rose-950/90 border border-rose-400/60 text-rose-200 text-xs font-bold hover:bg-rose-900">
+          🗑️ Hapus Rekor
+        </button>
+        <button id="closeHallOfFameBtn" type="button"
+          class="arcade-btn py-2.5 px-6 rounded-xl bg-sky-600 border border-white/70 text-white font-arcade text-xs">
+          TUTUP
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- GAME OVER / FULL TIME OVERLAY -->
-  <div id="gameOverScreen" class="hidden fixed inset-0 z-20 flex items-center justify-center p-4 overflow-y-auto">
-    <div class="glass-panel w-full max-w-4xl rounded-3xl p-6 sm:p-8 text-center my-auto">
-      <div class="inline-block px-4 py-1.5 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-200 text-xs sm:text-sm font-bold mb-2">
+  <div id="gameOverScreen" class="hidden fixed inset-0 z-20 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div id="resultCaptureCard" class="glass-panel w-full max-w-4xl rounded-3xl p-5 sm:p-7 text-center my-auto">
+      <div class="inline-block px-4 py-1 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-200 text-xs sm:text-sm font-bold mb-1.5">
         📣 PRIIIT! FULL TIME • BLUE LOCK SELECTION RESULT
       </div>
-      <h2 class="font-arcade comet-title text-xl sm:text-3xl mb-2">
+      <h2 class="font-arcade comet-title text-lg sm:text-3xl mb-1">
         HASIL PERTANDINGAN
       </h2>
-      <p id="winnerAnnouncement" class="text-sky-300 font-bold text-base sm:text-xl mb-6">
+      <p id="matchMetaInfo" class="text-xs text-sky-200/75 mb-2"></p>
+      <p id="winnerAnnouncement" class="text-sky-300 font-bold text-base sm:text-xl mb-4">
         TOP SCORER: PLAYER 1!
       </p>
 
-      <!-- Leaderboard Cards -->
-      <div id="leaderboardGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-6"></div>
+      <!-- Sudden Death Tie-Breaker Banner (Only visible on Top Score Tie) -->
+      <div id="suddenDeathBox" class="hidden mb-4 p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/25 via-rose-500/25 to-amber-500/25 border-2 border-amber-300 shadow-lg">
+        <div class="text-xs sm:text-sm font-bold text-amber-200 mb-2" id="suddenDeathDesc">
+          ⚔️ SKOR TERTINGGI SERI! SIAP ADU PENALTI PENENTUAN?
+        </div>
+        <button id="startSuddenDeathBtn" type="button"
+          class="arcade-btn py-3 px-6 rounded-xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 border-2 border-white font-arcade text-xs sm:text-sm text-slate-950 tracking-wide hover:brightness-110">
+          ⚡ GOLDEN GOAL (SUDDEN DEATH 15 DETIK)
+        </button>
+      </div>
 
-      <!-- Action Buttons -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl mx-auto">
+      <!-- Current Match Leaderboard Cards -->
+      <div id="leaderboardGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4"></div>
+
+      <!-- Compact Top 3 All-Time Hall of Fame Strip -->
+      <div class="mb-4 p-3 rounded-2xl bg-slate-950/75 border border-amber-400/40 text-left">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] sm:text-xs font-arcade text-amber-300">🏆 TOP 3 REKOR SEPANJANG MASA</span>
+          <span class="text-[11px] text-sky-300/80">Tersimpan di IFP</span>
+        </div>
+        <div id="miniHallOfFame" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs"></div>
+      </div>
+
+      <!-- Action & Export Documentation Buttons -->
+      <div class="no-print grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-3xl mx-auto">
         <button id="playAgainBtn" type="button"
-          class="arcade-btn py-4 px-6 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 border-2 border-white/70 font-arcade text-xs sm:text-sm text-white">
+          class="arcade-btn py-3.5 px-3 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 border-2 border-white/70 font-arcade text-[10px] sm:text-xs text-white">
           ⬠ TANDING LAGI
         </button>
+        <button id="exportPngBtn" type="button"
+          class="arcade-btn py-3.5 px-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 border-2 border-white/70 font-arcade text-[10px] sm:text-xs text-white">
+          🖼️ SIMPAN PNG
+        </button>
+        <button id="printPdfBtn" type="button"
+          class="arcade-btn py-3.5 px-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 border-2 border-white/70 font-arcade text-[10px] sm:text-xs text-slate-950">
+          🖨️ CETAK PDF
+        </button>
         <button id="changeSettingsBtn" type="button"
-          class="arcade-btn py-4 px-6 rounded-2xl bg-slate-900 border-2 border-sky-400/70 font-arcade text-xs sm:text-sm text-sky-100 hover:bg-sky-900">
-          🏠 HOME / PILIH MODE
+          class="arcade-btn py-3.5 px-3 rounded-2xl bg-slate-900 border-2 border-sky-400/70 font-arcade text-[10px] sm:text-xs text-sky-100 hover:bg-sky-900">
+          🏠 PILIH MODE
         </button>
       </div>
 
       <!-- Developer Credit -->
-      <div class="mt-5 pt-3 border-t border-white/15 text-xs sm:text-sm font-semibold tracking-wider text-sky-200/80">
+      <div class="mt-4 pt-2.5 border-t border-white/15 text-xs sm:text-sm font-semibold tracking-wider text-sky-200/80">
         Developed by <span class="text-sky-300 font-bold">D. Ervan Fauzan, S.Sos</span>
       </div>
     </div>
   </div>
 
   <script>
+    // ==========================================
+    // 0. LOCAL STORAGE PERSISTENCE (NAMES & TOP SCORERS)
+    // ==========================================
+    const STORAGE_KEYS = {
+      PLAYER_NAMES: 'bluelock_ifp_player_names_v1',
+      ALL_TIME_RECORDS: 'bluelock_ifp_top_scorers_v1'
+    };
+
+    const DEFAULT_NAMES = ['PLAYER 1', 'PLAYER 2', 'PLAYER 3', 'PLAYER 4'];
+
+    function loadCustomNames() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.PLAYER_NAMES);
+        if (!raw) return [...DEFAULT_NAMES];
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length === 4) {
+          return parsed.map((n, idx) => (typeof n === 'string' && n.trim() ? n.trim().toUpperCase() : DEFAULT_NAMES[idx]));
+        }
+      } catch (e) {}
+      return [...DEFAULT_NAMES];
+    }
+
+    function saveCustomNames(namesArr) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.PLAYER_NAMES, JSON.stringify(namesArr));
+      } catch (e) {}
+    }
+
+    function loadAllTimeRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.ALL_TIME_RECORDS);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {}
+      return [];
+    }
+
+    function saveMatchToAllTimeRecords(lanes, maxNumber, duration, isSuddenDeath) {
+      if (isSuddenDeath) return loadAllTimeRecords();
+      const existing = loadAllTimeRecords();
+      const dateStr = new Date().toLocaleDateString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      });
+      const levelLabel = maxNumber === 10 ? '1–10' : (maxNumber === 50 ? '1–50' : '1–100');
+
+      lanes.forEach(lane => {
+        if (lane.goals > 0) {
+          existing.push({
+            name: lane.playerName,
+            team: lane.theme.teamLabel,
+            goals: lane.goals,
+            level: levelLabel,
+            duration: `${duration}d`,
+            date: dateStr
+          });
+        }
+      });
+
+      existing.sort((a, b) => b.goals - a.goals);
+      const top10 = existing.slice(0, 10);
+      try {
+        localStorage.setItem(STORAGE_KEYS.ALL_TIME_RECORDS, JSON.stringify(top10));
+      } catch (e) {}
+      return top10;
+    }
+
+    let customPlayerNames = loadCustomNames();
+
     // ==========================================
     // 1. RETRO ARCADE SOCCER AUDIO SYNTHESIZER
     // ==========================================
@@ -334,9 +541,7 @@
           gain.connect(this.ctx.destination);
           osc.start(now);
           osc.stop(now + duration);
-        } catch (e) {
-          // Ignore audio playback errors
-        }
+        } catch (e) {}
       },
 
       playWhistle(isLong = false) {
@@ -364,11 +569,23 @@
         }
       },
 
-      playGoal() {
+      playGoal(isGolden = false) {
+        if (isGolden) {
+          this.playTone(587.33, 587.33, 0.09, 'square', 0.11);
+          setTimeout(() => this.playTone(783.99, 783.99, 0.09, 'square', 0.11), 70);
+          setTimeout(() => this.playTone(987.77, 987.77, 0.1, 'square', 0.12), 140);
+          setTimeout(() => this.playTone(1174.66, 1318.5, 0.28, 'square', 0.14), 210);
+          return;
+        }
         this.playTone(523.25, 523.25, 0.1, 'square', 0.1);
         setTimeout(() => this.playTone(659.25, 659.25, 0.1, 'square', 0.1), 80);
         setTimeout(() => this.playTone(783.99, 783.99, 0.12, 'square', 0.11), 160);
         setTimeout(() => this.playTone(1046.5, 1046.5, 0.26, 'square', 0.12), 250);
+      },
+
+      playAwakenAlert() {
+        this.playTone(330, 660, 0.18, 'sawtooth', 0.12);
+        setTimeout(() => this.playTone(440, 880, 0.24, 'sawtooth', 0.13), 150);
       },
 
       playSaved() {
@@ -379,8 +596,8 @@
         this.playTone(170, 55, 0.26, 'sawtooth', 0.15);
       },
 
-      playTick() {
-        this.playTone(920, 920, 0.06, 'square', 0.08);
+      playTick(highPitch = false) {
+        this.playTone(highPitch ? 1180 : 920, highPitch ? 1320 : 920, 0.06, 'square', 0.09);
       }
     };
 
@@ -468,7 +685,7 @@
 
     const PLAYER_THEMES = [
       {
-        name: 'PLAYER 1',
+        defaultName: 'PLAYER 1',
         teamLabel: 'TEAM Z (BIRU NEON)',
         primary: '#38bdf8',
         jersey: '#0284c7',
@@ -477,7 +694,7 @@
         trail: '#7dd3fc'
       },
       {
-        name: 'PLAYER 2',
+        defaultName: 'PLAYER 2',
         teamLabel: 'TEAM V (MERAH CRIMSON)',
         primary: '#fb7185',
         jersey: '#e11d48',
@@ -486,7 +703,7 @@
         trail: '#fda4af'
       },
       {
-        name: 'PLAYER 3',
+        defaultName: 'PLAYER 3',
         teamLabel: 'TEAM W (HIJAU CYBER)',
         primary: '#34d399',
         jersey: '#059669',
@@ -495,7 +712,7 @@
         trail: '#6ee7b7'
       },
       {
-        name: 'PLAYER 4',
+        defaultName: 'PLAYER 4',
         teamLabel: 'TEAM X (EMAS KING)',
         primary: '#fbbf24',
         jersey: '#d97706',
@@ -541,53 +758,53 @@
       ctx.restore();
     }
 
-    function drawKimiNoNaWaStadium(timeSec) {
+    function drawKimiNoNaWaStadium(timeSec, isAwakenMode = false) {
       const horizonY = height * 0.24;
 
-      // 1. Blue Lock Indoor High-Tech Ceiling & Electric Blue Dome
       const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
-      skyGrad.addColorStop(0.0, '#020617');
-      skyGrad.addColorStop(0.55, '#06163a');
-      skyGrad.addColorStop(1.0, '#0c2d6b');
+      if (isAwakenMode) {
+        skyGrad.addColorStop(0.0, '#190412');
+        skyGrad.addColorStop(0.55, '#450a22');
+        skyGrad.addColorStop(1.0, '#7f1d1d');
+      } else {
+        skyGrad.addColorStop(0.0, '#020617');
+        skyGrad.addColorStop(0.55, '#06163a');
+        skyGrad.addColorStop(1.0, '#0c2d6b');
+      }
       ctx.fillStyle = skyGrad;
       ctx.fillRect(0, 0, width, horizonY + 10);
 
-      // Floating cyber egoist particles
       for (const s of stars) {
-        const alpha = 0.3 + 0.7 * Math.abs(Math.sin(timeSec * 3.0 + s.phase));
-        ctx.fillStyle = s.color;
+        const alpha = 0.3 + 0.7 * Math.abs(Math.sin(timeSec * (isAwakenMode ? 6.0 : 3.0) + s.phase));
+        ctx.fillStyle = isAwakenMode ? '#fde047' : s.color;
         ctx.globalAlpha = alpha;
         ctx.fillRect(Math.floor(s.x), Math.floor(s.y), s.size, s.size);
       }
       ctx.globalAlpha = 1;
 
-      // 2. Central Blue Lock Giant Holographic Pentagon Emblem & Egoist Eye Pulse
       const emblemX = width * 0.5;
       const emblemY = horizonY * 0.48;
-      const pulse = 1 + Math.sin(timeSec * 3) * 0.04;
+      const pulse = 1 + Math.sin(timeSec * (isAwakenMode ? 6 : 3)) * 0.05;
 
       const egoGlow = ctx.createRadialGradient(emblemX, emblemY, 4, emblemX, emblemY, 110);
-      egoGlow.addColorStop(0, 'rgba(56, 189, 248, 0.42)');
-      egoGlow.addColorStop(0.6, 'rgba(14, 165, 233, 0.14)');
+      egoGlow.addColorStop(0, isAwakenMode ? 'rgba(251, 191, 36, 0.5)' : 'rgba(56, 189, 248, 0.42)');
+      egoGlow.addColorStop(0.6, isAwakenMode ? 'rgba(244, 63, 94, 0.2)' : 'rgba(14, 165, 233, 0.14)');
       egoGlow.addColorStop(1, 'rgba(2, 6, 23, 0)');
       ctx.fillStyle = egoGlow;
       ctx.beginPath();
       ctx.arc(emblemX, emblemY, 110, 0, Math.PI * 2);
       ctx.fill();
 
-      drawBlueLockPentagon(emblemX, emblemY, 46 * pulse, 'rgba(56, 189, 248, 0.75)', 3);
-      drawBlueLockPentagon(emblemX, emblemY, 32 * pulse, 'rgba(186, 230, 253, 0.55)', 1.5);
+      drawBlueLockPentagon(emblemX, emblemY, 46 * pulse, isAwakenMode ? 'rgba(251, 191, 36, 0.85)' : 'rgba(56, 189, 248, 0.75)', 3);
+      drawBlueLockPentagon(emblemX, emblemY, 32 * pulse, isAwakenMode ? 'rgba(254, 205, 211, 0.7)' : 'rgba(186, 230, 253, 0.55)', 1.5);
 
-      // 3. Blue Lock Arena Wall & Neon LED Perimeter Boards
       ctx.fillStyle = '#040b1e';
       ctx.fillRect(0, horizonY - 24, width, 26);
 
-      // Glowing Blue Lock perimeter LED strip
-      ctx.fillStyle = '#0ea5e9';
+      ctx.fillStyle = isAwakenMode ? '#f59e0b' : '#0ea5e9';
       ctx.fillRect(0, horizonY - 6, width, 4);
 
-      // Geometric wall panel grid lines
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+      ctx.strokeStyle = isAwakenMode ? 'rgba(251, 191, 36, 0.26)' : 'rgba(56, 189, 248, 0.22)';
       ctx.lineWidth = 1.5;
       for (let x = 0; x < width; x += 64) {
         ctx.beginPath();
@@ -596,18 +813,17 @@
         ctx.stroke();
       }
 
-      // Arena Ceiling LED Spotlights
       const towerPositions = [width * 0.14, width * 0.86];
       towerPositions.forEach((tx, idx) => {
         ctx.fillStyle = '#0f172a';
         ctx.fillRect(tx - 24, horizonY - 56, 48, 12);
-        ctx.fillStyle = '#38bdf8';
+        ctx.fillStyle = isAwakenMode ? '#fbbf24' : '#38bdf8';
         for (let b = -18; b <= 12; b += 10) {
           ctx.fillRect(tx + b, horizonY - 53, 6, 6);
         }
 
         const beamGrad = ctx.createLinearGradient(tx, horizonY - 45, width * 0.5, height * 0.68);
-        beamGrad.addColorStop(0, 'rgba(56, 189, 248, 0.18)');
+        beamGrad.addColorStop(0, isAwakenMode ? 'rgba(251, 191, 36, 0.24)' : 'rgba(56, 189, 248, 0.18)');
         beamGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
         ctx.fillStyle = beamGrad;
         ctx.beginPath();
@@ -619,20 +835,34 @@
         ctx.fill();
       });
 
-      // 4. Blue Lock Dark Cyber Turf Pitch with Neon Cyan Projection Lines
       const pitchTop = horizonY;
       const pitchHeight = height - pitchTop;
       const stripeCount = 10;
       const stripeH = pitchHeight / stripeCount;
 
       for (let s = 0; s < stripeCount; s++) {
-        ctx.fillStyle = s % 2 === 0 ? '#071c34' : '#0a2544';
+        if (isAwakenMode) {
+          ctx.fillStyle = s % 2 === 0 ? '#180d29' : '#24123b';
+        } else {
+          ctx.fillStyle = s % 2 === 0 ? '#071c34' : '#0a2544';
+        }
         ctx.fillRect(0, pitchTop + s * stripeH, width, stripeH + 1);
       }
 
-      // Subtle holographic Blue Lock pentagons projected onto the turf
-      drawBlueLockPentagon(width * 0.5, pitchTop + pitchHeight * 0.45, Math.min(width, height) * 0.22, 'rgba(56, 189, 248, 0.16)', 2.5);
-      drawBlueLockPentagon(width * 0.5, pitchTop + pitchHeight * 0.45, Math.min(width, height) * 0.14, 'rgba(56, 189, 248, 0.12)', 1.5);
+      drawBlueLockPentagon(
+        width * 0.5,
+        pitchTop + pitchHeight * 0.45,
+        Math.min(width, height) * 0.22,
+        isAwakenMode ? 'rgba(251, 191, 36, 0.22)' : 'rgba(56, 189, 248, 0.16)',
+        2.5
+      );
+      drawBlueLockPentagon(
+        width * 0.5,
+        pitchTop + pitchHeight * 0.45,
+        Math.min(width, height) * 0.14,
+        isAwakenMode ? 'rgba(244, 63, 94, 0.18)' : 'rgba(56, 189, 248, 0.12)',
+        1.5
+      );
     }
 
     // ==========================================
@@ -727,11 +957,9 @@
       const gy = goalTopY;
 
       ctx.save();
-      // Goal shadow inside net
       ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
       ctx.fillRect(gx, gy, goalW, goalH);
 
-      // Net mesh grid
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
       ctx.lineWidth = 1.5;
       const step = 12;
@@ -748,7 +976,6 @@
         ctx.stroke();
       }
 
-      // White goalposts & crossbar
       ctx.strokeStyle = '#e0f2fe';
       ctx.shadowColor = '#38bdf8';
       ctx.shadowBlur = 12;
@@ -762,7 +989,6 @@
       ctx.stroke();
       ctx.shadowBlur = 0;
 
-      // Penalty box glowing cyan markings on Blue Lock turf
       const boxW = Math.min(laneWidth * 0.92, goalW + 56);
       const boxH = goalH + 62;
       ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
@@ -773,22 +999,30 @@
       return { gx, gy, goalW, goalH };
     }
 
-    function drawGoalkeeper(kx, ky, scale, animPhase, frozenTimer = 0) {
-      const bobY = frozenTimer > 0 ? 0 : Math.abs(Math.sin(animPhase * 6)) * -3;
-      drawPixelMatrix(KEEPER_SPRITE, kx, ky + bobY, scale, {
+    function drawGoalkeeper(kx, ky, scale, animPhase, frozenTimer = 0, isAwakenGiant = false) {
+      const effectiveScale = isAwakenGiant ? scale * 1.38 : scale;
+      const bobY = frozenTimer > 0 ? 0 : Math.abs(Math.sin(animPhase * (isAwakenGiant ? 9 : 6))) * -3;
+
+      ctx.save();
+      if (isAwakenGiant && frozenTimer <= 0) {
+        ctx.shadowColor = '#f43f5e';
+        ctx.shadowBlur = 20;
+      }
+
+      drawPixelMatrix(KEEPER_SPRITE, kx, ky + bobY, effectiveScale, {
         '1': frozenTimer > 0 ? '#bae6fd' : '#1e293b',
         '2': frozenTimer > 0 ? '#e0f2fe' : '#fed7aa',
-        '3': '#0f172a',
-        '4': frozenTimer > 0 ? '#38bdf8' : '#a855f7',
+        '3': isAwakenGiant ? '#f43f5e' : '#0f172a',
+        '4': frozenTimer > 0 ? '#38bdf8' : (isAwakenGiant ? '#e11d48' : '#a855f7'),
         '5': frozenTimer > 0 ? '#0284c7' : '#0f172a',
         '6': frozenTimer > 0 ? '#ffffff' : '#fde047'
       });
+      ctx.restore();
 
-      // Draw translucent ice block encasing goalkeeper when FREEZE skill is active
       if (frozenTimer > 0) {
         ctx.save();
-        const iceW = scale * 13;
-        const iceH = scale * 12;
+        const iceW = effectiveScale * 13;
+        const iceH = effectiveScale * 12;
         ctx.fillStyle = 'rgba(103, 232, 249, 0.36)';
         ctx.strokeStyle = '#e0f2fe';
         ctx.lineWidth = 2.5;
@@ -801,6 +1035,13 @@
         ctx.textAlign = 'center';
         ctx.fillText(`❄️ ${frozenTimer.toFixed(1)}s`, kx, ky - iceH / 2 - 6);
         ctx.restore();
+      } else if (isAwakenGiant) {
+        ctx.save();
+        ctx.fillStyle = '#fde047';
+        ctx.font = '700 10px "Fredoka", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('👹 AWAKEN KEEPER', kx, ky - effectiveScale * 5.8);
+        ctx.restore();
       }
     }
 
@@ -808,7 +1049,6 @@
       const offsetY = kickAnim > 0 ? -8 : 0;
       ctx.save();
 
-      // Skill aura ring around striker's feet based on unlocked tier
       const auraRadius = scale * 6.5;
       const auraGrad = ctx.createRadialGradient(sx, sy + 6, 4, sx, sy + 6, auraRadius);
       auraGrad.addColorStop(0, overdriveActive ? 'rgba(253, 224, 71, 0.55)' : skillTier.ringColor);
@@ -852,21 +1092,40 @@
       const cx = target.x;
       const cy = target.y + bobY;
       const radius = target.radius;
+      const isGolden = Boolean(target.isGolden);
 
       ctx.save();
-      // Glowing target ring
-      ctx.shadowColor = theme.primary;
-      ctx.shadowBlur = 14;
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
-      ctx.strokeStyle = theme.primary;
-      ctx.lineWidth = 3.5;
+
+      if (isGolden) {
+        const pulseR = radius + 6 + Math.sin(timeSec * 8) * 3;
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.7)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, pulseR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.shadowColor = '#fbbf24';
+        ctx.shadowBlur = 22;
+        const goldGrad = ctx.createRadialGradient(cx - 8, cy - 8, 4, cx, cy, radius);
+        goldGrad.addColorStop(0, '#78350f');
+        goldGrad.addColorStop(1, '#1e1b08');
+        ctx.fillStyle = goldGrad;
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 4;
+      } else {
+        ctx.shadowColor = theme.primary;
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.strokeStyle = theme.primary;
+        ctx.lineWidth = 3.5;
+      }
+
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Inner dashed soccer ring
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+      ctx.strokeStyle = isGolden ? 'rgba(253, 224, 71, 0.65)' : 'rgba(255, 255, 255, 0.35)';
       ctx.lineWidth = 1.5;
       ctx.setLineDash([5, 4]);
       ctx.beginPath();
@@ -874,19 +1133,27 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Small pixel soccer ball icon above the number
       const ballScale = Math.max(2, radius / 16);
       drawPixelMatrix(BALL_SPRITE, cx, cy - radius * 0.52, ballScale, {
-        '1': '#ffffff',
-        '2': '#1e293b'
+        '1': isGolden ? '#fde047' : '#ffffff',
+        '2': isGolden ? '#b45309' : '#1e293b'
       });
 
-      // Answer number text
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = isGolden ? '#fef08a' : '#ffffff';
       ctx.font = `700 ${Math.max(20, Math.floor(radius * 0.72))}px "Fredoka", sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(String(target.value), cx, cy + radius * 0.16);
+
+      if (isGolden) {
+        ctx.fillStyle = '#fbbf24';
+        ctx.strokeStyle = '#090d24';
+        ctx.lineWidth = 3;
+        ctx.font = '700 11px "Fredoka", sans-serif';
+        ctx.strokeText('🌟 +2 GOL', cx, cy + radius + 12);
+        ctx.fillText('🌟 +2 GOL', cx, cy + radius + 12);
+      }
+
       ctx.restore();
     }
 
@@ -900,10 +1167,13 @@
       matchDuration: 60,
       timeLeft: 60,
       lastBeepSec: -1,
+      isSuddenDeath: false,
+      awakenAnnounced: false,
       lanes: [],
       flyingBalls: [],
       particles: [],
-      floatingTexts: []
+      floatingTexts: [],
+      touchRipples: []
     };
 
     function randomInt(min, max) {
@@ -926,12 +1196,13 @@
         }
       }
 
+      const spawnGolden = Math.random() < 0.25;
+
       const options = [
-        { value: correct, isCorrect: true },
-        ...Array.from(distractors).map(v => ({ value: v, isCorrect: false }))
+        { value: correct, isCorrect: true, isGolden: spawnGolden },
+        ...Array.from(distractors).map(v => ({ value: v, isCorrect: false, isGolden: false }))
       ];
 
-      // Shuffle options across the 3 penalty target positions
       for (let i = options.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [options[i], options[j]] = [options[j], options[i]];
@@ -940,11 +1211,10 @@
       const laneWidth = width / totalLanes;
       const laneLeft = laneIndex * laneWidth;
       const radius = Math.max(30, Math.min(46, laneWidth * 0.125));
-      const baseTargetY = height * 0.52;
+      const baseTargetY = height * 0.51;
 
       const targets = options.map((opt, idx) => {
         const slotX = laneLeft + ((idx + 0.5) / 3) * laneWidth;
-        // Stagger heights slightly like penalty shot zones (top-left, center, top-right)
         const offsetY = idx === 1 ? -26 : 14;
         return {
           slotIndex: idx,
@@ -952,7 +1222,8 @@
           y: baseTargetY + offsetY,
           radius,
           value: opt.value,
-          isCorrect: opt.isCorrect
+          isCorrect: opt.isCorrect,
+          isGolden: opt.isGolden
         };
       });
 
@@ -963,13 +1234,17 @@
       };
     }
 
-    function createLane(index, totalLanes) {
-      const wave = generatePenaltyTargets(index, totalLanes);
+    function createLane(laneSlotIndex, totalLanes, originalPlayerIndex = laneSlotIndex) {
+      const wave = generatePenaltyTargets(laneSlotIndex, totalLanes);
       const initialTier = getSkillTierForGoals(0);
       const shotTimeLimit = state.maxNumber === 10 ? 7.5 : (state.maxNumber === 50 ? 9.5 : 11.5);
+      const customName = customPlayerNames[originalPlayerIndex] || PLAYER_THEMES[originalPlayerIndex].defaultName;
+
       return {
-        index,
-        theme: PLAYER_THEMES[index],
+        index: laneSlotIndex,
+        originalPlayerIndex,
+        playerName: customName,
+        theme: PLAYER_THEMES[originalPlayerIndex],
         goals: 0,
         streak: 0,
         skillTier: initialTier,
@@ -985,6 +1260,7 @@
         shakeTimer: 0,
         flashTimer: 0,
         kickTimer: 0,
+        tapCooldown: 0,
         shotTimeLimit,
         shotTimer: shotTimeLimit,
         defenderAnimTimer: 0,
@@ -1005,7 +1281,10 @@
     function spawnSkillExplosion(x, y, skillId, primaryColor) {
       let palette = [primaryColor, '#38bdf8', '#ffffff', '#0ea5e9'];
       let count = 30;
-      if (skillId === 'FIRE') {
+      if (skillId === 'GOLDEN') {
+        palette = ['#fde047', '#fbbf24', '#f59e0b', '#ffffff'];
+        count = 54;
+      } else if (skillId === 'FIRE') {
         palette = ['#34d399', '#10b981', '#38bdf8', '#ffffff'];
         count = 40;
       } else if (skillId === 'THUNDER') {
@@ -1045,6 +1324,10 @@
       });
     }
 
+    function isFinalClutchAwaken() {
+      return state.screen === 'PLAYING' && !state.isSuddenDeath && state.timeLeft <= 15 && state.timeLeft > 0;
+    }
+
     function handlePitchTap(clientX, clientY) {
       if (state.screen !== 'PLAYING') return;
 
@@ -1052,7 +1335,7 @@
       const x = clientX - rect.left;
       const y = clientY - rect.top;
 
-      const totalLanes = state.playerCount;
+      const totalLanes = state.lanes.length;
       const laneWidth = width / totalLanes;
       const laneIndex = Math.floor(x / laneWidth);
 
@@ -1060,10 +1343,17 @@
       const lane = state.lanes[laneIndex];
       if (!lane) return;
 
+      state.touchRipples.push({
+        x,
+        y,
+        radius: 10,
+        alpha: 0.85,
+        color: lane.theme.primary
+      });
+
       const laneLeft = laneIndex * laneWidth;
       const laneCenterX = laneLeft + laneWidth / 2;
 
-      // Check if player tapped their interactive SKILL HUD BADGE to activate Overdrive Boost
       const sb = lane.skillBadgeRect;
       if (
         sb &&
@@ -1082,13 +1372,13 @@
         return;
       }
 
-      // Check hit against the 3 target balls in this lane
+      if (lane.tapCooldown > 0) return;
+
       let tappedTarget = null;
       let minDist = Infinity;
 
       for (const target of lane.targets) {
         const dist = Math.hypot(x - target.x, y - target.y);
-        // Generous hit radius for IFP finger touches
         if (dist <= target.radius + 18 && dist < minDist) {
           minDist = dist;
           tappedTarget = target;
@@ -1097,7 +1387,7 @@
 
       if (!tappedTarget) return;
 
-      // Move striker toward the tapped target lane & trigger kick animation
+      lane.tapCooldown = 0.24;
       lane.targetStrikerXRatio = Math.max(0.22, Math.min(0.78, (tappedTarget.x - laneLeft) / laneWidth));
       lane.kickTimer = 0.28;
 
@@ -1108,10 +1398,11 @@
       audio.playKick();
 
       if (tappedTarget.isCorrect) {
-        // CURVED BANANA SHOT + PROGRESSIVE SPECIAL SKILL!
         const activeSkill = lane.skillTier;
         const overdriveBonus = lane.overdriveActive ? 1 : 0;
-        const goalsAdded = activeSkill.bonusGoals + overdriveBonus;
+        const goldenBonus = tappedTarget.isGolden ? 2 : 0;
+        const clutchMultiplier = isFinalClutchAwaken() ? 2 : 1;
+        const goalsAdded = (activeSkill.bonusGoals + overdriveBonus + goldenBonus) * clutchMultiplier;
         lane.overdriveActive = false;
 
         lane.streak += 1;
@@ -1120,19 +1411,22 @@
         lane.skillTier = getSkillTierForGoals(lane.goals);
         const leveledUp = lane.skillTier.id !== prevTierId;
 
-        lane.goalShake = activeSkill.id === 'COMET' || activeSkill.id === 'FIRE' ? 0.55 : 0.35;
+        lane.goalShake = activeSkill.id === 'COMET' || tappedTarget.isGolden ? 0.55 : 0.35;
         lane.flashTimer = 0.32;
-        lane.skillBannerText = leveledUp
-          ? `🆙 SKILL NAIK: ${lane.skillTier.badge}!`
-          : activeSkill.banner;
+
+        if (tappedTarget.isGolden) {
+          lane.skillBannerText = `🌟 GOLDEN BALL SHOT! (+${goalsAdded} GOL)`;
+        } else if (leveledUp) {
+          lane.skillBannerText = `🆙 SKILL NAIK: ${lane.skillTier.badge}!`;
+        } else {
+          lane.skillBannerText = activeSkill.banner;
+        }
         lane.skillBannerTimer = 1.9;
 
-        // If FREEZE skill is used, freeze the goalkeeper in an ice block for 3 seconds!
         if (activeSkill.id === 'FREEZE' || activeSkill.id === 'COMET') {
           lane.keeperFrozenTimer = 3.0;
         }
 
-        // Compute dramatic Bezier curve control point (bends wide outside then curves back inside post!)
         const goalW = Math.min(laneWidth * 0.78, 320);
         const shotOffset = tappedTarget.x - laneCenterX;
         const curveSign = shotOffset >= 0 ? 1 : -1;
@@ -1143,7 +1437,6 @@
         );
         const controlY = (startBallY + goalNetY) * 0.48;
 
-        // Place keeper away from the curved shot unless frozen
         if (lane.keeperFrozenTimer <= 0) {
           lane.keeperX = laneCenterX - curveSign * (goalW * 0.27);
         }
@@ -1160,32 +1453,38 @@
           curveSign,
           progress: 0,
           isGoal: true,
-          skillId: activeSkill.id,
-          color: activeSkill.trailColor,
-          secondaryColor: activeSkill.color,
+          skillId: tappedTarget.isGolden ? 'GOLDEN' : activeSkill.id,
+          color: tappedTarget.isGolden ? '#fbbf24' : activeSkill.trailColor,
+          secondaryColor: tappedTarget.isGolden ? '#fef08a' : activeSkill.color,
           laneIndex,
           trailHistory: []
         });
 
         setTimeout(() => {
-          audio.playGoal();
-          spawnSkillExplosion(tappedTarget.x, goalNetY, activeSkill.id, activeSkill.color);
+          audio.playGoal(tappedTarget.isGolden);
+          spawnSkillExplosion(
+            tappedTarget.x,
+            goalNetY,
+            tappedTarget.isGolden ? 'GOLDEN' : activeSkill.id,
+            tappedTarget.isGolden ? '#fde047' : activeSkill.color
+          );
+          const tagText = tappedTarget.isGolden
+            ? `🌟 GOLDEN GOAL!! (+${goalsAdded})`
+            : (clutchMultiplier > 1 ? `🔥 2X CLUTCH GOAL!! (+${goalsAdded})` : `⬠ EGOIST GOAL!! (+${goalsAdded})`);
           addFloatingText(
             laneCenterX,
             goalNetY + 30,
-            `⬠ EGOIST GOAL!! (+${goalsAdded})`,
-            activeSkill.color
+            tagText,
+            tappedTarget.isGolden ? '#fde047' : activeSkill.color
           );
         }, 160);
 
-        // Immediately prepare next penalty question & targets
         const nextWave = generatePenaltyTargets(laneIndex, totalLanes);
         lane.questionText = nextWave.questionText;
         lane.correctAnswer = nextWave.correctAnswer;
         lane.targets = nextWave.targets;
         lane.shotTimer = lane.shotTimeLimit;
       } else {
-        // WRONG ANSWER! Straight shot easily parried by goalkeeper!
         lane.streak = 0;
         lane.overdriveActive = false;
         lane.goals = Math.max(0, lane.goals - 1);
@@ -1219,7 +1518,6 @@
       }
     }
 
-    // Multi-touch support for 4 simultaneous IFP players
     canvas.addEventListener('touchstart', (e) => {
       if (state.screen === 'PLAYING') {
         e.preventDefault();
@@ -1245,14 +1543,40 @@
     function update(dt) {
       totalElapsed += dt;
 
+      for (let i = state.touchRipples.length - 1; i >= 0; i--) {
+        const rp = state.touchRipples[i];
+        rp.radius += dt * 150;
+        rp.alpha -= dt * 2.4;
+        if (rp.alpha <= 0) state.touchRipples.splice(i, 1);
+      }
+
       if (state.screen !== 'PLAYING') return;
 
-      // Countdown match timer
       state.timeLeft -= dt;
       const ceilSec = Math.ceil(state.timeLeft);
-      if (ceilSec <= 5 && ceilSec > 0 && ceilSec !== state.lastBeepSec) {
-        state.lastBeepSec = ceilSec;
-        audio.playTick();
+
+      const awakenNow = isFinalClutchAwaken();
+      const hudBox = document.getElementById('hudBox');
+      const awakenBanner = document.getElementById('awakenBanner');
+      if (awakenNow) {
+        if (!state.awakenAnnounced) {
+          state.awakenAnnounced = true;
+          audio.playAwakenAlert();
+          hudBox.classList.add('awaken-hud');
+          awakenBanner.classList.remove('hidden');
+        }
+        const halfSecTick = Math.ceil(state.timeLeft * 2);
+        if (halfSecTick !== state.lastBeepSec && state.timeLeft > 0) {
+          state.lastBeepSec = halfSecTick;
+          audio.playTick(ceilSec <= 5);
+        }
+      } else {
+        hudBox.classList.remove('awaken-hud');
+        awakenBanner.classList.add('hidden');
+        if (ceilSec <= 5 && ceilSec > 0 && ceilSec !== state.lastBeepSec) {
+          state.lastBeepSec = ceilSec;
+          audio.playTick(true);
+        }
       }
 
       if (state.timeLeft <= 0) {
@@ -1263,26 +1587,33 @@
       }
       document.getElementById('timerDisplay').textContent = String(ceilSec);
 
-      const totalLanes = state.playerCount;
+      const totalLanes = state.lanes.length;
       const laneWidth = width / totalLanes;
-      const baseTargetY = height * 0.52;
+      const baseTargetY = height * 0.51;
 
       for (const lane of state.lanes) {
+        if (lane.kickTimer > 0) lane.kickTimer = Math.max(0, lane.kickTimer - dt);
+        if (lane.shakeTimer > 0) lane.shakeTimer = Math.max(0, lane.shakeTimer - dt);
+        if (lane.flashTimer > 0) lane.flashTimer = Math.max(0, lane.flashTimer - dt);
+        if (lane.goalShake > 0) lane.goalShake = Math.max(0, lane.goalShake - dt);
+        if (lane.skillBannerTimer > 0) lane.skillBannerTimer = Math.max(0, lane.skillBannerTimer - dt);
+        if (lane.defenderAnimTimer > 0) lane.defenderAnimTimer = Math.max(0, lane.defenderAnimTimer - dt);
+        if (lane.tapCooldown > 0) lane.tapCooldown = Math.max(0, lane.tapCooldown - dt);
+
         const laneLeft = lane.index * laneWidth;
         const laneCenterX = laneLeft + laneWidth / 2;
         const goalW = Math.min(laneWidth * 0.78, 320);
 
-        // Goalkeeper lateral patrol in front of goal (paused if frozen by FREEZE skill)
         if (lane.keeperFrozenTimer > 0) {
           lane.keeperFrozenTimer = Math.max(0, lane.keeperFrozenTimer - dt);
         } else {
-          lane.keeperPhase += dt * 2.6;
-          const desiredKeeperX = laneCenterX + Math.sin(lane.keeperPhase) * (goalW * 0.32);
+          const keeperSpeed = awakenNow ? 4.2 : 2.6;
+          lane.keeperPhase += dt * keeperSpeed;
+          const desiredKeeperX = laneCenterX + Math.sin(lane.keeperPhase) * (goalW * 0.34);
           if (lane.keeperX === 0) lane.keeperX = desiredKeeperX;
           lane.keeperX += (desiredKeeperX - lane.keeperX) * Math.min(1, dt * 6);
         }
 
-        // Shot clock countdown: if player takes too long, 3 opponent defenders rush in to block & emote!
         lane.shotTimer -= dt;
         if (lane.shotTimer <= 0) {
           lane.shotTimer = lane.shotTimeLimit;
@@ -1294,21 +1625,19 @@
           lane.defenderAnimTimer = 1.25;
           lane.defenderStartSide = Math.random() < 0.5 ? -1 : 1;
 
-          // Pick playful taunt & frustration emotes for the 3 defenders and the blocked striker
           const defenderEmotes = ['😂', '🤣', '😜', '😈'];
           const strikerEmotes = ['😡', '😤', '💢', '😫'];
           lane.tackleDefenderEmote = defenderEmotes[Math.floor(Math.random() * defenderEmotes.length)];
           lane.tackleStrikerEmote = strikerEmotes[Math.floor(Math.random() * strikerEmotes.length)];
 
           lane.skillBannerText = `🛡️ DIKEPUNG 3 BEK LAWAN! ${lane.tackleDefenderEmote} ${lane.tackleStrikerEmote}`;
-          lane.skillBannerTimer = 2.1;
+          lane.skillBannerTimer = 2.0;
 
           const strikerX = laneLeft + lane.strikerXRatio * laneWidth;
           audio.playTackled();
           spawnSkillExplosion(strikerX, height - 134, 'MISS', '#f43f5e');
           addFloatingText(laneCenterX, height - 196, `🛡️ DIHADANG 3 BEK! (-1) ${lane.tackleDefenderEmote}`, '#fb7185');
 
-          // Kick the loose ball away to the side as cleared by defenders
           state.flyingBalls.push({
             x: strikerX,
             y: height - 152,
@@ -1326,14 +1655,12 @@
             trailHistory: []
           });
 
-          // Refresh next question
           const nextWave = generatePenaltyTargets(lane.index, totalLanes);
           lane.questionText = nextWave.questionText;
           lane.correctAnswer = nextWave.correctAnswer;
           lane.targets = nextWave.targets;
         }
 
-        // Keep targets responsive to screen resize
         const radius = Math.max(30, Math.min(46, laneWidth * 0.125));
         for (const t of lane.targets) {
           t.x = laneLeft + ((t.slotIndex + 0.5) / 3) * laneWidth;
@@ -1341,11 +1668,9 @@
           t.radius = radius;
         }
 
-        // Smooth striker lateral movement toward kicked target
         lane.strikerXRatio += (lane.targetStrikerXRatio - lane.strikerXRatio) * Math.min(1, dt * 10);
       }
 
-      // Update flying kicked soccer balls (quadratic Bezier curve + trail history)
       for (let i = state.flyingBalls.length - 1; i >= 0; i--) {
         const fb = state.flyingBalls[i];
         fb.progress += dt * (fb.skillId === 'THUNDER' ? 5.6 : 4.2);
@@ -1371,19 +1696,17 @@
         }
       }
 
-      // Update goal confetti particles
       for (let i = state.particles.length - 1; i >= 0; i--) {
         const p = state.particles[i];
         p.x += p.vx * dt;
         p.y += p.vy * dt;
-        p.vy += 260 * dt; // gravity
+        p.vy += 260 * dt;
         p.alpha -= dt * 1.6;
         if (p.alpha <= 0) {
           state.particles.splice(i, 1);
         }
       }
 
-      // Update floating texts
       for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
         const ft = state.floatingTexts[i];
         ft.y += ft.vy * dt;
@@ -1395,9 +1718,10 @@
     }
 
     function drawGameplay() {
-      const totalLanes = state.playerCount;
+      const totalLanes = state.lanes.length;
       const laneWidth = width / totalLanes;
       const pitchTop = height * 0.24;
+      const awakenNow = isFinalClutchAwaken();
 
       for (let i = 0; i < totalLanes; i++) {
         const lane = state.lanes[i];
@@ -1411,7 +1735,6 @@
         ctx.save();
         ctx.translate(shakeX, shakeY);
 
-        // Red miss flash or green/gold goal flash
         if (lane.shakeTimer > 0) {
           ctx.fillStyle = 'rgba(244, 63, 94, 0.26)';
           ctx.fillRect(laneLeft, pitchTop, laneWidth, height - pitchTop);
@@ -1420,9 +1743,8 @@
           ctx.fillRect(laneLeft, pitchTop, laneWidth, height - pitchTop);
         }
 
-        // White pitch touchline divider between players
         if (i > 0) {
-          ctx.strokeStyle = 'rgba(56, 189, 248, 0.72)';
+          ctx.strokeStyle = awakenNow ? 'rgba(251, 191, 36, 0.8)' : 'rgba(56, 189, 248, 0.72)';
           ctx.lineWidth = 3;
           ctx.beginPath();
           ctx.moveTo(laneLeft, pitchTop);
@@ -1430,25 +1752,27 @@
           ctx.stroke();
         }
 
-        // Top Scoreboard Badge per Player (below top controls)
         const headerY = 56;
-        const headerW = Math.min(laneWidth - 16, 255);
-        const headerH = 38;
+        const headerW = Math.min(laneWidth - 14, 275);
+        const headerH = 42;
 
-        ctx.fillStyle = 'rgba(9, 13, 36, 0.88)';
+        ctx.fillStyle = 'rgba(9, 13, 36, 0.9)';
         ctx.strokeStyle = lane.theme.primary;
         ctx.lineWidth = 2.5;
         roundRect(ctx, laneCenterX - headerW / 2, headerY, headerW, headerH, 12);
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = lane.theme.primary;
-        ctx.font = `700 ${Math.max(10, Math.min(13, laneWidth / 23))}px "Press Start 2P", monospace`;
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = `700 ${Math.max(11, Math.min(13, laneWidth / 22))}px "Fredoka", sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(`P${i + 1} GOL: ${lane.goals}`, laneCenterX, headerY + headerH / 2 + 1);
+        ctx.fillText(lane.playerName, laneCenterX, headerY + 13);
 
-        // Interactive Skill Tier Badge right below Scoreboard (tap to activate Overdrive)
+        ctx.fillStyle = lane.theme.primary;
+        ctx.font = `700 ${Math.max(10, Math.min(13, laneWidth / 23))}px "Press Start 2P", monospace`;
+        ctx.fillText(`GOL: ${lane.goals}${awakenNow ? ' (2X)' : ''}`, laneCenterX, headerY + 30);
+
         const skillY = headerY + headerH + 5;
         const skillH = 26;
         lane.skillBadgeRect = {
@@ -1467,39 +1791,37 @@
         ctx.fill();
         ctx.stroke();
 
+        const effectiveBonus = lane.skillTier.bonusGoals * (awakenNow ? 2 : 1);
         ctx.fillStyle = lane.overdriveActive ? '#fde047' : lane.skillTier.color;
         ctx.font = `700 ${Math.max(11, Math.min(13, laneWidth / 21))}px "Fredoka", sans-serif`;
         ctx.fillText(
-          lane.overdriveActive ? `⚡ OVERDRIVE: ${lane.skillTier.badge}` : `${lane.skillTier.badge} (+${lane.skillTier.bonusGoals})`,
+          lane.overdriveActive ? `⚡ OVERDRIVE: ${lane.skillTier.badge}` : `${lane.skillTier.badge} (+${effectiveBonus})`,
           laneCenterX,
           skillY + skillH / 2 + 1
         );
 
-        // Draw Soccer Goal at top of player's pitch
         const goalInfo = drawSoccerGoal(laneCenterX, laneWidth, pitchTop + 6, lane.goalShake);
 
-        // Draw Goalkeeper patrolling in front of goal line (with freeze status)
         const keeperScale = Math.max(3.0, Math.min(4.4, laneWidth / 82));
         drawGoalkeeper(
           lane.keeperX,
           goalInfo.gy + goalInfo.goalH + 6,
           keeperScale,
           totalElapsed,
-          lane.keeperFrozenTimer
+          lane.keeperFrozenTimer,
+          awakenNow
         );
 
-        // Draw 3 Penalty Shot Target Balls with numbers
         for (const target of lane.targets) {
           drawTargetBall(target, lane.theme, totalElapsed);
         }
 
-        // Animated Skill Banner popup above striker when skill unleashes or levels up
         if (lane.skillBannerTimer > 0) {
           ctx.save();
           ctx.globalAlpha = Math.min(1, lane.skillBannerTimer * 1.4);
           const bannerW = Math.min(laneWidth - 14, 290);
           const bannerH = 30;
-          const bannerY = height - 196;
+          const bannerY = height - 200;
           ctx.fillStyle = 'rgba(9, 13, 36, 0.92)';
           ctx.strokeStyle = lane.skillTier.color;
           ctx.lineWidth = 2;
@@ -1513,10 +1835,9 @@
           ctx.restore();
         }
 
-        // Bottom Math Addition Question Board
         const qBoxW = Math.min(laneWidth - 18, 300);
         const qBoxH = 54;
-        const qBoxY = height - 68;
+        const qBoxY = height - 66;
 
         ctx.fillStyle = 'rgba(9, 13, 36, 0.94)';
         ctx.strokeStyle = lane.theme.primary;
@@ -1531,16 +1852,14 @@
         ctx.textBaseline = 'middle';
         ctx.fillText(lane.questionText, laneCenterX, qBoxY + qBoxH / 2 + 1);
 
-        // Draw Striker & Soccer Ball at Penalty Spot
         const strikerX = laneLeft + lane.strikerXRatio * laneWidth;
         const strikerY = height - 114;
         const strikerScale = Math.max(3.4, Math.min(5.0, laneWidth / 74));
 
-        // Shot Clock Tension Bar right beneath striker
         const barW = Math.min(laneWidth * 0.62, 170);
         const barH = 8;
         const barX = laneCenterX - barW / 2;
-        const barY = height - 83;
+        const barY = height - 81;
         const timeRatio = Math.max(0, Math.min(1, lane.shotTimer / lane.shotTimeLimit));
         const isUrgent = timeRatio < 0.32;
 
@@ -1559,7 +1878,6 @@
           ctx.fillText('⚠️ CEPAT TENDANG! 3 BEK MENDEKAT!', laneCenterX, barY - 4);
         }
 
-        // Knockback recoil on striker when tackled by 3 opponent defenders
         const tackleRecoilX = lane.defenderAnimTimer > 0
           ? -lane.defenderStartSide * Math.sin((lane.defenderAnimTimer / 1.25) * Math.PI) * 18
           : 0;
@@ -1577,41 +1895,35 @@
           lane.overdriveActive
         );
 
-        // 3 Opponent Defenders rushing in from Left, Center & Right to trap striker + Emotes!
         if (lane.defenderAnimTimer > 0) {
-          const animProgress = 1 - lane.defenderAnimTimer / 1.25; // 0 -> 1
+          const animProgress = 1 - lane.defenderAnimTimer / 1.25;
           const rushEase = Math.min(1, animProgress * 2.6);
           const defScale = strikerScale * 0.92;
 
-          // Defender 1 (Left flank sliding in)
           const leftStart = laneLeft - 22;
           const leftTarget = strikerX - Math.min(laneWidth * 0.22, 46);
           const d1X = leftStart + (leftTarget - leftStart) * rushEase;
           const d1Y = height - 134 + Math.sin(animProgress * Math.PI) * 5;
           drawDefender(d1X, d1Y, defScale, 0.42 * rushEase);
 
-          // Defender 2 (Center wall blocking front)
           const centerStartY = height - 205;
           const centerTargetY = height - 146;
           const d2X = strikerX;
           const d2Y = centerStartY + (centerTargetY - centerStartY) * rushEase;
           drawDefender(d2X, d2Y, defScale, 0);
 
-          // Defender 3 (Right flank sliding in)
           const rightStart = laneLeft + laneWidth + 22;
           const rightTarget = strikerX + Math.min(laneWidth * 0.22, 46);
           const d3X = rightStart + (rightTarget - rightStart) * rushEase;
           const d3Y = height - 134 + Math.sin(animProgress * Math.PI) * 5;
           drawDefender(d3X, d3Y, defScale, -0.42 * rushEase);
 
-          // Draw Emote Bubbles once the 3 defenders close in (laughing/taunting vs angry/annoyed striker)
           if (rushEase > 0.72) {
             const bobEmote = Math.sin(totalElapsed * 18) * 3;
             ctx.save();
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
 
-            // Mocking Laugh / Smirk Emote Bubble above Defenders
             const laughBubbleY = d2Y - defScale * 7.2 + bobEmote;
             ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
             ctx.strokeStyle = '#fbbf24';
@@ -1623,7 +1935,6 @@
             ctx.font = '20px "Fredoka", sans-serif';
             ctx.fillText(lane.tackleDefenderEmote, d2X, laughBubbleY);
 
-            // Angry / Annoyed Emote Bubble beside/below Striker
             const angryX = strikerX + tackleRecoilX;
             const angryY = strikerY + tackleRecoilY - strikerScale * 6.5 - bobEmote;
             ctx.fillStyle = 'rgba(127, 29, 29, 0.92)';
@@ -1639,7 +1950,6 @@
           }
         }
 
-        // Ready soccer ball on penalty spot when not mid-kick or freshly tackled
         if (lane.kickTimer <= 0.05 && lane.defenderAnimTimer <= 0.1) {
           drawPixelMatrix(BALL_SPRITE, strikerX, height - 152, 2.8, {
             '1': '#ffffff',
@@ -1650,14 +1960,12 @@
         ctx.restore();
       }
 
-      // Draw flying curved soccer balls with Magnus spin rings & skill trails
       for (const fb of state.flyingBalls) {
         const t = Math.min(1, fb.progress);
         const invT = 1 - t;
         let bx = invT * invT * fb.x + 2 * invT * t * fb.controlX + t * t * fb.targetX;
         let by = invT * invT * fb.y + 2 * invT * t * fb.controlY + t * t * fb.targetY;
 
-        // If deflected by keeper, bounce sideways after hitting target
         if (!fb.isGoal && fb.progress > 0.85) {
           const bounceT = (fb.progress - 0.85) / 0.4;
           bx += bounceT * 75;
@@ -1665,12 +1973,11 @@
         }
 
         ctx.save();
-        // Smooth curved trail along recorded Bezier points
         if (fb.trailHistory.length > 1) {
           ctx.strokeStyle = fb.color;
           ctx.shadowColor = fb.color;
           ctx.shadowBlur = 18;
-          ctx.lineWidth = fb.skillId === 'COMET' || fb.skillId === 'FIRE' ? 11 : 8;
+          ctx.lineWidth = fb.skillId === 'COMET' || fb.skillId === 'GOLDEN' ? 12 : 8;
           ctx.lineCap = 'round';
           ctx.lineJoin = 'round';
           ctx.beginPath();
@@ -1680,9 +1987,8 @@
           }
           ctx.stroke();
 
-          // Twin aura secondary ribbon for METAVISION EGOIST ULTRA
-          if (fb.skillId === 'COMET') {
-            ctx.strokeStyle = '#7dd3fc';
+          if (fb.skillId === 'COMET' || fb.skillId === 'GOLDEN') {
+            ctx.strokeStyle = fb.skillId === 'GOLDEN' ? '#fef08a' : '#7dd3fc';
             ctx.lineWidth = 5;
             ctx.beginPath();
             ctx.moveTo(fb.trailHistory[0].x + 12, fb.trailHistory[0].y + 8);
@@ -1693,7 +1999,6 @@
           }
         }
 
-        // Magnus spin airflow ring around curved ball
         if (fb.isGoal) {
           ctx.strokeStyle = fb.secondaryColor;
           ctx.lineWidth = 2.5;
@@ -1702,18 +2007,16 @@
           ctx.stroke();
         }
 
-        // Rotating Soccer ball sprite
         const scale = 3.5 - t * 0.85;
         ctx.translate(bx, by);
         ctx.rotate(totalElapsed * 16 * fb.curveSign);
         drawPixelMatrix(BALL_SPRITE, 0, 0, Math.max(2, scale), {
-          '1': '#ffffff',
+          '1': fb.skillId === 'GOLDEN' ? '#fde047' : '#ffffff',
           '2': fb.isGoal ? fb.color : '#0f172a'
         });
         ctx.restore();
       }
 
-      // Draw goal confetti particles
       for (const p of state.particles) {
         ctx.save();
         ctx.globalAlpha = Math.max(0, p.alpha);
@@ -1722,7 +2025,6 @@
         ctx.restore();
       }
 
-      // Draw floating celebration/save texts
       for (const ft of state.floatingTexts) {
         ctx.save();
         ctx.globalAlpha = Math.max(0, ft.alpha);
@@ -1735,6 +2037,17 @@
         ctx.fillText(ft.text, ft.x, ft.y);
         ctx.restore();
       }
+
+      for (const rp of state.touchRipples) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, rp.alpha);
+        ctx.strokeStyle = rp.color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, rp.radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
     }
 
     function gameLoop(timestamp) {
@@ -1743,7 +2056,7 @@
       lastTimestamp = timestamp;
 
       update(dt);
-      drawKimiNoNaWaStadium(totalElapsed);
+      drawKimiNoNaWaStadium(totalElapsed, isFinalClutchAwaken());
 
       if (state.screen === 'PLAYING') {
         drawGameplay();
@@ -1753,37 +2066,73 @@
     }
 
     // ==========================================
-    // 8. UI CONTROLS, FULLSCREEN & NAVIGATION
+    // 8. UI CONTROLS, SUDDEN DEATH, EXPORT & NAVIGATION
     // ==========================================
     const startScreen = document.getElementById('startScreen');
     const gameOverScreen = document.getElementById('gameOverScreen');
     const hudOverlay = document.getElementById('hudOverlay');
     const topLeftHomeOverlay = document.getElementById('topLeftHomeOverlay');
+    let tiedPlayerIndices = [];
+
+    function syncNameInputsToDOM() {
+      document.querySelectorAll('.player-name-input').forEach((inp, idx) => {
+        inp.value = customPlayerNames[idx] === DEFAULT_NAMES[idx] ? '' : customPlayerNames[idx];
+      });
+    }
+
+    function readNamesFromInputs() {
+      document.querySelectorAll('.player-name-input').forEach((inp, idx) => {
+        const val = inp.value.trim().toUpperCase();
+        customPlayerNames[idx] = val || DEFAULT_NAMES[idx];
+      });
+      saveCustomNames(customPlayerNames);
+    }
 
     function returnToHome() {
       hudOverlay.classList.add('hidden');
       topLeftHomeOverlay.classList.add('hidden');
       gameOverScreen.classList.add('hidden');
       startScreen.classList.remove('hidden');
+      document.getElementById('hudBox').classList.remove('awaken-hud');
+      document.getElementById('awakenBanner').classList.add('hidden');
       state.screen = 'MENU';
+      state.isSuddenDeath = false;
     }
 
-    function startGame() {
+    function startGame(suddenDeathOriginalIndices = null) {
+      readNamesFromInputs();
       audio.init();
       audio.playWhistle(false);
 
-      state.timeLeft = state.matchDuration;
+      state.isSuddenDeath = Array.isArray(suddenDeathOriginalIndices) && suddenDeathOriginalIndices.length >= 2;
+      state.awakenAnnounced = false;
+      const duration = state.isSuddenDeath ? 15 : state.matchDuration;
+
+      state.timeLeft = duration;
       state.lastBeepSec = -1;
       state.flyingBalls = [];
       state.particles = [];
       state.floatingTexts = [];
+      state.touchRipples = [];
       state.lanes = [];
 
-      for (let i = 0; i < state.playerCount; i++) {
-        state.lanes.push(createLane(i, state.playerCount));
+      if (state.isSuddenDeath) {
+        const total = suddenDeathOriginalIndices.length;
+        suddenDeathOriginalIndices.forEach((origIdx, slotIdx) => {
+          state.lanes.push(createLane(slotIdx, total, origIdx));
+        });
+        document.getElementById('hudModeLabel').textContent = '⚔️ SUDDEN DEATH';
+      } else {
+        for (let i = 0; i < state.playerCount; i++) {
+          state.lanes.push(createLane(i, state.playerCount, i));
+        }
+        document.getElementById('hudModeLabel').textContent = '⏱ EGO CLOCK';
       }
 
-      document.getElementById('timerDisplay').textContent = String(state.matchDuration);
+      document.getElementById('timerDisplay').textContent = String(duration);
+      document.getElementById('hudBox').classList.remove('awaken-hud');
+      document.getElementById('awakenBanner').classList.add('hidden');
+
       startScreen.classList.add('hidden');
       gameOverScreen.classList.add('hidden');
       hudOverlay.classList.remove('hidden');
@@ -1792,24 +2141,74 @@
       state.screen = 'PLAYING';
     }
 
+    function renderMiniHallOfFame(records) {
+      const container = document.getElementById('miniHallOfFame');
+      container.innerHTML = '';
+      if (!records || records.length === 0) {
+        container.innerHTML = '<div class="col-span-3 text-slate-400 text-center py-1">Belum ada rekor gol tercatat.</div>';
+        return;
+      }
+      const medals = ['🥇', '🥈', '🥉'];
+      records.slice(0, 3).forEach((rec, idx) => {
+        const badge = document.createElement('div');
+        badge.className = 'px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-white/15 flex items-center justify-between';
+        badge.innerHTML = `
+          <span class="truncate font-bold text-sky-100">${medals[idx]} ${rec.name}</span>
+          <span class="font-arcade text-[10px] text-amber-300 ml-2">${rec.goals} GOL</span>
+        `;
+        container.appendChild(badge);
+      });
+    }
+
     function endGame() {
       state.screen = 'GAMEOVER';
       audio.playWhistle(true);
       hudOverlay.classList.add('hidden');
       topLeftHomeOverlay.classList.add('hidden');
+      document.getElementById('hudBox').classList.remove('awaken-hud');
+      document.getElementById('awakenBanner').classList.add('hidden');
       gameOverScreen.classList.remove('hidden');
+
+      const allTimeRecords = saveMatchToAllTimeRecords(
+        state.lanes,
+        state.maxNumber,
+        state.matchDuration,
+        state.isSuddenDeath
+      );
+      renderMiniHallOfFame(allTimeRecords);
+
+      const levelText = state.maxNumber === 10
+        ? 'First Selection (1–10)'
+        : (state.maxNumber === 50 ? 'Second Selection (1–50)' : 'Neo Egoist (1–100)');
+      const dateNow = new Date().toLocaleString('id-ID', {
+        dateStyle: 'medium',
+        timeStyle: 'short'
+      });
+      document.getElementById('matchMetaInfo').textContent =
+        `${state.isSuddenDeath ? 'Babak Sudden Death 15 Detik' : `Level ${levelText} • Durasi ${state.matchDuration} Detik`} • ${dateNow}`;
 
       const ranked = [...state.lanes].sort((a, b) => b.goals - a.goals);
       const topGoals = ranked[0].goals;
       const winners = ranked.filter(l => l.goals === topGoals);
 
       const announcement = document.getElementById('winnerAnnouncement');
+      const suddenDeathBox = document.getElementById('suddenDeathBox');
+
       if (topGoals === 0) {
         announcement.textContent = 'SKOR KACAMATA 0 - 0! AYO TANDING ULANG!';
+        suddenDeathBox.classList.add('hidden');
+        tiedPlayerIndices = [];
       } else if (winners.length > 1) {
-        announcement.textContent = `JUARA BERSAMA: ${winners.map(w => w.theme.name).join(' & ')} (${topGoals} GOL)!`;
+        const tiedNames = winners.map(w => w.playerName).join(' & ');
+        announcement.textContent = `⚔️ SKOR SERI: ${tiedNames} (${topGoals} GOL)!`;
+        tiedPlayerIndices = winners.map(w => w.originalPlayerIndex);
+        document.getElementById('suddenDeathDesc').textContent =
+          `⚔️ ${tiedNames} sama-sama mengoleksi ${topGoals} GOL! Lanjut adu penalti penentuan?`;
+        suddenDeathBox.classList.remove('hidden');
       } else {
-        announcement.textContent = `🏆 TOP SCORER: ${winners[0].theme.name} (${topGoals} GOL)!`;
+        announcement.textContent = `🏆 TOP SCORER: ${winners[0].playerName} (${topGoals} GOL)!`;
+        suddenDeathBox.classList.add('hidden');
+        tiedPlayerIndices = [];
       }
 
       const leaderboardGrid = document.getElementById('leaderboardGrid');
@@ -1818,7 +2217,7 @@
       ranked.forEach((lane, rankIdx) => {
         const isWinner = lane.goals === topGoals && topGoals > 0;
         const card = document.createElement('div');
-        card.className = `p-4 rounded-2xl border-2 flex items-center justify-between ${
+        card.className = `p-3.5 rounded-2xl border-2 flex items-center justify-between ${
           isWinner
             ? 'bg-amber-500/20 border-amber-300 shadow-lg'
             : 'bg-slate-900/75 border-white/20'
@@ -1829,10 +2228,10 @@
             <span class="text-2xl">${isWinner ? '🏆' : '⚽'}</span>
             <div>
               <div class="font-arcade text-xs sm:text-sm" style="color: ${lane.theme.primary}">
-                ${lane.theme.name}
+                ${lane.playerName}
               </div>
               <div class="text-xs text-sky-200/80">
-                ${lane.theme.teamLabel} • ${isWinner ? 'Juara Pertandingan' : `Peringkat #${rankIdx + 1}`}
+                ${lane.theme.teamLabel} • ${isWinner ? (winners.length > 1 ? 'Seri Posisi #1' : 'Juara Pertandingan') : `Peringkat #${rankIdx + 1}`}
               </div>
             </div>
           </div>
@@ -1844,31 +2243,139 @@
       });
     }
 
-    // Player count selector
+    function exportLeaderboardAsPNG() {
+      const ranked = [...state.lanes].sort((a, b) => b.goals - a.goals);
+      const topGoals = ranked[0]?.goals || 0;
+      const expCanvas = document.createElement('canvas');
+      expCanvas.width = 1080;
+      expCanvas.height = 720;
+      const ectx = expCanvas.getContext('2d');
+
+      const bg = ectx.createLinearGradient(0, 0, 1080, 720);
+      bg.addColorStop(0, '#020617');
+      bg.addColorStop(1, '#0c2d6b');
+      ectx.fillStyle = bg;
+      ectx.fillRect(0, 0, 1080, 720);
+
+      ectx.strokeStyle = '#38bdf8';
+      ectx.lineWidth = 6;
+      roundRect(ectx, 24, 24, 1032, 672, 28);
+      ectx.stroke();
+
+      ectx.fillStyle = '#38bdf8';
+      ectx.font = '700 22px "Fredoka", sans-serif';
+      ectx.textAlign = 'center';
+      ectx.fillText('BLUE LOCK: EGOIST PENALTY SHOOTOUT • DOKUMENTASI KELAS', 540, 82);
+
+      ectx.fillStyle = '#ffffff';
+      ectx.font = '700 40px "Fredoka", sans-serif';
+      ectx.fillText('HASIL PERTANDINGAN STRIKER', 540, 134);
+
+      const dateStr = new Date().toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' });
+      ectx.fillStyle = '#bae6fd';
+      ectx.font = '600 20px "Fredoka", sans-serif';
+      ectx.fillText(dateStr, 540, 170);
+
+      ranked.forEach((lane, idx) => {
+        const y = 210 + idx * 96;
+        const isWin = lane.goals === topGoals && topGoals > 0;
+        ectx.fillStyle = isWin ? 'rgba(245, 158, 11, 0.24)' : 'rgba(15, 23, 42, 0.85)';
+        ectx.strokeStyle = isWin ? '#fde047' : lane.theme.primary;
+        ectx.lineWidth = 3;
+        roundRect(ectx, 80, y, 920, 78, 18);
+        ectx.fill();
+        ectx.stroke();
+
+        ectx.textAlign = 'left';
+        ectx.fillStyle = lane.theme.primary;
+        ectx.font = '700 28px "Fredoka", sans-serif';
+        ectx.fillText(`${isWin ? '🏆' : `#${idx + 1}`}  ${lane.playerName}`, 115, y + 36);
+
+        ectx.fillStyle = '#cbd5e1';
+        ectx.font = '600 18px "Fredoka", sans-serif';
+        ectx.fillText(lane.theme.teamLabel, 115, y + 62);
+
+        ectx.textAlign = 'right';
+        ectx.fillStyle = '#ffffff';
+        ectx.font = '700 34px "Fredoka", sans-serif';
+        ectx.fillText(`${lane.goals} GOL`, 965, y + 48);
+      });
+
+      ectx.textAlign = 'center';
+      ectx.fillStyle = '#7dd3fc';
+      ectx.font = '600 19px "Fredoka", sans-serif';
+      ectx.fillText('Developed by D. Ervan Fauzan, S.Sos • Interactive Flat Panel Classroom Edition', 540, 668);
+
+      const link = document.createElement('a');
+      link.download = `Hasil_BlueLock_Shootout_${Date.now()}.png`;
+      link.href = expCanvas.toDataURL('image/png');
+      link.click();
+    }
+
+    function openHallOfFameModal() {
+      const modal = document.getElementById('hallOfFameModal');
+      const list = document.getElementById('allTimeList');
+      const records = loadAllTimeRecords();
+      list.innerHTML = '';
+
+      if (records.length === 0) {
+        list.innerHTML = '<div class="p-6 text-center text-sky-200/70 bg-slate-900/70 rounded-2xl border border-white/10">Belum ada rekor pertandingan yang tersimpan. Mulai bertanding untuk mencetak rekor pertama!</div>';
+      } else {
+        records.forEach((rec, idx) => {
+          const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
+          const row = document.createElement('div');
+          row.className = 'p-3 rounded-xl bg-slate-900/85 border border-sky-400/25 flex items-center justify-between';
+          row.innerHTML = `
+            <div class="flex items-center gap-3">
+              <span class="text-lg font-bold w-8 text-center">${medal}</span>
+              <div>
+                <div class="font-bold text-sm sm:text-base text-white">${rec.name}</div>
+                <div class="text-xs text-sky-200/75">Level ${rec.level} • ${rec.duration} • ${rec.date}</div>
+              </div>
+            </div>
+            <div class="font-arcade text-xs sm:text-sm text-amber-300">${rec.goals} GOL</div>
+          `;
+          list.appendChild(row);
+        });
+      }
+      modal.classList.remove('hidden');
+    }
+
+    document.querySelectorAll('.player-name-input').forEach(inp => {
+      inp.addEventListener('input', () => {
+        readNamesFromInputs();
+      });
+    });
+
+    document.getElementById('resetNamesBtn').addEventListener('click', () => {
+      customPlayerNames = [...DEFAULT_NAMES];
+      saveCustomNames(customPlayerNames);
+      syncNameInputsToDOM();
+      audio.playTone(540, 440, 0.08, 'square', 0.08);
+    });
+
     document.querySelectorAll('.player-opt').forEach(btn => {
       btn.addEventListener('click', () => {
         state.playerCount = Number(btn.dataset.players);
         document.querySelectorAll('.player-opt').forEach(b => {
-          b.className = 'player-opt arcade-btn py-2.5 px-2 rounded-xl border-2 border-white/25 bg-slate-900/75 text-white font-bold text-sm sm:text-base';
+          b.className = 'player-opt arcade-btn py-2 px-2 rounded-xl border-2 border-white/25 bg-slate-900/75 text-white font-bold text-xs sm:text-sm';
         });
-        btn.className = 'player-opt arcade-btn py-2.5 px-2 rounded-xl border-2 border-sky-300 bg-gradient-to-b from-sky-500 to-blue-800 text-white font-bold text-sm sm:text-base';
+        btn.className = 'player-opt arcade-btn py-2 px-2 rounded-xl border-2 border-sky-300 bg-gradient-to-b from-sky-500 to-blue-800 text-white font-bold text-xs sm:text-sm';
         audio.playTone(620, 620, 0.07, 'square', 0.08);
       });
     });
 
-    // Difficulty selector
     document.querySelectorAll('.diff-opt').forEach(btn => {
       btn.addEventListener('click', () => {
         state.maxNumber = Number(btn.dataset.max);
         document.querySelectorAll('.diff-opt').forEach(b => {
-          b.className = 'diff-opt arcade-btn py-2.5 px-3 rounded-xl border-2 border-white/25 bg-slate-900/75 text-white font-bold text-xs sm:text-sm';
+          b.className = 'diff-opt arcade-btn py-2 px-3 rounded-xl border-2 border-white/25 bg-slate-900/75 text-white font-bold text-xs sm:text-sm';
         });
-        btn.className = 'diff-opt arcade-btn py-2.5 px-3 rounded-xl border-2 border-sky-300 bg-gradient-to-b from-sky-500 to-blue-700 text-white font-bold text-xs sm:text-sm';
+        btn.className = 'diff-opt arcade-btn py-2 px-3 rounded-xl border-2 border-sky-300 bg-gradient-to-b from-sky-500 to-blue-700 text-white font-bold text-xs sm:text-sm';
         audio.playTone(720, 720, 0.07, 'square', 0.08);
       });
     });
 
-    // Duration selector
     document.querySelectorAll('.time-opt').forEach(btn => {
       btn.addEventListener('click', () => {
         state.matchDuration = Number(btn.dataset.time);
@@ -1880,20 +2387,33 @@
       });
     });
 
-    // Navigation & CTA buttons
-    document.getElementById('startGameBtn').addEventListener('click', startGame);
-    document.getElementById('playAgainBtn').addEventListener('click', startGame);
+    document.getElementById('startGameBtn').addEventListener('click', () => startGame(null));
+    document.getElementById('playAgainBtn').addEventListener('click', () => startGame(null));
+    document.getElementById('startSuddenDeathBtn').addEventListener('click', () => {
+      if (tiedPlayerIndices.length >= 2) {
+        startGame(tiedPlayerIndices);
+      }
+    });
     document.getElementById('changeSettingsBtn').addEventListener('click', returnToHome);
     document.getElementById('backMenuBtn').addEventListener('click', returnToHome);
 
-    // Sound toggle
+    document.getElementById('hallOfFameBtn').addEventListener('click', openHallOfFameModal);
+    document.getElementById('closeHallOfFameBtn').addEventListener('click', () => {
+      document.getElementById('hallOfFameModal').classList.add('hidden');
+    });
+    document.getElementById('clearRecordsBtn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEYS.ALL_TIME_RECORDS);
+      openHallOfFameModal();
+    });
+    document.getElementById('exportPngBtn').addEventListener('click', exportLeaderboardAsPNG);
+    document.getElementById('printPdfBtn').addEventListener('click', () => window.print());
+
     document.getElementById('soundToggleBtn').addEventListener('click', () => {
       audio.enabled = !audio.enabled;
       document.getElementById('soundIcon').textContent = audio.enabled ? '🔊' : '🔇';
       if (audio.enabled) audio.playTone(660, 880, 0.1, 'square', 0.08);
     });
 
-    // Fullscreen toggle
     document.getElementById('fullscreenBtn').addEventListener('click', async () => {
       try {
         if (!document.fullscreenElement) {
@@ -1901,13 +2421,12 @@
         } else {
           await document.exitFullscreen();
         }
-      } catch (err) {
-        // Ignore if sandbox prevents fullscreen
-      }
+      } catch (err) {}
     });
 
     window.addEventListener('resize', resizeCanvas);
     window.onload = function () {
+      syncNameInputsToDOM();
       resizeCanvas();
       requestAnimationFrame(gameLoop);
     };
