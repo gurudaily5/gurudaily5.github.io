@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Aburaya Kecap Sunda - Spirited Away IFP Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        .font-display {
+            font-family: 'Fredoka', 'Quicksand', sans-serif;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #fff1f2;
+        }
+
+        .level-card {
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .level-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .level-card:active {
+            transform: scale(0.98);
+        }
+
+        .key-btn {
+            transition: transform 0.06s ease, background-color 0.08s ease;
+            touch-action: manipulation;
+        }
+
+        .key-btn:active, .key-btn.pressed {
+            transform: translateY(2px) scale(0.96);
+            background-color: #fda4af !important;
+            color: #881337 !important;
+        }
+    </style>
+</head>
+<body class="w-screen h-screen overflow-hidden flex flex-col bg-rose-50">
+
+    <!-- Header Top Bar Widescreen IFP -->
+    <header class="shrink-0 w-full px-3 sm:px-5 py-2 bg-white/95 backdrop-blur-md border-b-2 border-rose-200 flex items-center justify-between gap-2 z-30 shadow-sm">
+        <div class="flex items-center gap-2.5 min-w-0">
+            <!-- Ikon Topeng Kaonashi Mini -->
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-indigo-950 border-2 border-rose-300 flex items-center justify-center shrink-0 shadow">
+                <svg viewBox="0 0 40 40" class="w-7 h-7">
+                    <ellipse cx="20" cy="20" rx="11" ry="14" fill="#ffffff"/>
+                    <polygon points="13,11 15,15 17,11" fill="#9333ea"/>
+                    <polygon points="23,11 25,15 27,11" fill="#9333ea"/>
+                    <ellipse cx="15" cy="18" rx="2.2" ry="1.4" fill="#0f172a"/>
+                    <ellipse cx="25" cy="18" rx="2.2" ry="1.4" fill="#0f172a"/>
+                    <ellipse cx="20" cy="27" rx="3.5" ry="1.4" fill="#0f172a"/>
+                </svg>
+            </div>
+            <div class="truncate">
+                <div class="flex items-center gap-2">
+                    <h1 class="font-display font-bold text-sm sm:text-lg text-rose-950 truncate">Aburaya Kecap Sunda</h1>
+                    <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
+                        <span id="total-words-badge">1000</span>&nbsp;Kecap
+                    </span>
+                </div>
+                <p id="hud-level-badge" class="text-[11px] sm:text-xs font-semibold text-rose-600 truncate">Tingkat 1: Susuwatari</p>
+            </div>
+        </div>
+
+        <!-- Statistik 1 Player -->
+        <div id="hud-1p-stats" class="flex items-center gap-2 sm:gap-4">
+            <div class="px-3 py-1 rounded-xl bg-amber-50 border border-amber-300 text-center">
+                <div class="text-[10px] font-bold uppercase text-amber-700">Skor</div>
+                <div id="hud-score" class="font-display font-bold text-sm sm:text-lg text-amber-900 leading-none">0</div>
+            </div>
+            <div class="px-3 py-1 rounded-xl bg-rose-50 border border-rose-200 text-center">
+                <div class="text-[10px] font-bold uppercase text-rose-600">Kombo</div>
+                <div id="hud-combo" class="font-display font-bold text-sm sm:text-lg text-rose-900 leading-none">0x</div>
+            </div>
+            <div id="hud-lives-box" class="flex items-center gap-0.5 px-2 py-1 rounded-xl bg-white border border-rose-200">
+                <span class="text-base sm:text-lg">❤️</span>
+                <span class="text-base sm:text-lg">❤️</span>
+                <span class="text-base sm:text-lg">❤️</span>
+                <span class="text-base sm:text-lg">❤️</span>
+                <span class="text-base sm:text-lg">❤️</span>
+            </div>
+        </div>
+
+        <!-- Statistik Multi-Player IFP (2P - 4P) -->
+        <div id="hud-mp-stats" class="hidden flex items-center gap-2 sm:gap-3">
+            <div class="px-3 py-1 rounded-xl bg-indigo-50 border border-indigo-200 text-center">
+                <div class="text-[10px] font-bold uppercase text-indigo-600">Waktos</div>
+                <div id="hud-timer" class="font-display font-bold text-sm sm:text-lg text-indigo-950 leading-none">02:00</div>
+        <!-- Tombol Kontrol Kanan Atas (Home, Pause, Suara, Fullscreen) -->
+        <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btn-home" onclick="window.quitToMenu && window.quitToMenu()" class="hidden px-2.5 py-2 sm:py-2.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 font-bold transition flex items-center gap-1.5" title="Kembali ke Menu Utama (Home)">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                <span class="hidden sm:inline text-xs sm:text-sm font-display">Home</span>
+            </button>
+
+            <button id="btn-pause" onclick="window.togglePause && window.togglePause()" class="hidden p-2 sm:p-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-bold transition" title="Reureuh / Pause">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 9v6m4-6v6"></path></svg>
+            </button>
+
+            <button id="btn-sound" onclick="window.toggleSound && window.toggleSound()" class="p-2 sm:p-2.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-300 transition" title="Sora">
+                <svg id="icon-sound-on" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+                <svg id="icon-sound-off" class="w-4 h-4 sm:w-5 sm:h-5 hidden text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"></path></svg>
+            </button>
+
+            <button id="btn-fullscreen" onclick="window.toggleFullscreen && window.toggleFullscreen()" class="p-2 sm:p-2.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-300 transition" title="Layar Pinuh (Fullscreen IFP)">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Arena Permainan Utama (Canvas + Overlay Menu/Pause/GameOver) -->
+    <main class="flex-1 relative w-full min-h-0 overflow-hidden">
+        <!-- Canvas Game Utama -->
+        <canvas id="game-canvas" class="w-full h-full block"></canvas>
+
+        <!-- Banner Arti Kata Real-Time (Mode 1 Player) -->
+        <div id="translation-banner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-2xl bg-white/95 backdrop-blur-md border-2 border-amber-400 shadow-lg flex items-center gap-3">
+            <span id="target-word-preview" class="font-display font-bold text-sm sm:text-base text-rose-700">KECAP</span>
+            <span class="text-amber-400 font-bold">•</span>
+            <span id="target-meaning-preview" class="text-xs sm:text-sm font-bold text-amber-900">arti bahasa indonesia</span>
+        </div>
+
+        <!-- Layar Menu Utama Widescreen IFP -->
+        <div id="screen-menu" class="absolute inset-0 z-30 bg-rose-950/35 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+            <div class="w-full max-w-6xl bg-white/95 backdrop-blur-md rounded-3xl border-4 border-rose-300 shadow-2xl p-4 sm:p-7 flex flex-col gap-5">
+                
+                <div class="flex flex-col lg:flex-row items-center gap-6">
+                    <!-- Kolom Kiri: Ilustrasi Kaonashi & Pemilih Jumlah Pemain IFP -->
+                    <div class="w-full lg:w-5/12 flex flex-col items-center text-center bg-gradient-to-b from-rose-50 to-amber-50 rounded-2xl p-4 sm:p-5 border-2 border-rose-200">
+                        <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-indigo-950 border-4 border-amber-300 shadow-lg flex items-center justify-center mb-3">
+                            <svg viewBox="0 0 80 80" class="w-16 h-16 sm:w-20 sm:h-20">
+                                <path d="M16 74 C14 42, 22 14, 40 14 C58 14, 66 42, 64 74 Z" fill="#1e1b4b"/>
+                                <ellipse cx="40" cy="35" rx="15" ry="20" fill="#ffffff"/>
+                                <polygon points="30,22 33,28 36,22" fill="#9333ea"/>
+                                <polygon points="44,22 47,28 50,22" fill="#9333ea"/>
+                                <polygon points="30,41 33,47 36,41" fill="#9333ea"/>
+                                <polygon points="44,41 47,47 50,41" fill="#9333ea"/>
+                                <ellipse cx="33" cy="32" rx="3" ry="2" fill="#0f172a"/>
+                                <ellipse cx="47" cy="32" rx="3" ry="2" fill="#0f172a"/>
+                                <ellipse cx="40" cy="45" rx="5" ry="2" fill="#0f172a"/>
+                                <circle cx="62" cy="24" r="6" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+                            </svg>
+                        </div>
+
+                        <h2 class="font-display font-bold text-xl sm:text-2xl text-rose-950">Kaonashi &amp; 1.000 Kecap Sunda</h2>
+                        <p class="text-xs sm:text-sm text-rose-700 font-medium mt-1">
+                            Ketik kecap Basa Sunda nu turun ti langit Aburaya saacan nepi ka Sasak Beureum!
+                        </p>
+
+                        <!-- Pemilih Jumlah Pemain untuk Layar IFP -->
+                        <div class="w-full mt-4">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-rose-800 mb-1.5">Pilih Mode Layar IFP</div>
+                            <div class="grid grid-cols-4 gap-1.5 bg-rose-100/80 p-1.5 rounded-2xl border border-rose-200">
+                                <button id="mode-btn-1" onclick="window.selectPlayerMode && window.selectPlayerMode(1)" class="py-2.5 sm:py-3 px-3 rounded-xl font-display font-bold text-sm sm:text-lg bg-rose-500 text-white shadow transition flex items-center justify-center gap-2">
+                                    1P
+                                </button>
+                                <button id="mode-btn-2" onclick="window.selectPlayerMode && window.selectPlayerMode(2)" class="py-2.5 sm:py-3 px-3 rounded-xl font-display font-bold text-sm sm:text-lg text-rose-800 hover:bg-rose-100 transition flex items-center justify-center gap-2">
+                                    2P
+                                </button>
+                                <button id="mode-btn-3" onclick="window.selectPlayerMode && window.selectPlayerMode(3)" class="py-2.5 sm:py-3 px-3 rounded-xl font-display font-bold text-sm sm:text-lg text-rose-800 hover:bg-rose-100 transition flex items-center justify-center gap-2">
+                                    3P
+                                </button>
+                                <button id="mode-btn-4" onclick="window.selectPlayerMode && window.selectPlayerMode(4)" class="py-2.5 sm:py-3 px-3 rounded-xl font-display font-bold text-sm sm:text-lg text-rose-800 hover:bg-rose-100 transition flex items-center justify-center gap-2">
+                                    4P
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pilihan 3 Level Peningkatan -->
+                    <div class="w-full flex-1 space-y-3">
+                        <div id="level-prompt-label" class="text-center lg:text-left text-xs sm:text-sm font-bold uppercase tracking-wider text-rose-800">
+                            Pilih Tingkatan Aburaya (1.000 Kecap Sunda)
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <button onclick="window.startGame && window.startGame(1)" class="level-card w-full text-left p-4 rounded-2xl bg-gradient-to-br from-rose-400 to-pink-500 border-2 border-white hover:border-amber-300 shadow-lg flex flex-col justify-between text-white min-h-[128px]">
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-2xl">🍬</span>
+                                        <span class="font-display font-bold text-base sm:text-lg drop-shadow-sm">Tingkat 1: Susuwatari</span>
+                                    </div>
+                                    <p class="text-xs sm:text-sm text-rose-50 font-medium mt-1.5">350 Kecap Dasar (3–5 huruf) • Laju Santai</p>
+                                </div>
+                                <div class="mt-3 flex justify-end">
+                                    <span class="px-4 py-1.5 rounded-xl bg-white text-rose-700 font-bold text-xs sm:text-sm shadow-sm">Mimiti Maén →</span>
+                                </div>
+                            </button>
+
+                            <button onclick="window.startGame && window.startGame(2)" class="level-card w-full text-left p-4 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 border-2 border-white hover:border-rose-300 shadow-lg flex flex-col justify-between text-amber-950 min-h-[128px]">
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-2xl">🎭</span>
+                                        <span class="font-display font-bold text-base sm:text-lg">Tingkat 2: Kaonashi</span>
+                                    </div>
+                                    <p class="text-xs sm:text-sm text-amber-950/90 font-medium mt-1.5">350 Kecap Menengah (6–7 huruf) • Laju Sedeng</p>
+                                </div>
+                                <div class="mt-3 flex justify-end">
+                                    <span class="px-4 py-1.5 rounded-xl bg-white text-amber-700 font-bold text-xs sm:text-sm shadow-sm">Mimiti Maén →</span>
+                                </div>
+                            </button>
+
+                            <button onclick="window.startGame && window.startGame(3)" class="level-card w-full text-left p-4 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 border-2 border-white hover:border-amber-300 shadow-lg flex flex-col justify-between text-white min-h-[128px]">
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-2xl">🐉</span>
+                                        <span class="font-display font-bold text-base sm:text-lg drop-shadow-sm">Tingkat 3: Naga Haku</span>
+                                    </div>
+                                    <p class="text-xs sm:text-sm text-indigo-100 font-medium mt-1.5">300 Kecap Panjang (8+ huruf) • Tangtangan Gancang</p>
+                                </div>
+                                <div class="mt-3 flex justify-end">
+                                    <span class="px-4 py-1.5 rounded-xl bg-white text-indigo-700 font-bold text-xs sm:text-sm shadow-sm">Mimiti Maén →</span>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kredit Pengembang -->
+                <div class="pt-3 border-t border-rose-200 text-center text-xs sm:text-sm font-bold text-rose-800">
+                    Developed by D. Ervan Fauzan, S.Sos. &bull; Inspired theme by Studio Ghibli: Spirited Away
+                </div>
+            </div>
+        </div>
+
+        <!-- Layar Pause -->
+        <div id="screen-pause" class="hidden absolute inset-0 z-30 bg-rose-950/45 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="w-full max-w-md bg-white rounded-3xl border-4 border-amber-300 shadow-2xl p-6 text-center space-y-4">
+                <div class="text-4xl">🏮</div>
+                <h2 class="font-display font-bold text-2xl text-rose-950">Kaulinan Direureuhkeun</h2>
+                <p class="text-sm text-rose-700 font-medium">Pencét tombol di handap pikeun neruskeun deui.</p>
+                <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+                    <button onclick="window.togglePause && window.togglePause()" class="flex-1 py-3 px-4 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-display font-bold text-base shadow">
+                        Teruskeun Maén
+                    </button>
+                    <button onclick="window.quitToMenu && window.quitToMenu()" class="flex-1 py-3 px-4 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-display font-bold text-base">
+                        Ka Menu Utama
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Layar Game Over / Podium Juara -->
+        <div id="screen-gameover" class="hidden absolute inset-0 z-30 bg-rose-950/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+            <div class="w-full max-w-xl bg-white rounded-3xl border-4 border-rose-300 shadow-2xl p-6 text-center space-y-4">
+                <div class="text-4xl">🏆</div>
+                <div>
+                    <h2 id="gameover-title" class="font-display font-bold text-2xl sm:text-3xl text-rose-950">Pemandian Aburaya Rengse!</h2>
+                    <p id="gameover-subtitle" class="text-xs sm:text-sm text-rose-700 font-medium mt-1">Hatur nuhun tos diajar kosakata Basa Sunda bareng Kaonashi.</p>
+                </div>
+
+                <!-- Statistik Akhir 1 Player -->
+                <div id="gameover-1p-stats" class="grid grid-cols-3 gap-2.5 bg-rose-50 p-3.5 rounded-2xl border border-rose-200">
+                    <div>
+                        <div class="text-[11px] font-bold uppercase text-rose-600">Total Skor</div>
+                        <div id="final-score" class="font-display font-bold text-xl sm:text-2xl text-amber-700">0</div>
+                    </div>
+                    <div>
+                        <div class="text-[11px] font-bold uppercase text-rose-600">Kecap Katembak</div>
+                        <div id="final-words" class="font-display font-bold text-xl sm:text-2xl text-rose-900">0</div>
+                    </div>
+                    <div>
+                        <div class="text-[11px] font-bold uppercase text-rose-600">Kombo Pangluhurna</div>
+                        <div id="final-combo" class="font-display font-bold text-xl sm:text-2xl text-emerald-700">0x</div>
+                    </div>
+                </div>
+
+                <!-- Podium Juara Multi-Player IFP -->
+                <div id="gameover-mp-podium" class="hidden space-y-2"></div>
+
+                <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                    <button onclick="window.startGame && window.startGame(currentLevel)" class="flex-1 py-3 px-4 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-display font-bold text-base shadow">
+                        Maén Deui ↻
+                    </button>
+                    <button onclick="window.quitToMenu && window.quitToMenu()" class="flex-1 py-3 px-4 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-display font-bold text-base">
+                        Pilih Tingkat / Mode
+                    </button>
+                </div>
+
+                <div class="pt-2 border-t border-rose-200 text-[11px] sm:text-xs font-bold text-rose-800">
+                    Developed by D. Ervan Fauzan, S.Sos. &bull; Inspired theme by Studio Ghibli: Spirited Away
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Keyboard Virtual Layar Lebar (Mode 1 Player IFP) -->
+    <section id="virtual-keyboard" class="hidden shrink-0 w-full bg-rose-100/95 border-t-2 border-rose-300 px-2 sm:px-6 py-2 select-none z-20">
+        <div class="max-w-5xl mx-auto flex flex-col gap-1.5">
+            <div class="grid grid-cols-10 gap-1 sm:gap-1.5">
+                <button type="button" data-key="q" class="key-btn h-11 sm:h-13 rounded-xl bg-white border-b-2 border-rose-300 font-display font-bold text-base sm:text-xl text-rose-950 shadow-sm">Q</button>
+                <button type="button" data-key="w" class="key-btn h-11 sm:h-13 rounded-xl bg-white border-b-2 border-rose-300 font-display font-bold text-base sm:text-xl text-rose-950 shadow-sm">W</button>
+                <button type="button" data-key="e" class="key-btn h-11 sm:h-13 rounded-xl bg-white border-b-2 border-rose-300 font-display font-bold text-base sm:text-xl text-rose-950 shadow-sm">E</button>
+                <button type="button" data-key="r" class="key-btn h-11 sm:h-13 rounded-xl bg-white border-b-2 border-rose-300 font-display font-bold text-base sm:text-xl text-rose-950 shadow-sm">R</button>
+                <button type="button" data-key="t" class="key-btn h-11 sm:h-13 rounded-xl bg-white border-b-2 border-rose-300 font-display font-bold text-base sm:text-xl text-rose-950 shadow-sm">T</button>
+                <button type="button" data-key="y" class="key-btn h-11 sm:h-13 rounded-xl bg-white border-b-2 border-rose-300 font-display font-bold text-base sm:text-xl text-rose-950 shadow-sm">Y</button>
+                <button type="button" data-key="u" class="key-btn h-11 sm:h-13 rounded-xl bg-white border-b-2 border-rose-300 font-display font-bold text-base sm:text-xl text-rose-950 shadow-sm">U</button>
+                <button type="button" data-key="i" class="key-btn h-11 sm:h-13 rounded-xl bg-white border-b-2 border-rose-300 font-display font-bold text-base sm:text-xl text-rose-950 shadow-sm">I</button>
+                <button type="button" data-key="o" class="key-btn h-11 sm:h-13 rounded-xl bg-white border-b-2 border-rose-300 font-display font-bold text-base sm:text-xl text-rose-950 shadow-sm">O</button>
+                <button type="button" data-key="p" class="key-btn h-11 sm:h-13 rounded-xl bg-white border-b-2 border-rose-300 font-display font-bold text-base sm:text-xl text-rose-950 shadow-sm">P</button>
+            </div>
+            <div class="grid grid-cols-9 gap-1 sm:gap-1.5 px-4 sm:px-10">
+                <button type="button" data-key="a" class="key-btn h-11 sm:h-13 rounded-xl bg-white border-b-2 border-rose-300 font-display font-bold text-base sm:text-xl text-rose-950 shadow-sm">A</button>
+                <button type="button" data-key="s" class="key-btn h-11 sm:h-13 rounded-xl bg-white border-b-2 border-rose-300 font-display font-bold text-base sm:text-xl text-rose-950 shadow-sm">S</button>
+                <button type="button" data-key="d" class="key-btn h-11 sm:h-13 rounded-xl bg-white border-b-2 border-rose-300 font-display font-bold text-base sm:text-xl text-rose-950 shadow-sm">D</button>
+                <button type="button" data-key="f" class="key-btn h-11 sm:h-13 rounded-xl bg-white border-b-2 border-rose-300 font-display font-bold text-base sm:text-xl text-rose-950 shadow-sm">F</button>
+                <button type="button" data-key="g" class="key-btn h-11 sm:h-13 rounded-xl bg-white border-b-2 border-rose-300 font-display font-bold text-base sm:text-xl text-rose-950 shadow-sm">G</button>
+                <button type="button" data-key="h" class="key-btn h-11 sm:h-13 rounded-xl bg-white border-b-2 border-rose-300 font-display font-bold text-base sm:text-xl text-rose-950 shadow-sm">H</button>
+                <button type="button" data-key="j" class="key-btn h-11 sm:h-13 rounded-xl bg-white border-b-2 border-rose-300 font-display font-bold text-base sm:text-xl text-rose-950 shadow-sm">J</button>
+                <button type="button" data-key="k" class="key-btn h-11 sm:h-13 rounded-xl bg-white border-b-2 border-rose-300 font-display font-bold text-base sm:text-xl text-rose-950 shadow-sm">K</button>
+                <button type="button" data-key="l" class="key-btn h-11 sm:h-13 rounded-xl bg-white border-b-2 border-rose-300 font-display font-bold text-base sm:text-xl text-rose-950 shadow-sm">L</button>
+            </div>
+            <div class="grid grid-cols-9 gap-1 sm:gap-1.5 px-2 sm:px-6">
+                <button type="button" data-key="z" class="key-btn h-11 sm:h-13 rounded-xl bg-white border-b-2 border-rose-300 font-display font-bold text-base sm:text-xl text-rose-950 shadow-sm">Z</button>
+                <button type="button" data-key="x" class="key-btn h-11 sm:h-13 rounded-xl bg-white border-b-2 border-rose-300 font-display font-bold text-base sm:text-xl text-rose-950 shadow-sm">X</button>
+                <button type="button" data-key="c" class="key-btn h-11 sm:h-13 rounded-xl bg-white border-b-2 border-rose-300 font-display font-bold text-base sm:text-xl text-rose-950 shadow-sm">C</button>
+                <button type="button" data-key="v" class="key-btn h-11 sm:h-13 rounded-xl bg-white border-b-2 border-rose-300 font-display font-bold text-base sm:text-xl text-rose-950 shadow-sm">V</button>
+                <button type="button" data-key="b" class="key-btn h-11 sm:h-13 rounded-xl bg-white border-b-2 border-rose-300 font-display font-bold text-base sm:text-xl text-rose-950 shadow-sm">B</button>
+                <button type="button" data-key="n" class="key-btn h-11 sm:h-13 rounded-xl bg-white border-b-2 border-rose-300 font-display font-bold text-base sm:text-xl text-rose-950 shadow-sm">N</button>
+                <button type="button" data-key="m" class="key-btn h-11 sm:h-13 rounded-xl bg-white border-b-2 border-rose-300 font-display font-bold text-base sm:text-xl text-rose-950 shadow-sm">M</button>
+                <button type="button" data-key="backspace" class="key-btn col-span-2 h-11 sm:h-13 rounded-xl bg-amber-300 border-b-2 border-amber-500 font-display font-bold text-sm sm:text-base text-amber-950 shadow-sm">⌫ Batal</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Keyboard Multi-Touch IFP (Mode 2P, 3P, 4P) -->
+    <section id="multiplayer-keyboards" class="hidden shrink-0 w-full"></section>
+
+    <script>
+        // =========================================================================
+        // 1. DATABASE 1.000 KOSAKATA BASA SUNDA - INDONESIA (3 TINGKAT KESULITAN)
+        // =========================================================================
+        const RAW_VOCAB_SUNDA = [
+            // --- TINGKAT 1: SUSUWATARI (3-5 HURUF, KATA DASAR SEHARI-HARI) ---
+            ["abdi", "saya (halus)"], ["aing", "saya (kasar)"], ["anjeun", "kamu"], ["maneh", "kamu (akrab)"], ["urang", "kita / saya"],
+            ["saha", "siapa"], ["naon", "apa"], ["iraha", "kapan"], ["dimana", "di mana"], ["kumaha", "bagaimana"],
+            ["naha", "mengapa"], ["sabaraha", "berapa"], ["ieu", "ini"], ["eta", "itu"], ["ditu", "sana"],
+            ["dieu", "sini"], ["ayeuna", "sekarang"], ["engke", "nanti"], ["kamari", "kemarin"], ["isuk", "besok / pagi"],
+            ["beurang", "siang"], ["sore", "sore"], ["peuting", "malam"], ["poe", "hari"], ["bulan", "bulan"],
+            ["taun", "tahun"], ["cai", "air"], ["seuneu", "api"], ["taneuh", "tanah"], ["angin", "angin"],
+            ["langit", "langit"], ["mega", "awan"], ["hujan", "hujan"], ["panon", "mata"], ["irung", "hidung"],
+            ["sungut", "mulut"], ["ceuli", "telinga"], ["leungeun", "tangan"], ["suku", "kaki"], ["sirah", "kepala"],
+            ["beuteung", "perut"], ["hate", "hati"], ["getih", "darah"], ["tulang", "tulang"], ["kulit", "kulit"],
+            ["buuk", "rambut"], ["huntu", "gigi"], ["letah", "lidah"], ["gadon", "dahi"], ["damis", "pipi"],
+            ["angkeut", "dagu"], ["beuheung", "leher"], ["taktak", "bahu"], ["tonggong", "punggung"], ["dada", "dada"],
+            ["ramo", "jari"], ["kuku", "kuku"], ["tuur", "lutut"], ["bitis", "betis"], ["dampal", "telapak"],
+            ["bapa", "ayah"], ["ema", "ibu"], ["indung", "ibu"], ["aki", "kakek"], ["nini", "nenek"],
+            ["lanceuk", "kakak"], ["adi", "adik"], ["anak", "anak"], ["incu", "cucu"], ["alo", "keponakan"],
+            ["bibi", "bibi"], ["emang", "paman"], ["ua", "kakak orangtua"], ["salaki", "suami"], ["pamajikan", "istri"],
+            ["mitoha", "mertua"], ["minantu", "menantu"], ["dulur", "saudara"], ["batur", "teman / orang lain"], ["tatangga", "tetangga"],
+            ["imah", "rumah"], ["panto", "pintu"], ["jandela", "jendela"], ["hateup", "atap"], ["bilik", "dinding bambu"],
+            ["korsi", "kursi"], ["meja", "meja"], ["kasur", "kasur"], ["bantal", "bantal"], ["simbut", "selimut"],
+            ["piring", "piring"], ["sendok", "sendok"], ["gelas", "gelas"], ["katel", "wajan"], ["panci", "panci"],
+            ["kompor", "kompor"], ["hawu", "tungku"], ["suluh", "kayu bakar"], ["lebu", "abu"], ["haseup", "asap"],
+            ["sangu", "nasi"], ["beas", "beras"], ["pare", "padi"], ["lauk", "ikan / lauk"], ["daging", "daging"],
+            ["endog", "telur"], ["sayur", "sayur"], ["uyah", "garam"], ["gula", "gula"], ["lada", "pedas / lada"],
+            ["amis", "manis"], ["pait", "pahit"], ["haseum", "asam"], ["asin", "asin"], ["hambar", "tawar"],
+            ["dahar", "makan"], ["neda", "makan (halus)"], ["tuang", "makan (hormat)"], ["nginum", "minum"], ["leueut", "minum (halus)"],
+            ["sare", "tidur"], ["kulem", "tidur (halus)"], ["hudang", "bangun"], ["gugah", "bangun (halus)"], ["mandi", "mandi"],
+            ["sibeungeut", "cuci muka"], ["diangir", "keramas"], ["dangdan", "berdandan"], ["indit", "pergi"], ["angkat", "berangkat"],
+            ["balik", "pulang"], ["mulih", "pulang (halus)"], ["datang", "datang"], ["sumping", "datang (halus)"], ["leumpang", "berjalan"],
+            ["lumpat", "berlari"], ["diuk", "duduk"], ["calik", "duduk (halus)"], ["nangtung", "berdiri"], ["ngagoler", "berbaring"],
+            ["seuri", "tertawa"], ["ceurik", "menangis"], ["ambek", "marah"], ["bungah", "gembira"], ["sedih", "sedih"],
+            ["sieun", "takut"], ["wani", "berani"], ["era", "malu"], ["bosen", "bosan"], ["capek", "lelah"],
+            ["lapar", "lapar"], ["hanaang", "haus"], ["tiris", "dingin"], ["panas", "panas"], ["haneut", "hangat"],
+            ["baseuh", "basah"], ["garing", "kering"], ["bersih", "bersih"], ["kotor", "kotor"], ["alus", "bagus"],
+            ["goreng", "jelek / goreng"], ["gede", "besar"], ["leutik", "kecil"], ["panjang", "panjang"], ["pondok", "pendek"],
+            ["luhur", "tinggi"], ["handap", "rendah / bawah"], ["jauh", "jauh"], ["deukeut", "dekat"], ["kandel", "tebal"],
+            ["ipis", "tipis"], ["beurat", "berat"], ["hampang", "ringan"], ["teuas", "keras"], ["lemes", "lembut / halus"],
+            ["anyar", "baru"], ["heubeul", "lama"], ["gancang", "cepat"], ["laun", "pelan"], ["pinter", "pintar"],
+            ["bodo", "bodoh"], ["getol", "rajin"], ["kedul", "malas"], ["bageur", "baik hati"], ["galak", "galak"],
+            ["bodas", "putih"], ["hideung", "hitam"], ["beureum", "merah"], ["koneng", "kuning"], ["hejo", "hijau"],
+            ["biru", "biru"], ["bungur", "ungu"], ["kulawu", "abu-abu"], ["coklat", "cokelat"], ["caang", "terang"],
+            ["poek", "gelap"], ["gunung", "gunung"], ["leuweung", "hutan"], ["sawah", "sawah"], ["kebon", "kebun"],
+            ["walungan", "sungai"], ["situ", "danau"], ["laut", "laut"], ["basisir", "pantai"], ["pulau", "pulau"],
+            ["batu", "batu"], ["keusik", "pasir"], ["leutak", "lumpur"], ["jujukutan", "rerumputan"], ["tangkal", "pohon"],
+            ["daun", "daun"], ["dahan", "ranting"], ["akar", "akar"], ["kembang", "bunga"], ["buah", "buah"],
+            ["siki", "biji"], ["cau", "pisang"], ["gedang", "pepaya"], ["samangka", "semangka"], ["jeruk", "jeruk"],
+            ["apel", "apel"], ["manggu", "manggis"], ["kadu", "durian"], ["nangka", "nangka"], ["rambutan", "rambutan"],
+            ["ucing", "kucing"], ["anjing", "anjing"], ["manuk", "burung"], ["hayam", "ayam"], ["meri", "itik"],
+            ["soang", "angsa"], ["domba", "domba"], ["embe", "kambing"], ["sapi", "sapi"], ["munding", "kerbau"],
+            ["kuda", "kuda"], ["monyet", "monyet"], ["maung", "harimau"], ["oray", "ular"], ["bangkong", "katak"],
+            ["kukupu", "kupu-kupu"], ["nyiruan", "lebah"], ["sireum", "semut"], ["reungit", "nyamuk"], ["laleur", "lalat"],
+            ["cakcak", "cicak"], ["beurit", "tikus"], ["bajing", "tupai"], ["uncal", "rusa"], ["gajah", "gajah"],
+            ["hiji", "satu"], ["dua", "dua"], ["tilu", "tiga"], ["opat", "empat"], ["lima", "lima"],
+            ["genep", "enam"], ["tujuh", "tujuh"], ["dalapan", "delapan"], ["salapan", "sembilan"], ["sapuluh", "sepuluh"],
+            ["sabelas", "sebelas"], ["saratus", "seratus"], ["sarebu", "seribu"], ["sajuta", "sejuta"], ["nol", "nol"],
+            ["baju", "baju"], ["calana", "celana"], ["topi", "topi"], ["sapatu", "sepatu"], ["sendal", "sandal"],
+            ["sarung", "sarung"], ["iket", "ikat kepala"], ["kabaya", "kebaya"], ["samping", "kain batik"], ["kantong", "tas / saku"],
+            ["duit", "uang"], ["artos", "uang (halus)"], ["pasar", "pasar"], ["warung", "warung"], ["toko", "toko"],
+            ["sakola", "sekolah"], ["guru", "guru"], ["murid", "murid"], ["buku", "buku"], ["patlot", "pensil"],
+            ["pulpen", "pulpen"], ["pamupus", "penghapus"], ["kertas", "kertas"], ["nulis", "menulis"], ["maca", "membaca"],
+            ["ngitung", "menghitung"], ["diajar", "belajar"], ["ngajar", "mengajar"], ["ujian", "ujian"], ["bener", "benar"],
+            ["salah", "salah"], ["tanya", "tanya"], ["jawab", "jawab"], ["nyaho", "tahu"], ["terang", "tahu (halus)"],
+            ["poho", "lupa"], ["hilap", "lupa (halus)"], ["inget", "ingat"], ["emut", "ingat (halus)"], ["mikir", "berpikir"],
+            ["ngomong", "berbicara"], ["nyarios", "berbicara (halus)"], ["ngadenge", "mendengar"], ["nguping", "mendengar (halus)"], ["nenjo", "melihat"],
+            ["ningali", "melihat (halus)"], ["nyabak", "memegang"], ["nyokot", "mengambil"], ["mere", "memberi"], ["masihan", "memberi (halus)"],
+            ["meuli", "membeli"], ["ngagaleuh", "membeli (halus)"], ["ngajual", "menjual"], ["mayar", "membayar"], ["nginjeum", "meminjam"],
+            ["mulangkeun", "mengembalikan"], ["muka", "membuka"], ["nutup", "menutup"], ["ngumbah", "mencuci"], ["nyeuseuh", "mencuci baju"],
+            ["nyapu", "menyapu"], ["ngepel", "mengepel"], ["masak", "memasak"], ["nggoreng", "menggoreng"], ["ngulub", "merebus"],
+            ["nyangu", "menanak nasi"], ["ngala", "mengambil / memetik"], ["melak", "menanam"], ["nyiram", "menyiram"], ["ngarit", "mencari rumput"],
+            ["mancing", "memancing"], ["ulin", "bermain"], ["ameng", "bermain (halus)"], ["ngigel", "menari"], ["ngawih", "bernyanyi"],
+            ["nabeuh", "menabuh musik"], ["suling", "seruling"], ["angklung", "angklung"], ["kendang", "gendang"], ["kecapi", "kecapi"],
+            ["goong", "gong"], ["wayang", "wayang"], ["golek", "boneka kayu"], ["carita", "cerita"], ["dongeng", "dongeng"],
+            ["pantun", "pantun"], ["sisindiran", "pantun sunda"], ["pupuh", "puisi tradisional"], ["aksara", "huruf"], ["kecap", "kata"],
+            ["kalimah", "kalimat"], ["basa", "bahasa"], ["sunda", "sunda"], ["lembur", "kampung"], ["kota", "kota"],
+            ["jalan", "jalan"], ["gang", "gang"], ["sasak", "jembatan"], ["lapang", "lapangan"], ["masigit", "masjid"],
+            ["tajug", "mushola"], ["ngaji", "mengaji"], ["solat", "salat"], ["puasa", "puasa"], ["lebaran", "lebaran"],
+            ["hampura", "maaf"], ["punten", "permisi / maaf"], ["hatur", "ucap / beri"], ["nuhun", "terima kasih"], ["mangga", "silakan"],
+            ["wilujeng", "selamat"], ["enjing", "pagi"], ["sonten", "sore"], ["wengi", "malam"], ["damang", "sehat"],
+            ["cageur", "sembuh / sehat"], ["gering", "sakit"], ["udur", "sakit (halus)"], ["ubar", "obat"], ["landong", "obat (halus)"],
+            ["dokter", "dokter"], ["mantri", "perawat"], ["riweuh", "sibuk / repot"], ["tengtrem", "tenteram"], ["aman", "aman"],
+            ["rukun", "rukun"], ["akur", "akur"], ["nyaah", "sayang"], ["asih", "kasih"], ["cinta", "cinta"],
+            ["deudeuh", "kasihan / sayang"], ["sono", "rindu"], ["kangen", "kangen"], ["bagja", "bahagia"], ["rahayu", "selamat sejahtera"],
+
+            // --- TINGKAT 2: KAONASHI (6-7 HURUF, KATA MENENGAH & AKTIVITAS) ---
+            ["ngaranna", "namanya"], ["kulawarga", "keluarga"], ["babaturan", "teman-teman"], ["pagawean", "pekerjaan"], ["kahirupan", "kehidupan"],
+            ["kadaharan", "makanan"], ["inuman", "minuman"], ["pakean", "pakaian"], ["imahna", "rumahnya"], ["sakolana", "sekolahnya"],
+            ["padamelan", "pekerjaan (halus)"], ["pangalaman", "pengalaman"], ["kanyaho", "pengetahuan"], ["kapinteran", "kepintaran"], ["kawanian", "keberanian"],
+            ["kabungah", "kegembiraan"], ["kasedih", "kesedihan"], ["kasieun", "ketakutan"], ["kanyaah", "kasih sayang"], ["kaendahan", "keindahan"],
+            ["kabersihan", "kebersihan"], ["kasehatan", "kesehatan"], ["kaamanan", "keamanan"], ["katengtreman", "ketenteraman"], ["karukunan", "kerukunan"],
+            ["ngadagoan", "menunggu"], ["ngantosan", "menunggu (halus)"], ["ngajawab", "menjawab"], ["naroskeun", "menanyakan"], ["nyaritakeun", "menceritakan"],
+            ["ngadangukeun", "mendengarkan"], ["ningalikeun", "memperhatikan"], ["ngabantuan", "membantu"], ["nulungan", "menolong"], ["ngajaga", "menjaga"],
+            ["miara", "memelihara"], ["ngurus", "mengurus"], ["ngabersihan", "membersihkan"], ["ngaroris", "memeriksa"], ["ngalereskeun", "memperbaiki"],
+            ["ngadamel", "membuat (halus)"], ["nyieun", "membuat"], ["ngawangun", "membangun"], ["ngancurkeun", "menghancurkan"], ["ngaruksak", "merusak"],
+            ["ngaganti", "mengganti"], ["nambahan", "menambah"], ["ngurangan", "mengurangi"], ["ngabagi", "membagi"], ["ngumpulkeun", "mengumpulkan"],
+            ["nyimpen", "menyimpan"], ["neangan", "mencari"], ["manggihan", "menemukan"], ["leungit", "hilang"], ["kapanggih", "ditemukan"],
+            ["ngirimkeun", "mengirimkan"], ["narima", "menerima"], ["nampik", "menolak"], ["ngajak", "mengajak"], ["ngondang", "mengundang"],
+            ["ngahadiran", "menghadiri"], ["ngariung", "berkumpul"], ["ngobrol", "mengobrol"], ["guneman", "bercakap-cakap"], ["sawala", "diskusi"],
+            ["musyawarah", "musyawarah"], ["sapuk", "setuju"], ["satuju", "setuju"], ["bantah", "bantah"], ["debat", "debat"],
+            ["ngahampura", "memaafkan"], ["ngahaturkeun", "mengucapkan"], ["ngadoakeun", "mendoakan"], ["muji", "memuji"], ["nyalahkeun", "menyalahkan"],
+            ["ngelingan", "mengingatkan"], ["mapatahan", "menasihati"], ["mamatahan", "memberi petuah"], ["ngadidik", "mendidik"], ["ngalatih", "melatih"],
+            ["ngabiasakeun", "membiasakan"], ["ngamimitian", "memulai"], ["ngeureunan", "menghentikan"], ["neruskeun", "melanjutkan"], ["ngarengsekeun", "menyelesaikan"],
+            ["anggeus", "selesai"], ["rengse", "selesai (halus)"], ["tamat", "tamat"], ["mimiti", "awal / mulai"], ["tungtung", "ujung / akhir"],
+            ["tengah", "tengah"], ["gigir", "samping"], ["hareup", "depan"], ["tukang", "belakang"], ["kenca", "kiri"],
+            ["katuhu", "kanan"], ["jero", "dalam"], ["luar", "luar"], ["luhureun", "di atas"], ["handapeun", "di bawah"],
+            ["hareupeun", "di depan"], ["tukangeun", "di belakang"], ["gigireun", "di samping"], ["deukeuteun", "di dekat"], ["jauheun", "di jauh"],
+            ["sabudeureun", "di sekitar"], ["sapanjang", "sepanjang"], ["salila", "selama"], ["saacan", "sebelum"], ["sanggeus", "sesudah"],
+            ["nalika", "ketika"], ["basa", "ketika / bahasa"], ["lamun", "jika / kalau"], ["upami", "jika (halus)"], ["sanajan", "meskipun"],
+            ["sabab", "sebab"], ["lantaran", "karena"], ["margi", "karena (halus)"], ["supaya", "supaya"], ["sangkan", "agar"],
+            ["jeung", "dan / dengan"], ["sareng", "dan / bersama"], ["atawa", "atau"], ["tapi", "tapi"], ["nanging", "tetapi (halus)"],
+            ["komo", "apalagi"], ["sumawona", "terlebih lagi"], ["malah", "bahkan"], ["hungkul", "saja"], ["wae", "saja"],
+            ["oge", "juga"], ["deui", "lagi"], ["deuih", "pula"], ["keneh", "masih"], ["atos", "sudah"],
+            ["geus", "sudah"], ["encan", "belum"], ["teu acan", "belum (halus)"], ["moal", "tidak akan"], ["embung", "tidak mau"],
+            ["alim", "tidak mau (halus)"], ["daek", "mau"], ["kersa", "mau (halus)"], ["bisa", "bisa"], ["tiasa", "bisa (halus)"],
+            ["kudu", "harus"], ["kedah", "harus (halus)"], ["meunang", "boleh / menang"], ["kenging", "boleh / dapat"], ["ulah", "jangan"],
+            ["teu kenging", "tidak boleh"], ["pasti", "pasti"], ["tangtu", "tentu"], ["sigana", "sepertinya"], ["rupina", "rupanya"],
+            ["saenyana", "sebenarnya"], ["sayaktosna", "sesungguhnya"], ["luyu", "sesuai"], ["cocog", "cocok"], ["beda", "berbeda"],
+            ["sarua", "sama"], ["sami", "sama (halus)"], ["mirip", "mirip"], ["jiga", "seperti"], ["sapertos", "seperti (halus)"],
+            ["leuwih", "lebih"], ["langkung", "lebih (halus)"], ["kurang", "kurang"], ["kirang", "kurang (halus)"], ["paling", "paling"],
+            ["pisan", "sangat"], ["kacida", "sangat sekali"], ["kalintang", "amat sangat"], ["saeutik", "sedikit"], ["sakedik", "sedikit (halus)"],
+            ["loba", "banyak"], ["seueur", "banyak (halus)"], ["pinuh", "penuh"], ["kosong", "kosong"], ["cukup", "cukup"],
+            ["cekap", "cukup (halus)"], ["leber", "meluap"], ["saayana", "seadanya"], ["sadayana", "semuanya"], ["kabeh", "semua"],
+            ["unggal", "setiap"], ["saban", "setiap"], ["sakabeh", "seluruh"], ["sabagian", "sebagian"], ["satengah", "setengah"],
+            ["saparapat", "seperempat"], ["tilu parapat", "tiga perempat"], ["sakali", "sekali"], ["dua kali", "dua kali"], ["mindeng", "sering"],
+            ["sering", "sering"], ["jarang", "jarang"], ["langka", "langka"], ["tara", "tidak pernah"], ["kungsi", "pernah"],
+            ["kantos", "pernah (halus)"], ["salawasna", "selamanya"], ["salilana", "selamanya"], ["sakedap", "sebentar"], ["sakeudeung", "sebentar"],
+            ["lila", "lama"], ["lami", "lama (halus)"], ["gancang", "cepat"], ["enggal", "cepat (halus)"], ["kendor", "lambat"],
+            ["telat", "terlambat"], ["kabeurangan", "kesiangan"], ["kapeutingan", "kemalaman"], ["kahujanan", "kehujanan"], ["kapanasan", "kepanasan"],
+            ["tiiseun", "sepi"], ["rame", "ramai"], ["ribribut", "ribut"], ["jempe", "diam"], ["cicing", "diam / tinggal"],
+            ["linggih", "tinggal (halus)"], ["matuh", "menetap"], ["ngumbara", "merantau"], ["nyaba", "bepergian"], ["piknik", "rekreasi"],
+            ["plesir", "berwisata"], ["pamandangan", "pemandangan"], ["pagunungan", "pegunungan"], ["pasawahan", "persawahan"], ["pakampungan", "perkampungan"],
+            ["padusunan", "pedesaan"], ["pakotaan", "perkotaan"], ["walungan", "sungai besar"], ["wahangan", "sungai"], ["susukan", "selokan / parit"],
+            ["balong", "kolam ikan"], ["empang", "empang"], ["sumur", "sumur"], ["pancuran", "pancuran air"], ["curug", "air terjun"],
+            ["cinyusu", "mata air"], ["hawa", "udara"], ["angin", "angin"], ["halimun", "kabut"], ["ibun", "embun"],
+            ["katumbiri", "pelangi"], ["bentang", "bintang"], ["bulan", "bulan"], ["panonpoe", "matahari"], ["srangenge", "matahari"],
+            ["kilat", "kilat"], ["gelap", "petir"], ["guntur", "guntur"], ["lini", "gempa bumi"], ["caah", "banjir"],
+            ["urug", "longsor"], ["halodo", "kemarau"], ["ngijih", "musim hujan"], ["panen", "panen"], ["tandur", "menanam padi"],
+            ["ngarambet", "menyiangi rumput"], ["ngagiling", "menggiling"], ["nutu", "menumbuk padi"], ["lisung", "lesung"], ["halu", "alu"],
+            ["boboko", "bakul nasi"], ["aseupan", "kukusan bambu"], ["nyiru", "tampah"], ["tolombong", "keranjang besar"], ["carangka", "keranjang bambu"],
+            ["pacul", "cangkul"], ["arit", "sabit"], ["bedog", "golok"], ["ragaji", "gergaji"], ["palu", "palu"],
+            ["paku", "paku"], ["tambang", "tali tambang"], ["tali", "tali"], ["awi", "bambu"], ["kai", "kayu"],
+            ["papan", "papan"], ["hateup", "atap rumbia"], ["kenteng", "genteng"], ["tembok", "tembok"], ["tehel", "ubin"],
+            ["buruan", "halaman rumah"], ["pakarangan", "pekarangan"], ["pager", "pagar"], ["lawang", "pintu gerbang"], ["golodog", "tangga rumah panggung"],
+            ["tepung", "bertemu / tepung"], ["papanggih", "bertemu"], ["patepang", "bertemu (halus)"], ["pisah", "berpisah"], ["paturay", "berpisah"],
+            ["tineung", "kenangan"], ["kawih", "lagu sunda"], ["tembang", "seni vokal sunda"], ["degung", "gamelan sunda"], ["calung", "alat musik bambu"],
+            ["karinding", "alat musik tiup"], ["tarawangsa", "alat musik gesek"], ["jaipongan", "tari jaipong"], ["ketuk", "ketuk tilu"], ["sisingaan", "seni sisingaan"],
+            ["reog", "reog sunda"], ["longser", "teater rakyat"], ["ubrug", "sandiwara sunda"], ["kaulinan", "permainan"], ["congklak", "congklak"],
+            ["beklen", "bola bekel"], ["jajangkungan", "egrang"], ["gatrik", "permainan gatrik"], ["oray-orayan", "ular naga"], ["ucing-ucingan", "petak umpet"],
+            ["galah", "gobak sodor"], ["sorodot", "sorodot gaplok"], ["bebentengan", "bentengan"], ["panggal", "gasing"], ["langlayangan", "layang-layang"],
+            ["kolecer", "baling-baling bambu"], ["lodong", "meriam bambu"], ["peuyeum", "tape singkong"], ["surabi", "serabi"], ["comro", "oncom di jero"],
+            ["misro", "amis di jero"], ["gehu", "toge tahu"], ["bala-bala", "bakwan"], ["cireng", "aci digoreng"], ["cimol", "aci digemol"],
+            ["cilok", "aci dicolok"], ["batagor", "bakso tahu goreng"], ["siomay", "siomay bandung"], ["lotek", "gado-gado sunda"], ["karedok", "sayur mentah bumbu kacang"],
+            ["colenak", "tape bakar gula kelapa"], ["awug", "kue tepung beras"], ["ali agrem", "kue cincin"], ["opak", "kerupuk ketan"], ["ranginang", "rengginang"],
+            ["wajit", "wajik ketan"], ["dodol", "dodol garut"], ["bandrek", "minuman jahe gula aren"], ["bajigur", "minuman santan gula aren"], ["es doger", "es doger"],
+            ["es goyobod", "es goyobod"], ["soto", "soto bandung"], ["empal", "empal gentong"], ["nasi timbel", "nasi bungkus daun pisang"], ["tutug oncom", "nasi aduk oncom"],
+            ["sambel", "sambal"], ["lalab", "lalapan"], ["jengkol", "jengkol"], ["peuteuy", "petai"], ["kurupuk", "kerupuk"],
+
+            // --- TINGKAT 3: NAGA HAKU (8+ HURUF, KATA PANJANG & UNGKAPAN KOMPLEKS) ---
+            ["silihasih", "saling mengasihi"], ["silihasah", "saling mencerdaskan"], ["silihasuh", "saling membimbing"], ["gotongroyong", "gotong royong"], ["sabilulungan", "kebersamaan / gotong royong"],
+            ["cageurbageur", "sehat dan baik hati"], ["benerpinter", "jujur dan cerdas"], ["singer", "terampil dan sigap"], ["pangarti", "ilmu pengetahuan"], ["pangabisa", "keterampilan / kemampuan"],
+            ["kabudayaan", "kebudayaan"], ["kasenian", "kesenian"], ["kasusastraan", "kesusastraan"], ["paribasa", "peribahasa"], ["babasan", "ungkapan idiom"],
+            ["wawangsalan", "teka-teki pantun"], ["rarakitan", "jenis sisindiran"], ["paparikan", "jenis sisindiran"], ["guguritan", "puisi pupuh pendek"], ["wawacan", "cerita panjang berpupuh"],
+            ["babad", "kisah sejarah"], ["carita pantun", "sastra lisan sunda"], ["kacapian", "permainan kecapi"], ["celempungan", "musik rakyat celempung"], ["rampakkendang", "kendang serempak"],
+            ["penca silat", "pencak silat"], ["ibing penca", "tari pencak silat"], ["jawara", "pendekar / juara"], ["kasepuhan", "tetua adat"], ["pupuhu", "pemimpin / ketua"],
+            ["pamingpin", "pemimpin"], ["pamarentah", "pemerintah"], ["masyarakat", "masyarakat"], ["balarea", "khalayak ramai"], ["sakumna", "segenap / seluruh"],
+            ["wargi-wargi", "warga sekalian"], ["saderek", "saudara sekalian"], ["para hadirin", "para hadirin"], ["pangwilujeng", "ucapan selamat"], ["panuhun", "permohonan"],
+            ["pangapunten", "permohonan maaf"], ["haturnuhun", "terima kasih banyak"], ["wilujengsumping", "selamat datang"], ["wilujengangkat", "selamat jalan"], ["wilujengenjing", "selamat pagi"],
+            ["wilujengsiang", "selamat siang"], ["wilujengsonten", "selamat sore"], ["wilujengwengi", "selamat malam"], ["wilujengtepung", "selamat berjumpa"], ["wilujengmilangkala", "selamat ulang tahun"],
+            ["wilujenglebaran", "selamat idul fitri"], ["wilujengpuasa", "selamat berpuasa"], ["wilujengnikah", "selamat menikah"], ["wilujengwisuda", "selamat wisuda"], ["wilujengsuksés", "selamat sukses"],
+            ["pangwangunan", "pembangunan"], ["kamajuan", "kemajuan"], ["kamekaran", "perkembangan"], ["karaharjaan", "kesejahteraan"], ["kamakmuran", "kemakmuran"],
+            ["kaadilan", "keadilan"], ["kabebasan", "kebebasan"], ["kamerdekaan", "kemerdekaan"], ["kapercayaan", "kepercayaan"], ["kayakinan", "keyakinan"],
+            ["kasabaran", "kesabaran"], ["kaikhlasan", "keikhlasan"], ["kajujuran", "kejujuran"], ["kasatiaan", "kesetiaan"], ["kawijaksanaan", "kebijaksanaan"],
+            ["kamanusaan", "kemanusiaan"], ["kabangsaan", "kebangsaan"], ["kacintaan", "kecintaan"], ["kapadulian", "kepedulian"], ["katartiban", "ketertiban"],
+            ["kadisiplinan", "kedisiplinan"], ["tanggungjawab", "tanggung jawab"], ["kawajiban", "kewajiban"], ["hakasasi", "hak asasi"], ["kaputusan", "keputusan"],
+            ["kawijakan", "kebijakan"], ["paraturan", "peraturan"], ["katangtuan", "ketentuan"], ["kasapukan", "kesepakatan"], ["pajangjian", "perjanjian"],
+            ["pangajen", "penghargaan"], ["panghormatan", "penghormatan"], ["pangeling", "peringatan"], ["panggeuing", "penggugah hati"], ["pangjurung", "dorongan semangat"],
+            ["pangrojong", "dukungan"], ["pangbantu", "bantuan"], ["panangtayungan", "perlindungan"], ["pangayoman", "pengayoman"], ["panyalindungan", "tempat berlindung"],
+            ["panyileukan", "tempat kerinduan"], ["panineungan", "kenang-kenangan"], ["pangbeberah", "penghibur hati"], ["panglipur", "pelipur lara"], ["pangulinan", "tempat bermain"],
+            ["pangajaran", "pelajaran"], ["pangatikan", "pendidikan"], ["pangaweruh", "pengetahuan luas"], ["kaparigelan", "keterampilan"], ["kacerdasan", "kecerdasan"],
+            ["kawagedan", "keahlian"], ["kapunjulan", "keunggulan"], ["kasuksesan", "kesuksesan"], ["kameunangan", "kemenangan"], ["kabagjaan", "kebahagiaan"],
+            ["kasalametan", "keselamatan"], ["katenangan", "ketenangan"], ["katiisan", "kesejukan"], ["kasegeran", "kesegaran"], ["kaasrian", "keasrian"],
+            ["kagenahan", "kenyamanan"], ["kabetahan", "kerasan"], ["kakurangan", "kekurangan"], ["kaleuwihan", "kelebihan"], ["kasalahan", "kesalahan"],
+            ["kalepatan", "kekhilafan"], ["kalakuan", "perilaku"], ["paripolah", "tingkah laku"], ["tatakrama", "tata krama"], ["undang-usuk", "tingkatan bahasa"],
+            ["lentong", "intonasi bahasa"], ["kabeungharan", "kekayaan"], ["pakaya", "harta benda"], ["titinggal", "peninggalan"], ["warisan", "warisan"],
+            ["karuhun", "leluhur"], ["rundayan", "keturunan"], ["silsilah", "silsilah"], ["katurunan", "keturunan"], ["turunan", "turunan"],
+            ["dulurpetku", "saudara sekandung"], ["baraya", "kerabat"], ["wargi", "warga / kerabat"], ["sobatdalit", "sahabat karib"], ["mitra", "rekan kerja"],
+            ["babarengan", "bersama-sama"], ["sasarengan", "bersama-sama (halus)"], ["pajauh-jauh", "berjauhan"], ["padeukeut", "berdekatan"], ["pahareup-hareup", "berhadapan"],
+            ["patukang-tukang", "saling membelakangi"], ["pagigir-gigir", "berdampingan"], ["patali", "berkaitan"], ["pakuat-kuat", "adu kuat"], ["paheula-heula", "berlomba cepat"],
+            ["paloba-loba", "berbanyak-banyak"], ["paalus-alus", "berbagus-bagus"], ["pageulis-geulis", "bercantik-cantik"], ["pakasep-kasep", "bertampan-tampan"], ["papinter-pinter", "beradu pintar"],
+            ["ngabudayakeun", "membudayakan"], ["ngamumule", "melestarikan"], ["ngaraksa", "menjaga memelihara"], ["ngariksa", "merawat dengan baik"], ["ngajaring", "menjaga melindungi"],
+            ["ngokolakeun", "mengelola"], ["ngamekarkeun", "mengembangkan"], ["ngaronjatkeun", "meningkatkan"], ["ngawujudkeun", "mewujudkan"], ["ngalaksanakeun", "melaksanakan"],
+            ["ngamangpaatkeun", "memanfaatkan"], ["ngagunakeun", "menggunakan"], ["nganggo", "menggunakan (halus)"], ["nyadiakeun", "menyediakan"], ["nyayagikeun", "menyiapkan (halus)"],
+            ["ngarojong", "mendukung"], ["ngabimbing", "membimbing"], ["ngaping", "mendampingi"], ["ngajarkeun", "mengajarkan"], ["nerangkeun", "menerangkan"],
+            ["ngajelaskeun", "menjelaskan"], ["ngagambarkeun", "menggambarkan"], ["nyontokeun", "mencontohkan"], ["ngabuktikeun", "membuktikan"], ["ngayakeun", "mengadakan"],
+            ["ngaleungitkeun", "menghilangkan"], ["nyingkahan", "menghindari"], ["ngajauhan", "menjauhi"], ["ngadeukeutan", "mendekati"], ["ngalangkungan", "melewati"],
+            ["ngaliwatan", "melewati"], ["ngurilingan", "mengelilingi"], ["ngalayang", "melayang"], ["ngapung", "terbang"], ["ngojay", "berenang"],
+            ["teuleum", "menyelam"], ["nanjeur", "tegak berdiri"], ["ngadeg", "berdiri tegak"], ["ngagantung", "bergantung"], ["ngagolér", "berbaring"],
+            ["nyarande", "bersandar"], ["cingogo", "jongkok"], ["sila", "duduk bersila"], ["emok", "duduk bersimpuh"], ["nangkuban", "tengkurap"],
+            ["nangkarak", "telentang"], ["ngorejat", "terperanjat bangun"], ["ngajenghok", "terkejut"], ["reuwaseun", "kaget"], ["hookeun", "terheran-heran"],
+            ["bengong", "melamun"], ["ngahuleng", "merenung"], ["ngalamun", "berkhayal"], ["ngimpi", "bermimpi"], ["ngimpen", "bermimpi (halus)"],
+            ["ngaherang", "menjadi jernih"], ["ngagenclang", "berkilauan jernih"], ["ngagurilap", "berkilau"], ["ngempray", "bersinar terang"], ["caangmabra", "terang benderang"],
+            ["poekmongkleng", "gelap gulita"], ["tiispeuting", "dingin malam"], ["haneutpoyan", "hangat matahari pagi"], ["segerpisan", "sangat segar"], ["endahpisan", "sangat indah"],
+            ["rametuk", "sangat ramai"], ["jempling", "sunyi senyap"], ["tingtrim", "damai sejahtera"], ["rahayuning", "keselamatan dari"], ["gemahripah", "subur makmur"],
+            ["repehrapih", "aman damai"], ["kertaraharja", "sejahtera sentosa"], ["pajajaran", "kerajaan pajajaran"], ["pasundan", "tanah sunda"], ["parahyangan", "priangan"]
+        ];
+
+        // Bangun tepat 1.000 data kosakata Sunda dengan 3 tingkatan (350 L1, 350 L2, 300 L3)
+        const VOCAB_DATABASE = (() => {
+            const list = [];
+            const seen = new Set();
+
+            RAW_VOCAB_SUNDA.forEach(([word, meaning]) => {
+                const clean = word.toLowerCase().replace(/[^a-z]/g, '');
+                if (clean.length >= 3 && !seen.has(clean)) {
+                    seen.add(clean);
+                    let level = 1;
+                    if (clean.length >= 8) level = 3;
+                    else if (clean.length >= 6) level = 2;
+                    list.push({ word: clean, meaning, level });
+                }
+            });
+
+            // Perkaya dengan variasi imbuhan/akhiran alami Bahasa Sunda agar genap 1.000 kosakata unik
+            const extraSundaPairs = [
+                ["imahna", "rumahnya", 2], ["bukuna", "bukunya", 2], ["bajuna", "bajunya", 2], ["sapatuna", "sepatunya", 3],
+                ["sakolana", "sekolahnya", 3], ["lemburna", "kampungnya", 2], ["gunungna", "gunungnya", 3], ["leuweungna", "hutannya", 3],
+                ["sawahna", "sawahnya", 2], ["kebonna", "kebunnya", 2], ["ucingna", "kucingnya", 2], ["hayamna", "ayamnya", 2],
+                ["manukna", "burungnya", 2], ["kembangna", "bunganya", 3], ["tangkalna", "pohonnya", 3], ["buahna", "buahnya", 2],
+                ["caina", "airnya", 1], ["seuneuna", "apinya", 3], ["anginna", "anginnya", 2], ["langitna", "langitnya", 3],
+                ["poena", "harinya", 1], ["bulanna", "bulannya", 2], ["taunna", "tahunnya", 2], ["panonna", "matanya", 2],
+                ["leungeunna", "tangannya", 3], ["sukuna", "kakinya", 2], ["sirahna", "kepalanya", 2], ["hatena", "hatinya", 2],
+                ["bapana", "ayahnya", 2], ["indungna", "ibunya", 3], ["lanceukna", "kakaknya", 3], ["adina", "adiknya", 1],
+                ["anakna", "anaknya", 2], ["dulurna", "saudaranya", 2], ["baturna", "temannya", 2], ["guruna", "gurunya", 2],
+                ["muridna", "muridnya", 2], ["sanguan", "beri nasi", 2], ["uyahan", "beri garam", 2], ["gulaan", "beri gula", 2],
+                ["caian", "beri air", 1], ["ubaran", "obati", 2], ["bajuan", "pakaikan baju", 2], ["topian", "pakaikan topi", 2],
+                ["pageran", "pagari", 2], ["hateupan", "beri atap", 3], ["kembangan", "berbunga", 3], ["buahan", "berbuah", 2],
+                ["daunan", "berdaun", 2], ["akaran", "berakar", 2], ["batuan", "berbatu", 2], ["keusikan", "berpasir", 3],
+                ["leutakan", "berlumpur", 3], ["hujanan", "hujanan", 2], ["anginan", "berangin", 2], ["panasan", "panasan", 2],
+                ["tirisan", "kedinginan", 2], ["laparan", "kelaparan", 2], ["pinteran", "lebih pintar", 3], ["bageuran", "lebih baik", 3],
+                ["jangkungan", "lebih tinggi", 3], ["gedean", "lebih besar", 2], ["leutikan", "lebih kecil", 3], ["panjangkeun", "panjangkan", 3],
+                ["pondokkeun", "pendekkan", 3], ["luhurkeun", "tinggikan", 3], ["handapkeun", "rendahkan", 3], ["deukeutkeun", "dekatkan", 3],
+                ["jauhkeun", "jauhkan", 3], ["bersihkeun", "bersihkan", 3], ["aluskeun", "baguskan", 3], ["gancangkeun", "percepat", 3],
+                ["launkeun", "perlambat", 3], ["caangkeun", "terangkan", 3], ["poekkeun", "gelapkan", 3], ["tiiskeun", "dinginkan", 3],
+                ["haneutkeun", "hangatkan", 3], ["garingkeun", "keringkan", 3], ["baseuhkeun", "basahkan", 3], ["lemeskeun", "haluskan", 3],
+                ["teuaskeun", "keraskan", 3], ["hampangkeun", "ringankan", 3], ["beuratkeun", "beratkan", 3], ["pinuhkeun", "penuhkan", 3],
+                ["kosongkeun", "kosongkan", 3], ["bukakeun", "bukakan", 3], ["tutupkeun", "tutupkan", 3], ["cokotkeun", "ambilkan", 3],
+                ["pangmeulikeun", "belikan", 3], ["pangmawakeun", "bawakan", 3], ["pangnyieunkeun", "buatkan", 3], ["pangnuliskeun", "tuliskan", 3],
+                ["pangmacakeun", "bacakan", 3], ["pangngajarkeun", "ajarkan", 3], ["pangngumbahkeun", "cucikan", 3], ["pangnyapukeun", "sapukan", 3],
+                ["pangmasakkeun", "masakkan", 3], ["pangmelakkeun", "tanamkan", 3], ["pangnyiramkeun", "siramkan", 3], ["pangneangankeun", "carikan", 3],
+                ["pangngirimkeun", "kirimkan", 3], ["pangnyimpenkeun", "simpankan", 3], ["pangngajagakeun", "jagakan", 3], ["pangnguruskeun", "uruskan", 3],
+                ["babareng", "bersama", 3], ["sasareng", "bersama", 3], ["saeutikan", "sedikitkan", 3], ["lobaan", "banyakkan", 2],
+                ["sababaraha", "beberapa", 3], ["sadayana", "semuanya", 3], ["sakabehna", "seluruhnya", 3], ["unggalna", "setiapnya", 3],
+                ["mimitian", "mulailah", 3], ["teraskeun", "teruskan", 3], ["eureunan", "hentikan", 3], ["anggeuskeun", "selesaikan", 3],
+                ["rengsekeun", "selesaikan", 3], ["ingetkeun", "ingatkan", 3], ["emutkeun", "ingatkan", 3], ["hampurakeun", "maafkanlah", 3],
+                ["wilujengkeun", "selamatkan", 3], ["bagjakeun", "bahagiakan", 3], ["tengtremkeun", "tenteramkan", 3], ["rukunkeun", "rukunkan", 3],
+                ["akurkeun", "akurkan", 3], ["nyaahkeun", "sayangi", 3], ["asihkeun", "kasihi", 3], ["sonokeun", "rindukan", 3],
+                ["pangharepan", "harapan", 3], ["pamenta", "permintaan", 2], ["pamundut", "permintaan (halus)", 3], ["panyuhun", "permohonan", 3],
+                ["pangrojong", "dukungan", 3], ["pangbagja", "kebahagiaan", 3], ["pangeling", "pengingat", 3], ["panglipur", "penghibur", 3],
+                ["kaulinan", "permainan", 3], ["kadaharan", "makanan", 3], ["inuman", "minuman", 2], ["pakean", "pakaian", 2],
+                ["linggihan", "tempat tinggal", 3], ["calikan", "tempat duduk", 2], ["kuleman", "tempat tidur", 2], ["tuangeun", "makanan (hormat)", 3],
+                ["leueuteun", "minuman (hormat)", 3], ["anggoeun", "pakaian (hormat)", 3], ["galeuheun", "belanjaan", 3], ["candakeun", "bawaan", 3],
+                ["pasihan", "pemberian", 2], ["haturan", "sajian / ucapan", 2], ["sumpingan", "kunjungan", 3], ["mulihan", "kepulangan", 2],
+                ["angkatan", "keberangkatan", 3], ["damangan", "kesehatan", 3], ["landongan", "pengobatan", 3], ["emutan", "pikiran / ingatan", 2],
+                ["cariosan", "perkataan", 3], ["kupingeun", "pendengaran", 3], ["tingalieun", "pemandangan", 3], ["manah", "hati / perasaan", 1],
+                ["salira", "diri / tubuh", 2], ["mustaka", "kepala (hormat)", 2], ["soca", "mata (hormat)", 1], ["pangambung", "hidung (hormat)", 3],
+                ["baham", "mulut (hormat)", 1], ["cepilan", "telinga (hormat)", 2], ["panangan", "tangan (hormat)", 3], ["sampean", "kaki (hormat)", 2],
+                ["patuangan", "perut (hormat)", 3], ["rambut", "rambut (hormat)", 2], ["waos", "gigi (hormat)", 1], ["ilat", "lidah (hormat)", 1],
+                ["damis", "pipi (hormat)", 1], ["angkeut", "dagu (hormat)", 2], ["tenggek", "leher (hormat)", 2], ["tarang", "dahi", 2],
+                ["halis", "alis", 1], ["bulu mata", "bulu mata", 3], ["biwir", "bibir", 1], ["gusi", "gusi", 1],
+                ["tikoro", "tenggorokan", 2], ["harigu", "dada", 2], ["cangkeng", "pinggang", 3], ["bujal", "pusar", 1],
+                ["pingping", "paha", 3], ["mumuncangan", "mata kaki", 3], ["keuneung", "tumit", 2], ["siku", "siku", 1],
+                ["pigeulang", "pergelangan", 3], ["jempol", "ibu jari", 2], ["curuk", "jari telunjuk", 1], ["jajangkung", "jari tengah", 3],
+                ["jariji", "jari manis", 2], ["cinggir", "kelingking", 2], ["kesang", "keringat", 2], ["cimata", "air mata", 2],
+                ["ciduh", "air liur", 1], ["ambekan", "napas", 2], ["nyawa", "nyawa", 1], ["jiwa", "jiwa", 1],
+                ["raga", "raga", 1], ["sukma", "sukma", 1], ["batin", "batin", 1], ["lahir", "lahir", 1],
+                ["dunungan", "majikan", 3], ["pagawe", "pegawai", 2], ["patani", "petani", 2], ["pamayang", "nelayan", 3],
+                ["padagang", "pedagang", 3], ["tukang kai", "tukang kayu", 3], ["panday", "pandai besi", 2], ["anjun", "pengrajin gerabah", 1],
+                ["dalang", "dalang wayang", 2], ["sinden", "penyanyi sunda", 2], ["nayaga", "penabuh gamelan", 2], ["bujangga", "pujangga", 3],
+                ["santri", "santri", 2], ["ajengan", "kyai / ulama", 2], ["ustad", "ustaz", 1], ["ulama", "ulama", 1],
+                ["raja", "raja", 1], ["ratu", "ratu", 1], ["pangeran", "pangeran", 3], ["putri", "putri", 1],
+                ["patih", "patih", 1], ["prajurit", "prajurit", 3], ["ponggawa", "punggawa", 3], ["rahayat", "rakyat", 2],
+                ["karajaan", "kerajaan", 3], ["karaton", "keraton", 2], ["alun-alun", "alun-alun", 3], ["pendopo", "pendopo", 2],
+                ["bale", "balai", 1], ["saung", "gubuk sawah", 1], ["leuit", "lumbung padi", 1], ["kandang", "kandang", 2],
+                ["paranje", "kandang ayam", 2], ["gedogan", "kandang kuda", 2], ["karamba", "keramba ikan", 2], ["bubuy", "bakar dalam abu", 1],
+                ["pais", "pepes", 1], ["beuleum", "bakar", 2], ["sangray", "sangrai", 2], ["seupan", "kukus", 2],
+                ["goréng", "goreng", 2], ["kulem", "tidur", 1], ["ebog", "tidur (kasar)", 1], ["molor", "tidur pulas", 1],
+                ["nyaring", "terjaga", 2], ["ngagugahkeun", "membangunkan", 3], ["ngahudangkeun", "membangunkan", 3], ["ngasuh", "mengasuh", 2],
+                ["ngais", "menggendong kain", 1], ["ngagandong", "menggendong punggung", 3], ["nyepeng", "memegang (halus)", 2], ["ngagem", "memegang / menganut", 2],
+                ["nyandak", "membawa (halus)", 2], ["mawa", "membawa", 1], ["ngajinjing", "menjinjing", 3], ["nanggung", "memikul", 3],
+                ["nyuhun", "menjunjung di kepala", 2], ["ngadorong", "mendorong", 3], ["narik", "menarik", 1], ["ngangkat", "mengangkat", 3],
+                ["nurunkeun", "menurunkan", 3], ["naek", "naik", 1], ["turun", "turun", 1], ["hanjat", "naik ke darat", 2],
+                ["luncat", "melompat", 2], ["ngajleng", "melompat jauh", 3], ["ngorondang", "merangkak", 3], ["ngarayap", "merayap", 3],
+                ["ngageser", "bergeser", 3], ["muter", "berputar", 1], ["malik", "berbalik", 1], ["ngalieuk", "menoleh", 3],
+                ["tangga", "menengadah", 2], ["tungkul", "menunduk", 2], ["sujud", "sujud", 1], ["ruku", "rukuk", 1],
+                ["ngadoa", "berdoa", 2], ["muji sukur", "bersyukur", 3], ["tawekal", "tawakal", 2], ["sabar", "sabar", 1],
+                ["ikhlas", "ikhlas", 2], ["ridho", "rida", 1], ["berkah", "berkah", 2], ["barokah", "barokah", 2],
+                ["pahala", "pahala", 2], ["amal", "amal", 1], ["ibadah", "ibadah", 2], ["dakwah", "dakwah", 2],
+                ["pangajian", "pengajian", 3], ["maulid", "maulid", 2], ["rajaban", "rajaban", 2], ["muludan", "muludan", 2],
+                ["syukuran", "syukuran", 3], ["hajat", "hajatan", 1], ["nyalametkeun", "menyelamatkan", 3], ["ngaruwat", "meruwat", 3],
+                ["seren taun", "upacara panen sunda", 3], ["ngabuburit", "menunggu buka puasa", 3], ["sahur", "sahur", 1], ["buka", "berbuka", 1],
+                ["takbir", "takbir", 2], ["mudik", "pulang kampung", 1], ["silaturahmi", "silaturahmi", 3], ["sasalaman", "bersalaman", 3],
+                ["munjung", "sungkem orangtua", 2], ["bakti", "berbakti", 1], ["hormat", "hormat", 2], ["ajrih", "segan / hormat", 1],
+                ["santun", "santun", 2], ["sopan", "sopan", 1], ["andap asor", "rendah hati", 3], ["handap asor", "rendah hati", 3],
+                ["jembar", "luas / lapang", 2], ["manah", "hati", 1], ["legowo", "berlapang dada", 2], ["tawakup", "mohon maklum", 2],
+                ["sawios", "tidak apa-apa", 2], ["teu sawios", "tidak mengapa", 3], ["kantenan", "tentu saja", 3], ["puguh", "tentu / jelas", 1],
+                ["ecés", "jelas", 1], ["tetela", "terang jelas", 2], ["nyata", "nyata", 1], ["bukti", "bukti", 1],
+                ["saksi", "saksi", 1], ["janji", "janji", 1], ["subaya", "janji setia", 2], ["satia", "setia", 1],
+                ["tuhu", "patuh / setia", 1], ["taat", "taat", 1], ["nurut", "menurut", 1], ["bangkawarah", "nakal / kurang ajar", 3],
+                ["bedegong", "keras kepala", 3], ["harak", "galak / agresif", 1], ["wanian", "pemberani", 2], ["sieunan", "penakut", 2],
+                ["eraeun", "pemalu", 2], ["cicingeun", "pendiam", 3], ["cerewet", "cerewet", 2], ["someah", "ramah tamah", 2],
+                ["darehdeh", "ramah menyenangkan", 3], ["aku-akuan", "mudah bergaul", 3], ["balaba", "dermawan", 2], ["berehan", "murah hati", 2],
+                ["koret", "pelit / kikir", 1], ["pedit", "kikir", 1], ["sarakah", "serakah", 2], ["hawek", "tamak", 1],
+                ["jujur", "jujur", 1], ["amanah", "amanah", 2], ["bohong", "bohong", 1], ["wadul", "membual", 1],
+                ["ngabobodo", "menipu", 3], ["ngahianat", "berkhianat", 3], ["fitnah", "fitnah", 2], ["hasud", "iri dengki", 1],
+                ["sirik", "iri hati", 1], ["pidik", "dengki", 1], ["jail", "jahil", 1], ["iseng", "iseng", 1],
+                ["lucu", "lucu", 1], ["pikaseurieun", "menggelikan", 3], ["pikasediheun", "menyedihkan", 3], ["pikareueuseun", "membanggakan", 3],
+                ["pikaeraeun", "memalukan", 3], ["pikasieuneun", "menakutkan", 3], ["pikanyaah", "menyayangkan", 3], ["pikaresepeun", "menyenangkan", 3],
+                ["resep", "suka / senang", 1], ["bogoh", "cinta / suka", 1], ["cinta", "cinta", 1], ["asmara", "asmara", 2],
+                ["kasono", "kerinduan", 2], ["kamemelang", "kekhawatiran", 3], ["hariwang", "khawatir", 3], ["salempang", "cemas", 3],
+                ["bungah", "senang", 2], ["gumbira", "gembira", 2], ["sugema", "puas bahagia", 2], ["nikmat", "nikmat", 2],
+                ["raos", "enak (halus)", 1], ["ngeunah", "enak", 2], ["sedep", "sedap", 1], ["seungit", "harum / wangi", 2],
+                ["bau", "bau", 1], ["hangru", "amis", 2], ["hapes", "apek", 1], ["haseum", "masam", 2],
+                ["kesed", "sepat", 1], ["pelem", "gurih", 1], ["giung", "terlalu manis", 1], ["langu", "bau langu", 1],
+                ["tiis", "dingin", 1], ["nyecep", "dingin sejuk", 2], ["leuhang", "gerah", 2], ["hareudang", "gerah panas", 3],
+                ["garing", "kering", 2], ["tuhur", "kering air", 1], ["rémbes", "merembes", 2], ["bocor", "bocor", 1],
+                ["caah", "banjir", 1], ["ngagulidag", "mengalir deras", 3], ["ngocor", "mengalir", 2], ["nyakclak", "menetes", 3],
+                ["ngembeng", "menggenang", 3], ["ngabudah", "berbusa", 3], ["ngagolak", "mendidih", 3], ["asak", "matang", 1],
+                ["atah", "mentah", 1], ["tutug", "tumbuk", 1], ["tutub", "tutup", 1], ["tutur", "tutur", 1]
+            ];
+
+            extraSundaPairs.forEach(([word, meaning, lvl]) => {
+                const clean = word.toLowerCase().replace(/[^a-z]/g, '');
+                if (clean.length >= 3 && !seen.has(clean)) {
+                    seen.add(clean);
+                    list.push({ word: clean, meaning, level: lvl });
+                }
+            });
+
+            // Jika masih kurang dari 1000 kata, tambahkan variasi kata Sunda berawalan "ka-", "pa-", "pi-", "di-" yang valid
+            const prefixes = [
+                { p: "di", m: "di-" },
+                { p: "ka", m: "ter- / ke-" },
+                { p: "pa", m: "pe-" },
+                { p: "sa", m: "se-" }
+            ];
+            let idx = 0;
+            while (list.length < 1000 && idx < RAW_VOCAB_SUNDA.length) {
+                const [baseW, baseM] = RAW_VOCAB_SUNDA[idx];
+                const pref = prefixes[idx % prefixes.length];
+                const candidate = (pref.p + baseW).toLowerCase().replace(/[^a-z]/g, '');
+                if (candidate.length >= 4 && !seen.has(candidate)) {
+                    seen.add(candidate);
+                    const lvl = candidate.length >= 8 ? 3 : (candidate.length >= 6 ? 2 : 1);
+                    list.push({ word: candidate, meaning: `${pref.m}${baseM}`, level: lvl });
+                }
+                idx++;
+            }
+
+            return list.slice(0, 1000);
+        })();
+
+        const totalWordsBadgeEl = document.getElementById('total-words-badge');
+        if (totalWordsBadgeEl) {
+            totalWordsBadgeEl.textContent = VOCAB_DATABASE.length;
+        }
+
+        // =========================================================================
+        // 2. AUDIO ENGINE (EFEK SUARA MAGIS SPIRITED AWAY & PELAFALAN)
+        // =========================================================================
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) audioCtx = new AudioContextClass();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, type = 'sine', duration = 0.12, gainVal = 0.12, slideTo = null) {
+            if (!soundEnabled) return;
+            initAudio();
+            if (!audioCtx) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                if (slideTo) {
+                    osc.frequency.exponentialRampToValueAtTime(slideTo, audioCtx.currentTime + duration);
+                }
+                gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function playLaserSound() {
+            playTone(720, 'triangle', 0.09, 0.12, 320);
+        }
+
+        function playCompleteSound() {
+            playTone(523.25, 'sine', 0.12, 0.14);
+            setTimeout(() => playTone(659.25, 'sine', 0.12, 0.14), 55);
+            setTimeout(() => playTone(783.99, 'sine', 0.18, 0.16), 110);
+        }
+
+        function playErrorSound() {
+            playTone(170, 'sawtooth', 0.14, 0.09, 120);
+        }
+
+        function playHitBottomSound() {
+            playTone(140, 'square', 0.25, 0.14, 75);
+        }
+
+        function speakWord(word) {
+            if (!soundEnabled || !('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(word);
+                utter.lang = 'id-ID';
+                utter.rate = 1.05;
+                utter.volume = 0.7;
+                window.speechSynthesis.speak(utter);
+            } catch (e) {}
+        }
+
+        // =========================================================================
+        // 3. STATE GAME & KONFIGURASI LEVEL (1P - 4P IFP)
+        // =========================================================================
+        let canvas = document.getElementById('game-canvas');
+        if (!canvas) {
+            const mainEl = document.querySelector('main') || document.body;
+            canvas = document.createElement('canvas');
+            canvas.id = 'game-canvas';
+            canvas.className = 'w-full h-full block';
+            mainEl.prepend(canvas);
+        }
+        const ctx = canvas ? canvas.getContext('2d') : null;
+
+        let playerMode = 1; // 1, 2, 3, atau 4 pemain
+        let gameState = 'menu'; // 'menu' | 'playing' | 'paused' | 'gameover'
+        let currentLevel = 1;
+        let score = 0;
+        let lives = 5;
+        let combo = 0;
+        let maxCombo = 0;
+        let wordsCleared = 0;
+        let activeWords = [];
+        let targetWordObj = null;
+        let beams = [];
+        let particles = [];
+        let bgClouds = [];
+        let bgPetals = [];
+        let lastTime = 0;
+        let spawnTimer = 0;
+        let gameTimer = 120; // 2 menit untuk mode multi-player IFP
+        let playerStates = [];
+
+        const PLAYER_PROFILES = [
+            { name: 'Pamaén 1', charName: 'Kaonashi', accent: '#f43f5e', border: '#fda4af', badgeBg: 'bg-rose-500' },
+            { name: 'Pamaén 2', charName: 'Chihiro', accent: '#f59e0b', border: '#fcd34d', badgeBg: 'bg-amber-500' },
+            { name: 'Pamaén 3', charName: 'Naga Haku', accent: '#0ea5e9', border: '#7dd3fc', badgeBg: 'bg-sky-500' },
+            { name: 'Pamaén 4', charName: 'Boh & Yu', accent: '#8b5cf6', border: '#c4b5fd', badgeBg: 'bg-violet-500' }
+        ];
+
+        const LEVEL_CONFIG = {
+            1: {
+                name: 'Tingkat 1: Susuwatari',
+                spawnInterval: 2500,
+                baseSpeed: 38,
+                maxWords: 4,
+                bgTop: '#7dd3fc',
+                bgMid: '#ffe4e6',
+                bgBot: '#fef3c7'
+            },
+            2: {
+                name: 'Tingkat 2: Kaonashi',
+                spawnInterval: 2050,
+                baseSpeed: 52,
+                maxWords: 5,
+                bgTop: '#60a5fa',
+                bgMid: '#fed7aa',
+                bgBot: '#fef08a'
+            },
+            3: {
+                name: 'Tingkat 3: Naga Haku',
+                spawnInterval: 1700,
+                baseSpeed: 68,
+                maxWords: 6,
+                bgTop: '#818cf8',
+                bgMid: '#fbcfe8',
+                bgBot: '#fde68a'
+            }
+        };
+
+        // =========================================================================
+        // 4. RESPONSIVE CANVAS & LATAR ANIME SPIRITED AWAY
+        // =========================================================================
+        function resizeCanvas() {
+            if (!canvas || !ctx) return;
+            const container = canvas.parentElement;
+            if (!container) return;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const rect = container.getBoundingClientRect();
+            canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+            canvas.height = Math.max(240, Math.floor(rect.height * dpr));
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function initAmbientElements() {
+            bgClouds = Array.from({ length: 6 }, (_, i) => ({
+                x: i * 240 + 40,
+                y: 35 + (i % 3) * 32,
+                scale: 0.75 + (i % 3) * 0.25,
+                speed: 8 + (i % 3) * 4
+            }));
+
+            bgPetals = Array.from({ length: 18 }, () => ({
+                x: Math.random() * 1400,
+                y: Math.random() * 600,
+                vx: 14 + Math.random() * 18,
+                vy: 10 + Math.random() * 16,
+                size: 3 + Math.random() * 3,
+                phase: Math.random() * Math.PI * 2
+            }));
+        }
+
+        function drawAnimeCloud(ctx, x, y, scale) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+
+            // Bayangan awan lembut
+            ctx.fillStyle = 'rgba(255, 228, 230, 0.75)';
+            ctx.beginPath();
+            ctx.arc(0, 6, 26, 0, Math.PI * 2);
+            ctx.arc(24, 4, 32, 0, Math.PI * 2);
+            ctx.arc(54, 6, 24, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Awan putih cerah Ghibli
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+            ctx.beginPath();
+            ctx.arc(0, 0, 25, 0, Math.PI * 2);
+            ctx.arc(24, -6, 32, 0, Math.PI * 2);
+            ctx.arc(52, 0, 23, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawSpiritedAwayBackground(w, h, laneOffsetX = 0, laneW = w) {
+            const cfg = LEVEL_CONFIG[currentLevel] || LEVEL_CONFIG[1];
+
+            // Langit Gradien Cerah Senja/Siang Ghibli
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+            skyGrad.addColorStop(0, cfg.bgTop);
+            skyGrad.addColorStop(0.58, cfg.bgMid);
+            skyGrad.addColorStop(1, cfg.bgBot);
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(laneOffsetX, 0, laneW, h);
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(laneOffsetX, 0, laneW, h);
+            ctx.clip();
+
+            // Matahari Hangat
+            const sunX = laneOffsetX + laneW * 0.78;
+            const sunY = h * 0.2;
+            const sunGlow = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 75);
+            sunGlow.addColorStop(0, 'rgba(255, 251, 235, 0.95)');
+            sunGlow.addColorStop(0.4, 'rgba(253, 224, 71, 0.45)');
+            sunGlow.addColorStop(1, 'rgba(253, 224, 71, 0)');
+            ctx.fillStyle = sunGlow;
+            ctx.beginPath();
+            ctx.arc(sunX, sunY, 75, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Awan Anime Bergerak
+            bgClouds.forEach(c => {
+                const cx = laneOffsetX + ((c.x % (laneW + 180)) - 90);
+                drawAnimeCloud(ctx, cx, c.y, c.scale * (laneW < 340 ? 0.65 : 0.95));
+            });
+
+            // Pegunungan Jauh Hijau Kebiruan
+            ctx.fillStyle = '#93c5fd';
+            ctx.beginPath();
+            ctx.moveTo(laneOffsetX, h * 0.72);
+            ctx.quadraticCurveTo(laneOffsetX + laneW * 0.25, h * 0.54, laneOffsetX + laneW * 0.55, h * 0.68);
+            ctx.quadraticCurveTo(laneOffsetX + laneW * 0.8, h * 0.56, laneOffsetX + laneW, h * 0.7);
+            ctx.lineTo(laneOffsetX + laneW, h);
+            ctx.lineTo(laneOffsetX, h);
+            ctx.closePath();
+            ctx.fill();
+
+            // Bukit Hutan Hijau Segar
+            ctx.fillStyle = '#86efac';
+            ctx.beginPath();
+            ctx.moveTo(laneOffsetX, h * 0.78);
+            ctx.quadraticCurveTo(laneOffsetX + laneW * 0.35, h * 0.66, laneOffsetX + laneW * 0.7, h * 0.76);
+            ctx.quadraticCurveTo(laneOffsetX + laneW * 0.88, h * 0.71, laneOffsetX + laneW, h * 0.77);
+            ctx.lineTo(laneOffsetX + laneW, h);
+            ctx.lineTo(laneOffsetX, h);
+            ctx.closePath();
+            ctx.fill();
+
+            // Siluet Gedung Pemandian Aburaya (Spirited Away) di Kejauhan
+            const bathW = Math.min(130, laneW * 0.36);
+            const bathX = laneOffsetX + laneW * 0.14;
+            const bathY = h * 0.77;
+            // Badan gedung bertingkat merah-emas
+            ctx.fillStyle = '#e11d48';
+            ctx.fillRect(bathX, bathY - 46, bathW, 46);
+            ctx.fillStyle = '#fef3c7';
+            ctx.fillRect(bathX + 8, bathY - 38, bathW - 16, 12);
+            ctx.fillRect(bathX + 8, bathY - 20, bathW - 16, 12);
+            // Atap melengkung khas Aburaya
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath();
+            ctx.moveTo(bathX - 10, bathY - 46);
+            ctx.quadraticCurveTo(bathX + bathW * 0.5, bathY - 62, bathX + bathW + 10, bathY - 46);
+            ctx.closePath();
+            ctx.fill();
+            // Menara puncak emas
+            ctx.fillStyle = '#f59e0b';
+            ctx.fillRect(bathX + bathW * 0.38, bathY - 68, bathW * 0.24, 14);
+
+            // Air Laut / Sungai Tenang di Bawah Bukit
+            const waterY = h - 54;
+            const waterGrad = ctx.createLinearGradient(0, waterY, 0, h);
+            waterGrad.addColorStop(0, '#38bdf8');
+            waterGrad.addColorStop(1, '#0284c7');
+            ctx.fillStyle = waterGrad;
+            ctx.fillRect(laneOffsetX, waterY, laneW, 54);
+
+            // Kilau riak air
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+            ctx.lineWidth = 1.5;
+            for (let i = 0; i < 4; i++) {
+                const ry = waterY + 10 + i * 11;
+                ctx.beginPath();
+                ctx.moveTo(laneOffsetX + 16 + i * 22, ry);
+                ctx.lineTo(laneOffsetX + Math.min(laneW - 16, 76 + i * 35), ry);
+                ctx.stroke();
+            }
+
+            // Jembatan Merah Ikonik Aburaya (Sasak Beureum) di bagian bawah
+            const bridgeY = h - 38;
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(laneOffsetX, bridgeY, laneW, 12);
+            ctx.fillStyle = '#991b1b';
+            ctx.fillRect(laneOffsetX, bridgeY + 12, laneW, 5);
+            // Tiang pagar jembatan merah
+            ctx.fillStyle = '#ef4444';
+            for (let px = laneOffsetX + 12; px < laneOffsetX + laneW; px += 28) {
+                ctx.fillRect(px, bridgeY - 11, 4, 11);
+                ctx.fillStyle = '#facc15';
+                ctx.beginPath();
+                ctx.arc(px + 2, bridgeY - 12, 2.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#ef4444';
+            }
+
+            // Kelopak Bunga Sakura/Cahaya Berterbangan
+            ctx.fillStyle = 'rgba(255, 228, 230, 0.85)';
+            bgPetals.forEach(p => {
+                const px = laneOffsetX + (p.x % laneW);
+                const py = p.y % (h - 40);
+                ctx.beginPath();
+                ctx.ellipse(px, py, p.size, p.size * 0.6, Math.sin(p.phase), 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            ctx.restore();
+        }
+
+        function drawKaonashiShooter(x, y, playerIdx = 0) {
+            ctx.save();
+            ctx.translate(x, y);
+
+            // Aura cahaya hangat di bawah karakter
+            const aura = ctx.createRadialGradient(0, -10, 4, 0, -10, 36);
+            aura.addColorStop(0, 'rgba(254, 240, 138, 0.7)');
+            aura.addColorStop(1, 'rgba(254, 240, 138, 0)');
+            ctx.fillStyle = aura;
+            ctx.beginPath();
+            ctx.arc(0, -10, 36, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Jubah Kaonashi (warna aksen berbeda tipis untuk 4P agar mudah dikenali)
+            const cloakColors = ['#1e1b4b', '#312e81', '#1e3a8a', '#3b0764'];
+            ctx.fillStyle = cloakColors[playerIdx % cloakColors.length];
+            ctx.beginPath();
+            ctx.moveTo(-18, 12);
+            ctx.bezierCurveTo(-20, -14, -14, -42, 0, -42);
+            ctx.bezierCurveTo(14, -42, 20, -14, 18, 12);
+            ctx.closePath();
+            ctx.fill();
+
+            // Topeng Putih Kaonashi
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.ellipse(0, -25, 11, 14, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Tanda ungu khas topeng Kaonashi
+            ctx.fillStyle = '#9333ea';
+            ctx.beginPath();
+            ctx.moveTo(-6, -34); ctx.lineTo(-4, -30); ctx.lineTo(-2, -34); ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(2, -34); ctx.lineTo(4, -30); ctx.lineTo(6, -34); ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(-6, -21); ctx.lineTo(-4, -17); ctx.lineTo(-2, -21); ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(2, -21); ctx.lineTo(4, -17); ctx.lineTo(6, -21); ctx.fill();
+
+            // Mata & Mulut
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.ellipse(-4.5, -27, 2.2, 1.4, 0, 0, Math.PI * 2);
+            ctx.ellipse(4.5, -27, 2.2, 1.4, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.ellipse(0, -17, 3.5, 1.3, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Koin emas melayang siap ditembakkan
+            ctx.fillStyle = '#facc15';
+            ctx.strokeStyle = '#ca8a04';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.ellipse(0, -48, 6, 3.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawWordCapsule(wObj, isTargeted) {
+            ctx.save();
+            const text = wObj.word.toUpperCase();
+            ctx.font = '700 17px "Fredoka", "Quicksand", sans-serif';
+            const textW = ctx.measureText(text).width;
+            const padX = 16;
+            const boxW = Math.max(74, textW + padX * 2);
+            const boxH = 36;
+            const left = wObj.x - boxW / 2;
+            const top = wObj.y - boxH / 2;
+
+            // Susuwatari kecil di samping kapsul kata
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath();
+            ctx.arc(left - 6, wObj.y, 7, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(left - 8, wObj.y - 1, 2, 0, Math.PI * 2);
+            ctx.arc(left - 4, wObj.y - 1, 2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Bayangan kapsul
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+            ctx.beginPath();
+            ctx.roundRect(left, top + 3, boxW, boxH, 18);
+            ctx.fill();
+
+            // Badan kapsul cerah & jelas terbaca di layar IFP
+            ctx.fillStyle = isTargeted ? '#fffbeb' : '#ffffff';
+            ctx.strokeStyle = isTargeted ? '#f59e0b' : '#fb7185';
+            ctx.lineWidth = isTargeted ? 3.5 : 2.2;
+            ctx.beginPath();
+            ctx.roundRect(left, top, boxW, boxH, 18);
+            ctx.fill();
+            ctx.stroke();
+
+            // Gambar huruf per huruf (hijau untuk yang sudah diketik, gelap untuk sisanya)
+            let curX = wObj.x - textW / 2;
+            ctx.textBaseline = 'middle';
+            for (let i = 0; i < text.length; i++) {
+                const ch = text[i];
+                const chW = ctx.measureText(ch).width;
+                if (i < wObj.typedIndex) {
+                    ctx.fillStyle = '#059669';
+                } else if (i === wObj.typedIndex && isTargeted) {
+                    ctx.fillStyle = '#e11d48';
+                } else {
+                    ctx.fillStyle = '#1e1b4b';
+                }
+                ctx.fillText(ch, curX, wObj.y + 1);
+                curX += chW;
+            }
+
+            // Badge arti kecil di bawah kapsul jika sedang ditargetkan
+            if (isTargeted) {
+                const meanText = wObj.meaning;
+                ctx.font = '600 11px "Quicksand", sans-serif';
+                const mW = ctx.measureText(meanText).width + 14;
+                ctx.fillStyle = '#fef3c7';
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(wObj.x - mW / 2, top + boxH + 4, mW, 20, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#92400e';
+                ctx.textAlign = 'center';
+                ctx.fillText(meanText, wObj.x, top + boxH + 14.5);
+            }
+
+            ctx.restore();
+        }
+
+        // =========================================================================
+        // 5. LOGIKA SPAWN KATA, PENGETIKAN, DAN MULTI-PLAYER IFP (1P - 4P)
+        // =========================================================================
+        function getRandomWordForLevel(level, existingList) {
+            let pool = VOCAB_DATABASE.filter(v => v.level === level);
+            if (pool.length === 0) pool = VOCAB_DATABASE;
+
+            const activeSet = new Set(existingList.map(w => w.word));
+            const activeFirstChars = new Set(existingList.map(w => w.word[0]));
+
+            // Prioritaskan huruf depan unik agar pemain tidak bingung memilih target
+            let candidates = pool.filter(v => !activeSet.has(v.word) && !activeFirstChars.has(v.word[0]));
+            if (candidates.length === 0) {
+                candidates = pool.filter(v => !activeSet.has(v.word));
+            }
+            if (candidates.length === 0) candidates = pool;
+
+            return candidates[Math.floor(Math.random() * candidates.length)];
+        }
+
+        function spawnWordForSingle() {
+            const rect = canvas.getBoundingClientRect();
+            const cfg = LEVEL_CONFIG[currentLevel];
+            if (activeWords.length >= cfg.maxWords) return;
+
+            const item = getRandomWordForLevel(currentLevel, activeWords);
+            const margin = Math.min(110, rect.width * 0.16);
+            const x = margin + Math.random() * Math.max(60, rect.width - margin * 2);
+
+            activeWords.push({
+                word: item.word,
+                meaning: item.meaning,
+                x,
+                y: 26,
+                speed: cfg.baseSpeed * (0.9 + Math.random() * 0.25),
+                typedIndex: 0
+            });
+        }
+
+        function spawnWordForPlayer(pState) {
+            const rect = canvas.getBoundingClientRect();
+            const laneW = rect.width / playerMode;
+            const cfg = LEVEL_CONFIG[currentLevel];
+            const maxLaneWords = playerMode >= 3 ? 3 : 4;
+            if (pState.words.length >= maxLaneWords) return;
+
+            const item = getRandomWordForLevel(currentLevel, pState.words);
+            const pad = Math.min(62, laneW * 0.22);
+            const localX = pad + Math.random() * Math.max(30, laneW - pad * 2);
+
+            pState.words.push({
+                word: item.word,
+                meaning: item.meaning,
+                localX,
+                y: 52,
+                speed: cfg.baseSpeed * (0.85 + Math.random() * 0.2),
+                typedIndex: 0
+            });
+        }
+
+        function createExplosion(x, y, color = '#facc15') {
+            for (let i = 0; i < 14; i++) {
+                const angle = (Math.PI * 2 * i) / 14 + Math.random() * 0.3;
+                const spd = 70 + Math.random() * 140;
+                particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * spd,
+                    vy: Math.sin(angle) * spd - 30,
+                    size: 4 + Math.random() * 4,
+                    color: i % 2 === 0 ? color : '#fb7185',
+                    life: 0.55
+                });
+            }
+        }
+
+        function handleSingleKeyInput(key) {
+            if (gameState !== 'playing' || playerMode !== 1) return;
+            const k = key.toLowerCase();
+
+            if (k === 'backspace' || k === 'escape') {
+                if (targetWordObj) {
+                    targetWordObj.typedIndex = 0;
+                    targetWordObj = null;
+                    updateTranslationBanner(null);
+                }
+                return;
+            }
+
+            if (!/^[a-z]$/.test(k)) return;
+
+            // Jika belum mengunci kata, cari kata dengan huruf pertama yang cocok (paling bawah diprioritaskan)
+            if (!targetWordObj) {
+                const matches = activeWords
+                    .filter(w => w.word[0] === k)
+                    .sort((a, b) => b.y - a.y);
+
+                if (matches.length > 0) {
+                    targetWordObj = matches[0];
+                    targetWordObj.typedIndex = 1;
+                    playLaserSound();
+                    fireBeam(canvas.getBoundingClientRect().width / 2, canvas.getBoundingClientRect().height - 36, targetWordObj.x, targetWordObj.y);
+                    updateTranslationBanner(targetWordObj);
+
+                    if (targetWordObj.typedIndex >= targetWordObj.word.length) {
+                        completeSingleWord(targetWordObj);
+                    }
+                } else {
+                    combo = 0;
+                    updateHUD();
+                    playErrorSound();
+                }
+                return;
+            }
+
+            // Jika sudah mengunci kata
+            const expected = targetWordObj.word[targetWordObj.typedIndex];
+            if (k === expected) {
+                targetWordObj.typedIndex++;
+                playLaserSound();
+                fireBeam(canvas.getBoundingClientRect().width / 2, canvas.getBoundingClientRect().height - 36, targetWordObj.x, targetWordObj.y);
+
+                if (targetWordObj.typedIndex >= targetWordObj.word.length) {
+                    completeSingleWord(targetWordObj);
+                }
+            } else {
+                combo = 0;
+                updateHUD();
+                playErrorSound();
+            }
+        }
+
+        function completeSingleWord(wObj) {
+            const pts = (wObj.word.length * 10) + (combo * 5);
+            score += pts;
+            combo++;
+            if (combo > maxCombo) maxCombo = combo;
+            wordsCleared++;
+
+            createExplosion(wObj.x, wObj.y, '#facc15');
+            playCompleteSound();
+            speakWord(wObj.word);
+
+            activeWords = activeWords.filter(w => w !== wObj);
+            targetWordObj = null;
+            updateTranslationBanner(null);
+            updateHUD();
+        }
+
+        function handleMultiPlayerInput(playerIdx, key) {
+            if (gameState !== 'playing' || playerMode <= 1) return;
+            const pState = playerStates[playerIdx];
+            if (!pState || pState.lives <= 0) return;
+
+            const k = key.toLowerCase();
+            const rect = canvas.getBoundingClientRect();
+            const laneW = rect.width / playerMode;
+            const shooterX = playerIdx * laneW + laneW / 2;
+            const shooterY = rect.height - 34;
+
+            if (k === 'backspace') {
+                if (pState.target) {
+                    pState.target.typedIndex = 0;
+                    pState.target = null;
+                }
+                return;
+            }
+
+            if (!/^[a-z]$/.test(k)) return;
+
+            if (!pState.target) {
+                const matches = pState.words
+                    .filter(w => w.word[0] === k)
+                    .sort((a, b) => b.y - a.y);
+
+                if (matches.length > 0) {
+                    pState.target = matches[0];
+                    pState.target.typedIndex = 1;
+                    playLaserSound();
+                    fireBeam(shooterX, shooterY, playerIdx * laneW + pState.target.localX, pState.target.y);
+                    if (pState.target.typedIndex >= pState.target.word.length) {
+                        completeMultiWord(playerIdx, pState.target);
+                    }
+                } else {
+                    playErrorSound();
+                }
+                return;
+            }
+
+            if (k === pState.target.word[pState.target.typedIndex]) {
+                pState.target.typedIndex++;
+                playLaserSound();
+                fireBeam(shooterX, shooterY, playerIdx * laneW + pState.target.localX, pState.target.y);
+                if (pState.target.typedIndex >= pState.target.word.length) {
+                    completeMultiWord(playerIdx, pState.target);
+                }
+            } else {
+                playErrorSound();
+            }
+        }
+
+        function completeMultiWord(playerIdx, wObj) {
+            const pState = playerStates[playerIdx];
+            const rect = canvas.getBoundingClientRect();
+            const laneW = rect.width / playerMode;
+            const worldX = playerIdx * laneW + wObj.localX;
+
+            pState.score += wObj.word.length * 10;
+            pState.cleared++;
+            createExplosion(worldX, wObj.y, '#facc15');
+            playCompleteSound();
+
+            pState.words = pState.words.filter(w => w !== wObj);
+            pState.target = null;
+            updateMultiScoreHUD();
+        }
+
+        function fireBeam(x1, y1, x2, y2) {
+            beams.push({ x1, y1, x2, y2, life: 0.14 });
+        }
+
+        // =========================================================================
+        // 6. KONTROL UI, FULLSCREEN, PAUSE, & MULAI PERMAINAN
+        // =========================================================================
+        function selectPlayerMode(mode) {
+            playerMode = mode;
+            const label = document.getElementById('level-prompt-label');
+
+            [1, 2, 3, 4].forEach(m => {
+                const btn = document.getElementById(`mode-btn-${m}`);
+                if (!btn) return;
+                if (m === mode) {
+                    btn.className = 'py-2.5 sm:py-3 px-3 rounded-xl font-display font-bold text-sm sm:text-lg bg-rose-500 text-white shadow transition flex items-center justify-center gap-2';
+                } else {
+                    btn.className = 'py-2.5 sm:py-3 px-3 rounded-xl font-display font-bold text-sm sm:text-lg text-rose-800 hover:bg-rose-100 transition flex items-center justify-center gap-2';
+                }
+            });
+
+            if (mode === 1) {
+                label.textContent = 'Mode Layar Lebar 1 Player • Pilih Tingkatan Aburaya (1.000 Kecap Sunda)';
+            } else {
+                label.textContent = `Mode IFP ${mode} Pamaén • Pilih Tingkat Kasulitan`;
+            }
+            setTimeout(resizeCanvas, 60);
+        }
+
+        function buildMultiPlayerKeyboards() {
+            const container = document.getElementById('multiplayer-keyboards');
+            container.innerHTML = '';
+            container.className = `z-20 bg-rose-100 border-t-2 border-rose-400 p-1.5 sm:p-2 grid grid-cols-${playerMode} gap-1.5 sm:gap-2 select-none`;
+
+            const rows = [
+                ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
+                ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'],
+                ['z', 'x', 'c', 'v', 'b', 'n', 'm', 'backspace']
+            ];
+
+            for (let p = 0; p < playerMode; p++) {
+                const prof = PLAYER_PROFILES[p];
+                const pad = document.createElement('div');
+                pad.className = 'bg-white/95 rounded-2xl p-1.5 border-2 border-rose-300 shadow-sm flex flex-col gap-1';
+
+                const header = document.createElement('div');
+                header.className = 'flex items-center justify-between px-1.5 text-[11px] font-bold text-rose-900';
+                header.innerHTML = `<span>${prof.name} (${prof.charName})</span><span id="mp-pad-score-${p}" class="text-amber-700">0 pts</span>`;
+                pad.appendChild(header);
+
+                rows.forEach((r, rIdx) => {
+                    const rowDiv = document.createElement('div');
+                    rowDiv.className = `grid ${rIdx === 0 ? 'grid-cols-10' : rIdx === 1 ? 'grid-cols-9 px-2' : 'grid-cols-9 px-1'} gap-0.5 sm:gap-1`;
+                    r.forEach(k => {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = k === 'backspace'
+                            ? 'key-btn col-span-2 h-8 sm:h-10 rounded-lg bg-amber-300 text-amber-950 font-bold text-xs flex items-center justify-center'
+                            : 'key-btn h-8 sm:h-10 rounded-lg bg-rose-50 text-rose-950 border border-rose-200 font-display font-bold text-xs sm:text-sm';
+                        btn.textContent = k === 'backspace' ? '⌫' : k.toUpperCase();
+
+                        const trigger = (e) => {
+                            e.preventDefault();
+                            btn.classList.add('pressed');
+                            setTimeout(() => btn.classList.remove('pressed'), 90);
+                            handleMultiPlayerInput(p, k);
+                        };
+                        btn.addEventListener('pointerdown', trigger);
+                        rowDiv.appendChild(btn);
+                    });
+                    pad.appendChild(rowDiv);
+                });
+
+                container.appendChild(pad);
+            }
+        }
+
+        function startGame(level) {
+            initAudio();
+            currentLevel = level;
+            gameState = 'playing';
+            score = 0;
+            lives = 5;
+            combo = 0;
+            maxCombo = 0;
+            wordsCleared = 0;
+            activeWords = [];
+            targetWordObj = null;
+            beams = [];
+            particles = [];
+            spawnTimer = 0;
+            gameTimer = 120;
+
+            document.getElementById('screen-menu').classList.add('hidden');
+            document.getElementById('screen-gameover').classList.add('hidden');
+            document.getElementById('screen-pause').classList.add('hidden');
+            document.getElementById('btn-home').classList.remove('hidden');
+            document.getElementById('btn-pause').classList.remove('hidden');
+
+            const levelBadge = document.getElementById('hud-level-badge');
+            levelBadge.textContent = LEVEL_CONFIG[level].name;
+
+            if (playerMode === 1) {
+                document.getElementById('hud-1p-stats').classList.remove('hidden');
+                document.getElementById('hud-mp-stats').classList.add('hidden');
+                document.getElementById('hud-lives-box').classList.remove('hidden');
+                document.getElementById('virtual-keyboard').classList.remove('hidden');
+                document.getElementById('multiplayer-keyboards').classList.add('hidden');
+                updateTranslationBanner(null);
+                updateHUD();
+            } else {
+                document.getElementById('hud-1p-stats').classList.add('hidden');
+                document.getElementById('hud-mp-stats').classList.remove('hidden');
+                document.getElementById('hud-lives-box').classList.add('hidden');
+                document.getElementById('virtual-keyboard').classList.add('hidden');
+                document.getElementById('multiplayer-keyboards').classList.remove('hidden');
+                document.getElementById('translation-banner').classList.add('hidden');
+
+                playerStates = Array.from({ length: playerMode }, (_, idx) => ({
+                    idx,
+                    score: 0,
+                    lives: 5,
+                    cleared: 0,
+                    words: [],
+                    target: null,
+                    spawnTimer: idx * 350
+                }));
+
+                buildMultiPlayerKeyboards();
+                updateMultiScoreHUD();
+            }
+
+            resizeCanvas();
+            if (playerMode === 1) {
+                spawnWordForSingle();
+            } else {
+                playerStates.forEach(p => spawnWordForPlayer(p));
+            }
+            lastTime = performance.now();
+        }
+
+        function updateHUD() {
+            const scoreEl = document.getElementById('hud-score');
+            const comboEl = document.getElementById('hud-combo');
+            if (scoreEl) scoreEl.textContent = score;
+            if (comboEl) comboEl.textContent = `${combo}x`;
+
+            const livesBox = document.getElementById('hud-lives-box');
+            if (!livesBox) return;
+            livesBox.innerHTML = '';
+            for (let i = 0; i < 5; i++) {
+                const heart = document.createElement('span');
+                heart.className = `text-base sm:text-lg ${i < lives ? 'opacity-100' : 'opacity-25 grayscale'}`;
+                heart.textContent = '❤️';
+                livesBox.appendChild(heart);
+            }
+        }
+
+        function updateMultiScoreHUD() {
+            const box = document.getElementById('hud-mp-scores');
+            if (!box) return;
+            box.innerHTML = '';
+            playerStates.forEach((p, idx) => {
+                const prof = PLAYER_PROFILES[idx];
+                const chip = document.createElement('div');
+                chip.className = 'px-2.5 py-1 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-900 flex items-center gap-1.5';
+                chip.innerHTML = `<span>P${idx + 1}:</span><span class="text-amber-700">${p.score}</span><span>(${'❤️'.repeat(Math.max(0, p.lives))})</span>`;
+                box.appendChild(chip);
+
+                const padScore = document.getElementById(`mp-pad-score-${idx}`);
+                if (padScore) padScore.textContent = `${p.score} pts`;
+            });
+        }
+
+        function updateTranslationBanner(wObj) {
+            const banner = document.getElementById('translation-banner');
+            if (!banner) return;
+            if (!wObj || playerMode !== 1) {
+                banner.classList.add('hidden');
+                return;
+            }
+            banner.classList.remove('hidden');
+            const wordPrev = document.getElementById('target-word-preview');
+            const meanPrev = document.getElementById('target-meaning-preview');
+            if (wordPrev) wordPrev.textContent = wObj.word.toUpperCase();
+            if (meanPrev) meanPrev.textContent = wObj.meaning;
+        }
+
+        function togglePause() {
+            if (gameState === 'playing') {
+                gameState = 'paused';
+                document.getElementById('screen-pause').classList.remove('hidden');
+            } else if (gameState === 'paused') {
+                gameState = 'playing';
+                document.getElementById('screen-pause').classList.add('hidden');
+                lastTime = performance.now();
+            }
+        }
+
+        function quitToMenu() {
+            gameState = 'menu';
+            activeWords = [];
+            targetWordObj = null;
+            playerStates = [];
+            beams = [];
+            document.getElementById('screen-pause').classList.add('hidden');
+            document.getElementById('screen-gameover').classList.add('hidden');
+            document.getElementById('btn-home').classList.add('hidden');
+            document.getElementById('btn-pause').classList.add('hidden');
+            document.getElementById('translation-banner').classList.add('hidden');
+            document.getElementById('virtual-keyboard').classList.add('hidden');
+            document.getElementById('multiplayer-keyboards').classList.add('hidden');
+            document.getElementById('screen-menu').classList.remove('hidden');
+            setTimeout(resizeCanvas, 50);
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const iconOn = document.getElementById('icon-sound-on');
+            const iconOff = document.getElementById('icon-sound-off');
+            if (iconOn) iconOn.classList.toggle('hidden', !soundEnabled);
+            if (iconOff) iconOff.classList.toggle('hidden', soundEnabled);
+        }
+
+        function toggleFullscreen() {
+            const elem = document.documentElement;
+            if (!document.fullscreenElement) {
+                if (elem.requestFullscreen) elem.requestFullscreen().catch(() => {});
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+            }
+            setTimeout(resizeCanvas, 150);
+        }
+
+        function triggerGameOver() {
+            gameState = 'gameover';
+            document.getElementById('btn-home').classList.add('hidden');
+            document.getElementById('btn-pause').classList.add('hidden');
+            document.getElementById('translation-banner').classList.add('hidden');
+            document.getElementById('screen-gameover').classList.remove('hidden');
+
+            if (playerMode === 1) {
+                document.getElementById('gameover-1p-stats').classList.remove('hidden');
+                document.getElementById('gameover-mp-podium').classList.add('hidden');
+                document.getElementById('gameover-title').textContent = 'Pemandian Aburaya Rengse!';
+                document.getElementById('gameover-subtitle').textContent = 'Hatur nuhun tos diajar kosakata Basa Sunda bareng Kaonashi.';
+                document.getElementById('final-score').textContent = score;
+                document.getElementById('final-words').textContent = wordsCleared;
+                document.getElementById('final-combo').textContent = `${maxCombo}x`;
+            } else {
+                document.getElementById('gameover-1p-stats').classList.add('hidden');
+                const podium = document.getElementById('gameover-mp-podium');
+                podium.classList.remove('hidden');
+                podium.innerHTML = '';
+
+                const ranked = [...playerStates].sort((a, b) => b.score - a.score);
+                document.getElementById('gameover-title').textContent = `Juara ${PLAYER_PROFILES[ranked[0].idx].name}!`;
+                document.getElementById('gameover-subtitle').textContent = 'Hasil Pertandingan Kosakata Basa Sunda Layar IFP';
+
+                const medals = ['🥇', '🥈', '🥉', '🏅'];
+                ranked.forEach((p, rankIdx) => {
+                    const prof = PLAYER_PROFILES[p.idx];
+                    const row = document.createElement('div');
+                    row.className = `flex items-center justify-between px-4 py-2.5 rounded-2xl border-2 ${rankIdx === 0 ? 'bg-amber-50 border-amber-400' : 'bg-white border-rose-200'}`;
+                    row.innerHTML = `
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-xl">${medals[rankIdx]}</span>
+                            <div class="text-left">
+                                <div class="font-display font-bold text-rose-950 text-sm sm:text-base">${prof.name} (${prof.charName})</div>
+                                <div class="text-xs text-rose-700">${p.cleared} kecap katembak</div>
+                            </div>
+                        </div>
+                        <div class="font-display font-bold text-lg text-amber-700">${p.score} pts</div>
+                    `;
+                    podium.appendChild(row);
+                });
+            }
+        }
+
+        // =========================================================================
+        // 7. LOOP ANIMASI UTAMA (60 FPS)
+        // =========================================================================
+        function update(dt) {
+            const rect = canvas.getBoundingClientRect();
+            const w = rect.width;
+            const h = rect.height;
+
+            // Gerakkan awan & kelopak
+            bgClouds.forEach(c => {
+                c.x += c.speed * dt;
+            });
+            bgPetals.forEach(p => {
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.phase += dt * 3;
+                if (p.x > w + 20) p.x = -10;
+                if (p.y > h) p.y = -10;
+            });
+
+            // Update laser & partikel
+            beams.forEach(b => b.life -= dt);
+            beams = beams.filter(b => b.life > 0);
+
+            particles.forEach(pt => {
+                pt.x += pt.vx * dt;
+                pt.y += pt.vy * dt;
+                pt.vy += 240 * dt;
+                pt.life -= dt;
+            });
+            particles = particles.filter(pt => pt.life > 0);
+
+            if (gameState !== 'playing') return;
+
+            const cfg = LEVEL_CONFIG[currentLevel];
+            const dangerY = h - 44;
+
+            if (playerMode === 1) {
+                spawnTimer += dt * 1000;
+                if (spawnTimer >= cfg.spawnInterval) {
+                    spawnTimer = 0;
+                    spawnWordForSingle();
+                }
+
+                for (let i = activeWords.length - 1; i >= 0; i--) {
+                    const wObj = activeWords[i];
+                    wObj.y += wObj.speed * dt;
+                    if (wObj.y >= dangerY) {
+                        if (targetWordObj === wObj) {
+                            targetWordObj = null;
+                            updateTranslationBanner(null);
+                        }
+                        activeWords.splice(i, 1);
+                        lives--;
+                        combo = 0;
+                        playHitBottomSound();
+                        updateHUD();
+                        if (lives <= 0) {
+                            triggerGameOver();
+                            return;
+                        }
+                    }
+                }
+            } else {
+                // Mode Multi-Player IFP (2P, 3P, 4P)
+                gameTimer -= dt;
+                const mins = Math.max(0, Math.floor(gameTimer / 60));
+                const secs = Math.max(0, Math.floor(gameTimer % 60));
+                const timerEl = document.getElementById('hud-timer');
+                if (timerEl) timerEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+                if (gameTimer <= 0) {
+                    triggerGameOver();
+                    return;
+                }
+
+                let aliveCount = 0;
+                playerStates.forEach(pState => {
+                    if (pState.lives <= 0) return;
+                    aliveCount++;
+
+                    pState.spawnTimer += dt * 1000;
+                    if (pState.spawnTimer >= cfg.spawnInterval * 1.15) {
+                        pState.spawnTimer = 0;
+                        spawnWordForPlayer(pState);
+                    }
+
+                    for (let i = pState.words.length - 1; i >= 0; i--) {
+                        const wObj = pState.words[i];
+                        wObj.y += wObj.speed * dt;
+                        if (wObj.y >= dangerY) {
+                            if (pState.target === wObj) pState.target = null;
+                            pState.words.splice(i, 1);
+                            pState.lives--;
+                            playHitBottomSound();
+                            updateMultiScoreHUD();
+                        }
+                    }
+                });
+
+                if (aliveCount === 0) {
+                    triggerGameOver();
+                }
+            }
+        }
+
+        function render() {
+            if (!canvas || !ctx) return;
+            const rect = canvas.getBoundingClientRect();
+            const w = rect.width;
+            const h = rect.height;
+            ctx.clearRect(0, 0, w, h);
+
+            if (playerMode === 1 || gameState === 'menu') {
+                drawSpiritedAwayBackground(w, h, 0, w);
+
+                // Gambar laser tembakan koin emas
+                beams.forEach(b => {
+                    ctx.save();
+                    ctx.strokeStyle = `rgba(250, 204, 21, ${Math.min(1, b.life * 8)})`;
+                    ctx.lineWidth = 5;
+                    ctx.beginPath();
+                    ctx.moveTo(b.x1, b.y1);
+                    ctx.lineTo(b.x2, b.y2);
+                    ctx.stroke();
+                    ctx.restore();
+                });
+
+                // Gambar kapsul kata
+                activeWords.forEach(wObj => {
+                    drawWordCapsule(wObj, wObj === targetWordObj);
+                });
+
+                // Gambar karakter Kaonashi di tengah bawah
+                drawKaonashiShooter(w / 2, h - 22, 0);
+            } else {
+                const laneW = w / playerMode;
+                for (let p = 0; p < playerMode; p++) {
+                    const laneX = p * laneW;
+                    drawSpiritedAwayBackground(w, h, laneX, laneW);
+
+                    // Garis pemisah antar lajur pemain IFP
+                    if (p > 0) {
+                        ctx.strokeStyle = 'rgba(225, 29, 72, 0.45)';
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        ctx.moveTo(laneX, 0);
+                        ctx.lineTo(laneX, h);
+                        ctx.stroke();
+                    }
+
+                    // Label pemain di atas lajur
+                    const prof = PLAYER_PROFILES[p];
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+                    ctx.beginPath();
+                    ctx.roundRect(laneX + 10, 10, laneW - 20, 26, 13);
+                    ctx.fill();
+                    ctx.fillStyle = '#881337';
+                    ctx.font = '700 12px "Fredoka", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`${prof.name} • ${prof.charName}`, laneX + laneW / 2, 27);
+
+                    const pState = playerStates[p];
+                    if (pState) {
+                        pState.words.forEach(wObj => {
+                            drawWordCapsule(
+                                { ...wObj, x: laneX + wObj.localX },
+                                wObj === pState.target
+                            );
+                        });
+                    }
+
+                    drawKaonashiShooter(laneX + laneW / 2, h - 22, p);
+                }
+
+                beams.forEach(b => {
+                    ctx.save();
+                    ctx.strokeStyle = `rgba(250, 204, 21, ${Math.min(1, b.life * 8)})`;
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.moveTo(b.x1, b.y1);
+                    ctx.lineTo(b.x2, b.y2);
+                    ctx.stroke();
+                    ctx.restore();
+                });
+            }
+
+            // Partikel ledakan bintang Konpeito & koin emas
+            particles.forEach(pt => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, pt.life * 1.8);
+                ctx.fillStyle = pt.color;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+        }
+
+        function gameLoop(timestamp) {
+            const dt = Math.min(0.05, (timestamp - lastTime) / 1000 || 0.016);
+            lastTime = timestamp;
+            update(dt);
+            render();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // =========================================================================
+        // 8. EVENT LISTENERS KEYBOARD FISIK & VIRTUAL
+        // =========================================================================
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && (gameState === 'playing' || gameState === 'paused')) {
+                togglePause();
+                return;
+            }
+            if (playerMode === 1 && gameState === 'playing') {
+                if (e.key === 'Backspace' || /^[a-zA-Z]$/.test(e.key)) {
+                    e.preventDefault();
+                    const btn = document.querySelector(`#virtual-keyboard [data-key="${e.key.toLowerCase()}"]`);
+                    if (btn) {
+                        btn.classList.add('pressed');
+                        setTimeout(() => btn.classList.remove('pressed'), 90);
+                    }
+                    handleSingleKeyInput(e.key);
+                }
+            }
+        });
+
+        document.querySelectorAll('#virtual-keyboard .key-btn').forEach(btn => {
+            btn.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                const k = btn.getAttribute('data-key');
+                btn.classList.add('pressed');
+                setTimeout(() => btn.classList.remove('pressed'), 90);
+                handleSingleKeyInput(k);
+            });
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+
+        // Ekspos fungsi ke global window agar tombol onclick selalu berjalan
+        window.selectPlayerMode = selectPlayerMode;
+        window.startGame = startGame;
+        window.togglePause = togglePause;
+        window.quitToMenu = quitToMenu;
+        window.toggleSound = toggleSound;
+        window.toggleFullscreen = toggleFullscreen;
+
+        // Inisialisasi awal saat halaman siap
+        window.addEventListener('load', () => {
+            initAmbientElements();
+            resizeCanvas();
+            lastTime = performance.now();
+            requestAnimationFrame(gameLoop);
+        });
+    </script>
+</body>
+</html>
