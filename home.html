@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -16,6 +16,11 @@
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
     <!-- Google Fonts: Press Start 2P untuk nuansa Arcade & Plus Jakarta Sans untuk keterbacaan -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
     
@@ -30,6 +35,12 @@
             width: 100%;
             min-height: 100dvh;
             overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        html.light body {
+            background-color: #eef2ff;
+            color: #0f172a;
         }
 
         /* Pada layar landscape (seperti IFP), kunci tinggi pas 1 layar tanpa perlu scroll */
@@ -53,63 +64,74 @@
             height: 100%;
             z-index: 0;
             pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        html.light #bg-overlay {
+            background: linear-gradient(to bottom, rgba(238, 242, 255, 0.72), rgba(241, 245, 249, 0.55), rgba(226, 232, 240, 0.85));
         }
 
         /* Efek Kaca & Neon pada Kartu Menu - Ramah Sentuhan IFP */
         .game-card {
-            background: rgba(17, 24, 39, 0.82);
+            background: rgba(17, 24, 39, 0.84);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
             border: 2px solid rgba(59, 130, 246, 0.35);
-            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transition: all 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             touch-action: manipulation;
         }
 
+        html.light .game-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-color: rgba(59, 130, 246, 0.28);
+            box-shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.08);
+        }
+
+        html.light .game-card h2 {
+            color: #0f172a;
+        }
+
+        html.light .game-card p {
+            color: #475569;
+        }
+
         .game-card:hover, .game-card:active {
-            transform: translateY(-6px) scale(1.015);
-            background: rgba(23, 33, 54, 0.95);
+            transform: translateY(-5px) scale(1.015);
+            background: rgba(23, 33, 54, 0.96);
+        }
+
+        html.light .game-card:hover, html.light .game-card:active {
+            background: #ffffff;
+        }
+
+        /* Filter Dimming & Roulette Highlight */
+        .game-card.filtered-out {
+            opacity: 0.18;
+            filter: grayscale(85%);
+            transform: scale(0.96);
+            pointer-events: none;
+        }
+
+        .game-card.roulette-active {
+            transform: translateY(-6px) scale(1.04) !important;
+            border-color: #facc15 !important;
+            box-shadow: 0 0 0 3px #facc15, 0 0 28px rgba(250, 204, 21, 0.85) !important;
+            z-index: 20;
         }
 
         /* Variasi Warna Hover Tiap Kartu */
-        .card-yellow:hover, .card-yellow:active {
-            border-color: #facc15;
-            box-shadow: 0 12px 30px -5px rgba(250, 204, 21, 0.4);
-        }
-
-        .card-emerald:hover, .card-emerald:active {
-            border-color: #10b981;
-            box-shadow: 0 12px 30px -5px rgba(16, 185, 129, 0.4);
-        }
-
-        .card-rose:hover, .card-rose:active {
-            border-color: #f43f5e;
-            box-shadow: 0 12px 30px -5px rgba(244, 63, 94, 0.4);
-        }
-
-        .card-sky:hover, .card-sky:active {
-            border-color: #38bdf8;
-            box-shadow: 0 12px 30px -5px rgba(56, 189, 248, 0.4);
-        }
-
-        .card-purple:hover, .card-purple:active {
-            border-color: #a855f7;
-            box-shadow: 0 12px 30px -5px rgba(168, 85, 247, 0.4);
-        }
-
-        .card-indigo:hover, .card-indigo:active {
-            border-color: #818cf8;
-            box-shadow: 0 12px 30px -5px rgba(129, 140, 248, 0.45);
-        }
-
-        .card-amber:hover, .card-amber:active {
-            border-color: #f59e0b;
-            box-shadow: 0 12px 30px -5px rgba(245, 158, 11, 0.45);
-        }
+        .card-yellow:hover, .card-yellow:active { border-color: #facc15; box-shadow: 0 12px 30px -5px rgba(250, 204, 21, 0.4); }
+        .card-emerald:hover, .card-emerald:active { border-color: #10b981; box-shadow: 0 12px 30px -5px rgba(16, 185, 129, 0.4); }
+        .card-rose:hover, .card-rose:active { border-color: #f43f5e; box-shadow: 0 12px 30px -5px rgba(244, 63, 94, 0.4); }
+        .card-sky:hover, .card-sky:active { border-color: #38bdf8; box-shadow: 0 12px 30px -5px rgba(56, 189, 248, 0.4); }
+        .card-purple:hover, .card-purple:active { border-color: #a855f7; box-shadow: 0 12px 30px -5px rgba(168, 85, 247, 0.4); }
+        .card-indigo:hover, .card-indigo:active { border-color: #818cf8; box-shadow: 0 12px 30px -5px rgba(129, 140, 248, 0.45); }
+        .card-amber:hover, .card-amber:active { border-color: #f59e0b; box-shadow: 0 12px 30px -5px rgba(245, 158, 11, 0.45); }
 
         /* Animasi Floating Halus untuk Ikon */
         @keyframes float {
             0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-5px); }
+            50% { transform: translateY(-4px); }
         }
 
         .icon-float {
@@ -123,6 +145,10 @@
         
         .neon-text-yellow {
             text-shadow: 0 0 12px rgba(250, 204, 21, 0.85), 0 0 24px rgba(250, 204, 21, 0.45);
+        }
+
+        html.light .neon-text-blue, html.light .neon-text-yellow {
+            text-shadow: none;
         }
 
         /* Garis Labirin Dekoratif Header */
@@ -151,7 +177,7 @@
             -webkit-appearance: none;
             appearance: none;
             background: rgba(51, 65, 85, 0.9);
-            height: 8px;
+            height: 7px;
             border-radius: 999px;
             outline: none;
             cursor: pointer;
@@ -159,8 +185,8 @@
         input[type="range"].volume-slider::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
-            width: 18px;
-            height: 18px;
+            width: 16px;
+            height: 16px;
             border-radius: 50%;
             background: #facc15;
             border: 2px solid #090d16;
@@ -168,19 +194,41 @@
             cursor: pointer;
             transition: transform 0.15s ease;
         }
-        input[type="range"].volume-slider::-webkit-slider-thumb:hover {
-            transform: scale(1.2);
+
+        /* Filter Pill Active */
+        .filter-pill.active {
+            background: linear-gradient(135deg, #facc15, #f59e0b);
+            color: #090d16;
+            border-color: #facc15;
+            box-shadow: 0 0 14px rgba(250, 204, 21, 0.45);
         }
+
+        /* Animasi getar jika PIN salah */
+        @keyframes pin-shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-pin-shake {
+            animation: pin-shake 0.35s ease-in-out;
+        }
+
+        /* Light mode adjustments for header/footer */
+        html.light header .subtitle-pid { color: #1d4ed8; }
+        html.light header .subtitle-sub { color: #475569; }
+        html.light footer { background-color: rgba(255, 255, 255, 0.9); border-color: #cbd5e1; }
+        html.light footer .footer-credit { color: #334155; }
+        html.light footer .footer-school { color: #0f172a; }
     </style>
 </head>
 <body class="flex flex-col justify-between relative selection:bg-yellow-400 selection:text-slate-900">
 
-    <!-- Pemutar Streaming Resmi Trek Pufino - Enjoy (Ukuran valid & visible agar tidak diblokir kebijakan autoplay browser IFP) -->
+    <!-- Pemutar Streaming Resmi Trek Pufino - Enjoy -->
     <div id="yt-music-container" class="fixed bottom-16 right-4 w-56 h-32 rounded-xl overflow-hidden shadow-2xl border border-yellow-400/40 bg-slate-950 z-30 opacity-0 pointer-events-none transition-opacity duration-300" aria-hidden="true">
         <div id="yt-player"></div>
     </div>
 
-    <!-- Cadangan HTML5 Audio jika file MP3 dari freetouse.com disimpan di hosting yang sama -->
+    <!-- Cadangan HTML5 Audio -->
     <audio id="bgm-audio" loop preload="auto">
         <source src="enjoy.mp3" type="audio/mpeg">
         <source src="https://gurudaily5.github.io/enjoy.mp3" type="audio/mpeg">
@@ -189,11 +237,11 @@
     <!-- Background Animasi Pac-Man Berjalan -->
     <canvas id="pacman-canvas"></canvas>
 
-    <!-- Overlay Gradasi Halus agar teks sangat kontras di layar IFP -->
-    <div class="fixed inset-0 bg-gradient-to-b from-slate-950/65 via-slate-950/45 to-slate-950/85 z-0 pointer-events-none"></div>
+    <!-- Overlay Gradasi Halus -->
+    <div id="bg-overlay" class="fixed inset-0 bg-gradient-to-b from-slate-950/65 via-slate-950/45 to-slate-950/85 z-0 pointer-events-none"></div>
 
-    <!-- Top Bar: Kontrol Musik, Tombol Instal Shortcut & Fullscreen untuk IFP -->
-    <div class="relative z-20 w-full px-4 sm:px-6 pt-2.5 sm:pt-3 flex flex-wrap items-center justify-between gap-2">
+    <!-- Top Bar: Identitas, Kontrol Musik, Utilitas Kelas, Tema, PIN Lock, Shortcut & Fullscreen -->
+    <div class="relative z-20 w-full px-3 sm:px-5 pt-2 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-950/85 border border-blue-500/60 maze-border">
             <span class="w-2 h-2 rounded-full bg-yellow-400 animate-ping"></span>
             <span class="text-[11px] sm:text-xs font-extrabold tracking-widest text-blue-200 uppercase">
@@ -201,68 +249,83 @@
             </span>
         </div>
 
-        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <!-- Kontrol Musik Background (Pufino - Enjoy) -->
-            <div class="flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-yellow-400/40 shadow-lg backdrop-blur-md">
-                <!-- Tombol Play / Pause Musik -->
+        <div class="flex flex-wrap items-center gap-1.5">
+            <!-- Kontrol Musik Background -->
+            <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-900/90 border border-yellow-400/40 shadow-lg backdrop-blur-md">
                 <button id="btn-music-toggle" type="button" title="Putar / Jeda Musik Latar"
-                    class="w-7 h-7 rounded-lg bg-yellow-400 hover:bg-yellow-300 text-slate-950 flex items-center justify-center transition active:scale-90 cursor-pointer shrink-0">
-                    <!-- Ikon Pause (Default saat aktif) -->
-                    <svg id="icon-music-pause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24">
+                    class="w-6 h-6 rounded-lg bg-yellow-400 hover:bg-yellow-300 text-slate-950 flex items-center justify-center transition active:scale-90 cursor-pointer shrink-0">
+                    <svg id="icon-music-pause" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 24 24">
                         <path d="M6 5h4v14H6V5zm8 0h4v14h-4V5z"/>
                     </svg>
-                    <!-- Ikon Play -->
-                    <svg id="icon-music-play" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <svg id="icon-music-play" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
                         <path d="M8 5v14l11-7z"/>
                     </svg>
                 </button>
-
-                <!-- Equalizer & Nama Lagu -->
-                <a href="https://freetouse.com/music/pufino/enjoy" target="_blank" rel="noopener noreferrer" title="Sumber Musik: Pufino - Enjoy (Free To Use)"
-                   class="hidden md:flex items-center gap-2 pr-1 text-left group">
-                    <div id="eq-indicator" class="flex items-end gap-0.5 h-3.5 eq-paused">
+                <a href="https://freetouse.com/music/pufino/enjoy" target="_blank" rel="noopener noreferrer" title="Sumber Musik: Pufino - Enjoy"
+                   class="hidden xl:flex items-center gap-1.5 pr-1 text-left group">
+                    <div id="eq-indicator" class="flex items-end gap-0.5 h-3 eq-paused">
                         <span class="eq-bar" style="animation-delay: 0s;"></span>
                         <span class="eq-bar" style="animation-delay: 0.2s;"></span>
                         <span class="eq-bar" style="animation-delay: 0.4s;"></span>
                     </div>
                     <div class="leading-none">
-                        <div class="text-[10px] font-extrabold text-yellow-300 group-hover:underline">Pufino - Enjoy</div>
-                        <div id="music-status-text" class="text-[9px] text-slate-400">Memuat musik...</div>
+                        <div class="text-[9px] font-extrabold text-yellow-300 group-hover:underline">Pufino - Enjoy</div>
+                        <div id="music-status-text" class="text-[8px] text-slate-400">Memuat musik...</div>
                     </div>
                 </a>
-
-                <!-- Pengatur Volume Naik / Turun -->
                 <div class="flex items-center gap-1 pl-1 border-l border-slate-700/80">
                     <button id="btn-vol-down" type="button" title="Turunkan Volume"
-                        class="w-6 h-6 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center transition active:scale-90 cursor-pointer">
-                        −
-                    </button>
+                        class="w-5 h-5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center transition active:scale-90 cursor-pointer">−</button>
                     <input id="volume-slider" type="range" min="0" max="100" value="75" aria-label="Volume Musik Latar"
-                        class="volume-slider w-16 sm:w-20">
+                        class="volume-slider w-12 sm:w-16">
                     <button id="btn-vol-up" type="button" title="Naikkan Volume"
-                        class="w-6 h-6 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center transition active:scale-90 cursor-pointer">
-                        +
-                    </button>
-                    <span id="volume-label" class="text-[10px] font-bold text-yellow-300 w-7 text-right tabular-nums">75%</span>
+                        class="w-5 h-5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center transition active:scale-90 cursor-pointer">+</button>
+                    <span id="volume-label" class="text-[9px] font-bold text-yellow-300 w-6 text-right tabular-nums">75%</span>
                 </div>
             </div>
 
-            <!-- Tombol Instal Shortcut ke Layar Utama IFP -->
-            <button id="btn-install" type="button" title="Pasang Shortcut ke Layar Utama"
-                class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-yellow-400/15 hover:bg-yellow-400/25 border border-yellow-400/50 text-yellow-300 text-xs font-bold transition active:scale-95 cursor-pointer">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                </svg>
-                <span>Instal Shortcut</span>
+            <!-- Alat Bantu Kelas (Quick Tools PID) -->
+            <button id="btn-open-tools" type="button" title="Alat Bantu Kelas (Timer, Acak Kelompok & Papan Skor)"
+                class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/35 border border-indigo-400/50 text-indigo-200 text-xs font-bold transition active:scale-95 cursor-pointer">
+                <span>🛠️</span>
+                <span class="hidden sm:inline">Tools Kelas</span>
             </button>
 
-            <!-- Tombol Layar Penuh (Fullscreen) untuk IFP -->
+            <!-- Toggle Kunci Sesi PIN -->
+            <button id="btn-pin-session" type="button" title="Status Kunci PIN Sesi Guru"
+                class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/50 text-rose-200 text-xs font-bold transition active:scale-95 cursor-pointer">
+                <span id="pin-session-icon">🔒</span>
+                <span id="pin-session-text" class="hidden md:inline">Terkunci</span>
+            </button>
+
+            <!-- Pause / Play Animasi Background -->
+            <button id="btn-toggle-anim" type="button" title="Jeda / Jalankan Animasi Pac-Man"
+                class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800/85 hover:bg-slate-700 border border-slate-600/60 text-slate-200 text-xs font-bold transition active:scale-95 cursor-pointer">
+                <span id="anim-icon">⏸️</span>
+            </button>
+
+            <!-- Dark / Light Mode Toggle -->
+            <button id="btn-toggle-theme" type="button" title="Ganti Mode Gelap / Terang"
+                class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800/85 hover:bg-slate-700 border border-slate-600/60 text-yellow-300 text-xs font-bold transition active:scale-95 cursor-pointer">
+                <span id="theme-icon">🌙</span>
+            </button>
+
+            <!-- Tombol Instal Shortcut -->
+            <button id="btn-install" type="button" title="Pasang Shortcut ke Layar Utama"
+                class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-yellow-400/15 hover:bg-yellow-400/25 border border-yellow-400/50 text-yellow-300 text-xs font-bold transition active:scale-95 cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                </svg>
+                <span class="hidden lg:inline">Shortcut</span>
+            </button>
+
+            <!-- Tombol Layar Penuh (Fullscreen) -->
             <button id="btn-fullscreen" type="button" title="Mode Layar Penuh IFP"
-                class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-600/60 text-slate-200 text-xs font-bold transition active:scale-95 cursor-pointer">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800/85 hover:bg-slate-700 border border-slate-600/60 text-slate-200 text-xs font-bold transition active:scale-95 cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
                 </svg>
-                <span class="hidden sm:inline">Layar Penuh</span>
+                <span class="hidden lg:inline">Full</span>
             </button>
         </div>
     </div>
@@ -270,28 +333,53 @@
     <!-- Konten Utama -->
     <main class="relative z-10 container mx-auto px-3 sm:px-5 py-1 flex-grow flex flex-col items-center justify-center max-w-[98rem]">
         
-        <!-- Header Judul -->
-        <header class="text-center mb-2 sm:mb-2.5 max-w-5xl mx-auto">
-            <div class="inline-block px-3 py-0.5 mb-1 rounded-full bg-yellow-400/15 border border-yellow-400/50 text-yellow-300 font-extrabold text-[10px] sm:text-xs tracking-[0.2em] uppercase">
-                MEDIA PEMBELAJARAN
-            </div>
-            <h1 class="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
+        <!-- Header Judul + Filter Kategori -->
+        <header class="text-center mb-2 max-w-5xl mx-auto w-full">
+            <h1 class="text-lg sm:text-2xl md:text-3xl font-extrabold tracking-tight leading-tight">
                 <span class="bg-clip-text text-transparent bg-gradient-to-r from-yellow-300 via-amber-400 to-yellow-200 neon-text-yellow">
                     Mini Game &amp; Ice Breaking
                 </span>
-                <span class="block text-sm sm:text-base md:text-lg lg:text-xl text-blue-300 neon-text-blue mt-0.5 font-extrabold tracking-wide">
-                    UNTUK PID <span class="text-slate-200 font-bold">(Papan Interaktif Digital)</span>
+                <span class="subtitle-pid text-sm sm:text-lg md:text-xl text-blue-300 neon-text-blue font-extrabold tracking-wide ml-1">
+                    UNTUK PID <span class="subtitle-sub text-slate-200 font-bold text-xs sm:text-base">(Papan Interaktif Digital)</span>
                 </span>
             </h1>
+
+            <!-- Tab Filter Kategori & Pencarian Cepat -->
+            <div class="mt-2 flex flex-wrap items-center justify-center gap-1.5">
+                <button type="button" data-filter="all" class="filter-pill active px-3 py-1 rounded-full text-[11px] font-bold bg-slate-800/80 border border-slate-600/60 text-slate-200 transition cursor-pointer">
+                    Semua (14)
+                </button>
+                <button type="button" data-filter="ice" class="filter-pill px-3 py-1 rounded-full text-[11px] font-bold bg-slate-800/80 border border-slate-600/60 text-slate-200 hover:border-yellow-400/60 transition cursor-pointer">
+                    🎉 Ice Breaking
+                </button>
+                <button type="button" data-filter="mapel" class="filter-pill px-3 py-1 rounded-full text-[11px] font-bold bg-slate-800/80 border border-slate-600/60 text-slate-200 hover:border-sky-400/60 transition cursor-pointer">
+                    📚 Mapel
+                </button>
+                <button type="button" data-filter="4p" class="filter-pill px-3 py-1 rounded-full text-[11px] font-bold bg-slate-800/80 border border-slate-600/60 text-slate-200 hover:border-emerald-400/60 transition cursor-pointer">
+                    👥 4 Player
+                </button>
+                <button type="button" data-filter="trivia" class="filter-pill px-3 py-1 rounded-full text-[11px] font-bold bg-slate-800/80 border border-slate-600/60 text-slate-200 hover:border-rose-400/60 transition cursor-pointer">
+                    🧠 Trivia & Kuis
+                </button>
+
+                <!-- Kotak Pencarian Ringkas -->
+                <div class="relative ml-1">
+                    <input id="search-game" type="text" placeholder="Cari game..."
+                        class="w-32 sm:w-40 pl-7 pr-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-900/90 border border-slate-600/70 text-white placeholder-slate-400 focus:outline-none focus:border-yellow-400 transition">
+                    <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                </div>
+            </div>
         </header>
 
-        <!-- SATU HALAMAN PENUH: Gabungan Seluruh 14 Menu Game (Grid Proporsional pada Layar IFP) + Tombol Bulat Request -->
+        <!-- SATU HALAMAN PENUH: Grid 5x3 Simetris (14 Game + 1 Slot Game Acak) + Tombol Bulat Request -->
         <section id="all-games" aria-label="Daftar Lengkap Permainan PID" class="w-full flex flex-col xl:flex-row items-center justify-center gap-2 sm:gap-2.5 mx-auto">
             
-            <div class="w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-1.5 sm:gap-2 flex-grow">
+            <div class="w-full grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-5 gap-1.5 sm:gap-2 flex-grow">
                 
                 <!-- GAME 1: Tebak Kata -->
-                <a href="https://gurudaily5.github.io/tebakkata.html" target="_blank" rel="noopener noreferrer" 
+                <a href="https://gurudaily5.github.io/tebakkata.html" target="_blank" rel="noopener noreferrer" data-categories="ice"
                    class="game-card card-yellow rounded-2xl p-2 lg:p-2.5 flex flex-col items-center text-center group relative overflow-hidden">
                     <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-yellow-400/20 text-yellow-300 border border-yellow-400/40 mb-1">
                         👥 MULTIPLAYER
@@ -306,22 +394,15 @@
                             <text x="37" y="42" fill="#38BDF8" font-family="monospace" font-weight="bold" font-size="15">?</text>
                         </svg>
                     </div>
-                    <h2 class="text-xs font-extrabold text-white group-hover:text-yellow-400 transition-colors mb-0.5 line-clamp-1">
-                        Tebak Kata
-                    </h2>
-                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">
-                        Seru-seruan menebak kata rahasia bersama banyak pemain secara real-time.
-                    </p>
+                    <h2 class="text-xs font-extrabold text-white group-hover:text-yellow-400 transition-colors mb-0.5 line-clamp-1">Tebak Kata</h2>
+                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">Seru-seruan menebak kata rahasia bersama banyak pemain secara real-time.</p>
                     <div class="w-full py-1 px-2 rounded-xl bg-yellow-400 text-slate-950 font-extrabold text-[10px] tracking-wide flex items-center justify-center gap-1 group-hover:bg-yellow-300 transition-colors shadow">
                         <span>MAIN SEKARANG</span>
-                        <svg class="w-3 h-3 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                        </svg>
                     </div>
                 </a>
 
                 <!-- GAME 2: Tebak Gambar -->
-                <a href="https://gurudaily5.github.io/tebakgambar.html" target="_blank" rel="noopener noreferrer" 
+                <a href="https://gurudaily5.github.io/tebakgambar.html" target="_blank" rel="noopener noreferrer" data-categories="ice"
                    class="game-card card-purple rounded-2xl p-2 lg:p-2.5 flex flex-col items-center text-center group relative overflow-hidden">
                     <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-purple-400/20 text-purple-300 border border-purple-400/40 mb-1">
                         🖼️ ASAH IMAJINASI
@@ -335,22 +416,15 @@
                             <text x="42" y="49" fill="#FACC15" font-family="monospace" font-weight="bold" font-size="14">?</text>
                         </svg>
                     </div>
-                    <h2 class="text-xs font-extrabold text-white group-hover:text-purple-400 transition-colors mb-0.5 line-clamp-1">
-                        Tebak Gambar
-                    </h2>
-                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">
-                        Uji ketajaman logika & kreativitas merangkai makna dari petunjuk visual!
-                    </p>
+                    <h2 class="text-xs font-extrabold text-white group-hover:text-purple-400 transition-colors mb-0.5 line-clamp-1">Tebak Gambar</h2>
+                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">Uji ketajaman logika & kreativitas merangkai makna dari petunjuk visual!</p>
                     <div class="w-full py-1 px-2 rounded-xl bg-purple-500 text-white font-extrabold text-[10px] tracking-wide flex items-center justify-center gap-1 group-hover:bg-purple-400 transition-colors shadow">
                         <span>MAIN SEKARANG</span>
-                        <svg class="w-3 h-3 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                        </svg>
                     </div>
                 </a>
 
                 <!-- GAME 3: Ular Ularan -->
-                <a href="https://gurudaily5.github.io/ularularan.html" target="_blank" rel="noopener noreferrer" 
+                <a href="https://gurudaily5.github.io/ularularan.html" target="_blank" rel="noopener noreferrer" data-categories="ice"
                    class="game-card card-emerald rounded-2xl p-2 lg:p-2.5 flex flex-col items-center text-center group relative overflow-hidden">
                     <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/40 mb-1">
                         🎮 2 PLAYER • NOKIA
@@ -368,22 +442,15 @@
                             <rect x="18" y="20" width="6" height="6" rx="3" fill="#FACC15"/>
                         </svg>
                     </div>
-                    <h2 class="text-xs font-extrabold text-white group-hover:text-emerald-400 transition-colors mb-0.5 line-clamp-1">
-                        Ular Ularan
-                    </h2>
-                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">
-                        Nostalgia game klasik ala Nokia! Adu kelincahan dalam mode 2 Pemain.
-                    </p>
+                    <h2 class="text-xs font-extrabold text-white group-hover:text-emerald-400 transition-colors mb-0.5 line-clamp-1">Ular Ularan</h2>
+                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">Nostalgia game klasik ala Nokia! Adu kelincahan dalam mode 2 Pemain.</p>
                     <div class="w-full py-1 px-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-[10px] tracking-wide flex items-center justify-center gap-1 group-hover:bg-emerald-400 transition-colors shadow">
                         <span>MAIN SEKARANG</span>
-                        <svg class="w-3 h-3 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                        </svg>
                     </div>
                 </a>
 
                 <!-- GAME 4: Ular Tangga -->
-                <a href="https://gurudaily5.github.io/ulartetangga.html" target="_blank" rel="noopener noreferrer" 
+                <a href="https://gurudaily5.github.io/ulartetangga.html" target="_blank" rel="noopener noreferrer" data-categories="ice 4p trivia"
                    class="game-card card-rose rounded-2xl p-2 lg:p-2.5 flex flex-col items-center text-center group relative overflow-hidden">
                     <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-rose-400/20 text-rose-300 border border-rose-400/40 mb-1">
                         🎲 4 PLAYER • KUIS
@@ -396,29 +463,18 @@
                             <line x1="22" y1="32" x2="34" y2="34" stroke="#FBBF24" stroke-width="3"/>
                             <line x1="25" y1="21" x2="37" y2="23" stroke="#FBBF24" stroke-width="3"/>
                             <rect x="34" y="32" width="22" height="22" rx="5" fill="#F43F5E" stroke="#FFE4E6" stroke-width="2.5"/>
-                            <circle cx="40" cy="38" r="2" fill="white"/>
-                            <circle cx="50" cy="38" r="2" fill="white"/>
-                            <circle cx="45" cy="43" r="2" fill="white"/>
-                            <circle cx="40" cy="48" r="2" fill="white"/>
-                            <circle cx="50" cy="48" r="2" fill="white"/>
+                            <circle cx="40" cy="38" r="2" fill="white"/><circle cx="50" cy="38" r="2" fill="white"/><circle cx="45" cy="43" r="2" fill="white"/><circle cx="40" cy="48" r="2" fill="white"/><circle cx="50" cy="48" r="2" fill="white"/>
                         </svg>
                     </div>
-                    <h2 class="text-xs font-extrabold text-white group-hover:text-rose-400 transition-colors mb-0.5 line-clamp-1">
-                        Ular Tangga
-                    </h2>
-                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">
-                        Permainan papan hingga 4 Pemain dengan tantangan kuis seru SMKS Jamiyatul Aulad!
-                    </p>
+                    <h2 class="text-xs font-extrabold text-white group-hover:text-rose-400 transition-colors mb-0.5 line-clamp-1">Ular Tangga</h2>
+                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">Permainan papan hingga 4 Pemain dengan tantangan kuis seru SMKS Jamiyatul Aulad!</p>
                     <div class="w-full py-1 px-2 rounded-xl bg-rose-500 text-white font-extrabold text-[10px] tracking-wide flex items-center justify-center gap-1 group-hover:bg-rose-400 transition-colors shadow">
                         <span>MAIN SEKARANG</span>
-                        <svg class="w-3 h-3 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                        </svg>
                     </div>
                 </a>
 
-                <!-- GAME 5: Petualangan Garuda (Pelajaran PKN) -->
-                <a href="https://gurudaily5.github.io/petualangangaruda.html" target="_blank" rel="noopener noreferrer" 
+                <!-- GAME 5: Petualangan Garuda -->
+                <a href="https://gurudaily5.github.io/petualangangaruda.html" target="_blank" rel="noopener noreferrer" data-categories="mapel trivia"
                    class="game-card card-sky rounded-2xl p-2 lg:p-2.5 flex flex-col items-center text-center group relative overflow-hidden">
                     <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-sky-400/20 text-sky-300 border border-sky-400/40 mb-1">
                         🦅 PELAJARAN PKN
@@ -428,27 +484,18 @@
                             <path d="M18 22C10 22 6 28 8 36C12 34 15 34 18 36" stroke="#FBBF24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
                             <path d="M46 22C54 22 58 28 56 36C52 34 49 34 46 36" stroke="#FBBF24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
                             <path d="M32 10L48 17V31C48 42.5 41.2 51.5 32 55C22.8 51.5 16 42.5 16 31V17L32 10Z" fill="#0F172A" stroke="#38BDF8" stroke-width="3" stroke-linejoin="round"/>
-                            <line x1="32" y1="12" x2="32" y2="53" stroke="#38BDF8" stroke-width="2" stroke-opacity="0.6"/>
-                            <line x1="17" y1="30" x2="47" y2="30" stroke="#38BDF8" stroke-width="2" stroke-opacity="0.6"/>
                             <polygon points="32,22 34.3,27.2 40,27.8 35.7,31.6 36.9,37.2 32,34.2 27.1,37.2 28.3,31.6 24,27.8 29.7,27.2" fill="#FACC15"/>
                         </svg>
                     </div>
-                    <h2 class="text-xs font-extrabold text-white group-hover:text-sky-400 transition-colors mb-0.5 line-clamp-1">
-                        Petualangan Garuda
-                    </h2>
-                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">
-                        Jelajahi tantangan edukatif wawasan kebangsaan & nilai Pancasila untuk PKN!
-                    </p>
+                    <h2 class="text-xs font-extrabold text-white group-hover:text-sky-400 transition-colors mb-0.5 line-clamp-1">Petualangan Garuda</h2>
+                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">Jelajahi tantangan edukatif wawasan kebangsaan & nilai Pancasila untuk PKN!</p>
                     <div class="w-full py-1 px-2 rounded-xl bg-sky-400 text-slate-950 font-extrabold text-[10px] tracking-wide flex items-center justify-center gap-1 group-hover:bg-sky-300 transition-colors shadow">
                         <span>MAIN SEKARANG</span>
-                        <svg class="w-3 h-3 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                        </svg>
                     </div>
                 </a>
 
                 <!-- GAME 6: Who Wants To Be A Millionaire -->
-                <a href="https://gurudaily5.github.io/wwtba.html" target="_blank" rel="noopener noreferrer" 
+                <a href="https://gurudaily5.github.io/wwtba.html" target="_blank" rel="noopener noreferrer" data-categories="trivia"
                    class="game-card card-indigo rounded-2xl p-2 lg:p-2.5 flex flex-col items-center text-center group relative overflow-hidden">
                     <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-indigo-400/20 text-indigo-300 border border-indigo-400/40 mb-1">
                         💎 KUIS JUTAWAN
@@ -459,25 +506,17 @@
                             <polygon points="20,18 44,18 54,30 32,52 10,30" fill="#1E1B4B" stroke="#38BDF8" stroke-width="2.8" stroke-linejoin="round"/>
                             <polyline points="10,30 54,30" stroke="#38BDF8" stroke-width="2"/>
                             <polyline points="20,18 24,30 32,52 40,30 44,18" stroke="#FACC15" stroke-width="2" stroke-linejoin="round"/>
-                            <circle cx="32" cy="24" r="2.5" fill="#FACC15"/>
                         </svg>
                     </div>
-                    <h2 class="text-xs font-extrabold text-white group-hover:text-indigo-300 transition-colors mb-0.5 line-clamp-1">
-                        Who Wants To Be A Millionaire
-                    </h2>
-                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">
-                        Uji wawasan & ketangkasan menjawab pertanyaan bertingkat menuju hadiah utama!
-                    </p>
+                    <h2 class="text-xs font-extrabold text-white group-hover:text-indigo-300 transition-colors mb-0.5 line-clamp-1">Who Wants To Be A Millionaire</h2>
+                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">Uji wawasan & ketangkasan menjawab pertanyaan bertingkat menuju hadiah utama!</p>
                     <div class="w-full py-1 px-2 rounded-xl bg-gradient-to-r from-indigo-500 to-blue-500 text-white font-extrabold text-[10px] tracking-wide flex items-center justify-center gap-1 group-hover:from-indigo-400 group-hover:to-blue-400 transition-colors shadow">
                         <span>MAIN SEKARANG</span>
-                        <svg class="w-3 h-3 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                        </svg>
                     </div>
                 </a>
 
                 <!-- GAME 7: Super Pac Man -->
-                <a href="https://gurudaily5.github.io/hapur.html" target="_blank" rel="noopener noreferrer" 
+                <a href="https://gurudaily5.github.io/hapur.html" target="_blank" rel="noopener noreferrer" data-categories="ice"
                    class="game-card card-amber rounded-2xl p-2 lg:p-2.5 flex flex-col items-center text-center group relative overflow-hidden">
                     <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/40 mb-1">
                         🍄 MARIO × PACMAN
@@ -486,29 +525,19 @@
                         <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M32 36L52 24C48.5 16.5 40.9 12 32 12C19.8 12 10 21.8 10 34C10 46.2 19.8 56 32 56C41.2 56 49.1 50.4 52.3 42.4L32 36Z" fill="#FACC15" stroke="#FEF08A" stroke-width="2"/>
                             <path d="M14 21C14 13 22 8 32 8C42 8 48 13 48 21H14Z" fill="#EF4444" stroke="#FCA5A5" stroke-width="1.5"/>
-                            <rect x="26" y="18" width="26" height="4.5" rx="2.2" fill="#DC2626"/>
                             <circle cx="33" cy="14.5" r="3.8" fill="#FFFFFF"/>
-                            <text x="30.6" y="16.8" fill="#DC2626" font-family="sans-serif" font-weight="900" font-size="6.5">M</text>
-                            <circle cx="35" cy="25" r="2.6" fill="#090D16"/>
                             <circle cx="56" cy="34" r="4" fill="#FBBF24" stroke="#FEF08A" stroke-width="1.5"/>
                         </svg>
                     </div>
-                    <h2 class="text-xs font-extrabold text-white group-hover:text-yellow-400 transition-colors mb-0.5 line-clamp-1">
-                        Super Pac Man
-                    </h2>
-                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">
-                        Inspired from Mario & Retro Pacman! Petualangan seru gabungan dunia jamur dan labirin retro.
-                    </p>
+                    <h2 class="text-xs font-extrabold text-white group-hover:text-yellow-400 transition-colors mb-0.5 line-clamp-1">Super Pac Man</h2>
+                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">Inspired from Mario & Retro Pacman! Petualangan seru gabungan dunia jamur dan labirin retro.</p>
                     <div class="w-full py-1 px-2 rounded-xl bg-gradient-to-r from-yellow-400 to-amber-500 text-slate-950 font-extrabold text-[10px] tracking-wide flex items-center justify-center gap-1 group-hover:from-yellow-300 group-hover:to-amber-400 transition-colors shadow">
                         <span>MAIN SEKARANG</span>
-                        <svg class="w-3 h-3 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                        </svg>
                     </div>
                 </a>
 
-                <!-- GAME 8: Galaga Math (4 Player) -->
-                <a href="https://gurudaily5.github.io/galagamath.html" target="_blank" rel="noopener noreferrer" 
+                <!-- GAME 8: Galaga Math -->
+                <a href="https://gurudaily5.github.io/galagamath.html" target="_blank" rel="noopener noreferrer" data-categories="mapel 4p"
                    class="game-card card-sky rounded-2xl p-2 lg:p-2.5 flex flex-col items-center text-center group relative overflow-hidden">
                     <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-sky-400/20 text-sky-300 border border-sky-400/40 mb-1">
                         🚀 4 PLAYER • MATEMATIKA
@@ -517,31 +546,18 @@
                         <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <rect x="30.5" y="6" width="3" height="8" rx="1.5" fill="#FACC15"/>
                             <path d="M32 14L38 28L52 36L52 46L39 42L36 52H28L25 42L12 46L12 36L26 28L32 14Z" fill="#F8FAFC" stroke="#38BDF8" stroke-width="2.2" stroke-linejoin="round"/>
-                            <path d="M12 36L19 32V43L12 46V36Z" fill="#EF4444"/>
-                            <path d="M52 36L45 32V43L52 46V36Z" fill="#EF4444"/>
-                            <path d="M32 21L35 29H29L32 21Z" fill="#0284C7"/>
-                            <text x="10" y="21" fill="#FACC15" font-family="monospace" font-weight="bold" font-size="11">+</text>
-                            <text x="47" y="21" fill="#38BDF8" font-family="monospace" font-weight="bold" font-size="11">×</text>
-                            <text x="14" y="57" fill="#34D399" font-family="monospace" font-weight="bold" font-size="11">−</text>
-                            <text x="45" y="57" fill="#F43F5E" font-family="monospace" font-weight="bold" font-size="11">÷</text>
+                            <path d="M12 36L19 32V43L12 46V36Z" fill="#EF4444"/><path d="M52 36L45 32V43L52 46V36Z" fill="#EF4444"/>
                         </svg>
                     </div>
-                    <h2 class="text-xs font-extrabold text-white group-hover:text-sky-400 transition-colors mb-0.5 line-clamp-1">
-                        Galaga Math
-                    </h2>
-                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">
-                        Permainan matematika 4 siswa! Adu cepat berhitung sambil menembak pesawat musuh.
-                    </p>
+                    <h2 class="text-xs font-extrabold text-white group-hover:text-sky-400 transition-colors mb-0.5 line-clamp-1">Galaga Math</h2>
+                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">Permainan matematika 4 siswa! Adu cepat berhitung sambil menembak pesawat musuh.</p>
                     <div class="w-full py-1 px-2 rounded-xl bg-gradient-to-r from-sky-400 to-blue-500 text-slate-950 font-extrabold text-[10px] tracking-wide flex items-center justify-center gap-1 group-hover:from-sky-300 group-hover:to-blue-400 transition-colors shadow">
                         <span>MAIN SEKARANG</span>
-                        <svg class="w-3 h-3 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                        </svg>
                     </div>
                 </a>
 
-                <!-- GAME 9: Jelajah Indonesia (Sebelum World Explorer) -->
-                <a href="https://gurudaily5.github.io/indoexplorer.html" target="_blank" rel="noopener noreferrer" 
+                <!-- GAME 9: Jelajah Indonesia -->
+                <a href="https://gurudaily5.github.io/indoexplorer.html" target="_blank" rel="noopener noreferrer" data-categories="mapel trivia"
                    class="game-card card-emerald rounded-2xl p-2 lg:p-2.5 flex flex-col items-center text-center group relative overflow-hidden">
                     <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/40 mb-1">
                         🇮🇩 NUSANTARA • 38 PROVINSI
@@ -549,31 +565,19 @@
                     <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-gradient-to-br from-red-500/25 via-emerald-500/20 to-amber-400/25 border border-emerald-400/40 flex items-center justify-center mb-1 icon-float group-hover:scale-110 transition-transform" style="animation-delay: 1.2s;">
                         <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <rect x="8" y="12" width="48" height="40" rx="10" fill="#0F172A" stroke="#34D399" stroke-width="2.5"/>
-                            <path d="M13 24L20 31L18 34L11 27Z" fill="#10B981"/>
-                            <path d="M21 38H32V41H21Z" fill="#34D399"/>
-                            <path d="M26 23H34L35 31H26Z" fill="#10B981"/>
-                            <path d="M38 25H42V33H38Z" fill="#34D399"/>
-                            <path d="M46 28L53 31V37L46 35Z" fill="#10B981"/>
+                            <path d="M13 24L20 31L18 34L11 27Z" fill="#10B981"/><path d="M21 38H32V41H21Z" fill="#34D399"/><path d="M26 23H34L35 31H26Z" fill="#10B981"/><path d="M46 28L53 31V37L46 35Z" fill="#10B981"/>
                             <circle cx="32" cy="18" r="6" fill="#EF4444" stroke="#FFFFFF" stroke-width="2"/>
-                            <path d="M26.3 18C26.3 21.1 28.9 23.7 32 23.7C35.1 23.7 37.7 21.1 37.7 18H26.3Z" fill="#FFFFFF"/>
                         </svg>
                     </div>
-                    <h2 class="text-xs font-extrabold text-white group-hover:text-emerald-300 transition-colors mb-0.5 line-clamp-1">
-                        Jelajah Indonesia
-                    </h2>
-                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">
-                        Explore dan Kenali Wilayah di Indonesia dari 38 Provinsi yang ada di Indonesia!
-                    </p>
+                    <h2 class="text-xs font-extrabold text-white group-hover:text-emerald-300 transition-colors mb-0.5 line-clamp-1">Jelajah Indonesia</h2>
+                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">Explore dan Kenali Wilayah di Indonesia dari 38 Provinsi yang ada di Indonesia!</p>
                     <div class="w-full py-1 px-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 font-extrabold text-[10px] tracking-wide flex items-center justify-center gap-1 group-hover:from-emerald-300 group-hover:to-teal-300 transition-colors shadow">
                         <span>Oke Lets go</span>
-                        <svg class="w-3 h-3 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                        </svg>
                     </div>
                 </a>
 
                 <!-- GAME 10: WORLD EXPLORER -->
-                <a href="https://gurudaily5.github.io/worldexplorer.html" target="_blank" rel="noopener noreferrer" 
+                <a href="https://gurudaily5.github.io/worldexplorer.html" target="_blank" rel="noopener noreferrer" data-categories="mapel trivia"
                    class="game-card card-indigo rounded-2xl p-2 lg:p-2.5 flex flex-col items-center text-center group relative overflow-hidden">
                     <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-indigo-400/20 text-indigo-300 border border-indigo-400/40 mb-1">
                         🌍 LITERASI & POP QUIZ
@@ -581,31 +585,20 @@
                     <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-gradient-to-br from-indigo-500/25 via-cyan-500/20 to-emerald-500/20 border border-indigo-400/40 flex items-center justify-center mb-1 icon-float group-hover:scale-110 transition-transform" style="animation-delay: 1.35s;">
                         <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <circle cx="30" cy="34" r="20" fill="#0F172A" stroke="#38BDF8" stroke-width="2.8"/>
-                            <ellipse cx="30" cy="34" rx="10" ry="20" stroke="#38BDF8" stroke-width="2" stroke-opacity="0.75"/>
-                            <line x1="10" y1="34" x2="50" y2="34" stroke="#38BDF8" stroke-width="2" stroke-opacity="0.75"/>
-                            <path d="M19 25C22 23 26 24 27 27C28 30 24 32 22 31C20 30 17 27 19 25Z" fill="#34D399"/>
-                            <path d="M33 23C37 22 41 25 40 29C39 33 35 32 34 29C33 27 31 24 33 23Z" fill="#34D399"/>
-                            <path d="M27 37C31 36 36 39 35 44C34 47 29 47 27 44C25 41 24 38 27 37Z" fill="#34D399"/>
+                            <path d="M19 25C22 23 26 24 27 27C28 30 24 32 22 31Z" fill="#34D399"/>
+                            <path d="M33 23C37 22 41 25 40 29C39 33 35 32 34 29Z" fill="#34D399"/>
                             <circle cx="48" cy="18" r="10" fill="#1E1B4B" stroke="#FACC15" stroke-width="2.5"/>
-                            <polygon points="48,11 50.5,18 48,25 45.5,18" fill="#FACC15"/>
                         </svg>
                     </div>
-                    <h2 class="text-xs font-extrabold text-white group-hover:text-indigo-300 transition-colors mb-0.5 line-clamp-1">
-                        WORLD EXPLORER
-                    </h2>
-                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">
-                        Literasi Menjelajah Dunia dan juga POP Quiz Tentang Dunia dan Negara!
-                    </p>
+                    <h2 class="text-xs font-extrabold text-white group-hover:text-indigo-300 transition-colors mb-0.5 line-clamp-1">WORLD EXPLORER</h2>
+                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">Literasi Menjelajah Dunia dan juga POP Quiz Tentang Dunia dan Negara!</p>
                     <div class="w-full py-1 px-2 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white font-extrabold text-[10px] tracking-wide flex items-center justify-center gap-1 group-hover:from-indigo-400 group-hover:to-cyan-400 transition-colors shadow">
                         <span>MAIN SEKARANG</span>
-                        <svg class="w-3 h-3 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                        </svg>
                     </div>
                 </a>
 
-                <!-- GAME 11: Blue Lock Penalty (4 Player & Permainan Angka) -->
-                <a href="https://gurudaily5.github.io/bluelockpenalty.html" target="_blank" rel="noopener noreferrer" 
+                <!-- GAME 11: Blue Lock Penalty -->
+                <a href="https://gurudaily5.github.io/bluelockpenalty.html" target="_blank" rel="noopener noreferrer" data-categories="ice 4p"
                    class="game-card card-sky rounded-2xl p-2 lg:p-2.5 flex flex-col items-center text-center group relative overflow-hidden">
                     <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-blue-500/25 text-cyan-300 border border-cyan-400/40 mb-1">
                         ⚽ 4 PLAYER • GAME ANGKA
@@ -613,39 +606,25 @@
                     <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-gradient-to-br from-blue-600/30 via-cyan-500/20 to-indigo-600/25 border border-cyan-400/45 flex items-center justify-center mb-1 icon-float group-hover:scale-110 transition-transform" style="animation-delay: 1.5s;">
                         <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M10 24V12H54V24" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                            <line x1="21" y1="12" x2="21" y2="23" stroke="#38BDF8" stroke-width="1.2" stroke-opacity="0.45"/>
-                            <line x1="32" y1="12" x2="32" y2="23" stroke="#38BDF8" stroke-width="1.2" stroke-opacity="0.45"/>
-                            <line x1="43" y1="12" x2="43" y2="23" stroke="#38BDF8" stroke-width="1.2" stroke-opacity="0.45"/>
-                            <circle cx="32" cy="39" r="16" stroke="#06B6D4" stroke-width="2" stroke-dasharray="5 3"/>
                             <circle cx="32" cy="39" r="12" fill="#F8FAFC" stroke="#0284C7" stroke-width="2.5"/>
                             <polygon points="32,33 37,37 35,43 29,43 27,37" fill="#0F172A"/>
-                            <rect x="42" y="42" width="16" height="14" rx="4" fill="#0F172A" stroke="#FACC15" stroke-width="2"/>
-                            <text x="44.5" y="52" fill="#FACC15" font-family="monospace" font-weight="bold" font-size="9">123</text>
                         </svg>
                     </div>
-                    <h2 class="text-xs font-extrabold text-white group-hover:text-cyan-300 transition-colors mb-0.5 line-clamp-1">
-                        Blue Lock Penalty
-                    </h2>
-                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">
-                        Bisa dimainkan 4 orang dengan fitur dan permainan angka yang seru dimainkan 4 siswa!
-                    </p>
+                    <h2 class="text-xs font-extrabold text-white group-hover:text-cyan-300 transition-colors mb-0.5 line-clamp-1">Blue Lock Penalty</h2>
+                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">Bisa dimainkan 4 orang dengan fitur dan permainan angka yang seru dimainkan 4 siswa!</p>
                     <div class="w-full py-1 px-2 rounded-xl bg-gradient-to-r from-blue-500 to-cyan-400 text-slate-950 font-extrabold text-[10px] tracking-wide flex items-center justify-center gap-1 group-hover:from-blue-400 group-hover:to-cyan-300 transition-colors shadow">
                         <span>MAIN SEKARANG</span>
-                        <svg class="w-3 h-3 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                        </svg>
                     </div>
                 </a>
 
-                <!-- GAME 12: Seberapa Paham Lo Sama Marvel Cinematic Universe? -->
-                <a href="https://gurudaily5.github.io/mcu_trivia_beforedoom.html" target="_blank" rel="noopener noreferrer" 
+                <!-- GAME 12: MCU Trivia -->
+                <a href="https://gurudaily5.github.io/mcu_trivia_beforedoom.html" target="_blank" rel="noopener noreferrer" data-categories="ice trivia"
                    class="game-card card-rose rounded-2xl p-2 lg:p-2.5 flex flex-col items-center text-center group relative overflow-hidden">
                     <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-rose-500/25 text-rose-300 border border-rose-400/40 mb-1">
                         🦸 TRIVIA • MARVEL MCU
                     </span>
                     <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-gradient-to-br from-rose-600/30 via-red-500/20 to-amber-500/25 border border-rose-400/45 flex items-center justify-center mb-1 icon-float group-hover:scale-110 transition-transform" style="animation-delay: 1.65s;">
                         <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <circle cx="32" cy="32" r="24" stroke="#F59E0B" stroke-width="2" stroke-dasharray="4 3"/>
                             <circle cx="32" cy="32" r="19" fill="#DC2626" stroke="#FCA5A5" stroke-width="1.5"/>
                             <circle cx="32" cy="32" r="14" fill="#F8FAFC"/>
                             <circle cx="32" cy="32" r="9.5" fill="#DC2626"/>
@@ -653,22 +632,15 @@
                             <polygon points="32,27 33.4,30.2 37,30.5 34.2,32.8 35,36.2 32,34.4 29,36.2 29.8,32.8 27,30.5 30.6,30.2" fill="#FFFFFF"/>
                         </svg>
                     </div>
-                    <h2 class="text-xs font-extrabold text-white group-hover:text-rose-300 transition-colors mb-0.5 line-clamp-1">
-                        Seberapa Paham Lo Sama Marvel Cinematic Universe?
-                    </h2>
-                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">
-                        Uji seberapa nempel detail semesta MCU di kepala lo—mulai dari era awal Infinity Saga, Multiverse, sampai serial Disney+!
-                    </p>
+                    <h2 class="text-xs font-extrabold text-white group-hover:text-rose-300 transition-colors mb-0.5 line-clamp-1">Marvel MCU Trivia</h2>
+                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">Uji seberapa nempel detail semesta MCU—mulai Infinity Saga, Multiverse, sampai Disney+!</p>
                     <div class="w-full py-1 px-2 rounded-xl bg-gradient-to-r from-rose-600 to-red-500 text-white font-extrabold text-[10px] tracking-wide flex items-center justify-center gap-1 group-hover:from-rose-500 group-hover:to-red-400 transition-colors shadow">
                         <span>MAIN SEKARANG</span>
-                        <svg class="w-3 h-3 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                        </svg>
                     </div>
                 </a>
 
-                <!-- GAME 13: GAME BAHASA INGGRIS (4 Player) -->
-                <a href="https://gurudaily5.github.io/englishgametotoro.html" target="_blank" rel="noopener noreferrer" 
+                <!-- GAME 13: GAME BAHASA INGGRIS -->
+                <a href="https://gurudaily5.github.io/englishgametotoro.html" target="_blank" rel="noopener noreferrer" data-categories="mapel 4p"
                    class="game-card card-sky rounded-2xl p-2 lg:p-2.5 flex flex-col items-center text-center group relative overflow-hidden">
                     <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-sky-500/25 text-sky-300 border border-sky-400/40 mb-1">
                         🇬🇧 4 PLAYER • ENGLISH
@@ -676,698 +648,696 @@
                     <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-gradient-to-br from-blue-600/30 via-sky-500/20 to-rose-500/25 border border-sky-400/45 flex items-center justify-center mb-1 icon-float group-hover:scale-110 transition-transform" style="animation-delay: 1.8s;">
                         <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <rect x="8" y="12" width="48" height="34" rx="8" fill="#1E3A8A" stroke="#38BDF8" stroke-width="2.8"/>
-                            <path d="M22 46L17 54L30 46" fill="#1E3A8A" stroke="#38BDF8" stroke-width="2.8" stroke-linejoin="round"/>
                             <text x="15" y="34" fill="#FACC15" font-family="sans-serif" font-weight="900" font-size="15">ABC</text>
-                            <circle cx="48" cy="16" r="6" fill="#EF4444" stroke="#FFFFFF" stroke-width="1.5"/>
                         </svg>
                     </div>
-                    <h2 class="text-xs font-extrabold text-white group-hover:text-sky-300 transition-colors mb-0.5 line-clamp-1">
-                        GAME BAHASA INGGRIS
-                    </h2>
-                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">
-                        Seru-seruan belajar kosakata & tantangan Bahasa Inggris untuk 4 Player sekaligus!
-                    </p>
+                    <h2 class="text-xs font-extrabold text-white group-hover:text-sky-300 transition-colors mb-0.5 line-clamp-1">GAME BAHASA INGGRIS</h2>
+                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">Seru-seruan belajar kosakata & tantangan Bahasa Inggris untuk 4 Player sekaligus!</p>
                     <div class="w-full py-1 px-2 rounded-xl bg-gradient-to-r from-blue-500 to-sky-400 text-slate-950 font-extrabold text-[10px] tracking-wide flex items-center justify-center gap-1 group-hover:from-blue-400 group-hover:to-sky-300 transition-colors shadow">
                         <span>MAIN SEKARANG</span>
-                        <svg class="w-3 h-3 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                        </svg>
                     </div>
                 </a>
 
-                <!-- GAME 14: Aburaya Kecap Bahasa Sunda (4 Pamaén) -->
-                <a href="https://gurudaily5.github.io/kosakatabahasasunda.html" target="_blank" rel="noopener noreferrer" 
+                <!-- GAME 14: Aburaya Kecap Bahasa Sunda -->
+                <a href="https://gurudaily5.github.io/kosakatabahasasunda.html" target="_blank" rel="noopener noreferrer" data-categories="mapel 4p"
                    class="game-card card-emerald rounded-2xl p-2 lg:p-2.5 flex flex-col items-center text-center group relative overflow-hidden">
                     <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 mb-1">
                         🎋 4 PAMAÉN • BASA SUNDA
                     </span>
                     <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-gradient-to-br from-emerald-500/30 via-lime-500/20 to-amber-400/25 border border-emerald-400/45 flex items-center justify-center mb-1 icon-float group-hover:scale-110 transition-transform" style="animation-delay: 1.95s;">
                         <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <!-- Kujang / Simbol Khas Sunda & Aksara -->
                             <path d="M36 10C44 16 46 28 38 38C33 44 26 47 22 54L18 50C23 42 26 35 28 27C30 19 32 14 36 10Z" fill="#FACC15" stroke="#FEF08A" stroke-width="2" stroke-linejoin="round"/>
-                            <circle cx="34" cy="24" r="2.2" fill="#064E3B"/>
-                            <circle cx="32" cy="31" r="2.2" fill="#064E3B"/>
                             <rect x="10" y="14" width="16" height="16" rx="4" fill="#064E3B" stroke="#34D399" stroke-width="2"/>
                             <text x="13" y="26" fill="#6EE7B7" font-family="sans-serif" font-weight="900" font-size="11">ᮞᮥ</text>
                         </svg>
                     </div>
-                    <h2 class="text-xs font-extrabold text-white group-hover:text-emerald-300 transition-colors mb-0.5 line-clamp-1">
-                        Aburaya Kecap Bahasa Sunda
-                    </h2>
-                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">
-                        Game ngadu kapinteran kosakata Basa Sunda pikeun 4 Pamaén sakaligus!
-                    </p>
+                    <h2 class="text-xs font-extrabold text-white group-hover:text-emerald-300 transition-colors mb-0.5 line-clamp-1">Aburaya Kecap Bahasa Sunda</h2>
+                    <p class="text-slate-300 text-[10px] mb-1.5 flex-grow leading-tight line-clamp-2">Game ngadu kapinteran kosakata Basa Sunda pikeun 4 Pamaén sakaligus!</p>
                     <div class="w-full py-1 px-2 rounded-xl bg-gradient-to-r from-emerald-400 to-lime-400 text-slate-950 font-extrabold text-[10px] tracking-wide flex items-center justify-center gap-1 group-hover:from-emerald-300 group-hover:to-lime-300 transition-colors shadow">
                         <span>MAÉN AYEUNA</span>
-                        <svg class="w-3 h-3 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                        </svg>
                     </div>
                 </a>
+
+                <!-- SLOT 15: TOMBOL GAME ACAK (SURPRISE ME) - Melengkapi Grid 5x3 Simetris -->
+                <button id="btn-random-game" type="button"
+                   class="rounded-2xl p-2 lg:p-2.5 flex flex-col items-center justify-center text-center group relative overflow-hidden bg-gradient-to-br from-amber-500/25 via-fuchsia-500/20 to-cyan-500/25 border-2 border-dashed border-yellow-400/70 hover:border-yellow-300 hover:scale-[1.03] active:scale-95 transition-all cursor-pointer shadow-lg">
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-yellow-400/25 text-yellow-200 border border-yellow-400/50 mb-1">
+                        🎲 SURPRISE ME!
+                    </span>
+                    <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-yellow-400/20 border border-yellow-400/50 flex items-center justify-center mb-1 text-2xl group-hover:rotate-180 transition-transform duration-500">
+                        🎰
+                    </div>
+                    <h2 class="text-xs font-extrabold text-yellow-300 mb-0.5">Pilih Game Acak</h2>
+                    <p class="text-slate-200 text-[10px] mb-1.5 leading-tight line-clamp-2">Bingung mau main apa? Biar sistem yang pilihkan secara acak!</p>
+                    <div class="w-full py-1 px-2 rounded-xl bg-gradient-to-r from-yellow-400 to-amber-500 text-slate-950 font-extrabold text-[10px] tracking-wide flex items-center justify-center gap-1 shadow">
+                        <span>ACAK SEKARANG</span>
+                    </div>
+                </button>
 
             </div>
 
             <!-- MENU BULAT MENONJOL + POP-UP: Request & Ide Masukan Game Selanjutnya via WhatsApp -->
             <div class="relative group flex items-center justify-center shrink-0 mt-1 xl:mt-0 xl:ml-1">
-                <!-- Pop-Up Tooltip saat Disorot / Hover -->
                 <div class="pointer-events-none opacity-0 scale-75 translate-y-3 group-hover:opacity-100 group-hover:scale-100 group-hover:translate-y-0 transition-all duration-300 ease-out absolute bottom-full xl:right-0 xl:left-auto mb-3 w-64 p-3.5 rounded-2xl bg-slate-900/95 border-2 border-emerald-400 shadow-[0_12px_32px_rgba(16,185,129,0.55)] text-center z-30 backdrop-blur-md">
-                    <div class="text-xs font-extrabold text-yellow-300 uppercase tracking-wider mb-1">
-                        💡 Game Selanjutnya?
-                    </div>
-                    <p class="text-[11px] text-slate-200 leading-snug mb-1.5">
-                        Kirim request & ide masukan game baru langsung ke <strong class="text-emerald-300">Pak Ervan</strong> via WhatsApp!
-                    </p>
-                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[10px] font-bold text-emerald-300">
-                        Klik untuk Chat WA →
-                    </span>
-                    <div class="w-3.5 h-3.5 bg-slate-900 border-r-2 border-b-2 border-emerald-400 rotate-45 absolute -bottom-2 left-1/2 xl:left-auto xl:right-11 -translate-x-1/2 xl:translate-x-0"></div>
+                    <div class="text-xs font-extrabold text-yellow-300 uppercase tracking-wider mb-1">💡 Game Selanjutnya?</div>
+                    <p class="text-[11px] text-slate-200 leading-snug mb-1.5">Kirim request & ide masukan game baru langsung ke <strong class="text-emerald-300">Pak Ervan</strong> via WhatsApp!</p>
+                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[10px] font-bold text-emerald-300">Klik untuk Chat WA →</span>
                 </div>
-
-                <!-- Tombol Lingkaran Menonjol -->
                 <a href="https://wa.me/6282112121707?text=Assalamualaikum%20Pak%20Ervan,%20saya%20ingin%20request%20/%20memberikan%20ide%20masukan%20untuk%20game%20pembelajaran%20selanjutnya:" 
                    target="_blank" rel="noopener noreferrer"
                    aria-label="Request dan Ide Masukan Game Selanjutnya via WhatsApp"
-                   class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-emerald-400 via-teal-500 to-amber-400 p-1 shadow-[0_0_28px_rgba(16,185,129,0.65)] group-hover:shadow-[0_0_42px_rgba(250,204,21,0.9)] group-hover:scale-110 group-hover:-translate-y-1.5 active:scale-95 transition-all duration-300 flex items-center justify-center cursor-pointer">
-                    
-                    <span class="absolute inset-0 rounded-full bg-emerald-400/40 animate-ping pointer-events-none" style="animation-duration: 2.6s;"></span>
-
-                    <div class="relative w-full h-full rounded-full bg-slate-950/90 group-hover:bg-slate-900/95 flex flex-col items-center justify-center p-2 text-center border border-white/20">
-                        <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-emerald-500 to-lime-400 text-slate-950 flex items-center justify-center shadow-md mb-1 group-hover:rotate-12 transition-transform">
-                            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.758.459 3.473 1.332 4.986L2 22l5.184-1.359a9.927 9.927 0 0 0 4.847 1.262h.004c5.515 0 9.969-4.454 9.969-9.97 0-2.663-1.037-5.167-2.92-7.05A9.905 9.905 0 0 0 12.031 2zm5.817 14.273c-.245.69-1.425 1.32-1.976 1.404-.507.077-1.148.109-1.853-.115-.428-.136-.977-.317-1.681-.621-2.958-1.277-4.89-4.256-5.038-4.453-.148-.197-1.203-1.6-1.203-3.053 0-1.452.762-2.166 1.032-2.462.271-.296.591-.37.788-.37.197 0 .394.002.566.01.182.009.425-.069.665.507.246.591.837 2.043.911 2.191.074.148.123.32.025.517-.099.197-.148.32-.296.493-.148.172-.311.385-.444.517-.148.148-.302.308-.13.604.173.296.767 1.265 1.647 2.05 1.132 1.009 2.086 1.322 2.382 1.47.296.148.468.123.64-.074.173-.197.739-.862.936-1.158.197-.296.394-.246.665-.148.271.099 1.724.813 2.02.961.296.148.493.222.566.345.074.123.074.714-.171 1.404z"/>
-                            </svg>
+                   class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-emerald-400 via-teal-500 to-amber-400 p-1 shadow-[0_0_24px_rgba(16,185,129,0.65)] group-hover:scale-110 active:scale-95 transition-all duration-300 flex items-center justify-center cursor-pointer">
+                    <div class="relative w-full h-full rounded-full bg-slate-950/90 flex flex-col items-center justify-center p-1.5 text-center border border-white/20">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-emerald-500 to-lime-400 text-slate-950 flex items-center justify-center shadow-md mb-0.5">
+                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.758.459 3.473 1.332 4.986L2 22l5.184-1.359a9.927 9.927 0 0 0 4.847 1.262h.004c5.515 0 9.969-4.454 9.969-9.97 0-2.663-1.037-5.167-2.92-7.05A9.905 9.905 0 0 0 12.031 2zm5.817 14.273c-.245.69-1.425 1.32-1.976 1.404-.507.077-1.148.109-1.853-.115-.428-.136-.977-.317-1.681-.621-2.958-1.277-4.89-4.256-5.038-4.453-.148-.197-1.203-1.6-1.203-3.053 0-1.452.762-2.166 1.032-2.462.271-.296.591-.37.788-.37.197 0 .394.002.566.01.182.009.425-.069.665.507.246.591.837 2.043.911 2.191.074.148.123.32.025.517-.099.197-.148.32-.296.493-.148.172-.311.385-.444.517-.148.148-.302.308-.13.604.173.296.767 1.265 1.647 2.05 1.132 1.009 2.086 1.322 2.382 1.47.296.148.468.123.64-.074.173-.197.739-.862.936-1.158.197-.296.394-.246.665-.148.271.099 1.724.813 2.02.961.296.148.493.222.566.345.074.123.074.714-.171 1.404z"/></svg>
                         </div>
-                        <span class="text-[9px] sm:text-[10px] font-extrabold text-yellow-300 leading-tight uppercase tracking-wide">
-                            Request<br>& Ide Game
-                        </span>
+                        <span class="text-[8px] sm:text-[9px] font-extrabold text-yellow-300 leading-tight uppercase">Request<br>& Ide</span>
                     </div>
                 </a>
             </div>
-
         </section>
     </main>
 
     <!-- Footer Kredit Developer & Kontak WhatsApp -->
-    <footer class="relative z-10 py-2 sm:py-2.5 px-4 text-center border-t border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
+    <footer class="relative z-10 py-2 px-4 text-center border-t border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
         <div class="container mx-auto flex flex-col md:flex-row items-center justify-between gap-2 max-w-[96rem]">
-            <!-- Kredit Pengembang -->
-            <div class="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs sm:text-sm text-slate-300">
-                <span>oleh <strong class="text-yellow-400 tracking-wide">D. ERVAN FAUZAN, S. Sos</strong></span>
+            <div class="footer-credit flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs sm:text-sm text-slate-300">
+                <span>oleh <strong class="text-yellow-500 tracking-wide">D. ERVAN FAUZAN, S. Sos</strong></span>
                 <span class="text-slate-600">•</span>
-                <span><strong class="text-white">2026 SMKS JAMIYATUL AULAD</strong></span>
+                <span><strong class="footer-school text-white">2026 SMKS JAMIYATUL AULAD</strong></span>
             </div>
-
-            <!-- Tombol Kontak WhatsApp -->
             <a href="https://wa.me/6282112121707?text=Assalamualaikum%20Pak%20Ervan,%20saya%20berminat%20membuat%20Media%20Pembelajaran%20/%20Mini%20Game%20untuk%20PID." 
                target="_blank" rel="noopener noreferrer"
-               class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 hover:text-white text-xs sm:text-sm font-semibold transition active:scale-95 shadow-md shadow-emerald-950/50">
-                <!-- Ikon WhatsApp SVG -->
-                <span class="w-5 h-5 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center shrink-0">
-                    <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.758.459 3.473 1.332 4.986L2 22l5.184-1.359a9.927 9.927 0 0 0 4.847 1.262h.004c5.515 0 9.969-4.454 9.969-9.97 0-2.663-1.037-5.167-2.92-7.05A9.905 9.905 0 0 0 12.031 2zm5.817 14.273c-.245.69-1.425 1.32-1.976 1.404-.507.077-1.148.109-1.853-.115-.428-.136-.977-.317-1.681-.621-2.958-1.277-4.89-4.256-5.038-4.453-.148-.197-1.203-1.6-1.203-3.053 0-1.452.762-2.166 1.032-2.462.271-.296.591-.37.788-.37.197 0 .394.002.566.01.182.009.425-.069.665.507.246.591.837 2.043.911 2.191.074.148.123.32.025.517-.099.197-.148.32-.296.493-.148.172-.311.385-.444.517-.148.148-.302.308-.13.604.173.296.767 1.265 1.647 2.05 1.132 1.009 2.086 1.322 2.382 1.47.296.148.468.123.64-.074.173-.197.739-.862.936-1.158.197-.296.394-.246.665-.148.271.099 1.724.813 2.02.961.296.148.493.222.566.345.074.123.074.714-.171 1.404z"/>
-                    </svg>
-                </span>
-                <span>Berminat membuat media seperti ini? Hubungi <strong class="text-emerald-300 underline decoration-emerald-400/60 underline-offset-2">Pak Ervan: 082112121707</strong></span>
+               class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 text-emerald-300 text-xs font-semibold transition active:scale-95">
+                <span>Hubungi <strong class="underline">Pak Ervan: 082112121707</strong></span>
             </a>
         </div>
     </footer>
 
-    <!-- Modal Panduan Tambah Shortcut ke Layar Utama IFP (jika prompt otomatis browser tidak tersedia) -->
+    <!-- Modal Alat Bantu Kelas (Timer, Acak Kelompok, Papan Skor 4 Tim) -->
+    <div id="tools-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
+        <div class="bg-slate-900 border-2 border-indigo-400/70 rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl relative text-white">
+            <button id="close-tools-modal" type="button" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center cursor-pointer">✕</button>
+            <h3 class="text-lg font-extrabold text-yellow-300 mb-3 flex items-center gap-2">🛠️ Alat Bantu Kelas (PID)</h3>
+
+            <!-- Tab Navigasi Tools -->
+            <div class="grid grid-cols-3 gap-1.5 mb-4 bg-slate-800/80 p-1 rounded-2xl">
+                <button type="button" data-tool-tab="timer" class="tool-tab-btn py-2 rounded-xl text-xs font-extrabold bg-indigo-500 text-white cursor-pointer">⏱️ Timer</button>
+                <button type="button" data-tool-tab="spinner" class="tool-tab-btn py-2 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white cursor-pointer">🎲 Acak Siswa</button>
+                <button type="button" data-tool-tab="score" class="tool-tab-btn py-2 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white cursor-pointer">🏆 Skor Tim</button>
+            </div>
+
+            <!-- Panel 1: Timer -->
+            <div id="tool-panel-timer" class="tool-panel text-center">
+                <div id="timer-display" class="font-arcade text-4xl sm:text-5xl text-yellow-300 my-4 tracking-wider">01:00</div>
+                <div class="flex flex-wrap justify-center gap-2 mb-4">
+                    <button type="button" data-preset="30" class="timer-preset px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold cursor-pointer">30 dtk</button>
+                    <button type="button" data-preset="60" class="timer-preset px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold cursor-pointer">1 mnt</button>
+                    <button type="button" data-preset="180" class="timer-preset px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold cursor-pointer">3 mnt</button>
+                    <button type="button" data-preset="300" class="timer-preset px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold cursor-pointer">5 mnt</button>
+                </div>
+                <div class="flex justify-center gap-2">
+                    <button id="timer-start-btn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm cursor-pointer">Mulai</button>
+                    <button id="timer-reset-btn" type="button" class="px-5 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-extrabold text-sm cursor-pointer">Reset</button>
+                </div>
+            </div>
+
+            <!-- Panel 2: Acak Siswa / Kelompok -->
+            <div id="tool-panel-spinner" class="tool-panel hidden">
+                <label class="block text-xs text-slate-300 mb-1 font-semibold">Daftar Nama / Nomor Absen / Kelompok (pisahkan dengan koma atau baris baru):</label>
+                <textarea id="spinner-names" rows="3" placeholder="Contoh: Kelompok 1, Kelompok 2, Kelompok 3, Kelompok 4"
+                    class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-yellow-400 mb-3">Kelompok 1, Kelompok 2, Kelompok 3, Kelompok 4</textarea>
+                <div id="spinner-result" class="py-4 px-3 rounded-2xl bg-slate-950/90 border border-indigo-500/40 text-center font-extrabold text-xl text-yellow-300 mb-3 min-h-[64px] flex items-center justify-center">
+                    Siap diacak...
+                </div>
+                <button id="spinner-go-btn" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 font-extrabold text-sm cursor-pointer">
+                    🎲 Acak Sekarang!
+                </button>
+            </div>
+
+            <!-- Panel 3: Papan Skor 4 Tim -->
+            <div id="tool-panel-score" class="tool-panel hidden">
+                <div id="scoreboard-grid" class="grid grid-cols-2 gap-2.5 mb-3"></div>
+                <button id="score-reset-btn" type="button" class="w-full py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/50 text-rose-200 font-bold text-xs cursor-pointer">
+                    Reset Semua Skor
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Panduan Tambah Shortcut -->
     <div id="install-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-        <div class="bg-slate-900 border-2 border-blue-500/50 rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl text-left relative">
-            <h3 class="text-xl font-extrabold text-yellow-400 mb-2 flex items-center gap-2">
-                <span>📲</span> Pasang Shortcut di Layar Utama IFP
-            </h3>
-            <p class="text-slate-300 text-sm mb-4 leading-relaxed">
-                Agar halaman ini langsung muncul sebagai ikon aplikasi di layar utama IFP (Android / Windows), ikuti langkah mudah berikut:
-            </p>
+        <div class="bg-slate-900 border-2 border-blue-500/50 rounded-3xl max-w-md w-full p-6 shadow-2xl text-left">
+            <h3 class="text-xl font-extrabold text-yellow-400 mb-2">📲 Pasang Shortcut di Layar Utama IFP</h3>
             <ol class="space-y-2.5 text-sm text-slate-200 bg-slate-800/70 p-4 rounded-2xl border border-slate-700 mb-5 list-decimal list-inside">
                 <li>Ketuk ikon menu <strong>Titik Tiga (⋮)</strong> di pojok kanan atas browser.</li>
-                <li>Pilih menu <strong>"Tambahkan ke layar utama"</strong> (<em>Add to Home screen</em>) atau <strong>"Instal aplikasi"</strong>.</li>
-                <li>Ketuk <strong>Tambahkan / Instal</strong> untuk memunculkan ikon di layar utama IFP.</li>
+                <li>Pilih <strong>"Tambahkan ke layar utama"</strong> atau <strong>"Instal aplikasi"</strong>.</li>
+                <li>Ketuk <strong>Tambahkan / Instal</strong>.</li>
             </ol>
-            <button id="close-install-modal" type="button"
-                class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm transition cursor-pointer">
-                Mengerti
-            </button>
+            <button id="close-install-modal" type="button" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm cursor-pointer">Mengerti</button>
         </div>
     </div>
 
-    <!-- Peringatan Kustom Klik Kanan (Anti Copy-Paste dengan Pesan Ide & AI) -->
+    <!-- Peringatan Kustom Klik Kanan -->
     <div id="context-warning-toast" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
         <div class="bg-slate-900 border-2 border-amber-400 rounded-3xl max-w-sm w-full p-6 shadow-[0_0_40px_rgba(251,191,36,0.45)] text-center transform transition-all scale-95 opacity-0" id="context-warning-card">
-            <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-amber-400/20 border border-amber-400/50 flex items-center justify-center text-4xl animate-bounce">
-                💡
-            </div>
-            <h3 class="text-lg sm:text-xl font-extrabold text-amber-300 mb-2">
-                Eits, Ketahuan! 😄
-            </h3>
-            <p class="text-white font-bold text-base sm:text-lg leading-snug mb-4">
-                "setiap orang bisa kok pakai AI tapi Ide nya jangan copy juga kalee"
-            </p>
-            <button id="close-context-warning" type="button"
-                class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 font-extrabold text-sm transition active:scale-95 cursor-pointer shadow-lg shadow-amber-500/25">
-                Siap, Kreatif Sendiri! ✨
-            </button>
+            <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-amber-400/20 border border-amber-400/50 flex items-center justify-center text-3xl animate-bounce">💡</div>
+            <h3 class="text-lg font-extrabold text-amber-300 mb-2">Eits, Ketahuan! 😄</h3>
+            <p class="text-white font-bold text-base leading-snug mb-4">"setiap orang bisa kok pakai AI tapi Ide nya jangan copy juga kalee"</p>
+            <button id="close-context-warning" type="button" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 font-extrabold text-sm cursor-pointer">Siap, Kreatif Sendiri! ✨</button>
         </div>
     </div>
 
-    <!-- Script PWA Manifest Generator, Instalasi Shortcut, Fullscreen & Animasi Pac-Man -->
+    <!-- Modal Numpad PIN -->
+    <div id="pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
+        <div id="pin-card" class="bg-slate-900 border-2 border-yellow-400/70 rounded-3xl max-w-xs sm:max-w-sm w-full p-6 shadow-[0_0_40px_rgba(250,204,21,0.3)] text-center relative">
+            <button id="pin-close-btn" type="button" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center cursor-pointer">✕</button>
+            <div class="w-12 h-12 mx-auto mb-2 rounded-2xl bg-yellow-400/15 border border-yellow-400/40 flex items-center justify-center text-2xl">🔒</div>
+            <h3 class="text-lg font-extrabold text-yellow-300 leading-tight">Masukkan PIN Akses</h3>
+            <p id="pin-game-name" class="text-xs text-slate-300 mt-1 mb-3 truncate px-2">Permainan</p>
+
+            <div id="pin-dots" class="flex items-center justify-center gap-3 mb-2">
+                <span class="pin-dot w-4 h-4 rounded-full border-2 border-yellow-400/60 bg-slate-800 transition-all"></span>
+                <span class="pin-dot w-4 h-4 rounded-full border-2 border-yellow-400/60 bg-slate-800 transition-all"></span>
+                <span class="pin-dot w-4 h-4 rounded-full border-2 border-yellow-400/60 bg-slate-800 transition-all"></span>
+                <span class="pin-dot w-4 h-4 rounded-full border-2 border-yellow-400/60 bg-slate-800 transition-all"></span>
+            </div>
+            <p id="pin-error-msg" class="text-xs font-bold text-rose-400 h-4 mb-2"></p>
+
+            <label class="inline-flex items-center gap-2 text-xs text-slate-300 mb-3 cursor-pointer select-none">
+                <input id="pin-remember-session" type="checkbox" checked class="w-4 h-4 accent-yellow-400 rounded">
+                <span>Ingat akses untuk sesi mengajar ini</span>
+            </label>
+
+            <div class="grid grid-cols-3 gap-2">
+                <button type="button" data-pin-num="1" class="pin-key py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-extrabold text-xl border border-slate-700 cursor-pointer">1</button>
+                <button type="button" data-pin-num="2" class="pin-key py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-extrabold text-xl border border-slate-700 cursor-pointer">2</button>
+                <button type="button" data-pin-num="3" class="pin-key py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-extrabold text-xl border border-slate-700 cursor-pointer">3</button>
+                <button type="button" data-pin-num="4" class="pin-key py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-extrabold text-xl border border-slate-700 cursor-pointer">4</button>
+                <button type="button" data-pin-num="5" class="pin-key py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-extrabold text-xl border border-slate-700 cursor-pointer">5</button>
+                <button type="button" data-pin-num="6" class="pin-key py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-extrabold text-xl border border-slate-700 cursor-pointer">6</button>
+                <button type="button" data-pin-num="7" class="pin-key py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-extrabold text-xl border border-slate-700 cursor-pointer">7</button>
+                <button type="button" data-pin-num="8" class="pin-key py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-extrabold text-xl border border-slate-700 cursor-pointer">8</button>
+                <button type="button" data-pin-num="9" class="pin-key py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-extrabold text-xl border border-slate-700 cursor-pointer">9</button>
+                <button type="button" id="pin-clear-btn" class="py-2.5 rounded-2xl bg-rose-500/20 hover:bg-rose-500/30 active:scale-95 text-rose-300 font-extrabold text-xs border border-rose-500/40 cursor-pointer">Hapus</button>
+                <button type="button" data-pin-num="0" class="pin-key py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-extrabold text-xl border border-slate-700 cursor-pointer">0</button>
+                <button type="button" id="pin-backspace-btn" class="py-2.5 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 active:scale-95 text-amber-300 font-extrabold text-lg border border-amber-500/40 cursor-pointer">⌫</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         (function() {
             // ==========================================
-            // 0. PROTEKSI KLIK KANAN + WARNING KOPI
+            // 0. KUNCI PIN & MODE BUKA SESI GURU
+            // ==========================================
+            const GAME_ACCESS_PIN = '1234';
+            const SESSION_KEY = 'pid_portal_unlocked';
+
+            const pinModal = document.getElementById('pin-modal');
+            const pinCard = document.getElementById('pin-card');
+            const pinGameName = document.getElementById('pin-game-name');
+            const pinDots = document.querySelectorAll('.pin-dot');
+            const pinErrorMsg = document.getElementById('pin-error-msg');
+            const pinRemember = document.getElementById('pin-remember-session');
+            const btnPinSession = document.getElementById('btn-pin-session');
+            const pinSessionIcon = document.getElementById('pin-session-icon');
+            const pinSessionText = document.getElementById('pin-session-text');
+
+            let enteredPin = '';
+            let pendingGameUrl = '';
+            let sessionUnlocked = sessionStorage.getItem(SESSION_KEY) === 'true';
+
+            function updatePinSessionUI() {
+                if (sessionUnlocked) {
+                    pinSessionIcon.textContent = '🔓';
+                    pinSessionText.textContent = 'Terbuka';
+                    btnPinSession.className = 'flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-200 text-xs font-bold transition active:scale-95 cursor-pointer';
+                } else {
+                    pinSessionIcon.textContent = '🔒';
+                    pinSessionText.textContent = 'Terkunci';
+                    btnPinSession.className = 'flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/50 text-rose-200 text-xs font-bold transition active:scale-95 cursor-pointer';
+                }
+            }
+            updatePinSessionUI();
+
+            btnPinSession.addEventListener('click', () => {
+                if (sessionUnlocked) {
+                    sessionUnlocked = false;
+                    sessionStorage.removeItem(SESSION_KEY);
+                    updatePinSessionUI();
+                } else {
+                    openPinModal('Buka Kunci Sesi Guru', '');
+                }
+            });
+
+            function updatePinDots() {
+                pinDots.forEach((dot, idx) => {
+                    dot.classList.toggle('bg-yellow-400', idx < enteredPin.length);
+                    dot.classList.toggle('scale-110', idx < enteredPin.length);
+                    dot.classList.toggle('bg-slate-800', idx >= enteredPin.length);
+                });
+            }
+
+            function openPinModal(gameTitle, gameUrl) {
+                enteredPin = '';
+                pendingGameUrl = gameUrl;
+                pinGameName.textContent = gameTitle;
+                pinErrorMsg.textContent = '';
+                updatePinDots();
+                pinModal.classList.remove('hidden');
+                pinModal.classList.add('flex');
+            }
+
+            function closePinModal() {
+                enteredPin = '';
+                pendingGameUrl = '';
+                pinModal.classList.add('hidden');
+                pinModal.classList.remove('flex');
+            }
+
+            function handlePinDigit(num) {
+                if (enteredPin.length >= GAME_ACCESS_PIN.length) return;
+                enteredPin += num;
+                pinErrorMsg.textContent = '';
+                updatePinDots();
+
+                if (enteredPin.length === GAME_ACCESS_PIN.length) {
+                    if (enteredPin === GAME_ACCESS_PIN) {
+                        if (pinRemember.checked) {
+                            sessionUnlocked = true;
+                            sessionStorage.setItem(SESSION_KEY, 'true');
+                            updatePinSessionUI();
+                        }
+                        const targetUrl = pendingGameUrl;
+                        closePinModal();
+                        if (targetUrl) {
+                            window.open(targetUrl, '_blank', 'noopener,noreferrer');
+                        }
+                    } else {
+                        pinErrorMsg.textContent = 'PIN salah! Silakan coba lagi.';
+                        pinCard.classList.remove('animate-pin-shake');
+                        void pinCard.offsetWidth;
+                        pinCard.classList.add('animate-pin-shake');
+                        setTimeout(() => { enteredPin = ''; updatePinDots(); }, 350);
+                    }
+                }
+            }
+
+            document.querySelectorAll('a.game-card').forEach(card => {
+                card.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const url = this.getAttribute('href');
+                    if (sessionUnlocked) {
+                        window.open(url, '_blank', 'noopener,noreferrer');
+                        return;
+                    }
+                    const titleEl = this.querySelector('h2');
+                    openPinModal(titleEl ? titleEl.textContent.trim() : 'Permainan PID', url);
+                });
+            });
+
+            document.querySelectorAll('.pin-key').forEach(btn => btn.addEventListener('click', function() { handlePinDigit(this.dataset.pinNum); }));
+            document.getElementById('pin-clear-btn').addEventListener('click', () => { enteredPin = ''; pinErrorMsg.textContent = ''; updatePinDots(); });
+            document.getElementById('pin-backspace-btn').addEventListener('click', () => { enteredPin = enteredPin.slice(0, -1); pinErrorMsg.textContent = ''; updatePinDots(); });
+            document.getElementById('pin-close-btn').addEventListener('click', closePinModal);
+            pinModal.addEventListener('click', (e) => { if (e.target === pinModal) closePinModal(); });
+
+            document.addEventListener('keydown', (e) => {
+                if (pinModal.classList.contains('hidden')) return;
+                if (e.key >= '0' && e.key <= '9') handlePinDigit(e.key);
+                else if (e.key === 'Backspace') { enteredPin = enteredPin.slice(0, -1); pinErrorMsg.textContent = ''; updatePinDots(); }
+                else if (e.key === 'Escape') closePinModal();
+            });
+
+            // ==========================================
+            // 1. FILTER KATEGORI & PENCARIAN CEPAT
+            // ==========================================
+            const filterPills = document.querySelectorAll('.filter-pill');
+            const gameCards = Array.from(document.querySelectorAll('a.game-card'));
+            const searchInput = document.getElementById('search-game');
+            let activeFilter = 'all';
+
+            function applyFilters() {
+                const query = searchInput.value.trim().toLowerCase();
+                gameCards.forEach(card => {
+                    const cats = (card.dataset.categories || '').split(' ');
+                    const title = (card.querySelector('h2')?.textContent || '').toLowerCase();
+                    const desc = (card.querySelector('p')?.textContent || '').toLowerCase();
+                    const matchCat = activeFilter === 'all' || cats.includes(activeFilter);
+                    const matchSearch = !query || title.includes(query) || desc.includes(query);
+                    card.classList.toggle('filtered-out', !(matchCat && matchSearch));
+                });
+            }
+
+            filterPills.forEach(pill => {
+                pill.addEventListener('click', () => {
+                    filterPills.forEach(p => p.classList.remove('active'));
+                    pill.classList.add('active');
+                    activeFilter = pill.dataset.filter;
+                    applyFilters();
+                });
+            });
+            searchInput.addEventListener('input', applyFilters);
+
+            // ==========================================
+            // 2. TOMBOL GAME ACAK (ROULETTE)
+            // ==========================================
+            const btnRandomGame = document.getElementById('btn-random-game');
+            let isSpinning = false;
+
+            btnRandomGame.addEventListener('click', () => {
+                if (isSpinning) return;
+                const available = gameCards.filter(c => !c.classList.contains('filtered-out'));
+                if (available.length === 0) return;
+
+                isSpinning = true;
+                let steps = 0;
+                const totalSteps = 14 + Math.floor(Math.random() * 8);
+                let currentIdx = 0;
+
+                const interval = setInterval(() => {
+                    available.forEach(c => c.classList.remove('roulette-active'));
+                    currentIdx = Math.floor(Math.random() * available.length);
+                    available[currentIdx].classList.add('roulette-active');
+                    steps++;
+                    if (steps >= totalSteps) {
+                        clearInterval(interval);
+                        const chosen = available[currentIdx];
+                        setTimeout(() => {
+                            chosen.classList.remove('roulette-active');
+                            isSpinning = false;
+                            chosen.click();
+                        }, 650);
+                    }
+                }, 110);
+            });
+
+            // ==========================================
+            // 3. ALAT BANTU KELAS (TIMER, ACAK SISWA, SKOR)
+            // ==========================================
+            const toolsModal = document.getElementById('tools-modal');
+            document.getElementById('btn-open-tools').addEventListener('click', () => { toolsModal.classList.remove('hidden'); toolsModal.classList.add('flex'); });
+            document.getElementById('close-tools-modal').addEventListener('click', () => { toolsModal.classList.add('hidden'); toolsModal.classList.remove('flex'); });
+            toolsModal.addEventListener('click', (e) => { if (e.target === toolsModal) { toolsModal.classList.add('hidden'); toolsModal.classList.remove('flex'); } });
+
+            document.querySelectorAll('.tool-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.tool-tab-btn').forEach(b => {
+                        b.classList.remove('bg-indigo-500', 'text-white');
+                        b.classList.add('text-slate-300');
+                    });
+                    btn.classList.add('bg-indigo-500', 'text-white');
+                    btn.classList.remove('text-slate-300');
+                    document.querySelectorAll('.tool-panel').forEach(p => p.classList.add('hidden'));
+                    document.getElementById('tool-panel-' + btn.dataset.toolTab).classList.remove('hidden');
+                });
+            });
+
+            // Timer
+            let timerSeconds = 60;
+            let timerInterval = null;
+            const timerDisplay = document.getElementById('timer-display');
+            const timerStartBtn = document.getElementById('timer-start-btn');
+
+            function renderTimer() {
+                const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+                const s = String(timerSeconds % 60).padStart(2, '0');
+                timerDisplay.textContent = `${m}:${s}`;
+            }
+
+            function playBeep() {
+                try {
+                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    const osc = ctx.createOscillator();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(880, ctx.currentTime);
+                    osc.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.45);
+                } catch(e) {}
+            }
+
+            document.querySelectorAll('.timer-preset').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    clearInterval(timerInterval); timerInterval = null; timerStartBtn.textContent = 'Mulai';
+                    timerSeconds = parseInt(btn.dataset.preset, 10);
+                    renderTimer();
+                });
+            });
+
+            timerStartBtn.addEventListener('click', () => {
+                if (timerInterval) {
+                    clearInterval(timerInterval); timerInterval = null; timerStartBtn.textContent = 'Lanjut';
+                } else {
+                    if (timerSeconds <= 0) timerSeconds = 60;
+                    timerStartBtn.textContent = 'Jeda';
+                    timerInterval = setInterval(() => {
+                        timerSeconds--;
+                        renderTimer();
+                        if (timerSeconds <= 0) {
+                            clearInterval(timerInterval); timerInterval = null;
+                            timerStartBtn.textContent = 'Mulai';
+                            playBeep();
+                        }
+                    }, 1000);
+                }
+            });
+
+            document.getElementById('timer-reset-btn').addEventListener('click', () => {
+                clearInterval(timerInterval); timerInterval = null; timerStartBtn.textContent = 'Mulai';
+                timerSeconds = 60; renderTimer();
+            });
+
+            // Acak Siswa / Kelompok
+            document.getElementById('spinner-go-btn').addEventListener('click', () => {
+                const raw = document.getElementById('spinner-names').value;
+                const items = raw.split(/[,\n]+/).map(s => s.trim()).filter(Boolean);
+                const resultEl = document.getElementById('spinner-result');
+                if (items.length === 0) { resultEl.textContent = 'Masukkan daftar nama dulu!'; return; }
+                let count = 0;
+                const roll = setInterval(() => {
+                    resultEl.textContent = items[Math.floor(Math.random() * items.length)];
+                    count++;
+                    if (count > 12) { clearInterval(roll); playBeep(); }
+                }, 80);
+            });
+
+            // Papan Skor 4 Tim (tersimpan di localStorage)
+            const SCORE_KEY = 'pid_portal_team_scores';
+            let teamScores = JSON.parse(localStorage.getItem(SCORE_KEY) || '[{"name":"Tim 1","score":0},{"name":"Tim 2","score":0},{"name":"Tim 3","score":0},{"name":"Tim 4","score":0}]');
+            const teamColors = ['border-yellow-400/60', 'border-sky-400/60', 'border-emerald-400/60', 'border-rose-400/60'];
+
+            function renderScoreboard() {
+                localStorage.setItem(SCORE_KEY, JSON.stringify(teamScores));
+                const grid = document.getElementById('scoreboard-grid');
+                grid.innerHTML = '';
+                teamScores.forEach((team, idx) => {
+                    const card = document.createElement('div');
+                    card.className = `p-3 rounded-2xl bg-slate-950/90 border-2 ${teamColors[idx]} text-center`;
+                    card.innerHTML = `
+                        <div class="text-xs font-bold text-slate-300 mb-1">${team.name}</div>
+                        <div class="text-2xl font-extrabold text-white mb-2 tabular-nums">${team.score}</div>
+                        <div class="flex justify-center gap-1.5">
+                            <button type="button" data-idx="${idx}" data-delta="-10" class="score-btn px-2.5 py-1 rounded-lg bg-rose-500/25 hover:bg-rose-500/40 text-rose-200 font-bold text-xs cursor-pointer">-10</button>
+                            <button type="button" data-idx="${idx}" data-delta="10" class="score-btn px-2.5 py-1 rounded-lg bg-emerald-500/25 hover:bg-emerald-500/40 text-emerald-200 font-bold text-xs cursor-pointer">+10</button>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+                grid.querySelectorAll('.score-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const i = parseInt(btn.dataset.idx, 10);
+                        teamScores[i].score += parseInt(btn.dataset.delta, 10);
+                        renderScoreboard();
+                    });
+                });
+            }
+            renderScoreboard();
+            document.getElementById('score-reset-btn').addEventListener('click', () => {
+                teamScores.forEach(t => t.score = 0);
+                renderScoreboard();
+            });
+
+            // ==========================================
+            // 4. TEMA GELAP/TERANG & PAUSE ANIMASI
+            // ==========================================
+            const btnTheme = document.getElementById('btn-toggle-theme');
+            const themeIcon = document.getElementById('theme-icon');
+            btnTheme.addEventListener('click', () => {
+                const isLight = document.documentElement.classList.toggle('light');
+                themeIcon.textContent = isLight ? '☀️' : '🌙';
+            });
+
+            let animPaused = false;
+            const btnAnim = document.getElementById('btn-toggle-anim');
+            const animIcon = document.getElementById('anim-icon');
+            btnAnim.addEventListener('click', () => {
+                animPaused = !animPaused;
+                animIcon.textContent = animPaused ? '▶️' : '⏸️';
+                document.getElementById('pacman-canvas').style.opacity = animPaused ? '0.25' : '1';
+            });
+
+            // ==========================================
+            // 5. PROTEKSI KLIK KANAN
             // ==========================================
             const warningToast = document.getElementById('context-warning-toast');
             const warningCard = document.getElementById('context-warning-card');
-            const closeWarningBtn = document.getElementById('close-context-warning');
             let warningTimeout = null;
 
             function showCoffeeWarning() {
-                warningToast.classList.remove('hidden');
-                warningToast.classList.add('flex');
-                requestAnimationFrame(() => {
-                    warningCard.classList.remove('scale-95', 'opacity-0');
-                    warningCard.classList.add('scale-100', 'opacity-100');
-                });
-
+                warningToast.classList.remove('hidden'); warningToast.classList.add('flex');
+                requestAnimationFrame(() => { warningCard.classList.remove('scale-95', 'opacity-0'); warningCard.classList.add('scale-100', 'opacity-100'); });
                 clearTimeout(warningTimeout);
                 warningTimeout = setTimeout(hideCoffeeWarning, 3500);
             }
-
             function hideCoffeeWarning() {
-                warningCard.classList.remove('scale-100', 'opacity-100');
-                warningCard.classList.add('scale-95', 'opacity-0');
-                setTimeout(() => {
-                    warningToast.classList.add('hidden');
-                    warningToast.classList.remove('flex');
-                }, 200);
+                warningCard.classList.remove('scale-100', 'opacity-100'); warningCard.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => { warningToast.classList.add('hidden'); warningToast.classList.remove('flex'); }, 200);
             }
-
-            document.addEventListener('contextmenu', function(e) {
-                e.preventDefault();
-                showCoffeeWarning();
-            });
-
-            closeWarningBtn.addEventListener('click', hideCoffeeWarning);
-            warningToast.addEventListener('click', function(e) {
-                if (e.target === warningToast) {
-                    hideCoffeeWarning();
-                }
-            });
+            document.addEventListener('contextmenu', (e) => { e.preventDefault(); showCoffeeWarning(); });
+            document.getElementById('close-context-warning').addEventListener('click', hideCoffeeWarning);
+            warningToast.addEventListener('click', (e) => { if (e.target === warningToast) hideCoffeeWarning(); });
 
             // ==========================================
-            // 1. GENERATOR IKON & MANIFEST PWA DINAMIS
+            // 6. PWA & FULLSCREEN
             // ==========================================
             function setupPWA() {
-                // Buat ikon aplikasi Pac-Man beresolusi tinggi menggunakan Canvas
                 const iconCanvas = document.createElement('canvas');
-                iconCanvas.width = 512;
-                iconCanvas.height = 512;
+                iconCanvas.width = 512; iconCanvas.height = 512;
                 const ictx = iconCanvas.getContext('2d');
-
-                // Background gelap melengkung
-                ictx.fillStyle = '#090d16';
-                ictx.fillRect(0, 0, 512, 512);
-
-                // Bingkai biru neon
-                ictx.strokeStyle = '#3b82f6';
-                ictx.lineWidth = 24;
-                ictx.strokeRect(24, 24, 464, 464);
-
-                // Gambar Pac-Man kuning di tengah ikon
-                ictx.fillStyle = '#facc15';
-                ictx.beginPath();
-                ictx.arc(235, 256, 130, 0.22 * Math.PI, 1.78 * Math.PI);
-                ictx.lineTo(235, 256);
-                ictx.closePath();
-                ictx.fill();
-
-                // Mata Pac-Man
-                ictx.fillStyle = '#090d16';
-                ictx.beginPath();
-                ictx.arc(255, 185, 18, 0, Math.PI * 2);
-                ictx.fill();
-
-                // Pellet makanan
-                ictx.fillStyle = '#fef08a';
-                ictx.beginPath();
-                ictx.arc(395, 256, 22, 0, Math.PI * 2);
-                ictx.fill();
-
+                ictx.fillStyle = '#090d16'; ictx.fillRect(0, 0, 512, 512);
+                ictx.strokeStyle = '#3b82f6'; ictx.lineWidth = 24; ictx.strokeRect(24, 24, 464, 464);
+                ictx.fillStyle = '#facc15'; ictx.beginPath(); ictx.arc(235, 256, 130, 0.22 * Math.PI, 1.78 * Math.PI); ictx.lineTo(235, 256); ictx.closePath(); ictx.fill();
+                ictx.fillStyle = '#090d16'; ictx.beginPath(); ictx.arc(255, 185, 18, 0, Math.PI * 2); ictx.fill();
+                ictx.fillStyle = '#fef08a'; ictx.beginPath(); ictx.arc(395, 256, 22, 0, Math.PI * 2); ictx.fill();
                 const iconDataUrl = iconCanvas.toDataURL('image/png');
                 document.getElementById('apple-touch-icon').href = iconDataUrl;
-
-                // Buat Web App Manifest JSON secara dinamis
-                const manifest = {
-                    name: "Media Pembelajaran - Mini Game & Ice Breaking untuk PID",
-                    short_name: "Media PID",
-                    description: "Media Pembelajaran Mini Game & Ice Breaking untuk PID (Papan Interaktif Digital) - SMKS JAMIYATUL AULAD oleh D. ERVAN FAUZAN, S. Sos",
-                    start_url: window.location.href,
-                    display: "standalone",
-                    orientation: "landscape",
-                    background_color: "#090d16",
-                    theme_color: "#090d16",
-                    icons: [
-                        {
-                            src: iconDataUrl,
-                            sizes: "512x512",
-                            type: "image/png",
-                            purpose: "any maskable"
-                        }
-                    ]
-                };
-
-                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-                const manifestUrl = URL.createObjectURL(manifestBlob);
-                document.getElementById('pwa-manifest').setAttribute('href', manifestUrl);
-
-                // Daftarkan Service Worker inline jika didukung protokol HTTP/HTTPS
-                if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
-                    const swCode = `
-                        self.addEventListener('install', (e) => self.skipWaiting());
-                        self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
-                        self.addEventListener('fetch', (e) => {});
-                    `;
-                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
-                    const swUrl = URL.createObjectURL(swBlob);
-                    navigator.serviceWorker.register(swUrl).catch(() => {});
-                }
+                const manifest = { name: "Media Pembelajaran - Mini Game & Ice Breaking untuk PID", short_name: "Media PID", start_url: window.location.href, display: "standalone", orientation: "landscape", background_color: "#090d16", theme_color: "#090d16", icons: [{ src: iconDataUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" }] };
+                document.getElementById('pwa-manifest').setAttribute('href', URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' })));
             }
-
             setupPWA();
 
-            // ==========================================
-            // 2. LOGIKA TOMBOL INSTAL SHORTCUT & FULLSCREEN
-            // ==========================================
             let deferredPrompt = null;
-            const btnInstall = document.getElementById('btn-install');
             const installModal = document.getElementById('install-modal');
-            const closeInstallModal = document.getElementById('close-install-modal');
-            const btnFullscreen = document.getElementById('btn-fullscreen');
-
-            window.addEventListener('beforeinstallprompt', (e) => {
-                e.preventDefault();
-                deferredPrompt = e;
+            window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
+            document.getElementById('btn-install').addEventListener('click', async () => {
+                if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; }
+                else { installModal.classList.remove('hidden'); installModal.classList.add('flex'); }
             });
-
-            btnInstall.addEventListener('click', async () => {
-                if (deferredPrompt) {
-                    deferredPrompt.prompt();
-                    const { outcome } = await deferredPrompt.userChoice;
-                    if (outcome === 'accepted') {
-                        deferredPrompt = null;
-                    }
-                } else {
-                    // Tampilkan panduan visual Add to Home Screen untuk browser IFP
-                    installModal.classList.remove('hidden');
-                    installModal.classList.add('flex');
-                }
-            });
-
-            closeInstallModal.addEventListener('click', () => {
-                installModal.classList.add('hidden');
-                installModal.classList.remove('flex');
-            });
-
-            installModal.addEventListener('click', (e) => {
-                if (e.target === installModal) {
-                    installModal.classList.add('hidden');
-                    installModal.classList.remove('flex');
-                }
-            });
-
-            // Tombol Fullscreen untuk tampilan optimal di papan IFP
-            btnFullscreen.addEventListener('click', () => {
-                if (!document.fullscreenElement) {
-                    document.documentElement.requestFullscreen().catch(() => {});
-                } else {
-                    if (document.exitFullscreen) {
-                        document.exitFullscreen();
-                    }
-                }
+            document.getElementById('close-install-modal').addEventListener('click', () => { installModal.classList.add('hidden'); installModal.classList.remove('flex'); });
+            document.getElementById('btn-fullscreen').addEventListener('click', () => {
+                if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+                else if (document.exitFullscreen) document.exitFullscreen();
             });
 
             // ==========================================
-            // 2B. PEMUTAR LANGSUNG PUFINO - ENJOY & PENGATUR VOLUME
+            // 7. PEMUTAR MUSIK PUFINO - ENJOY
             // ==========================================
             const bgmAudio = document.getElementById('bgm-audio');
-            const btnMusicToggle = document.getElementById('btn-music-toggle');
             const iconMusicPlay = document.getElementById('icon-music-play');
             const iconMusicPause = document.getElementById('icon-music-pause');
             const eqIndicator = document.getElementById('eq-indicator');
             const musicStatusText = document.getElementById('music-status-text');
             const volumeSlider = document.getElementById('volume-slider');
             const volumeLabel = document.getElementById('volume-label');
-            const btnVolDown = document.getElementById('btn-vol-down');
-            const btnVolUp = document.getElementById('btn-vol-up');
+            let isPlaying = false, currentVolume = 75, ytPlayer = null, ytReady = false;
+            const ytPlaylistIds = ['vwXu0KUNHhQ', 'IDaGi-mR0Jc']; let currentTrackIndex = 0;
 
-            let isPlaying = false;
-            let currentVolume = 75;
-            let ytPlayer = null;
-            let ytReady = false;
-            const ytPlaylistIds = ['vwXu0KUNHhQ', 'IDaGi-mR0Jc'];
-            let currentTrackIndex = 0;
-
-            volumeSlider.value = currentVolume;
-            volumeLabel.textContent = `${currentVolume}%`;
             bgmAudio.volume = currentVolume / 100;
-
             function updateMusicUI(playing, customStatus) {
                 isPlaying = playing;
-                if (playing) {
-                    iconMusicPlay.classList.add('hidden');
-                    iconMusicPause.classList.remove('hidden');
-                    eqIndicator.classList.remove('eq-paused');
-                    musicStatusText.textContent = customStatus || 'Sedang diputar';
-                } else {
-                    iconMusicPause.classList.add('hidden');
-                    iconMusicPlay.classList.remove('hidden');
-                    eqIndicator.classList.add('eq-paused');
-                    musicStatusText.textContent = customStatus || 'Klik ▶ untuk putar';
-                }
+                iconMusicPlay.classList.toggle('hidden', playing);
+                iconMusicPause.classList.toggle('hidden', !playing);
+                eqIndicator.classList.toggle('eq-paused', !playing);
+                musicStatusText.textContent = customStatus || (playing ? 'Sedang diputar' : 'Klik ▶');
             }
-
-            // Muat YouTube IFrame API untuk memutar audio resmi "Enjoy by Pufino" dari Free To Use Music
-            const ytScript = document.createElement('script');
-            ytScript.src = 'https://www.youtube.com/iframe_api';
-            document.head.appendChild(ytScript);
-
+            const ytScript = document.createElement('script'); ytScript.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(ytScript);
             window.onYouTubeIframeAPIReady = function() {
                 ytPlayer = new YT.Player('yt-player', {
-                    height: '128',
-                    width: '224',
-                    videoId: ytPlaylistIds[currentTrackIndex],
-                    host: 'https://www.youtube-nocookie.com',
-                    playerVars: {
-                        autoplay: 1,
-                        mute: 0,
-                        controls: 0,
-                        disablekb: 1,
-                        fs: 0,
-                        playsinline: 1,
-                        loop: 1,
-                        playlist: ytPlaylistIds[currentTrackIndex],
-                        modestbranding: 1,
-                        rel: 0,
-                        origin: window.location.origin
-                    },
+                    height: '128', width: '224', videoId: ytPlaylistIds[currentTrackIndex], host: 'https://www.youtube-nocookie.com',
+                    playerVars: { autoplay: 1, mute: 0, controls: 0, playsinline: 1, loop: 1, playlist: ytPlaylistIds[currentTrackIndex], modestbranding: 1, rel: 0, origin: window.location.origin },
                     events: {
-                        onReady: function(event) {
-                            ytReady = true;
-                            event.target.unMute();
-                            event.target.setVolume(currentVolume);
-                            event.target.playVideo();
-                            musicStatusText.textContent = 'Sentuh layar / ▶';
+                        onReady: (e) => { ytReady = true; e.target.unMute(); e.target.setVolume(currentVolume); e.target.playVideo(); musicStatusText.textContent = 'Sentuh layar / ▶'; },
+                        onStateChange: (e) => {
+                            if (e.data === YT.PlayerState.PLAYING) updateMusicUI(true, 'Sedang diputar');
+                            else if (e.data === YT.PlayerState.PAUSED) updateMusicUI(false, 'Dijeda');
+                            else if (e.data === YT.PlayerState.ENDED) e.target.playVideo();
                         },
-                        onStateChange: function(event) {
-                            if (event.data === YT.PlayerState.PLAYING) {
-                                updateMusicUI(true, 'Sedang diputar');
-                            } else if (event.data === YT.PlayerState.BUFFERING) {
-                                musicStatusText.textContent = 'Memuat audio...';
-                            } else if (event.data === YT.PlayerState.PAUSED) {
-                                updateMusicUI(false, 'Dijeda');
-                            } else if (event.data === YT.PlayerState.ENDED) {
-                                event.target.playVideo();
-                            }
-                        },
-                        onError: function() {
-                            // Coba ID rilis resmi kedua sebelum beralih ke MP3 lokal
-                            if (currentTrackIndex + 1 < ytPlaylistIds.length) {
-                                currentTrackIndex++;
-                                ytPlayer.loadVideoById(ytPlaylistIds[currentTrackIndex]);
-                                ytPlayer.playVideo();
-                            } else {
-                                bgmAudio.play().then(() => {
-                                    updateMusicUI(true, 'Diputar (MP3)');
-                                }).catch(() => {
-                                    updateMusicUI(false, 'Butuh file enjoy.mp3');
-                                });
-                            }
+                        onError: () => {
+                            if (currentTrackIndex + 1 < ytPlaylistIds.length) { currentTrackIndex++; ytPlayer.loadVideoById(ytPlaylistIds[currentTrackIndex]); ytPlayer.playVideo(); }
+                            else bgmAudio.play().then(() => updateMusicUI(true, 'MP3 Lokal')).catch(() => updateMusicUI(false, 'Siap diputar'));
                         }
                     }
                 });
             };
-
             function playMusic() {
-                if (ytReady && ytPlayer && typeof ytPlayer.playVideo === 'function') {
-                    ytPlayer.unMute();
-                    ytPlayer.setVolume(currentVolume);
-                    ytPlayer.playVideo();
-                    updateMusicUI(true, 'Sedang diputar');
-                } else {
-                    bgmAudio.play().then(() => {
-                        updateMusicUI(true, 'Sedang diputar');
-                    }).catch(() => {
-                        musicStatusText.textContent = 'Menunggu audio...';
-                    });
-                }
+                if (ytReady && ytPlayer?.playVideo) { ytPlayer.unMute(); ytPlayer.setVolume(currentVolume); ytPlayer.playVideo(); updateMusicUI(true); }
+                else bgmAudio.play().then(() => updateMusicUI(true)).catch(() => {});
             }
-
-            function pauseMusic() {
-                if (ytReady && ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
-                    ytPlayer.pauseVideo();
-                }
-                bgmAudio.pause();
-                updateMusicUI(false, 'Dijeda');
-            }
-
+            function pauseMusic() { if (ytReady && ytPlayer?.pauseVideo) ytPlayer.pauseVideo(); bgmAudio.pause(); updateMusicUI(false, 'Dijeda'); }
             function setMusicVolume(val) {
-                currentVolume = Math.max(0, Math.min(100, val));
-                volumeSlider.value = currentVolume;
-                volumeLabel.textContent = `${currentVolume}%`;
-                bgmAudio.volume = currentVolume / 100;
-                if (ytReady && ytPlayer && typeof ytPlayer.setVolume === 'function') {
-                    ytPlayer.setVolume(currentVolume);
-                    if (currentVolume > 0 && typeof ytPlayer.unMute === 'function') {
-                        ytPlayer.unMute();
-                    }
-                }
+                currentVolume = Math.max(0, Math.min(100, val)); volumeSlider.value = currentVolume; volumeLabel.textContent = `${currentVolume}%`; bgmAudio.volume = currentVolume / 100;
+                if (ytReady && ytPlayer?.setVolume) { ytPlayer.setVolume(currentVolume); if (currentVolume > 0) ytPlayer.unMute(); }
             }
-
-            btnMusicToggle.addEventListener('click', (e) => {
-                e.stopPropagation();
-                if (isPlaying) {
-                    pauseMusic();
-                } else {
-                    playMusic();
-                }
-            });
-
-            btnVolDown.addEventListener('click', (e) => {
-                e.stopPropagation();
-                setMusicVolume(currentVolume - 10);
-            });
-
-            btnVolUp.addEventListener('click', (e) => {
-                e.stopPropagation();
-                setMusicVolume(currentVolume + 10);
-            });
-
-            volumeSlider.addEventListener('input', (e) => {
-                setMusicVolume(parseInt(e.target.value, 10));
-            });
-
-            // Aktifkan musik pada interaksi/sentuhan pertama di layar IFP jika autoplay tertahan browser
-            const unlockAudioOnFirstTouch = () => {
-                if (!isPlaying) {
-                    playMusic();
-                }
-                document.removeEventListener('pointerdown', unlockAudioOnFirstTouch);
-                document.removeEventListener('keydown', unlockAudioOnFirstTouch);
-            };
-            document.addEventListener('pointerdown', unlockAudioOnFirstTouch);
-            document.addEventListener('keydown', unlockAudioOnFirstTouch);
+            document.getElementById('btn-music-toggle').addEventListener('click', (e) => { e.stopPropagation(); isPlaying ? pauseMusic() : playMusic(); });
+            document.getElementById('btn-vol-down').addEventListener('click', (e) => { e.stopPropagation(); setMusicVolume(currentVolume - 10); });
+            document.getElementById('btn-vol-up').addEventListener('click', (e) => { e.stopPropagation(); setMusicVolume(currentVolume + 10); });
+            volumeSlider.addEventListener('input', (e) => setMusicVolume(parseInt(e.target.value, 10)));
 
             // ==========================================
-            // 3. ANIMASI LATAR BELAKANG PAC-MAN
+            // 8. ANIMASI LATAR BELAKANG PAC-MAN
             // ==========================================
             const canvas = document.getElementById('pacman-canvas');
             const ctx = canvas.getContext('2d');
-            let width = window.innerWidth;
-            let height = window.innerHeight;
-            let lanes = [];
-
+            let width = window.innerWidth, height = window.innerHeight, lanes = [], frameCount = 0;
             const ghostColors = ['#EF4444', '#EC4899', '#06B6D4', '#F97316'];
 
             function initLanes() {
                 lanes = [];
                 const laneCount = height < 600 ? 3 : 4;
                 const spacing = height / (laneCount + 1);
-
                 for (let i = 0; i < laneCount; i++) {
                     const direction = i % 2 === 0 ? 1 : -1;
                     const y = spacing * (i + 1);
-                    const dotSpacing = 36;
                     const dots = [];
-
-                    for (let x = 20; x < width - 20; x += dotSpacing) {
-                        dots.push({
-                            x: x,
-                            eaten: false,
-                            isPower: Math.random() < 0.08
-                        });
-                    }
-
-                    lanes.push({
-                        y: y,
-                        x: direction === 1 ? -50 - (i * 120) : width + 50 + (i * 120),
-                        direction: direction,
-                        speed: 2.1 + (i % 2) * 0.5,
-                        radius: 17,
-                        mouthAngle: 0.2,
-                        mouthOpening: true,
-                        mouthSpeed: 0.025,
-                        dots: dots,
-                        ghosts: [
-                            { offset: 55, color: ghostColors[i % ghostColors.length] },
-                            { offset: 100, color: ghostColors[(i + 1) % ghostColors.length] }
-                        ]
-                    });
+                    for (let x = 20; x < width - 20; x += 36) dots.push({ x, eaten: false, isPower: Math.random() < 0.08 });
+                    lanes.push({ y, x: direction === 1 ? -50 - (i * 120) : width + 50 + (i * 120), direction, speed: 2.1 + (i % 2) * 0.5, radius: 17, mouthAngle: 0.2, mouthOpening: true, mouthSpeed: 0.025, dots, ghosts: [{ offset: 55, color: ghostColors[i % 4] }, { offset: 100, color: ghostColors[(i + 1) % 4] }] });
                 }
             }
-
-            function resizeCanvas() {
-                width = canvas.width = window.innerWidth;
-                height = canvas.height = window.innerHeight;
-                initLanes();
-            }
-
+            function resizeCanvas() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; initLanes(); }
             function drawPacman(lane) {
-                ctx.save();
-                ctx.translate(lane.x, lane.y);
-                if (lane.direction === -1) {
-                    ctx.scale(-1, 1);
-                }
-
-                ctx.shadowColor = 'rgba(250, 204, 21, 0.6)';
-                ctx.shadowBlur = 12;
-
-                ctx.beginPath();
-                ctx.arc(0, 0, lane.radius, lane.mouthAngle * Math.PI, (2 - lane.mouthAngle) * Math.PI);
-                ctx.lineTo(0, 0);
-                ctx.closePath();
-                ctx.fillStyle = '#FACC15';
-                ctx.fill();
-
-                ctx.shadowBlur = 0;
-                ctx.beginPath();
-                ctx.arc(3, -lane.radius * 0.48, 2.2, 0, Math.PI * 2);
-                ctx.fillStyle = '#090d16';
-                ctx.fill();
-
-                ctx.restore();
+                ctx.save(); ctx.translate(lane.x, lane.y); if (lane.direction === -1) ctx.scale(-1, 1);
+                ctx.beginPath(); ctx.arc(0, 0, lane.radius, lane.mouthAngle * Math.PI, (2 - lane.mouthAngle) * Math.PI); ctx.lineTo(0, 0); ctx.closePath(); ctx.fillStyle = '#FACC15'; ctx.fill();
+                ctx.beginPath(); ctx.arc(3, -lane.radius * 0.48, 2.2, 0, Math.PI * 2); ctx.fillStyle = '#090d16'; ctx.fill(); ctx.restore();
             }
-
             function drawGhost(x, y, radius, color, direction, wavePhase) {
-                ctx.save();
-                ctx.translate(x, y);
-
-                ctx.shadowColor = color;
-                ctx.shadowBlur = 10;
-                ctx.fillStyle = color;
-
-                ctx.beginPath();
-                ctx.arc(0, -2, radius, Math.PI, 0, false);
-                ctx.lineTo(radius, radius - 2);
-
-                const feet = 3;
-                const footWidth = (radius * 2) / feet;
-                for (let i = 0; i < feet; i++) {
-                    const fx = radius - (i + 1) * footWidth;
-                    const fy = (radius - 2) + ((i + Math.floor(wavePhase)) % 2 === 0 ? 3 : -2);
-                    ctx.lineTo(fx + footWidth / 2, fy);
-                    ctx.lineTo(fx, radius - 2);
-                }
-
-                ctx.closePath();
-                ctx.fill();
-
-                ctx.shadowBlur = 0;
-                const eyeOffsetX = direction * 3;
-                ctx.fillStyle = '#FFFFFF';
-                ctx.beginPath();
-                ctx.arc(-5 + eyeOffsetX, -4, 4, 0, Math.PI * 2);
-                ctx.arc(5 + eyeOffsetX, -4, 4, 0, Math.PI * 2);
-                ctx.fill();
-
-                ctx.fillStyle = '#1D4ED8';
-                ctx.beginPath();
-                ctx.arc(-5 + eyeOffsetX + (direction * 1.5), -4, 2, 0, Math.PI * 2);
-                ctx.arc(5 + eyeOffsetX + (direction * 1.5), -4, 2, 0, Math.PI * 2);
-                ctx.fill();
-
-                ctx.restore();
+                ctx.save(); ctx.translate(x, y); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(0, -2, radius, Math.PI, 0, false); ctx.lineTo(radius, radius - 2);
+                const fw = (radius * 2) / 3;
+                for (let i = 0; i < 3; i++) { const fx = radius - (i + 1) * fw; const fy = (radius - 2) + ((i + Math.floor(wavePhase)) % 2 === 0 ? 3 : -2); ctx.lineTo(fx + fw / 2, fy); ctx.lineTo(fx, radius - 2); }
+                ctx.closePath(); ctx.fill(); ctx.fillStyle = '#FFF'; ctx.beginPath(); ctx.arc(-5 + direction * 3, -4, 4, 0, Math.PI * 2); ctx.arc(5 + direction * 3, -4, 4, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#1D4ED8'; ctx.beginPath(); ctx.arc(-5 + direction * 4.5, -4, 2, 0, Math.PI * 2); ctx.arc(5 + direction * 4.5, -4, 2, 0, Math.PI * 2); ctx.fill(); ctx.restore();
             }
-
-            let frameCount = 0;
             function animate() {
-                ctx.clearRect(0, 0, width, height);
-                frameCount++;
-
-                lanes.forEach(lane => {
-                    ctx.strokeStyle = 'rgba(37, 99, 235, 0.14)';
-                    ctx.lineWidth = 2;
-                    ctx.beginPath();
-                    ctx.moveTo(0, lane.y - 26);
-                    ctx.lineTo(width, lane.y - 26);
-                    ctx.moveTo(0, lane.y + 26);
-                    ctx.lineTo(width, lane.y + 26);
-                    ctx.stroke();
-
-                    lane.dots.forEach(dot => {
-                        if (!dot.eaten && Math.abs(lane.x - dot.x) < lane.radius) {
-                            dot.eaten = true;
-                        }
-
-                        if (!dot.eaten) {
-                            ctx.beginPath();
-                            if (dot.isPower) {
-                                const pulse = 5 + Math.sin(frameCount * 0.1) * 1.8;
-                                ctx.arc(dot.x, lane.y, pulse, 0, Math.PI * 2);
-                                ctx.fillStyle = 'rgba(253, 224, 71, 0.75)';
-                            } else {
-                                ctx.arc(dot.x, lane.y, 2.8, 0, Math.PI * 2);
-                                ctx.fillStyle = 'rgba(254, 240, 138, 0.45)';
-                            }
-                            ctx.fill();
-                        }
+                if (!animPaused) {
+                    ctx.clearRect(0, 0, width, height); frameCount++;
+                    lanes.forEach(lane => {
+                        lane.dots.forEach(dot => {
+                            if (!dot.eaten && Math.abs(lane.x - dot.x) < lane.radius) dot.eaten = true;
+                            if (!dot.eaten) { ctx.beginPath(); ctx.arc(dot.x, lane.y, dot.isPower ? 5 + Math.sin(frameCount * 0.1) * 1.5 : 2.8, 0, Math.PI * 2); ctx.fillStyle = dot.isPower ? 'rgba(253,224,71,0.75)' : 'rgba(254,240,138,0.45)'; ctx.fill(); }
+                        });
+                        lane.mouthAngle += lane.mouthOpening ? lane.mouthSpeed : -lane.mouthSpeed;
+                        if (lane.mouthAngle >= 0.28) lane.mouthOpening = false; else if (lane.mouthAngle <= 0.02) lane.mouthOpening = true;
+                        lane.x += lane.speed * lane.direction; drawPacman(lane);
+                        lane.ghosts.forEach(g => drawGhost(lane.x - g.offset * lane.direction, lane.y, 15, g.color, lane.direction, frameCount * 0.15));
+                        if (lane.direction === 1 && lane.x - 150 > width + 50) { lane.x = -60; lane.dots.forEach(d => d.eaten = false); }
+                        else if (lane.direction === -1 && lane.x + 150 < -50) { lane.x = width + 60; lane.dots.forEach(d => d.eaten = false); }
                     });
-
-                    if (lane.mouthOpening) {
-                        lane.mouthAngle += lane.mouthSpeed;
-                        if (lane.mouthAngle >= 0.28) lane.mouthOpening = false;
-                    } else {
-                        lane.mouthAngle -= lane.mouthSpeed;
-                        if (lane.mouthAngle <= 0.02) lane.mouthOpening = true;
-                    }
-
-                    lane.x += lane.speed * lane.direction;
-                    drawPacman(lane);
-
-                    lane.ghosts.forEach(ghost => {
-                        const ghostX = lane.x - (ghost.offset * lane.direction);
-                        drawGhost(ghostX, lane.y, 15, ghost.color, lane.direction, frameCount * 0.15);
-                    });
-
-                    const maxOffset = 150;
-                    if (lane.direction === 1 && lane.x - maxOffset > width + 50) {
-                        lane.x = -60;
-                        lane.dots.forEach(d => d.eaten = false);
-                    } else if (lane.direction === -1 && lane.x + maxOffset < -50) {
-                        lane.x = width + 60;
-                        lane.dots.forEach(d => d.eaten = false);
-                    }
-                });
-
+                }
                 requestAnimationFrame(animate);
             }
-
             window.addEventListener('resize', resizeCanvas);
-            window.onload = function() {
-                resizeCanvas();
-                animate();
-            };
+            resizeCanvas(); animate();
         })();
     </script>
 </body>
