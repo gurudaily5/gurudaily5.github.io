@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quiz MCU: Seberapa Paham Lo Sama Marvel Cinematic Universe? | PALABUHANRATUKREATIF</title>
+  <title>MCU Trivia: Road to Secret Wars | PALABUHANRATUKREATIF.</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -65,6 +65,30 @@
       background-size: 20px 20px;
     }
 
+    /* Animasi Thanos Snap saat 50:50 digunakan */
+    @keyframes snapDust {
+      0% { opacity: 1; transform: scale(1); filter: blur(0px); }
+      100% { opacity: 0.15; transform: scale(0.96) translateX(8px); filter: blur(2px); }
+    }
+    .snapped-option {
+      animation: snapDust 0.45s ease forwards;
+      pointer-events: none;
+      text-decoration: line-through;
+    }
+
+    /* Efek Konfeti / Partikel Portal Secret Wars */
+    @keyframes portalFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: -12px;
+      z-index: 60;
+      pointer-events: none;
+      animation: portalFall 2.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+
     html.light-mode .text-white {
       color: #0F172A !important;
     }
@@ -82,7 +106,16 @@
     }
   </style>
   <script>
-    // Fungsi global pengatur tema Gelap/Terang
+    // Global Error Banner agar jika ada error langsung terlihat
+    window.onerror = function(msg, url, line) {
+      const box = document.getElementById('error-banner');
+      if (box) {
+        box.textContent = `Error: ${msg} (baris ${line})`;
+        box.classList.remove('hidden');
+      }
+    };
+
+    // Pengatur Tema Gelap/Terang
     window.applyTheme = function(isLight) {
       const root = document.documentElement;
       const sunIcon = document.getElementById('icon-sun');
@@ -99,15 +132,11 @@
     };
 
     window.toggleTheme = function() {
-      const isCurrentlyLight = document.documentElement.classList.contains('light-mode');
-      const nextIsLight = !isCurrentlyLight;
+      const nextIsLight = !document.documentElement.classList.contains('light-mode');
       window.applyTheme(nextIsLight);
-      try {
-        localStorage.setItem('pk_theme', nextIsLight ? 'light' : 'dark');
-      } catch (e) {}
+      try { localStorage.setItem('pk_theme', nextIsLight ? 'light' : 'dark'); } catch (e) {}
     };
 
-    // Terapkan tema tersimpan sebelum render untuk mencegah kedipan layar
     try {
       if (localStorage.getItem('pk_theme') === 'light') {
         document.documentElement.classList.add('light-mode');
@@ -117,31 +146,36 @@
 </head>
 <body id="top" class="min-h-screen flex flex-col editorial-grid antialiased selection:bg-volix-red selection:text-white">
 
+  <!-- Global Error Banner -->
+  <div id="error-banner" class="hidden fixed top-0 left-0 right-0 z-50 bg-rose-600 text-white text-xs font-bold px-4 py-2 text-center"></div>
+
   <!-- Sticky Navigation Bar -->
   <header class="sticky top-0 z-40 bg-volix-black/90 backdrop-blur-md border-b border-volix-border">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <!-- Brand Logo -->
       <a href="#top" onclick="switchCategory('infinity', event)" class="flex items-center gap-2.5 group min-w-0">
         <span class="text-sm sm:text-lg md:text-xl font-black tracking-tight text-white uppercase truncate">
           PALABUHANRATUKREATIF<span class="text-volix-red">.</span>
         </span>
         <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-md bg-volix-card border border-volix-border text-volix-muted shrink-0">
-          MCU Quiz
+          Secret Wars Edition
         </span>
       </a>
 
-      <!-- Status Pill & Theme Toggle -->
       <div class="flex items-center gap-2 shrink-0">
-        <div id="progress-badge" class="text-[11px] sm:text-xs font-semibold px-3 py-1.5 rounded-full bg-volix-card border border-volix-border text-gray-300">
-          0/3 Kategori Selesai
+        <div id="progress-badge" class="hidden sm:block text-[11px] sm:text-xs font-semibold px-3 py-1.5 rounded-full bg-volix-card border border-volix-border text-gray-300">
+          0/4 Kategori Selesai
         </div>
-        <button id="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Ganti Mode Gelap atau Terang" title="Ganti Mode Gelap / Terang" class="p-2.5 rounded-full bg-volix-card hover:bg-volix-border border border-volix-border text-gray-300 transition flex items-center justify-center cursor-pointer">
-          <!-- Sun Icon (tampil saat mode gelap) -->
+        <button id="sound-toggle" type="button" onclick="toggleSound()" title="Efek Suara ON/OFF" class="p-2.5 rounded-full bg-volix-card hover:bg-volix-border border border-volix-border text-gray-300 transition flex items-center justify-center cursor-pointer text-xs font-bold">
+          <span id="sound-icon">🔊</span>
+        </button>
+        <button id="timer-toggle" type="button" onclick="toggleTimerSetting()" title="Timer 15 Detik ON/OFF" class="px-2.5 py-2 rounded-full bg-volix-card hover:bg-volix-border border border-volix-border text-gray-300 transition flex items-center gap-1 cursor-pointer text-[11px] font-bold">
+          <span>⏱</span><span id="timer-status-text">ON</span>
+        </button>
+        <button id="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Ganti Mode Gelap atau Terang" class="p-2.5 rounded-full bg-volix-card hover:bg-volix-border border border-volix-border text-gray-300 transition flex items-center justify-center cursor-pointer">
           <svg id="icon-sun" class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="4"></circle>
             <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
           </svg>
-          <!-- Moon Icon (tampil saat mode terang) -->
           <svg id="icon-moon" class="w-4 h-4 text-slate-700 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
           </svg>
@@ -153,66 +187,105 @@
   <!-- Main Content -->
   <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
 
-    <!-- Compact Editorial Header -->
-    <section class="mb-6 sm:mb-8">
+    <!-- Header Editorial -->
+    <section class="mb-6">
       <div class="flex flex-wrap items-center gap-2 mb-3">
         <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-volix-red text-white badge-on-red">
           <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
-          Interactive Trivia
+          Road to Secret Wars Edition
         </span>
-        <span class="text-xs text-volix-muted font-medium">3 Kategori · 60 Soal · Fakta Terverifikasi</span>
+        <span id="total-bank-label" class="text-xs text-volix-muted font-medium">4 Kategori · Stok Soal Terverifikasi</span>
       </div>
 
       <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight mb-2">
         Seberapa Paham Lo Sama <span class="text-volix-red">Marvel Cinematic Universe</span>?
       </h1>
       <p class="text-sm sm:text-base text-gray-400 max-w-2xl leading-relaxed">
-        Uji seberapa nempel detail semesta MCU di kepala lo—mulai dari era awal Infinity Saga, kekacauan Multiverse, sampai serial eksklusif Disney+.
+        Dilengkapi <strong class="text-white">Time Stone Freeze</strong>, <strong class="text-white">Thanos Snap 50:50</strong>, <strong class="text-white">Survival 3 Nyawa</strong>, <strong class="text-white">Leaderboard Lokal</strong>, dan <strong class="text-white">Review Soal Salah</strong>!
       </p>
+
+      <!-- Achievement Bar: Total Progres -->
+      <div class="mt-4 p-3.5 rounded-2xl bg-volix-dark border border-volix-border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5">
+          <span class="text-lg">🏆</span>
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Koleksi Pengetahuan MCU</div>
+            <div class="text-xs text-gray-300">Soal unik terjawab benar: <strong id="mastery-count" class="text-white">0</strong> / <span id="mastery-total">0</span></div>
+          </div>
+        </div>
+        <div class="w-full sm:w-56 h-2 rounded-full bg-volix-card overflow-hidden">
+          <div id="mastery-bar" class="h-full bg-gradient-to-r from-volix-red to-amber-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mode Bermain Selector -->
+    <section class="mb-4 flex flex-wrap items-center gap-2">
+      <span class="text-xs font-bold uppercase tracking-wider text-volix-muted mr-1">Mode Ronde:</span>
+      <button type="button" id="mode-10" onclick="setGameMode('10')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer">10 Soal</button>
+      <button type="button" id="mode-20" onclick="setGameMode('20')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer">20 Soal</button>
+      <button type="button" id="mode-50" onclick="setGameMode('50')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer">Maraton (Semua)</button>
+      <button type="button" id="mode-survival" onclick="setGameMode('survival')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer">💀 Survival (3 Nyawa)</button>
     </section>
 
     <!-- Category Tabs -->
-    <nav aria-label="Pilih Kategori Kuis MCU" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 mb-6">
-      <button type="button" id="tab-infinity" onclick="switchCategory('infinity')" class="text-left p-3.5 sm:p-4 rounded-2xl border transition-all flex items-center justify-between gap-2 cursor-pointer">
+    <nav aria-label="Pilih Kategori Kuis MCU" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 mb-6">
+      <button type="button" id="tab-infinity" onclick="switchCategory('infinity')" class="text-left p-3.5 rounded-2xl border transition-all flex flex-col justify-between gap-2 cursor-pointer">
         <div>
-          <div class="text-[11px] font-bold uppercase tracking-wider text-volix-red">Era 01 · Phase 1–3</div>
-          <div class="font-extrabold text-sm sm:text-base text-white">Infinity Saga</div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-volix-red">Era 01 · Phase 1–3</div>
+          <div class="font-extrabold text-sm text-white">Infinity Saga</div>
         </div>
-        <span id="status-infinity" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-volix-card border border-volix-border text-gray-400">20 Soal</span>
+        <span id="status-infinity" class="self-start text-[10px] font-semibold px-2 py-0.5 rounded-full bg-volix-card border border-volix-border text-gray-400">0 Soal</span>
       </button>
 
-      <button type="button" id="tab-multiverse" onclick="switchCategory('multiverse')" class="text-left p-3.5 sm:p-4 rounded-2xl border transition-all flex items-center justify-between gap-2 cursor-pointer">
+      <button type="button" id="tab-multiverse" onclick="switchCategory('multiverse')" class="text-left p-3.5 rounded-2xl border transition-all flex flex-col justify-between gap-2 cursor-pointer">
         <div>
-          <div class="text-[11px] font-bold uppercase tracking-wider text-volix-red">Era 02 · Phase 4–6</div>
-          <div class="font-extrabold text-sm sm:text-base text-white">Multiverse Saga</div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-volix-red">Era 02 · Phase 4–6</div>
+          <div class="font-extrabold text-sm text-white">Multiverse Saga</div>
         </div>
-        <span id="status-multiverse" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-volix-card border border-volix-border text-gray-400">20 Soal</span>
+        <span id="status-multiverse" class="self-start text-[10px] font-semibold px-2 py-0.5 rounded-full bg-volix-card border border-volix-border text-gray-400">0 Soal</span>
       </button>
 
-      <button type="button" id="tab-series" onclick="switchCategory('series')" class="text-left p-3.5 sm:p-4 rounded-2xl border transition-all flex items-center justify-between gap-2 cursor-pointer">
+      <button type="button" id="tab-series" onclick="switchCategory('series')" class="text-left p-3.5 rounded-2xl border transition-all flex flex-col justify-between gap-2 cursor-pointer">
         <div>
-          <div class="text-[11px] font-bold uppercase tracking-wider text-volix-red">Era 03 · Disney+</div>
-          <div class="font-extrabold text-sm sm:text-base text-white">Series Marvel</div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-volix-red">Era 03 · Disney+</div>
+          <div class="font-extrabold text-sm text-white">Series Marvel</div>
         </div>
-        <span id="status-series" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-volix-card border border-volix-border text-gray-400">20 Soal</span>
+        <span id="status-series" class="self-start text-[10px] font-semibold px-2 py-0.5 rounded-full bg-volix-card border border-volix-border text-gray-400">0 Soal</span>
+      </button>
+
+      <button type="button" id="tab-lore" onclick="switchCategory('lore')" class="text-left p-3.5 rounded-2xl border transition-all flex flex-col justify-between gap-2 cursor-pointer">
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-volix-red">Era 04 · Hardcore</div>
+          <div class="font-extrabold text-sm text-white">Lore & Easter Eggs</div>
+        </div>
+        <span id="status-lore" class="self-start text-[10px] font-semibold px-2 py-0.5 rounded-full bg-volix-card border border-volix-border text-gray-400">0 Soal</span>
       </button>
     </nav>
 
     <!-- Quiz Arena Card -->
     <section id="quiz-arena" class="bg-volix-dark border border-volix-border rounded-3xl p-5 sm:p-8 shadow-2xl">
       <!-- Top Progress Header -->
-      <div class="flex items-center justify-between gap-4 mb-3">
-        <span id="category-label" class="text-xs font-bold uppercase tracking-wider text-volix-red">
-          Infinity Saga
-        </span>
-        <span id="question-counter" class="text-xs font-bold text-gray-400">
-          Soal 1 dari 20
-        </span>
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <div class="flex items-center gap-2">
+          <span id="category-label" class="text-xs font-bold uppercase tracking-wider text-volix-red">Infinity Saga</span>
+          <span id="lives-display" class="hidden text-xs font-bold px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/40 text-rose-400">❤️❤️❤️</span>
+          <span id="streak-display" class="hidden text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-400">🔥 0 Streak</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="timer-display" class="text-xs font-extrabold text-amber-400">⏱ 15s</span>
+          <span id="question-counter" class="text-xs font-bold text-gray-400">Soal 1</span>
+        </div>
       </div>
 
       <!-- Progress Bar -->
-      <div class="w-full h-2 rounded-full bg-volix-card overflow-hidden mb-6 sm:mb-8">
+      <div class="w-full h-2 rounded-full bg-volix-card overflow-hidden mb-2">
         <div id="progress-fill" class="h-full bg-volix-red transition-all duration-300 rounded-full" style="width: 5%"></div>
+      </div>
+
+      <!-- Timer Bar -->
+      <div id="timer-bar-wrapper" class="w-full h-1 rounded-full bg-volix-card overflow-hidden mb-6">
+        <div id="timer-bar" class="h-full bg-amber-400 transition-all duration-1000 linear rounded-full" style="width: 100%"></div>
       </div>
 
       <!-- Active Question View -->
@@ -222,9 +295,27 @@
         </h2>
 
         <!-- Options Container -->
-        <div id="options-container" class="space-y-3 mb-6"></div>
+        <div id="options-container" class="space-y-3 mb-5"></div>
 
-        <!-- Micro-Fact Box (Hidden until answered) -->
+        <!-- Lifelines Row -->
+        <div id="lifelines-row" class="flex flex-wrap items-center justify-between gap-2 mb-6 pt-3 border-t border-volix-border/60">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-snap" onclick="useThanosSnap()" class="px-3.5 py-2 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/40 text-purple-300 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+              <span>🫰 50:50 Snap</span>
+              <span id="snap-left" class="px-1.5 py-0.5 rounded-md bg-purple-500/30 text-[10px]">2</span>
+            </button>
+            <button type="button" id="btn-time-stone" onclick="useTimeStone()" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+              <span>👁️ Time Stone (Freeze 10d)</span>
+              <span id="time-stone-left" class="px-1.5 py-0.5 rounded-md bg-emerald-500/30 text-[10px]">1</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-3 text-[11px] text-volix-muted font-medium">
+            <span class="hidden md:inline">Shortcut: <kbd class="px-1.5 py-0.5 rounded bg-volix-card border border-volix-border text-gray-300">A–D</kbd> / <kbd class="px-1.5 py-0.5 rounded bg-volix-card border border-volix-border text-gray-300">Enter</kbd></span>
+            <span>Skor: <strong id="live-score" class="text-white">0</strong></span>
+          </div>
+        </div>
+
+        <!-- Micro-Fact Box -->
         <div id="fact-box" class="hidden rounded-2xl bg-volix-card border border-volix-border p-4 sm:p-5 mb-6">
           <div class="flex items-center gap-2 mb-1.5">
             <span id="answer-status-badge" class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full"></span>
@@ -241,7 +332,7 @@
         </div>
       </div>
 
-      <!-- Result View (Hidden until category finished) -->
+      <!-- Result View -->
       <div id="result-view" class="hidden text-center py-4 sm:py-6">
         <div class="inline-block px-3 py-1 rounded-full bg-volix-card border border-volix-border text-xs font-bold uppercase tracking-wider text-volix-red mb-3">
           Hasil Ronde · <span id="result-category-name">Infinity Saga</span>
@@ -259,31 +350,58 @@
         </p>
 
         <!-- Action Buttons -->
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
-          <button type="button" onclick="copyShareText()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-volix-red hover:bg-volix-redHover text-white badge-on-red font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
-            </svg>
-            Salin Skor untuk IG Story
+        <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3">
+          <button type="button" onclick="copyShareText()" class="w-full sm:w-auto px-5 py-3.5 rounded-xl bg-volix-red hover:bg-volix-redHover text-white badge-on-red font-bold text-sm transition cursor-pointer">
+            Salin Teks Skor
           </button>
 
-          <button type="button" onclick="restartCategory()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-volix-card hover:bg-volix-border border border-volix-border text-white font-bold text-sm transition cursor-pointer">
-            Main Ulang Kategori Ini
+          <button type="button" onclick="downloadScoreCard()" class="w-full sm:w-auto px-5 py-3.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-bold text-sm transition cursor-pointer">
+            🖼️ Unduh Kartu IG Story
           </button>
 
-          <button type="button" id="next-cat-btn" onclick="playNextCategory()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-volix-card hover:bg-volix-border border border-volix-border text-volix-red font-bold text-sm transition cursor-pointer">
+          <button type="button" onclick="restartCategory()" class="w-full sm:w-auto px-5 py-3.5 rounded-xl bg-volix-card hover:bg-volix-border border border-volix-border text-white font-bold text-sm transition cursor-pointer">
+            Main Ulang (Acak Baru)
+          </button>
+
+          <button type="button" id="btn-retry-wrong" onclick="retryWrongQuestions()" class="hidden w-full sm:w-auto px-5 py-3.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-bold text-sm transition cursor-pointer">
+            🔄 Ulangi Soal Salah (<span id="wrong-count-btn">0</span>)
+          </button>
+
+          <button type="button" id="next-cat-btn" onclick="playNextCategory()" class="w-full sm:w-auto px-5 py-3.5 rounded-xl bg-volix-card hover:bg-volix-border border border-volix-border text-volix-red font-bold text-sm transition cursor-pointer">
             Lanjut Kategori Lain →
           </button>
+        </div>
+
+        <!-- Simpan Skor ke Leaderboard Lokal -->
+        <div class="mt-8 pt-6 border-t border-volix-border max-w-md mx-auto">
+          <div class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Simpan Rekor ke Leaderboard Lokal</div>
+          <div class="flex gap-2">
+            <input type="text" id="player-name-input" maxlength="20" placeholder="Nama / Alias lo..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-volix-card border border-volix-border text-sm text-white placeholder-gray-500 focus:outline-none focus:border-volix-red" />
+            <button type="button" onclick="saveToLeaderboard()" class="px-4 py-2.5 rounded-xl bg-volix-red hover:bg-volix-redHover text-white badge-on-red text-xs font-bold transition cursor-pointer shrink-0">
+              Simpan
+            </button>
+          </div>
+        </div>
+
+        <!-- Review Pembahasan Soal Salah -->
+        <div id="wrong-review-section" class="hidden mt-8 text-left bg-volix-card/60 border border-volix-border rounded-2xl p-4 sm:p-5">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-400 mb-3">📋 Pembahasan Soal yang Salah</h4>
+          <div id="wrong-review-list" class="space-y-3 max-h-72 overflow-y-auto pr-1"></div>
         </div>
       </div>
     </section>
 
-    <!-- Editorial Note -->
-    <section class="mt-8 rounded-2xl bg-volix-dark/70 border border-volix-border p-5 sm:p-6">
-      <h3 class="text-sm font-extrabold uppercase tracking-wider text-white mb-2">Tentang Quiz Ini</h3>
-      <p class="text-xs sm:text-sm text-gray-400 leading-relaxed">
-        Trivia Marvel Cinematic Universe persembahan <strong class="text-white">PALABUHANRATUKREATIF.</strong> yang merangkum momen ikonik, artefak kosmik, hingga detail plot dari tiga era utama MCU. Setiap jawaban dilengkapi fakta terverifikasi buat menyegarkan ingatan lo.
-      </p>
+    <!-- Top 5 Leaderboard Lokal -->
+    <section class="mt-6 rounded-2xl bg-volix-dark border border-volix-border p-5 sm:p-6">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <h3 class="text-sm font-extrabold uppercase tracking-wider text-white flex items-center gap-2">
+          <span>🏅 Top 5 Leaderboard Lokal</span>
+        </h3>
+        <button type="button" onclick="clearLeaderboard()" class="text-[11px] text-gray-400 hover:text-rose-400 transition cursor-pointer">Reset Rekor</button>
+      </div>
+      <div id="leaderboard-list" class="space-y-2 text-xs sm:text-sm text-gray-300">
+        <div class="text-gray-500 italic">Belum ada rekor tersimpan. Selesaikan satu ronde untuk mencatat namamu!</div>
+      </div>
     </section>
   </main>
 
@@ -296,537 +414,520 @@
       <div class="flex flex-col sm:flex-row items-center gap-1 sm:gap-2">
         <span class="font-medium text-gray-300">developed by <strong class="text-white">PALABUHANRATUKREATIF - Fauzan Evan</strong></span>
         <span class="hidden sm:inline text-volix-muted">·</span>
-        <span>Interactive Trivia Series.</span>
+        <span>Road to Secret Wars Interactive Trivia.</span>
       </div>
     </div>
   </footer>
 
   <!-- Toast Notification -->
   <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-volix-red text-white badge-on-red text-xs sm:text-sm font-bold shadow-lg">
-    <span id="toast-msg">Skor berhasil disalin!</span>
+    <span id="toast-msg">Notifikasi</span>
   </div>
 
   <script>
-    // Bank Soal MCU Terstruktur (3 Kategori x 20 Soal = 60 Soal)
+    // =========================================================================
+    // BANK SOAL MCU TERVERIFIKASI (ROAD TO SECRET WARS EDITION)
+    // =========================================================================
     const QUIZ_DATA = {
       infinity: {
         title: 'Infinity Saga',
         questions: [
-          {
-            q: 'Organisasi intelijen apa yang menyusup secara diam-diam ke dalam struktur S.H.I.E.L.D. sejak awal berdirinya hingga terungkap di Captain America: The Winter Soldier?',
-            options: ['A.I.M.', 'HYDRA', 'Ten Rings', 'The Hand'],
-            answer: 1,
-            fact: 'Arnim Zola mengungkap bahwa HYDRA tumbuh seperti parasit di dalam S.H.I.E.L.D. sejak Operation Paperclip setelah Perang Dunia II.'
-          },
-          {
-            q: 'Di planet manakah Thanos mengorbankan Gamora demi mendapatkan Soul Stone pada peristiwa Avengers: Infinity War?',
-            options: ['Titan', 'Xandar', 'Vormir', 'Knowhere'],
-            answer: 2,
-            fact: 'Di Vormir, Soul Stone dijaga oleh Red Skull yang dikutuk menjadi penjaga abadi setelah menyentuh Tesseract pada tahun 1945.'
-          },
-          {
-            q: 'Apa jenis hewan yang secara tidak sengaja menekan tombol kontrol Quantum Tunnel di van Luis sehingga membebaskan Scott Lang dalam Avengers: Endgame?',
-            options: ['Kucing liar', 'Tikus got', 'Rakun', 'Burung merpati'],
-            answer: 1,
-            fact: 'Sutradara Russo Brothers menegaskan bahwa seekor tikus di gudang penyimpanan San Francisco adalah pemicu utama terselamatkannya separuh alam semesta.'
-          },
-          {
-            q: 'Siapakah nama asli karakter yang dijuluki "The Mandarin" palsu dan bekerja sebagai aktor teater dalam Iron Man 3?',
-            options: ['Aldrich Killian', 'Trevor Slattery', 'Justin Hammer', 'Obadiah Stane'],
-            answer: 1,
-            fact: 'Trevor Slattery kemudian muncul kembali di Shang-Chi and the Legend of the Ten Rings sebagai sahabat makhluk mistis bernama Morris.'
-          },
-          {
-            q: 'Kalimat ikonik apa yang diucapkan Tony Stark tepat sebelum menjentikkan jarinya dengan Nano Gauntlet di akhir Avengers: Endgame?',
-            options: ['We won, Mr. Stark', 'Avengers Assemble', 'I am Iron Man', 'Part of the journey is the end'],
-            answer: 2,
-            fact: 'Adegan "I am Iron Man" ditambahkan saat syuting ulang (reshoot) atas usulan editor Jeff Ford untuk menutup lingkaran cerita sejak film Iron Man (2008).'
-          },
-          {
-            q: 'Apa nama logam fiktif luar angkasa yang menjadi sumber utama kekayaan dan kemajuan teknologi kerajaan Wakanda?',
-            options: ['Adamantium', 'Vibranium', 'Uru', 'Carbonadium'],
-            answer: 1,
-            fact: 'Meteor Vibranium raksasa jatuh di wilayah Wakanda jutaan tahun lalu dan mengubah ekosistem tanah serta tumbuhan di sekitarnya, termasuk Heart-Shaped Herb.'
-          },
-          {
-            q: 'Di mana letak Infinity Stone jenis Reality Stone (Aether) disimpan oleh para Asgardian setelah peristiwa Thor: The Dark World agar tidak berdekatan dengan Tesseract?',
-            options: ['Kamar-Taj', 'Museum The Collector di Knowhere', 'Brankas Odin di Asgard', 'Markas Nova Corps di Xandar'],
-            answer: 1,
-            fact: 'Volstagg dan Lady Sif menyerahkan Aether kepada Taneleer Tivan (The Collector) karena menyimpan dua Infinity Stones di Asgard dianggap terlalu berbahaya.'
-          },
-          {
-            q: 'Siapakah nama asli Winter Soldier yang dicuci otaknya oleh HYDRA untuk menjadi pembunuh bayaran?',
-            options: ['Sam Wilson', 'James Buchanan "Bucky" Barnes', 'Clint Barton', 'Brock Rumlow'],
-            answer: 1,
-            fact: 'Bucky Barnes jatuh dari kereta HYDRA di pegunungan Alpen dan ditemukan oleh pasukan Soviet bersama Arnim Zola sebelum diberi lengan sibernetik.'
-          },
-          {
-            q: 'Apa nama senjata kapak perang milik Thor yang ditempa di bintang sekarat Nidavellir dengan gagang dari lengan Groot?',
-            options: ['Mjolnir', 'Stormbreaker', 'Gungnir', 'Hofund'],
-            answer: 1,
-            fact: 'Berbeda dengan Mjolnir yang memiliki mantra kelayakan dari Odin, Stormbreaker tidak memiliki mantra kelayakan dan bahkan sanggup memanggil Bifrost.'
-          },
-          {
-            q: 'Siapakah nama ayah kandung Peter Quill (Star-Lord) yang merupakan sesosok Celestial berwujud planet hidup?',
-            options: ['Yondu Udonta', 'Ego', 'Ronan the Accuser', 'Taneleer Tivan'],
-            answer: 1,
-            fact: 'Ego menanam benih ekspansi di ribuan planet di seluruh alam semesta dan membutuhkan energi Celestial lain untuk mengaktifkannya.'
-          },
-          {
-            q: 'Siapakah nama sistem kecerdasan buatan (AI) pertama Tony Stark sebelum diubah menjadi tubuh fisik Vision?',
-            options: ['F.R.I.D.A.Y.', 'J.A.R.V.I.S.', 'E.D.I.T.H.', 'K.A.R.E.N.'],
-            answer: 1,
-            fact: 'J.A.R.V.I.S. merupakan singkatan dari "Just A Rather Very Intelligent System" yang dinamai berdasarkan kepala pelayan keluarga Stark, Edwin Jarvis.'
-          },
-          {
-            q: 'Apa nama kota di negara fiktif Sokovia yang diangkat ke langit oleh Ultron untuk dijadikan meteor pemusnah umat manusia?',
-            options: ['Novi Grad', 'Sokovia City', 'Kamar-Taj', 'Madripoor'],
-            answer: 0,
-            fact: 'Kehancuran Novi Grad dalam Avengers: Age of Ultron menjadi pemicu langsung lahirnya Sokovia Accords pada film Captain America: Civil War.'
-          },
-          {
-            q: 'Apa jenis musik favorit Peter Quill yang selalu diputarnya lewat pemutar kaset Sony Walkman pemberian ibunya?',
-            options: ['Awesome Mix Vol. 1 & 2', 'Classic Rock Anthems', 'Galaxy Hits 1980', 'Star-Lord Tape'],
-            answer: 0,
-            fact: 'Kaset Awesome Mix Vol. 1 berisi lagu-lagu hits tahun 1960–1970-an yang direkam langsung oleh Meredith Quill sebelum ia meninggal dunia.'
-          },
-          {
-            q: 'Siapakah yang membocorkan lokasi rahasia markas Avengers kepada pasukan Thanos tahun 2014 di film Avengers: Endgame?',
-            options: ['Gamora', 'Nebula', 'Loki', 'Ebony Maw'],
-            answer: 1,
-            fact: 'Jaringan memori sibernetik Nebula tahun 2023 secara tidak sengaja tersinkronisasi dengan Nebula tahun 2014 karena keduanya berada di garis waktu yang sama.'
-          },
-          {
-            q: 'Makanan apa yang diajak Tony Stark untuk dicicipi bersama para anggota Avengers tepat setelah pertempuran New York usai di film The Avengers (2012)?',
-            options: ['Cheeseburger', 'Shawarma', 'Pizza New York', 'Tacos'],
-            answer: 1,
-            fact: 'Adegan post-credits makan shawarma direkam sehari setelah pemutaran perdana dunia The Avengers, sehingga Chris Evans harus menutupi wajahnya karena sedang menumbuhkan janggut untuk film lain.'
-          },
-          {
-            q: 'Apa nama partikel subatomik temuan Dr. Hank Pym yang memungkinkan Ant-Man menyusut hingga ukuran semut atau membesar menjadi raksasa?',
-            options: ['Pym Particles', 'Stark Particles', 'Quantum Atoms', 'Gamma Rays'],
-            answer: 0,
-            fact: 'Pym Particles bekerja dengan mengubah jarak relatif antar-atom sambil mempertahankan massa dan kepadatan energi objek tersebut.'
-          },
-          {
-            q: 'Di negara manakah T’Challa, Nakia, dan Okoye menyamar masuk ke kasino bawah tanah untuk menangkap Ulysses Klaue di film Black Panther?',
-            options: ['Jepang (Tokyo)', 'Korea Selatan (Busan)', 'Singapura', 'Tiongkok (Makau)'],
-            answer: 1,
-            fact: 'Adegan kejar-kejaran mobil di jalanan Busan direkam langsung di lokasi nyata seperti Jembatan Gwangan dan Pantai Gwangalli.'
-          },
-          {
-            q: 'Apa nama kacamata pintar warisan Tony Stark yang diberikan kepada Peter Parker di Spider-Man: Far From Home?',
-            options: ['J.A.R.V.I.S.', 'E.D.I.T.H.', 'F.R.I.D.A.Y.', 'H.O.M.E.R.'],
-            answer: 1,
-            fact: 'E.D.I.T.H. adalah singkatan dari "Even Dead, I\'m The Hero" yang memberi akses langsung ke satelit pertahanan dan drone tempur milik Stark Industries.'
-          },
-          {
-            q: 'Siapakah nama entitas kosmik penguasa Dark Dimension yang dijebak Doctor Strange dalam lingkaran waktu (time loop) tanpa akhir?',
-            options: ['Kaecilius', 'Dormammu', 'Mephisto', 'Shuma-Gorath'],
-            answer: 1,
-            fact: 'Benedict Cumberbatch tidak hanya memerankan Doctor Strange, tetapi juga mengisi gerakan wajah (motion capture) untuk karakter Dormammu.'
-          },
-          {
-            q: 'Apa nama ras alien pengubah wujud (shapeshifter) yang dibantu Captain Marvel mencari rumah baru pada dekade 1990-an?',
-            options: ['Kree', 'Skrulls', 'Chitauri', 'Sovereign'],
-            answer: 1,
-            fact: 'Meskipun di komik Marvel bangsa Skrull sering digambarkan sebagai penjahat, MCU membalik ekspektasi di film Captain Marvel dengan menjadikan mereka pengungsi perang.'
-          }
+          { q: 'Organisasi intelijen apa yang menyusup ke dalam S.H.I.E.L.D. sejak awal berdirinya hingga terungkap di The Winter Soldier?', options: ['A.I.M.', 'HYDRA', 'Ten Rings', 'The Hand'], answer: 1, fact: 'Arnim Zola mengungkap bahwa HYDRA tumbuh seperti parasit di dalam S.H.I.E.L.D. sejak Operation Paperclip.' },
+          { q: 'Di planet manakah Thanos mengorbankan Gamora demi Soul Stone pada Avengers: Infinity War?', options: ['Titan', 'Xandar', 'Vormir', 'Knowhere'], answer: 2, fact: 'Di Vormir, Soul Stone dijaga oleh Red Skull yang dikutuk setelah menyentuh Tesseract pada 1945.' },
+          { q: 'Hewan apa yang tak sengaja menekan tombol Quantum Tunnel sehingga membebaskan Scott Lang di Endgame?', options: ['Kucing liar', 'Tikus got', 'Rakun', 'Burung merpati'], answer: 1, fact: 'Russo Brothers menegaskan tikus di gudang San Francisco adalah pemicu terselamatkannya alam semesta.' },
+          { q: 'Siapakah nama asli aktor "The Mandarin" palsu dalam Iron Man 3?', options: ['Aldrich Killian', 'Trevor Slattery', 'Justin Hammer', 'Obadiah Stane'], answer: 1, fact: 'Trevor Slattery muncul kembali di Shang-Chi sebagai sahabat makhluk mistis bernama Morris.' },
+          { q: 'Kalimat ikonik apa yang diucapkan Tony Stark sebelum menjentikkan jarinya di Avengers: Endgame?', options: ['We won, Mr. Stark', 'Avengers Assemble', 'I am Iron Man', 'Part of the journey'], answer: 2, fact: 'Kalimat ini menutup lingkaran cerita MCU yang dimulai sejak akhir film Iron Man (2008).' },
+          { q: 'Logam fiktif luar angkasa sumber kekayaan dan teknologi Wakanda adalah?', options: ['Adamantium', 'Vibranium', 'Uru', 'Carbonadium'], answer: 1, fact: 'Meteor Vibranium jatuh di Wakanda jutaan tahun lalu dan memicu tumbuhnya Heart-Shaped Herb.' },
+          { q: 'Di mana Reality Stone (Aether) disimpan oleh Asgardian setelah Thor: The Dark World?', options: ['Kamar-Taj', 'Museum The Collector (Knowhere)', 'Brankas Odin', 'Xandar'], answer: 1, fact: 'Volstagg dan Lady Sif menitipkan Aether karena menyimpan dua Infinity Stones di Asgard terlalu berisiko.' },
+          { q: 'Siapakah nama asli Winter Soldier yang dicuci otaknya oleh HYDRA?', options: ['Sam Wilson', 'James Buchanan "Bucky" Barnes', 'Clint Barton', 'Brock Rumlow'], answer: 1, fact: 'Bucky jatuh dari kereta HYDRA di pegunungan Alpen dan ditemukan pasukan Soviet bersama Arnim Zola.' },
+          { q: 'Apa nama kapak perang milik Thor yang ditempa di Nidavellir dengan gagang lengan Groot?', options: ['Mjolnir', 'Stormbreaker', 'Gungnir', 'Hofund'], answer: 1, fact: 'Stormbreaker tidak memiliki mantra kelayakan Odin dan mampu memanggil jembatan Bifrost.' },
+          { q: 'Siapakah ayah kandung Peter Quill (Star-Lord) yang merupakan Celestial?', options: ['Yondu Udonta', 'Ego', 'Ronan the Accuser', 'Taneleer Tivan'], answer: 1, fact: 'Ego menanam benih ekspansi di ribuan planet dan butuh energi Celestial lain untuk mengaktifkannya.' },
+          { q: 'Apa nama AI pertama Tony Stark sebelum menjadi tubuh fisik Vision?', options: ['F.R.I.D.A.Y.', 'J.A.R.V.I.S.', 'E.D.I.T.H.', 'K.A.R.E.N.'], answer: 1, fact: 'J.A.R.V.I.S. dinamai berdasarkan kepala pelayan keluarga Stark, Edwin Jarvis.' },
+          { q: 'Apa nama kota di Sokovia yang diangkat ke langit oleh Ultron?', options: ['Novi Grad', 'Sokovia City', 'Kamar-Taj', 'Madripoor'], answer: 0, fact: 'Kehancuran Novi Grad menjadi pemicu langsung lahirnya Sokovia Accords di Civil War.' },
+          { q: 'Kaset musik favorit Peter Quill di Sony Walkman pemberian ibunya berjudul?', options: ['Awesome Mix Vol. 1 & 2', 'Classic Rock Anthems', 'Galaxy Hits 1980', 'Star-Lord Tape'], answer: 0, fact: 'Awesome Mix berisi lagu hits 1960–1970-an pilihan Meredith Quill sebelum wafat.' },
+          { q: 'Siapa yang membocorkan lokasi markas Avengers ke Thanos 2014 di Endgame?', options: ['Gamora', 'Nebula', 'Loki', 'Ebony Maw'], answer: 1, fact: 'Memori sibernetik Nebula 2023 tersinkronisasi dengan Nebula 2014 di garis waktu yang sama.' },
+          { q: 'Makanan apa yang dicicipi Avengers setelah pertempuran New York di The Avengers (2012)?', options: ['Cheeseburger', 'Shawarma', 'Pizza New York', 'Tacos'], answer: 1, fact: 'Adegan post-credits ini direkam sehari setelah pemutaran perdana dunia film tersebut.' }
         ]
       },
       multiverse: {
         title: 'Multiverse Saga',
         questions: [
-          {
-            q: 'Apa nama kitab sihir gelap yang merusak pikiran Wanda Maximoff dalam film Doctor Strange in the Multiverse of Madness?',
-            options: ['Book of Cagliostro', 'Darkhold', 'Book of the Vishanti', 'Tome of Zhered-Na'],
-            answer: 1,
-            fact: 'Mantra-mantra asli Darkhold pertama kali diukir di dinding kuil Gunung Wundagore oleh entitas iblis kuno bernama Chthon.'
-          },
-          {
-            q: 'Dalam film Spider-Man: No Way Home, apa nama mantra kuno yang dirapal Doctor Strange untuk membuat dunia melupakan identitas Peter Parker?',
-            options: ['Runes of Kof-Kol', 'Crimson Bands of Cyttorak', 'Images of Ikonn', 'Bolts of Balthakk'],
-            answer: 0,
-            fact: 'Wong sempat memperingatkan Strange agar tidak menggunakan Runes of Kof-Kol karena mantra tersebut melintasi batas antara realitas yang diketahui dan tidak diketahui.'
-          },
-          {
-            q: 'Apa nama dimensi asal America Chavez yang unik karena ia tidak memiliki varian alternatif di seluruh Multiverse?',
-            options: ['Dark Dimension', 'Mirror Dimension', 'Utopian Parallel', 'Quantum Realm'],
-            answer: 2,
-            fact: 'America Chavez adalah satu-satunya makhluk di Multiverse yang tidak pernah bermimpi, karena mimpi di MCU merupakan jendela menuju kehidupan varian diri di semesta lain.'
-          },
-          {
-            q: 'Fenomena tabrakan kosmik antar-semesta yang terjadi akibat penggunaan mantra Dreamwalking secara berlebihan disebut...',
-            options: ['Convergence', 'Incursion', 'Nexus Event', 'Singularity'],
-            answer: 1,
-            fact: 'Menurut Reed Richards dari Earth-838, Incursion terjadi ketika batas antara dua semesta terkikis hingga salah satu atau kedua semesta hancur total.'
-          },
-          {
-            q: 'Siapakah penyihir dari Dark Dimension yang muncul di adegan mid-credits Doctor Strange in the Multiverse of Madness?',
-            options: ['Agatha Harkness', 'Clea', 'Morgan le Fay', 'Jennifer Kale'],
-            answer: 1,
-            fact: 'Dalam komik Marvel, Clea merupakan keponakan dari penguasa Dark Dimension, Dormammu, sekaligus pasangan romantis Stephen Strange.'
-          },
-          {
-            q: 'Apa nama desa tersembunyi di dimensi lain tempat ibu Shang-Chi berasal dan dilindungi oleh naga The Great Protector?',
-            options: ['Kamar-Taj', 'Ta Lo', 'K’un-Lun', 'New Asgard'],
-            answer: 1,
-            fact: 'Desa Ta Lo terinspirasi dari mitologi Tiongkok kuno dan dihuni oleh makhluk-makhluk mistis seperti Fenghuang, Qilin, dan Hundun.'
-          },
-          {
-            q: 'Siapakah nama entitas Celestial raksasa yang muncul sebagian dari Samudra Hindia dan berhasil dibekukan menjadi marmer oleh para Eternals?',
-            options: ['Arishem', 'Tiamut', 'Eson the Searcher', 'Knowhere'],
-            answer: 1,
-            fact: 'Pulau marmer raksasa sisa tubuh Celestial Tiamut di Samudra Hindia kemudian menjadi sumber utama logam baru di Bumi, yaitu Adamantium.'
-          },
-          {
-            q: 'Siapakah nama ilmuwan jenius muda pembuat baju zirah besi di MIT yang menjadi target pengejaran Namor dan Talokan dalam Black Panther: Wakanda Forever?',
-            options: ['Shuri', 'Riri Williams', 'Kamala Khan', 'Cassie Lang'],
-            answer: 1,
-            fact: 'Riri Williams merancang detektor Vibranium untuk tugas kuliahnya di MIT, yang kemudian dicuri oleh CIA untuk mencari deposit Vibranium di dasar laut.'
-          },
-          {
-            q: 'Apa nama peradaban bawah laut kuno yang dipimpin oleh Namor dalam film Black Panther: Wakanda Forever?',
-            options: ['Atlantis', 'Talokan', 'Lemuria', 'Xandar'],
-            answer: 1,
-            fact: 'Nama Talokan diambil dari "Tlālōcān", surga bawah air dalam mitologi suku Aztek yang diperintah oleh dewa hujan Tlāloc.'
-          },
-          {
-            q: 'Siapakah ilmuwan kejam pencipta Rocket Raccoon dan spesies High Evolutionary di Guardians of the Galaxy Vol. 3?',
-            options: ['Ayesha', 'The High Evolutionary', 'Adam Warlock', 'Kraglin'],
-            answer: 1,
-            fact: 'Rocket Raccoon diberi kode eksperimen "89P13" oleh High Evolutionary sebelum berhasil melarikan diri dari Counter-Earth.'
-          },
-          {
-            q: 'Apa nama kelompok pahlawan pelindung rahasia di semesta Earth-838 yang mengadili Doctor Strange?',
-            options: ['The Avengers', 'The Illuminati', 'The Defenders', 'The Watchers'],
-            answer: 1,
-            fact: 'Anggota Illuminati di Earth-838 terdiri dari Karl Mordo, Captain Carter, Black Bolt, Captain Marvel (Maria Rambeau), Reed Richards, dan Professor Charles Xavier.'
-          },
-          {
-            q: 'Siapakah nama anak perempuan kandung Gorr the God Butcher yang dihidupkan kembali oleh entitas kosmik Eternity di akhir Thor: Love and Thunder?',
-            options: ['Love', 'Hela', 'Sif', 'Valkyrie'],
-            answer: 0,
-            fact: 'Karakter Love diperankan langsung oleh India Rose Hemsworth, putri kandung dari aktor pemeran Thor, Chris Hemsworth.'
-          },
-          {
-            q: 'Apa nomor kode penamaan resmi semesta utama MCU menurut klasifikasi Christine Palmer dari Earth-838?',
-            options: ['Earth-199999', 'Earth-616', 'Earth-838', 'Earth-1610'],
-            answer: 1,
-            fact: 'Earth-616 merupakan nomor penghormatan terhadap realitas utama dalam semesta komik Marvel klasik.'
-          },
-          {
-            q: 'Siapakah musuh utama penguasa waktu yang terperangkap di Quantum Realm dan dihadapi keluarga Ant-Man dalam Ant-Man and the Wasp: Quantumania?',
-            options: ['MODOK', 'Kang the Conqueror', 'Annihilus', 'Immortal'],
-            answer: 1,
-            fact: 'Kang the Conqueror diasingkan ke Quantum Realm oleh Dewan Kang (Council of Kangs) karena dianggap terlalu berbahaya bagi kestabilan Multiverse.'
-          },
-          {
-            q: 'Perubahan fisik permanen apa yang muncul di dahi Doctor Strange pada akhir film Multiverse of Madness akibat menggunakan kitab Darkhold?',
-            options: ['Tanduk iblis', 'Mata ketiga', 'Tanda rune merah', 'Rambut memutih'],
-            answer: 1,
-            fact: 'Munculnya mata ketiga menandakan bahwa jiwa Doctor Strange telah tersentuh korupsi sihir gelap Darkhold saat melakukan Dreamwalking.'
-          },
-          {
-            q: 'Apa nama markas luar angkasa berbentuk kepala Celestial raksasa yang dibeli oleh Guardians of the Galaxy dari The Collector?',
-            options: ['Sakaar', 'Knowhere', 'Nidavellir', 'Contraxia'],
-            answer: 1,
-            fact: 'Knowhere adalah tengkorak terpenggal dari sesosok Celestial purba yang melayang di tepi alam semesta dan menjadi markas operasi Guardians.'
-          },
-          {
-            q: 'Siapakah sosok penjahat berkepala raksasa di Quantum Realm yang ternyata adalah Darren Cross (Yellowjacket) yang bermutasi?',
-            options: ['Arnim Zola', 'M.O.D.O.K.', 'Abomination', 'The Leader'],
-            answer: 1,
-            fact: 'Di MCU, M.O.D.O.K. merupakan singkatan dari "Mechanized Organism Designed Only for Killing" setelah tubuh Darren Cross menyusut tidak proporsional.'
-          },
-          {
-            q: 'Dalam Spider-Man: No Way Home, elemen penyembuh apa yang dibuat Peter Parker bersama dua varian dirinya untuk menyembuhkan Max Dillon (Electro)?',
-            options: ['Anti-Venom Serum', 'Siphon / Perangkat penyerap energi listrik', 'Goblin Antidote', 'Arc Reactor baru'],
-            answer: 1,
-            fact: 'Ketiga versi Spider-Man bekerja sama di laboratorium SMA Midtown untuk merancang penawar unik bagi setiap penjahat dari semesta mereka masing-masing.'
-          },
-          {
-            q: 'Siapakah karakter mutan dari semesta Fox X-Men yang muncul sebagai cameo mengejutkan di adegan mid-credits film The Marvels?',
-            options: ['Wolverine', 'Beast (Dr. Hank McCoy)', 'Cyclops', 'Magneto'],
-            answer: 1,
-            fact: 'Monica Rambeau terbangun di semesta alternatif dan dirawat langsung oleh Dr. Hank McCoy (Beast) yang kembali diperankan oleh Kelsey Grammer.'
-          },
-          {
-            q: 'Siapakah agen khusus TVA yang merekrut Deadpool untuk menyelamatkan garis waktu pentingnya dalam film Deadpool & Wolverine?',
-            options: ['Mobius M. Mobius', 'Mr. Paradox', 'Hunter B-15', 'Ravonna Renslayer'],
-            answer: 1,
-            fact: 'Mr. Paradox berusaha mempercepat kehancuran semesta Earth-10005 menggunakan perangkat Time Ripper setelah kematian Wolverine versi semesta tersebut.'
-          }
+          { q: 'Kitab sihir gelap apa yang merusak pikiran Wanda Maximoff di Doctor Strange in the Multiverse of Madness?', options: ['Book of Cagliostro', 'Darkhold', 'Book of the Vishanti', 'Tome of Zhered-Na'], answer: 1, fact: 'Mantra asli Darkhold pertama kali diukir di dinding kuil Gunung Wundagore oleh Chthon.' },
+          { q: 'Mantra kuno apa yang dirapal Doctor Strange di Spider-Man: No Way Home?', options: ['Runes of Kof-Kol', 'Crimson Bands of Cyttorak', 'Images of Ikonn', 'Bolts of Balthakk'], answer: 0, fact: 'Wong memperingatkan agar tidak memakai Runes of Kof-Kol karena memengaruhi realitas.' },
+          { q: 'Apa nama fenomena tabrakan kosmik antar-semesta yang memicu kehancuran realitas menuju Secret Wars?', options: ['Convergence', 'Incursion', 'Nexus Event', 'Singularity'], answer: 1, fact: 'Reed Richards Earth-838 menjelaskan Incursion terjadi saat batas dua semesta terkikis.' },
+          { q: 'Apa nama alat penghancur garis waktu milik Mr. Paradox di Deadpool & Wolverine?', options: ['Temporal Loom', 'Time Ripper', 'Reset Charge', 'Reality Bomb'], answer: 1, fact: 'Deadpool dan Wolverine menahan aliran energi Time Ripper untuk menyelamatkan Earth-10005.' },
+          { q: 'Siapakah karakter lama dari film Blade (1998) yang muncul di The Void bersama Deadpool?', options: ['Morbius', 'Eric Brooks (Blade)', 'Ghost Rider', 'Punisher'], answer: 1, fact: 'Wesley Snipes kembali memerankan Blade setelah 26 tahun sejak film perdananya.' },
+          { q: 'Siapakah aktor yang kembali memerankan Johnny Storm (Human Torch) di The Void?', options: ['Michael B. Jordan', 'Chris Evans', 'Andrew Garfield', 'Tobey Maguire'], answer: 1, fact: 'Chris Evans mengulangi perannya dari film Fantastic Four (2005 & 2007).' },
+          { q: 'Siapakah penjahat berotak raksasa yang memberi peringatan soal benturan dunia lain di Captain America: Brave New World?', options: ['Red Hulk', 'Samuel Sterns (The Leader)', 'Baron Zemo', 'Arnim Zola'], answer: 1, fact: 'Samuel Sterns memprediksi secara matematis terjadinya tabrakan pahlawan antar-semesta.' },
+          { q: 'Siapakah nama Presiden AS yang berubah menjadi Red Hulk di Brave New World?', options: ['Matthew Ellis', 'Thaddeus "Thunderbolt" Ross', 'James Ritson', 'Steven Rogers'], answer: 1, fact: 'Thaddeus Ross diam-diam diberi pil radiasi Gamma oleh Samuel Sterns selama bertahun-tahun.' },
+          { q: 'Siapakah nama robot canggih asisten keluarga Fantastic Four di First Steps?', options: ['J.A.R.V.I.S.', 'H.E.R.B.I.E.', 'K.A.R.E.N.', 'F.R.I.D.A.Y.'], answer: 1, fact: 'H.E.R.B.I.E. adalah singkatan dari Humanoid Experimental Robot, B-type, Integrated Electronics.' },
+          { q: 'Apa nama desa tersembunyi tempat ibu Shang-Chi berasal dan dilindungi The Great Protector?', options: ['Kamar-Taj', 'Ta Lo', 'K’un-Lun', 'New Asgard'], answer: 1, fact: 'Ta Lo terinspirasi dari mitologi Tiongkok kuno dan dihuni makhluk mistis.' },
+          { q: 'Siapakah nama peradaban bawah laut kuno pimpinan Namor di Wakanda Forever?', options: ['Atlantis', 'Talokan', 'Lemuria', 'Xandar'], answer: 1, fact: 'Nama Talokan diambil dari surga bawah air dalam mitologi suku Aztek.' },
+          { q: 'Apa nomor kode penamaan resmi semesta utama MCU menurut Christine Palmer Earth-838?', options: ['Earth-199999', 'Earth-616', 'Earth-838', 'Earth-1610'], answer: 1, fact: 'Earth-616 merupakan penghormatan terhadap realitas utama di komik Marvel klasik.' },
+          { q: 'Siapakah ilmuwan kejam pencipta Rocket Raccoon di Guardians of the Galaxy Vol. 3?', options: ['Ayesha', 'The High Evolutionary', 'Adam Warlock', 'Kraglin'], answer: 1, fact: 'Rocket diberi kode eksperimen 89P13 oleh High Evolutionary.' },
+          { q: 'Apa nama alat pemindah portal dari TVA yang digunakan Deadpool menjelajahi garis waktu?', options: ['Sling Ring', 'TemPad', 'Quantum Wristband', 'Bifrost Key'], answer: 1, fact: 'Deadpool mencuri TemPad milik Mr. Paradox untuk mencari varian Wolverine baru.' },
+          { q: 'Siapakah pemimpin tim Thunderbolts* yang mengumpulkan para anti-hero pemerintah?', options: ['Nick Fury', 'Valentina Allegra de Fontaine', 'Maria Hill', 'Thaddeus Ross'], answer: 1, fact: 'Valentina membeli bekas Menara Avengers sebagai markas baru bagi tim tersebut.' }
         ]
       },
       series: {
         title: 'Series Marvel',
         questions: [
-          {
-            q: 'Siapakah nama asli tetangga usil Wanda di kota Westview yang ternyata adalah penyihir kuno di serial WandaVision?',
-            options: ['Monica Rambeau', 'Agatha Harkness', 'Darcy Lewis', 'Sharon Davis'],
-            answer: 1,
-            fact: 'Lagu tema pengungkapan dirinya yang berjudul "Agatha All Along" berhasil memenangkan penghargaan Emmy Award pada tahun 2021.'
-          },
-          {
-            q: 'Benda pusaka apakah yang dicuri oleh Loki varian tahun 2012 hingga memicu penangkapannya oleh Time Variance Authority (TVA)?',
-            options: ['Eye of Agamotto', 'Tesseract', 'Scepter', 'Aether'],
-            answer: 1,
-            fact: 'Di kantor pusat TVA, Infinity Stones tidak memiliki kekuatan sihir sama sekali dan bahkan digunakan oleh para pegawai sebagai pemberat kertas.'
-          },
-          {
-            q: 'Siapakah nama entitas dewa bulan Mesir yang memberikan kekuatan kostum kepada Marc Spector dan Steven Grant di serial Moon Knight?',
-            options: ['Anubis', 'Khonshu', 'Ammit', 'Osiris'],
-            answer: 1,
-            fact: 'Kostum Steven Grant (Mr. Knight) muncul dalam bentuk setelan jas putih rapi karena bayangan bawah sadarnya tentang "pahlawan berkostum".'
-          },
-          {
-            q: 'Di serial The Falcon and the Winter Soldier, siapa sosok pertama yang ditunjuk pemerintah AS sebagai Captain America baru sebelum Sam Wilson?',
-            options: ['John Walker', 'Isaiah Bradley', 'Joaquin Torres', 'Lemar Hoskins'],
-            answer: 0,
-            fact: 'Setelah kehilangan gelar Captain America akibat insiden di Latvia, John Walker direkrut oleh Valentina Allegra de Fontaine dengan kode nama U.S. Agent.'
-          },
-          {
-            q: 'Apa jenis gelang pusaka keluarga yang membuka kekuatan kosmik mutan milik Kamala Khan dalam serial Ms. Marvel?',
-            options: ['Ten Rings', 'Quantum Bands / Bangle', 'Nega-Bands', 'Sling Ring'],
-            answer: 1,
-            fact: 'Gelang milik Kamala ditemukan di reruntuhan kuil kuno oleh nenek buyutnya, Aisha, dan memiliki keterkaitan kosmik dengan Kree.'
-          },
-          {
-            q: 'Siapakah nama karakter wanita pemanah muda yang menjadi anak didik sekaligus penerus Clint Barton dalam serial Hawkeye?',
-            options: ['Yelena Belova', 'Kate Bishop', 'Maya Lopez', 'Laura Barton'],
-            answer: 1,
-            fact: 'Kate Bishop terinspirasi belajar memanah setelah melihat aksi heroik Clint Barton menyelamatkan warga saat invasi Chitauri di New York tahun 2012.'
-          },
-          {
-            q: 'Di serial Loki Season 1, siapa nama entitas pencipta TVA yang bersembunyi di Citadel at the End of Time?',
-            options: ['Kang the Conqueror', 'He Who Remains', 'Victor Timely', 'Rama-Tut'],
-            answer: 1,
-            fact: 'He Who Remains menciptakan Sacred Timeline untuk mencegah pecahnya perang Multiverse antar-varian dirinya yang jahat.'
-          },
-          {
-            q: 'Apa posisi baru yang diemban Loki di akhir serial Loki Season 2 demi menjaga seluruh cabang garis waktu Multiverse tetap hidup?',
-            options: ['Direktur TVA', 'God of Stories (Penjaga Pohon Waktu Yggdrasil)', 'Raja New Asgard', 'Sorcerer Supreme'],
-            answer: 1,
-            fact: 'Loki menghancurkan Temporal Loom dan menenun seluruh cabang garis waktu yang sekarat menjadi struktur kosmik menyerupai pohon Yggdrasil.'
-          },
-          {
-            q: 'Mengapa mantra sihir Agatha Harkness tiba-tiba gagal berfungsi saat bertarung melawan Wanda di langit Westview dalam WandaVision?',
-            options: ['Kekuatannya habis', 'Wanda diam-diam mengukir simbol Runes di dinding Hex', 'Vision menyerap sihirnya', 'Pengaruh Mind Stone'],
-            answer: 1,
-            fact: 'Agatha sendiri yang mengajarkan aturan dasar sihir Runes kepada Wanda: di dalam ruang berukir Rune, hanya penyihir yang mengukirnya yang bisa memakai sihir.'
-          },
-          {
-            q: 'Siapakah nama varian jahat Doctor Strange dalam serial animasi What If...? yang menghancurkan semestanya sendiri demi menghidupkan kembali Christine Palmer?',
-            options: ['Sinister Strange', 'Strange Supreme', 'Defender Strange', 'Zombie Strange'],
-            answer: 1,
-            fact: 'Strange Supreme menyerap kekuatan berbagai makhluk mistis selama berabad-abad hingga melanggar Absolute Point dan meruntuhkan realitasnya sendiri.'
-          },
-          {
-            q: 'Bagaimana Jennifer Walters mendapatkan kekuatan Hulk dalam serial She-Hulk: Attorney at Law?',
-            options: ['Ledakan bom Gamma', 'Kontaminasi silang darah Bruce Banner saat kecelakaan mobil', 'Eksperimen HYDRA', 'Radiasi Tesseract'],
-            answer: 1,
-            fact: 'Karena faktor genetik langka yang sama dengan sepupunya Bruce Banner, Jennifer mampu mempertahankan kesadaran dan kecerdasannya penuh saat berubah menjadi She-Hulk.'
-          },
-          {
-            q: 'Apa nama tim superhero garis jalanan yang dibentuk Kate Bishop dan Clint Barton bersama para larper di akhir serial Hawkeye?',
-            options: ['Young Avengers', 'The Tracksuit Mafia', 'The Thunderbolts', 'West Coast Avengers'],
-            answer: 1,
-            fact: 'Meskipun secara resmi belum memakai nama Young Avengers, petunjuk pembentukan tim muda ini semakin diperkuat saat Kamala Khan merekrut Kate Bishop di akhir film The Marvels.'
-          },
-          {
-            q: 'Siapakah nama pemimpin kelompok pemberontak radikal Skrull yang menculik para tokoh dunia di Bumi dalam serial Secret Invasion?',
-            options: ['Talos', 'Gravik', 'G’iah', 'Varra'],
-            answer: 1,
-            fact: 'Gravik kecewa karena Nick Fury dan Carol Danvers gagal memenuhi janji mereka untuk menemukan planet baru bagi bangsa Skrull selama lebih dari 30 tahun.'
-          },
-          {
-            q: 'Dalam serial WandaVision, apa pekerjaan asli Vision yang diciptakan dalam realitas sitkom Westview?',
-            options: ['Akuntan bank', 'Analis data di Computational Services Inc.', 'Guru sekolah', 'Jurnalis lokal'],
-            answer: 1,
-            fact: 'Meskipun memiliki kecepatan pemrosesan superkomputer di kantornya, Vision bingung karena perusahaan tempatnya bekerja tidak memproduksi produk nyata apa pun.'
-          },
-          {
-            q: 'Siapakah nama mantan veteran Super Soldier kulit hitam yang identitas dan pengorbanannya disembunyikan pemerintah AS dalam serial The Falcon and the Winter Soldier?',
-            options: ['Isaiah Bradley', 'Eli Bradley', 'Lemar Hoskins', 'T’Chaka'],
-            answer: 0,
-            fact: 'Sam Wilson membangun bagian khusus di museum Smithsonian untuk menghormati jasa Isaiah Bradley sebagai Captain America yang terlupakan.'
-          },
-          {
-            q: 'Apa nama gangguan identitas disosiatif ketiga (kepribadian rahasia paling brutal) milik Marc Spector yang terungkap di post-credits Moon Knight?',
-            options: ['Steven Grant', 'Jake Lockley', 'Arthur Harrow', 'Anton Mogart'],
-            answer: 1,
-            fact: 'Jake Lockley bekerja sebagai sopir limusin berbahasa Spanyol dan tetap terikat kontrak sebagai avatar rahasia dewa Khonshu.'
-          },
-          {
-            q: 'Siapakah nama tokoh antagonis sekaligus pemimpin organisasi kriminal Tracksuit Mafia yang muncul kembali sebagai protagonis utama di serial Echo?',
-            options: ['Yelena Belova', 'Maya Lopez', 'Eleanor Bishop', 'Valentina Allegra de Fontaine'],
-            answer: 1,
-            fact: 'Maya Lopez merupakan superhero tunarungu dan amputee pertama di MCU yang memiliki hubungan masa lalu rumit dengan Wilson Fisk (Kingpin).'
-          },
-          {
-            q: 'Apa nama perjalanan gaib berbahaya yang ditempuh Agatha Harkness bersama sekelompok penyihir untuk memulihkan kekuatannya dalam serial Agatha All Along?',
-            options: ['The Astral Plane', 'The Witches’ Road', 'The Dark Dimension', 'The Quantum Tunnel'],
-            answer: 1,
-            fact: 'Belakangan terungkap bahwa legenda The Witches’ Road sebenarnya adalah balada ciptaan Agatha dan putranya, Nicholas Scratch, yang menjadi nyata berkat sihir Billy Maximoff.'
-          },
-          {
-            q: 'Siapakah identitas asli remaja misterius bernama "Teen" yang menemani Agatha Harkness menyusuri The Witches’ Road dalam serial Agatha All Along?',
-            options: ['Tommy Maximoff', 'Billy Maximoff (Wiccan)', 'Teddy Altman', 'Franklin Richards'],
-            answer: 1,
-            fact: 'Jiwa Billy Maximoff dari kubah Hex Westview berpindah ke tubuh remaja bernama William Kaplan tepat setelah kecelakaan mobil terjadi.'
-          },
-          {
-            q: 'Dalam serial Daredevil: Born Again, jabatan publik apa yang berhasil diraih oleh Wilson Fisk (Kingpin) di kota New York?',
-            options: ['Kepala Kepolisian NYPD', 'Wali Kota New York City', 'Gubernur New York', 'Jaksa Agung AS'],
-            answer: 1,
-            fact: 'Dengan memanfaatkan sentimen anti-vigilante di masyarakat, Wilson Fisk memenangkan pemilihan Wali Kota New York dan melarang aksi para pahlawan bertopeng.'
-          }
+          { q: 'Siapakah tetangga usil Wanda di Westview yang ternyata penyihir kuno di WandaVision?', options: ['Monica Rambeau', 'Agatha Harkness', 'Darcy Lewis', 'Sharon Davis'], answer: 1, fact: 'Lagu "Agatha All Along" berhasil memenangkan Emmy Award pada tahun 2021.' },
+          { q: 'Benda pusaka apa yang dicuri varian Loki 2012 hingga ditangkap TVA?', options: ['Eye of Agamotto', 'Tesseract', 'Scepter', 'Aether'], answer: 1, fact: 'Di TVA, Infinity Stones tidak berfungsi dan dipakai sebagai pemberat kertas.' },
+          { q: 'Siapakah nama varian buaya Loki yang muncul di The Void pada Loki Season 1?', options: ['Alligator Loki', 'Croc Loki', 'Reptile Loki', 'Dino Loki'], answer: 0, fact: 'Alligator Loki di-prune karena pernah memakan kucing tetangga yang salah.' },
+          { q: 'Apa nama makhluk awan raksasa penjaga The Void yang memangsa objek hasil pruning TVA?', options: ['Galactus', 'Alioth', 'Dormammu', 'Mephisto'], answer: 1, fact: 'Loki dan Sylvie menggunakan enchantment gabungan untuk menidurkan Alioth.' },
+          { q: 'Apa posisi baru Loki di akhir Season 2 demi menjaga cabang Multiverse tetap hidup?', options: ['Direktur TVA', 'God of Stories (Penjaga Yggdrasil)', 'Raja New Asgard', 'Sorcerer Supreme'], answer: 1, fact: 'Loki menenun seluruh cabang garis waktu menjadi struktur pohon Yggdrasil.' },
+          { q: 'Siapakah dewa bulan Mesir pemberi kekuatan kepada Marc Spector di Moon Knight?', options: ['Anubis', 'Khonshu', 'Ammit', 'Osiris'], answer: 1, fact: 'Kostum jas putih Mr. Knight berasal dari bayangan bawah sadar Steven Grant.' },
+          { q: 'Siapakah nama karakter wanita pemanah muda anak didik Clint Barton di Hawkeye?', options: ['Yelena Belova', 'Kate Bishop', 'Maya Lopez', 'Laura Barton'], answer: 1, fact: 'Kate Bishop terinspirasi memanah saat melihat Clint bertarung di New York 2012.' },
+          { q: 'Siapakah identitas asli remaja "Teen" di serial Agatha All Along?', options: ['Tommy Maximoff', 'Billy Maximoff (Wiccan)', 'Teddy Altman', 'Franklin Richards'], answer: 1, fact: 'Jiwa Billy berpindah ke tubuh William Kaplan tepat setelah kecelakaan mobil.' },
+          { q: 'Dalam Daredevil: Born Again, jabatan publik apa yang diraih Wilson Fisk di New York?', options: ['Kepala NYPD', 'Wali Kota New York City', 'Gubernur New York', 'Jaksa Agung AS'], answer: 1, fact: 'Fisk memanfaatkan sentimen anti-vigilante untuk memenangkan pemilihan Wali Kota.' },
+          { q: 'Apa nama maskot jam kartun beraksen selatan yang merupakan AI penjaga sistem TVA?', options: ['Clocky', 'Miss Minutes', 'Timely', 'O.B.'], answer: 1, fact: 'Miss Minutes diciptakan langsung oleh He Who Remains.' },
+          { q: 'Siapakah nama ilmuwan eksentrik penulis TVA Handbook di Loki Season 2?', options: ['Casey', 'Ouroboros (O.B.)', 'Mobius', 'Victor Timely'], answer: 1, fact: 'O.B. bekerja sendirian di bagian Perbaikan & Kemajuan TVA selama berabad-abad.' },
+          { q: 'Siapakah putri Talos yang menyerap DNA Avengers (The Harvest) di akhir Secret Invasion?', options: ['Varra', 'G’iah', 'Soren', 'Klara'], answer: 1, fact: 'G’iah menjadi makhluk paling kuat di Bumi setelah pertempuran melawan Gravik.' },
+          { q: 'Siapakah varian superhero asli MCU yang debut di What If...? Season 2 sebagai pahlawan Mohawk?', options: ['Echo', 'Kahhori', 'Shuri', 'Wasp'], answer: 1, fact: 'Kahhori memperoleh kekuatan kosmik dari danau berenergi Tesseract.' },
+          { q: 'Siapakah identitas asli Rio Vidal, sang Green Witch di Agatha All Along?', options: ['Morgan le Fay', 'Death (Mistress Death)', 'Hela', 'Chthon'], answer: 1, fact: 'Rio Vidal adalah personifikasi kosmik dari Kematian.' },
+          { q: 'Siapakah nama karakter monster rawa bersahabat dalam Werewolf by Night?', options: ['Groot', 'Man-Thing (Ted)', 'Abomination', 'Sasquatch'], answer: 1, fact: 'Man-Thing merupakan penjaga Nexus of All Realities di komik Marvel.' }
+        ]
+      },
+      lore: {
+        title: 'Lore & Easter Eggs',
+        questions: [
+          { q: 'Pada tahun berapakah event crossover klasik "Secret Wars" pertama kali diterbitkan Marvel Comics?', options: ['1975', '1984', '1992', '2006'], answer: 1, fact: 'Secret Wars (1984) adalah tempat Spider-Man pertama kali mendapatkan kostum hitam (Symbiote).' },
+          { q: 'Siapakah karakter yang di akhir kisah Secret Wars (2015) membangun kembali Multiverse dari nol?', options: ['Tony Stark', 'Reed Richards (Mister Fantastic)', 'Stephen Strange', 'Loki'], answer: 1, fact: 'Bersama keluarganya, Reed menciptakan ulang realitas yang hancur akibat Incursion.' },
+          { q: 'Siapakah aktor yang dikonfirmasi kembali ke MCU memerankan Doctor Doom menuju Secret Wars?', options: ['Mads Mikkelsen', 'Robert Downey Jr.', 'Cillian Murphy', 'Nikolaj Coster-Waldau'], answer: 1, fact: 'Pengumuman kembalinya Robert Downey Jr. sebagai Doctor Doom di SDCC 2024 mengguncang dunia.' },
+          { q: 'Berapa jumlah total Infinity Stones di alam semesta utama MCU?', options: ['4', '5', '6', '7'], answer: 2, fact: 'Keenam batu tersebut adalah Space, Mind, Reality, Power, Time, dan Soul.' },
+          { q: 'Warna apakah yang mewakili Time Stone di dalam Eye of Agamotto?', options: ['Biru', 'Hijau', 'Ungu', 'Kuning'], answer: 1, fact: 'Time Stone dijaga oleh para Master of the Mystic Arts di Kamar-Taj.' },
+          { q: 'Apa nama bahan logam paling kuat yang ditemukan dari sisa pulau Celestial Tiamut?', options: ['Uru', 'Adamantium', 'Vibranium', 'Mysterium'], answer: 1, fact: 'Adamantium merupakan bahan utama cakar Wolverine dalam komik dan film X-Men.' },
+          { q: 'Apa nama pedang raksasa Surtur yang menghancurkan Asgard pada Thor: Ragnarok?', options: ['Gungnir', 'Twilight Sword', 'Necrosword', 'Hofund'], answer: 1, fact: 'Surtur menggabungkan mahkotanya dengan Eternal Flame untuk memulai Ragnarok.' },
+          { q: 'Siapakah pencipta komik karakter Iron Man, Thor, Spider-Man, dan Fantastic Four bersama Jack Kirby?', options: ['Stan Lee', 'Bob Kane', 'Todd McFarlane', 'Frank Miller'], answer: 0, fact: 'Stan Lee dan Jack Kirby membangun pondasi utama Marvel Universe sejak era 1960-an.' },
+          { q: 'Apa nama tempat peristirahatan abadi para pahlawan Asgard yang gugur dalam pertempuran?', options: ['Helheim', 'Valhalla', 'Niflheim', 'Vanaheim'], answer: 1, fact: 'Jane Foster disambut oleh Heimdall di gerbang Valhalla pada post-credits Love and Thunder.' },
+          { q: 'Siapakah karakter yang duduk di sebelah Zeus dan diperintahkan memburu Thor di Love and Thunder?', options: ['Ares', 'Hercules', 'Apollo', 'Hermes'], answer: 1, fact: 'Hercules diperankan oleh Brett Goldstein.' },
+          { q: 'Apa nama planet tempat tinggal asli Thanos sebelum hancur akibat ledakan populasi?', options: ['Xandar', 'Titan', 'Vormir', 'Sakaar'], answer: 1, fact: 'Sumbu gravitasi Titan bergeser 8 derajat sehingga tidak lagi layak huni.' },
+          { q: 'Siapakah pengisi suara resmi Groot di seluruh film Guardians of the Galaxy?', options: ['Bradley Cooper', 'Vin Diesel', 'James Gunn', 'Sean Gunn'], answer: 1, fact: 'Vin Diesel merekam kalimat "I am Groot" dalam lebih dari 15 bahasa berbeda.' },
+          { q: 'Apa nama pesawat induk terbang raksasa milik S.H.I.E.L.D. yang muncul di The Avengers?', options: ['Quinjet', 'Helicarrier', 'Benatar', 'Zephyr'], answer: 1, fact: 'Helicarrier dilengkapi turbin raksasa dan kemampuan kamuflase optik.' },
+          { q: 'Apa nama negara fiktif di Eropa Timur tempat asal Wanda dan Pietro Maximoff?', options: ['Latveria', 'Sokovia', 'Symkaria', 'Madripoor'], answer: 1, fact: 'Sokovia hancur lebur akibat serangan Ultron pada tahun 2015.' },
+          { q: 'Siapakah karakter wanita pertama yang pernah mengangkat palu Mjolnir di MCU selain Thor dan Vision?', options: ['Hela', 'Jane Foster (Mighty Thor)', 'Sif', 'Valkyrie'], answer: 1, fact: 'Thor secara tidak sadar memantrai Mjolnir untuk selalu melindungi Jane Foster.' }
         ]
       }
     };
 
-    const CATEGORY_ORDER = ['infinity', 'multiverse', 'series'];
+    const CATEGORY_ORDER = ['infinity', 'multiverse', 'series', 'lore'];
 
-    // State Aplikasi
+    // --- STATE APLIKASI ---
     let currentCategory = 'infinity';
+    let gameMode = '20'; // '10' | '20' | '50' | 'survival'
+    let sessionQuestions = [];
     let currentQuestionIndex = 0;
     let currentScore = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let lives = 3;
+    let snapsLeft = 2;
+    let timeStonesLeft = 1;
+    let isTimerFrozen = false;
+    let wrongQuestionsInRound = [];
     let hasAnswered = false;
+    let soundEnabled = true;
+    let timerEnabled = true;
+    let timerInterval = null;
+    let timeLeft = 15;
     let completedCategories = {};
+    let masteredQuestionIds = [];
+    let leaderboard = [];
 
     try {
-      const savedCompleted = localStorage.getItem('pk_mcu_completed');
-      if (savedCompleted) {
-        completedCategories = JSON.parse(savedCompleted);
+      const savedCompleted = localStorage.getItem('pk_mcu_completed_v2');
+      if (savedCompleted) completedCategories = JSON.parse(savedCompleted);
+      const savedMastered = localStorage.getItem('pk_mcu_mastered_v2');
+      if (savedMastered) masteredQuestionIds = JSON.parse(savedMastered);
+      const savedLB = localStorage.getItem('pk_mcu_leaderboard_v2');
+      if (savedLB) leaderboard = JSON.parse(savedLB);
+    } catch (e) {}
+
+    // --- WEB AUDIO SYNTH ---
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       }
-    } catch (e) {
-      completedCategories = {};
+      return audioCtx;
     }
 
-    // Perbarui tampilan badge progres keseluruhan
+    function playTone(freq, type = 'sine', duration = 0.15, delay = 0, vol = 0.08) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + duration);
+      } catch (e) {}
+    }
+
+    function playCorrectSound() {
+      playTone(523.25, 'triangle', 0.12, 0, 0.08);
+      playTone(659.25, 'triangle', 0.18, 0.08, 0.08);
+    }
+
+    function playWrongSound() {
+      playTone(220, 'sawtooth', 0.18, 0, 0.07);
+      playTone(170, 'sawtooth', 0.25, 0.12, 0.07);
+    }
+
+    window.toggleSound = function() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      showToast(soundEnabled ? 'Efek suara ON' : 'Efek suara OFF');
+    };
+
+    window.toggleTimerSetting = function() {
+      timerEnabled = !timerEnabled;
+      document.getElementById('timer-status-text').textContent = timerEnabled ? 'ON' : 'OFF';
+      const barWrap = document.getElementById('timer-bar-wrapper');
+      const disp = document.getElementById('timer-display');
+      if (!timerEnabled) {
+        stopTimer();
+        barWrap.classList.add('opacity-20');
+        disp.textContent = '⏱ OFF';
+      } else {
+        barWrap.classList.remove('opacity-20');
+        if (!hasAnswered) startTimer();
+      }
+    };
+
+    // Fisher-Yates Shuffle
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function updateTotalBankLabel() {
+      const total = CATEGORY_ORDER.reduce((sum, key) => sum + QUIZ_DATA[key].questions.length, 0);
+      const label = document.getElementById('total-bank-label');
+      if (label) label.textContent = `4 Kategori · ${total} Soal Terverifikasi`;
+      const mTotal = document.getElementById('mastery-total');
+      if (mTotal) mTotal.textContent = total;
+      updateMasteryUI(total);
+    }
+
+    function updateMasteryUI(total) {
+      if (!total) total = CATEGORY_ORDER.reduce((sum, key) => sum + QUIZ_DATA[key].questions.length, 0);
+      const count = masteredQuestionIds.length;
+      const mCount = document.getElementById('mastery-count');
+      const mBar = document.getElementById('mastery-bar');
+      if (mCount) mCount.textContent = count;
+      if (mBar) mBar.style.width = `${Math.min(100, (count / total) * 100)}%`;
+    }
+
     function updateOverallProgress() {
       const count = Object.keys(completedCategories).length;
       const badge = document.getElementById('progress-badge');
-      if (badge) {
-        badge.textContent = `${count}/3 Kategori Selesai`;
-      }
+      if (badge) badge.textContent = `${count}/4 Kategori Selesai`;
 
       CATEGORY_ORDER.forEach((catKey) => {
         const statusEl = document.getElementById(`status-${catKey}`);
         if (!statusEl) return;
         const totalInCat = QUIZ_DATA[catKey].questions.length;
         if (completedCategories[catKey] !== undefined) {
-          statusEl.textContent = `Skor ${completedCategories[catKey]}/${totalInCat} ✓`;
-          statusEl.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400';
+          statusEl.textContent = `Skor ${completedCategories[catKey]} ✓`;
+          statusEl.className = 'self-start text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400';
         } else {
           statusEl.textContent = `${totalInCat} Soal`;
-          statusEl.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-volix-card border border-volix-border text-gray-400';
+          statusEl.className = 'self-start text-[10px] font-semibold px-2 py-0.5 rounded-full bg-volix-card border border-volix-border text-gray-400';
         }
       });
     }
 
-    // Berpindah kategori kuis
+    window.setGameMode = function(mode) {
+      gameMode = mode;
+      ['10', '20', '50', 'survival'].forEach((m) => {
+        const btn = document.getElementById(`mode-${m}`);
+        if (!btn) return;
+        if (m === mode) {
+          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold border border-volix-red bg-volix-red text-white badge-on-red transition cursor-pointer';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold border border-volix-border bg-volix-card text-gray-300 hover:border-volix-red/50 transition cursor-pointer';
+        }
+      });
+      startRound();
+    };
+
     window.switchCategory = function(catKey, event) {
       if (event) event.preventDefault();
       if (!QUIZ_DATA[catKey]) return;
-
       currentCategory = catKey;
-      currentQuestionIndex = 0;
-      currentScore = 0;
-      hasAnswered = false;
 
-      // Update gaya tab aktif
       CATEGORY_ORDER.forEach((key) => {
         const tab = document.getElementById(`tab-${key}`);
         if (!tab) return;
         if (key === catKey) {
-          tab.className = 'text-left p-3.5 sm:p-4 rounded-2xl border-2 border-volix-red bg-volix-dark transition-all flex items-center justify-between gap-2 cursor-pointer shadow-md';
+          tab.className = 'text-left p-3.5 rounded-2xl border-2 border-volix-red bg-volix-dark transition-all flex flex-col justify-between gap-2 cursor-pointer shadow-md';
         } else {
-          tab.className = 'text-left p-3.5 sm:p-4 rounded-2xl border border-volix-border bg-volix-dark/60 hover:border-volix-red/50 transition-all flex items-center justify-between gap-2 cursor-pointer';
+          tab.className = 'text-left p-3.5 rounded-2xl border border-volix-border bg-volix-dark/60 hover:border-volix-red/50 transition-all flex flex-col justify-between gap-2 cursor-pointer';
         }
       });
 
-      document.getElementById('question-view').classList.remove('hidden');
-      document.getElementById('result-view').classList.add('hidden');
-
-      renderQuestion();
+      if (gameMode === 'survival') {
+        setGameMode('20');
+      } else {
+        startRound();
+      }
     };
 
-    // Render pertanyaan aktif
-    function renderQuestion() {
-      const catData = QUIZ_DATA[currentCategory];
-      const qData = catData.questions[currentQuestionIndex];
-      const total = catData.questions.length;
-
+    function startRound() {
+      stopTimer();
+      currentQuestionIndex = 0;
+      currentScore = 0;
+      streak = 0;
+      bestStreak = 0;
+      lives = 3;
+      snapsLeft = 2;
+      timeStonesLeft = 1;
+      isTimerFrozen = false;
+      wrongQuestionsInRound = [];
       hasAnswered = false;
 
-      document.getElementById('category-label').textContent = catData.title;
-      document.getElementById('question-counter').textContent = `Soal ${currentQuestionIndex + 1} dari ${total}`;
-      document.getElementById('progress-fill').style.width = `${((currentQuestionIndex + 1) / total) * 100}%`;
-      document.getElementById('question-text').textContent = qData.q;
+      if (gameMode === 'survival') {
+        let all = [];
+        CATEGORY_ORDER.forEach((k) => { all = all.concat(QUIZ_DATA[k].questions); });
+        sessionQuestions = shuffleArray(all);
+        document.getElementById('category-label').textContent = 'SURVIVAL (SEMUA KATEGORI)';
+      } else {
+        const pool = shuffleArray(QUIZ_DATA[currentCategory].questions);
+        const count = gameMode === '50' ? pool.length : Math.min(parseInt(gameMode, 10), pool.length);
+        sessionQuestions = pool.slice(0, count);
+        document.getElementById('category-label').textContent = QUIZ_DATA[currentCategory].title;
+      }
 
-      const factBox = document.getElementById('fact-box');
-      factBox.classList.add('hidden');
+      document.getElementById('question-view').classList.remove('hidden');
+      document.getElementById('result-view').classList.add('hidden');
+      updateSnapUI();
+      updateTimeStoneUI();
+      updateLivesUI();
+      renderQuestion();
+    }
+
+    function updateLivesUI() {
+      const el = document.getElementById('lives-display');
+      if (gameMode === 'survival') {
+        el.classList.remove('hidden');
+        el.textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 3 - lives));
+      } else {
+        el.classList.add('hidden');
+      }
+    }
+
+    function updateSnapUI() {
+      const btn = document.getElementById('btn-snap');
+      const countEl = document.getElementById('snap-left');
+      countEl.textContent = snapsLeft;
+      if (snapsLeft <= 0) {
+        btn.disabled = true;
+        btn.classList.add('opacity-40', 'cursor-not-allowed');
+      } else {
+        btn.disabled = false;
+        btn.classList.remove('opacity-40', 'cursor-not-allowed');
+      }
+    }
+
+    function updateTimeStoneUI() {
+      const btn = document.getElementById('btn-time-stone');
+      const countEl = document.getElementById('time-stone-left');
+      countEl.textContent = timeStonesLeft;
+      if (timeStonesLeft <= 0) {
+        btn.disabled = true;
+        btn.classList.add('opacity-40', 'cursor-not-allowed');
+      } else {
+        btn.disabled = false;
+        btn.classList.remove('opacity-40', 'cursor-not-allowed');
+      }
+    }
+
+    window.useThanosSnap = function() {
+      if (hasAnswered || snapsLeft <= 0) return;
+      const qData = sessionQuestions[currentQuestionIndex];
+      const wrongIndices = [0, 1, 2, 3].filter((i) => i !== qData.answer);
+      const toRemove = shuffleArray(wrongIndices).slice(0, 2);
+      const btns = document.getElementById('options-container').children;
+      toRemove.forEach((idx) => {
+        if (btns[idx]) btns[idx].classList.add('snapped-option');
+      });
+      snapsLeft--;
+      updateSnapUI();
+      playTone(300, 'square', 0.1, 0, 0.06);
+      showToast('🫰 Thanos Snap! 2 opsi salah lenyap jadi debu.');
+    };
+
+    window.useTimeStone = function() {
+      if (hasAnswered || timeStonesLeft <= 0 || isTimerFrozen) return;
+      if (!timerEnabled) {
+        showToast('Timer sedang OFF, Time Stone tidak diperlukan.');
+        return;
+      }
+      timeStonesLeft--;
+      isTimerFrozen = true;
+      updateTimeStoneUI();
+      playTone(660, 'sine', 0.2, 0, 0.1);
+      playTone(880, 'triangle', 0.25, 0.1, 0.08);
+      showToast('👁️ Eye of Agamotto aktif! Waktu dibekukan 10 detik.');
+      document.getElementById('timer-display').textContent = `❄️ ${timeLeft}s`;
+      setTimeout(() => {
+        isTimerFrozen = false;
+        if (!hasAnswered && timerEnabled) updateTimerUI();
+      }, 10000);
+    };
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function updateTimerUI() {
+      const disp = document.getElementById('timer-display');
+      const bar = document.getElementById('timer-bar');
+      disp.textContent = `⏱ ${timeLeft}s`;
+      bar.style.width = `${(timeLeft / 15) * 100}%`;
+      if (timeLeft <= 5) {
+        disp.className = 'text-xs font-extrabold text-rose-500 animate-pulse';
+        bar.className = 'h-full bg-rose-500 transition-all duration-1000 linear rounded-full';
+      } else {
+        disp.className = 'text-xs font-extrabold text-amber-400';
+        bar.className = 'h-full bg-amber-400 transition-all duration-1000 linear rounded-full';
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      if (!timerEnabled) return;
+      timeLeft = 15;
+      isTimerFrozen = false;
+      updateTimerUI();
+      timerInterval = setInterval(() => {
+        if (isTimerFrozen) return;
+        timeLeft--;
+        updateTimerUI();
+        if (timeLeft <= 0) {
+          stopTimer();
+          handleTimeout();
+        }
+      }, 1000);
+    }
+
+    function handleTimeout() {
+      if (hasAnswered) return;
+      selectAnswer(-1, true);
+    }
+
+    function renderQuestion() {
+      const qData = sessionQuestions[currentQuestionIndex];
+      const total = sessionQuestions.length;
+      hasAnswered = false;
+
+      document.getElementById('question-counter').textContent =
+        gameMode === 'survival' ? `Soal #${currentQuestionIndex + 1}` : `Soal ${currentQuestionIndex + 1} dari ${total}`;
+      document.getElementById('progress-fill').style.width = `${((currentQuestionIndex + 1) / total) * 100}%`;
+      document.getElementById('live-score').textContent = currentScore;
+
+      const streakEl = document.getElementById('streak-display');
+      if (streak >= 2) {
+        streakEl.classList.remove('hidden');
+        streakEl.textContent = `🔥 ${streak} Streak`;
+      } else {
+        streakEl.classList.add('hidden');
+      }
+
+      document.getElementById('question-text').textContent = qData.q;
+      document.getElementById('fact-box').classList.add('hidden');
 
       const nextBtn = document.getElementById('next-btn');
       nextBtn.classList.add('hidden');
-      nextBtn.textContent = currentQuestionIndex === total - 1 ? 'Lihat Skor Akhir →' : 'Lanjut Soal Berikutnya →';
+      nextBtn.textContent =
+        gameMode !== 'survival' && currentQuestionIndex === total - 1 ? 'Lihat Skor Akhir →' : 'Lanjut Soal Berikutnya →';
 
-      const optionsContainer = document.getElementById('options-container');
-      optionsContainer.innerHTML = '';
-
+      const container = document.getElementById('options-container');
+      container.innerHTML = '';
       const letters = ['A', 'B', 'C', 'D'];
+
       qData.options.forEach((optText, idx) => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'w-full text-left p-4 rounded-2xl bg-volix-card hover:bg-volix-border/70 border border-volix-border transition-all flex items-center gap-3.5 group cursor-pointer';
-        btn.onclick = () => selectAnswer(idx);
-
+        btn.onclick = () => selectAnswer(idx, false);
         btn.innerHTML = `
           <span class="w-8 h-8 rounded-xl bg-volix-dark border border-volix-border flex items-center justify-center text-xs font-extrabold text-gray-300 group-hover:border-volix-red group-hover:text-volix-red shrink-0 transition">
             ${letters[idx]}
           </span>
           <span class="text-sm sm:text-base font-semibold text-white leading-snug">${optText}</span>
         `;
-
-        optionsContainer.appendChild(btn);
+        container.appendChild(btn);
       });
+
+      startTimer();
     }
 
-    // Evaluasi jawaban yang dipilih pengguna
-    function selectAnswer(selectedIdx) {
+    function selectAnswer(selectedIdx, isTimeout) {
       if (hasAnswered) return;
       hasAnswered = true;
+      stopTimer();
 
-      const catData = QUIZ_DATA[currentCategory];
-      const qData = catData.questions[currentQuestionIndex];
+      const qData = sessionQuestions[currentQuestionIndex];
       const isCorrect = selectedIdx === qData.answer;
 
       if (isCorrect) {
         currentScore++;
+        streak++;
+        if (streak > bestStreak) bestStreak = streak;
+        if (!masteredQuestionIds.includes(qData.q)) {
+          masteredQuestionIds.push(qData.q);
+          try { localStorage.setItem('pk_mcu_mastered_v2', JSON.stringify(masteredQuestionIds)); } catch (e) {}
+          updateMasteryUI();
+        }
+        playCorrectSound();
+      } else {
+        streak = 0;
+        wrongQuestionsInRound.push(qData);
+        if (gameMode === 'survival') {
+          lives--;
+          updateLivesUI();
+        }
+        playWrongSound();
       }
 
-      const optionButtons = document.getElementById('options-container').children;
-      for (let i = 0; i < optionButtons.length; i++) {
-        const btn = optionButtons[i];
-        btn.disabled = true;
-        btn.classList.remove('cursor-pointer', 'hover:bg-volix-border/70');
+      document.getElementById('live-score').textContent = currentScore;
 
+      const btns = document.getElementById('options-container').children;
+      for (let i = 0; i < btns.length; i++) {
+        btns[i].disabled = true;
+        btns[i].classList.remove('cursor-pointer', 'hover:bg-volix-border/70');
         if (i === qData.answer) {
-          btn.className = 'w-full text-left p-4 rounded-2xl bg-emerald-500/15 border-2 border-emerald-500 flex items-center gap-3.5';
+          btns[i].className = 'w-full text-left p-4 rounded-2xl bg-emerald-500/15 border-2 border-emerald-500 flex items-center gap-3.5';
         } else if (i === selectedIdx && !isCorrect) {
-          btn.className = 'w-full text-left p-4 rounded-2xl bg-rose-500/15 border-2 border-rose-500 flex items-center gap-3.5';
+          btns[i].className = 'w-full text-left p-4 rounded-2xl bg-rose-500/15 border-2 border-rose-500 flex items-center gap-3.5';
         } else {
-          btn.className = 'w-full text-left p-4 rounded-2xl bg-volix-card/50 border border-volix-border opacity-55 flex items-center gap-3.5';
+          btns[i].className = 'w-full text-left p-4 rounded-2xl bg-volix-card/50 border border-volix-border opacity-55 flex items-center gap-3.5';
         }
       }
 
-      // Tampilkan Micro-Fact
       const statusBadge = document.getElementById('answer-status-badge');
       if (isCorrect) {
         statusBadge.textContent = '✓ Benar!';
         statusBadge.className = 'text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400';
+      } else if (isTimeout) {
+        statusBadge.textContent = '⏱ Waktu Habis!';
+        statusBadge.className = 'text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400';
       } else {
         statusBadge.textContent = '✕ Kurang Tepat';
         statusBadge.className = 'text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-400';
@@ -834,13 +935,20 @@
 
       document.getElementById('fact-text').textContent = qData.fact;
       document.getElementById('fact-box').classList.remove('hidden');
-      document.getElementById('next-btn').classList.remove('hidden');
+
+      const nextBtn = document.getElementById('next-btn');
+      if (gameMode === 'survival' && lives <= 0) {
+        nextBtn.textContent = 'Nyawa Habis — Lihat Hasil →';
+      }
+      nextBtn.classList.remove('hidden');
     }
 
-    // Lanjut ke soal berikutnya atau tampilkan hasil akhir
     window.nextQuestion = function() {
-      const total = QUIZ_DATA[currentCategory].questions.length;
-      if (currentQuestionIndex < total - 1) {
+      if (gameMode === 'survival' && lives <= 0) {
+        showResults();
+        return;
+      }
+      if (currentQuestionIndex < sessionQuestions.length - 1) {
         currentQuestionIndex++;
         renderQuestion();
       } else {
@@ -848,58 +956,169 @@
       }
     };
 
-    // Tampilkan layar hasil skor kategori
     function showResults() {
-      const catData = QUIZ_DATA[currentCategory];
-      const total = catData.questions.length;
+      stopTimer();
+      const total = gameMode === 'survival' ? currentQuestionIndex + 1 : sessionQuestions.length;
+      const catTitle = gameMode === 'survival' ? 'Mode Survival' : QUIZ_DATA[currentCategory].title;
 
-      completedCategories[currentCategory] = currentScore;
-      try {
-        localStorage.setItem('pk_mcu_completed', JSON.stringify(completedCategories));
-      } catch (e) {}
-
-      updateOverallProgress();
+      if (gameMode !== 'survival') {
+        completedCategories[currentCategory] = `${currentScore}/${total}`;
+        try { localStorage.setItem('pk_mcu_completed_v2', JSON.stringify(completedCategories)); } catch (e) {}
+        updateOverallProgress();
+      }
 
       document.getElementById('question-view').classList.add('hidden');
       document.getElementById('result-view').classList.remove('hidden');
 
-      document.getElementById('result-category-name').textContent = catData.title;
+      document.getElementById('result-category-name').textContent = catTitle;
       document.getElementById('result-score').textContent = currentScore;
-      document.getElementById('result-total').textContent = `/${total}`;
+      document.getElementById('result-total').textContent = gameMode === 'survival' ? ' Benar' : `/${total}`;
 
+      const pct = total > 0 ? currentScore / total : 0;
       let tierTitle = '';
       let tierDesc = '';
-      if (currentScore === total) {
-        tierTitle = 'Watcher Tingkat Dewa (100%)';
-        tierDesc = 'Gokil! Semua detail timeline, artefak, sampai lore tersembunyi MCU nempel sempurna di kepala lo.';
-      } else if (currentScore >= Math.ceil(total * 0.65)) {
+      if (pct >= 0.9) {
+        tierTitle = 'The Watcher Tingkat Dewa';
+        tierDesc = `Gokil! Streak terbaik: ${bestStreak}. Lo sudah siap menghadapi Secret Wars!`;
+      } else if (pct >= 0.7) {
+        tierTitle = 'Sorcerer Supreme';
+        tierDesc = `Keren banget! Streak terbaik: ${bestStreak}. Cuma kepleset dikit di detail sampingan.`;
+      } else if (pct >= 0.5) {
         tierTitle = 'Agen Senior S.H.I.E.L.D.';
-        tierDesc = 'Ingatan lo soal semesta Marvel udah kuat banget, cuma kepleset dikit di detail lore sampingan.';
+        tierDesc = `Cukup solid! Streak terbaik: ${bestStreak}. Maraton dikit lagi pasti makin jago.`;
       } else {
         tierTitle = 'Warga Sipil New York';
-        tierDesc = 'Kayaknya lo perlu maraton ulang film-film MCU nih biar makin siap menyambut fase berikutnya!';
+        tierDesc = `Streak terbaik: ${bestStreak}. Yuk maraton ulang film & series MCU biar makin siap!`;
       }
 
       document.getElementById('result-tier').textContent = tierTitle;
       document.getElementById('result-desc').textContent = tierDesc;
+
+      if (pct >= 0.8) spawnPortalConfetti();
+
+      const retryBtn = document.getElementById('btn-retry-wrong');
+      const reviewSection = document.getElementById('wrong-review-section');
+      const reviewList = document.getElementById('wrong-review-list');
+      if (wrongQuestionsInRound.length > 0) {
+        retryBtn.classList.remove('hidden');
+        document.getElementById('wrong-count-btn').textContent = wrongQuestionsInRound.length;
+        reviewSection.classList.remove('hidden');
+        reviewList.innerHTML = wrongQuestionsInRound.map((wq, i) => `
+          <div class="p-3 rounded-xl bg-volix-dark border border-volix-border text-xs">
+            <div class="font-bold text-white mb-1">${i + 1}. ${wq.q}</div>
+            <div class="text-emerald-400 font-semibold mb-1">✓ Jawaban benar: ${wq.options[wq.answer]}</div>
+            <div class="text-gray-400 leading-relaxed">${wq.fact}</div>
+          </div>
+        `).join('');
+      } else {
+        retryBtn.classList.add('hidden');
+        reviewSection.classList.add('hidden');
+      }
     }
 
+    window.retryWrongQuestions = function() {
+      if (wrongQuestionsInRound.length === 0) return;
+      sessionQuestions = shuffleArray(wrongQuestionsInRound);
+      wrongQuestionsInRound = [];
+      currentQuestionIndex = 0;
+      currentScore = 0;
+      streak = 0;
+      snapsLeft = 1;
+      timeStonesLeft = 1;
+      hasAnswered = false;
+      document.getElementById('question-view').classList.remove('hidden');
+      document.getElementById('result-view').classList.add('hidden');
+      updateSnapUI();
+      updateTimeStoneUI();
+      renderQuestion();
+      showToast('Mode Review: Mengulang soal yang salah!');
+    };
+
+    function spawnPortalConfetti() {
+      const colors = ['#E11D48', '#F59E0B', '#FFFFFF', '#A855F7'];
+      for (let i = 0; i < 42; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.width = `${6 + Math.random() * 8}px`;
+        piece.style.height = `${6 + Math.random() * 8}px`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        piece.style.animationDelay = `${Math.random() * 0.6}s`;
+        piece.style.animationDuration = `${2 + Math.random() * 1.4}s`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 4000);
+      }
+    }
+
+    function renderLeaderboard() {
+      const list = document.getElementById('leaderboard-list');
+      if (!list) return;
+      if (!leaderboard || leaderboard.length === 0) {
+        list.innerHTML = '<div class="text-gray-500 italic">Belum ada rekor tersimpan. Selesaikan satu ronde untuk mencatat namamu!</div>';
+        return;
+      }
+      const medals = ['🥇', '🥈', '🥉', '4.', '5.'];
+      list.innerHTML = leaderboard.map((entry, idx) => `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-volix-card border border-volix-border">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="font-black text-amber-400 w-6 text-center shrink-0">${medals[idx]}</span>
+            <div class="min-w-0">
+              <div class="font-bold text-white truncate">${entry.name}</div>
+              <div class="text-[10px] text-gray-400">${entry.category} · ${entry.date}</div>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="font-black text-volix-red">${entry.score}</div>
+            <div class="text-[10px] text-amber-400">🔥 ${entry.streak}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.saveToLeaderboard = function() {
+      const input = document.getElementById('player-name-input');
+      const name = (input.value || '').trim() || 'Agen Rahasia';
+      const catTitle = document.getElementById('result-category-name').textContent;
+      const total = gameMode === 'survival' ? currentQuestionIndex + 1 : sessionQuestions.length;
+      const entry = {
+        name,
+        category: catTitle,
+        scoreNum: currentScore,
+        score: gameMode === 'survival' ? `${currentScore} Benar` : `${currentScore}/${total}`,
+        streak: bestStreak,
+        date: new Date().toLocaleDateString('id-ID')
+      };
+      leaderboard.push(entry);
+      leaderboard.sort((a, b) => b.scoreNum - a.scoreNum || b.streak - a.streak);
+      leaderboard = leaderboard.slice(0, 5);
+      try { localStorage.setItem('pk_mcu_leaderboard_v2', JSON.stringify(leaderboard)); } catch (e) {}
+      renderLeaderboard();
+      input.value = '';
+      showToast('Rekor berhasil disimpan ke Leaderboard!');
+    };
+
+    window.clearLeaderboard = function() {
+      leaderboard = [];
+      try { localStorage.removeItem('pk_mcu_leaderboard_v2'); } catch (e) {}
+      renderLeaderboard();
+      showToast('Leaderboard lokal telah direset.');
+    };
+
     window.restartCategory = function() {
-      switchCategory(currentCategory);
+      startRound();
     };
 
     window.playNextCategory = function() {
       const idx = CATEGORY_ORDER.indexOf(currentCategory);
-      const nextKey = CATEGORY_ORDER[(idx + 1) % CATEGORY_ORDER.length];
-      switchCategory(nextKey);
+      switchCategory(CATEGORY_ORDER[(idx + 1) % CATEGORY_ORDER.length]);
     };
 
-    // Salin teks skor untuk dibagikan ke media sosial
     window.copyShareText = function() {
-      const catData = QUIZ_DATA[currentCategory];
-      const total = catData.questions.length;
+      const catTitle = document.getElementById('result-category-name').textContent;
+      const totalText = document.getElementById('result-total').textContent;
       const tier = document.getElementById('result-tier').textContent;
-      const shareStr = `Skor MCU Quiz gue di PALABUHANRATUKREATIF. (${catData.title}): ${currentScore}/${total} — Gelar: "${tier}"! Berani adu skor lo?`;
+      const shareStr = `Skor MCU Trivia: Road to Secret Wars gue di PALABUHANRATUKREATIF. (${catTitle}): ${currentScore}${totalText} — Gelar: "${tier}" (Streak ${bestStreak})!`;
 
       const tempInput = document.createElement('textarea');
       tempInput.value = shareStr;
@@ -908,14 +1127,87 @@
       tempInput.style.left = '-9999px';
       document.body.appendChild(tempInput);
       tempInput.select();
-
       try {
         document.execCommand('copy');
-        showToast('Skor & gelar berhasil disalin ke clipboard!');
+        showToast('Teks skor berhasil disalin!');
       } catch (err) {
-        showToast('Gagal menyalin otomatis. Silakan salin manual.');
+        showToast('Gagal menyalin otomatis.');
       }
       document.body.removeChild(tempInput);
+    };
+
+    // Unduh Kartu Skor IG Story (HTML5 Canvas)
+    window.downloadScoreCard = function() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1080;
+        canvas.height = 1920;
+        const ctx = canvas.getContext('2d');
+        const tierText = document.getElementById('result-tier').textContent;
+        const catText = document.getElementById('result-category-name').textContent;
+        const totalText = document.getElementById('result-total').textContent;
+
+        const grad = ctx.createLinearGradient(0, 0, 1080, 1920);
+        let accentColor = '#E11D48';
+        if (tierText.includes('Watcher')) {
+          accentColor = '#F59E0B';
+          grad.addColorStop(0, '#0A0A0B');
+          grad.addColorStop(1, '#2B1F08');
+        } else if (tierText.includes('Sorcerer')) {
+          accentColor = '#A855F7';
+          grad.addColorStop(0, '#0A0A0B');
+          grad.addColorStop(1, '#1E1130');
+        } else if (tierText.includes('S.H.I.E.L.D.')) {
+          accentColor = '#38BDF8';
+          grad.addColorStop(0, '#0A0A0B');
+          grad.addColorStop(1, '#0A1E2E');
+        } else {
+          grad.addColorStop(0, '#0A0A0B');
+          grad.addColorStop(1, '#1E1118');
+        }
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 1080, 1920);
+
+        ctx.fillStyle = accentColor;
+        ctx.fillRect(0, 0, 1080, 24);
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 52px Inter, sans-serif';
+        ctx.fillText('PALABUHANRATUKREATIF.', 540, 240);
+
+        ctx.fillStyle = accentColor;
+        ctx.font = 'bold 34px Inter, sans-serif';
+        ctx.fillText('MCU TRIVIA: ROAD TO SECRET WARS', 540, 310);
+
+        ctx.fillStyle = '#A1A1AA';
+        ctx.font = 'bold 40px Inter, sans-serif';
+        ctx.fillText(catText.toUpperCase(), 540, 620);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '900 180px Inter, sans-serif';
+        ctx.fillText(`${currentScore}${totalText}`, 540, 860);
+
+        ctx.fillStyle = accentColor;
+        ctx.font = '800 58px Inter, sans-serif';
+        ctx.fillText(tierText, 540, 1010);
+
+        ctx.fillStyle = '#F59E0B';
+        ctx.font = 'bold 42px Inter, sans-serif';
+        ctx.fillText(`🔥 Best Streak: ${bestStreak}`, 540, 1120);
+
+        ctx.fillStyle = '#71717A';
+        ctx.font = '500 32px Inter, sans-serif';
+        ctx.fillText('Berani adu skor? Cek di PALABUHANRATUKREATIF.', 540, 1680);
+
+        const link = document.createElement('a');
+        link.download = 'skor-mcu-secret-wars.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('Kartu IG Story berhasil diunduh!');
+      } catch (e) {
+        showToast('Gagal membuat kartu gambar.');
+      }
     };
 
     let toastTimer;
@@ -924,19 +1216,39 @@
       document.getElementById('toast-msg').textContent = msg;
       toast.classList.remove('hidden');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add('hidden');
-      }, 3000);
+      toastTimer = setTimeout(() => { toast.classList.add('hidden'); }, 3000);
     }
 
-    // Inisialisasi saat halaman dimuat
+    // Keyboard Shortcut (A-D / 1-4 untuk jawab, Enter / Spasi untuk lanjut)
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+      const qView = document.getElementById('question-view');
+      if (!qView || qView.classList.contains('hidden')) return;
+
+      const key = e.key.toLowerCase();
+      if (!hasAnswered) {
+        const keyMap = { 'a': 0, '1': 0, 'b': 1, '2': 1, 'c': 2, '3': 2, 'd': 3, '4': 3 };
+        if (keyMap[key] !== undefined) {
+          e.preventDefault();
+          selectAnswer(keyMap[key], false);
+        }
+      } else if (key === 'enter' || key === ' ') {
+        const nextBtn = document.getElementById('next-btn');
+        if (nextBtn && !nextBtn.classList.contains('hidden')) {
+          e.preventDefault();
+          nextQuestion();
+        }
+      }
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
       try {
-        const savedTheme = localStorage.getItem('pk_theme');
-        window.applyTheme(savedTheme === 'light');
+        window.applyTheme(localStorage.getItem('pk_theme') === 'light');
       } catch (e) {}
-
+      updateTotalBankLabel();
       updateOverallProgress();
+      renderLeaderboard();
+      setGameMode('20');
       switchCategory('infinity');
     });
   </script>
