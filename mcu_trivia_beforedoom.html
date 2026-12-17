@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MCU Trivia: Road to Secret Wars | PALABUHANRATUKREATIF.</title>
+  <title>MCU Trivia: Road to Doomsday | PALABUHANRATUKREATIF.</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -22,8 +22,8 @@
               card: 'var(--bg-card)',
               border: 'var(--border-color)',
               muted: 'var(--text-muted)',
-              red: '#E11D48',
-              redHover: '#BE123C'
+              red: '#10B981',
+              redHover: '#059669'
             }
           }
         }
@@ -87,6 +87,13 @@
       z-index: 60;
       pointer-events: none;
       animation: portalFall 2.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+
+    /* Atmosfer Doomsday Emerald Portal Glow saat Streak Tinggi */
+    .secret-wars-glow {
+      box-shadow: 0 0 32px rgba(16, 185, 129, 0.30), 0 0 64px rgba(5, 150, 105, 0.16);
+      border-color: rgba(16, 185, 129, 0.7) !important;
+      transition: box-shadow 0.4s ease, border-color 0.4s ease;
     }
 
     html.light-mode .text-white {
@@ -157,7 +164,7 @@
           PALABUHANRATUKREATIF<span class="text-volix-red">.</span>
         </span>
         <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-md bg-volix-card border border-volix-border text-volix-muted shrink-0">
-          Secret Wars Edition
+          Doomsday Edition
         </span>
       </a>
 
@@ -192,7 +199,7 @@
       <div class="flex flex-wrap items-center gap-2 mb-3">
         <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-volix-red text-white badge-on-red">
           <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
-          Road to Secret Wars Edition
+          Road to Doomsday Edition
         </span>
         <span id="total-bank-label" class="text-xs text-volix-muted font-medium">4 Kategori · Stok Soal Terverifikasi</span>
       </div>
@@ -308,11 +315,22 @@
               <span>👁️ Time Stone (Freeze 10d)</span>
               <span id="time-stone-left" class="px-1.5 py-0.5 rounded-md bg-emerald-500/30 text-[10px]">1</span>
             </button>
+            <button type="button" id="btn-clue" onclick="useMindStoneClue()" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+              <span>💡 Clue</span>
+              <span id="clue-left" class="px-1.5 py-0.5 rounded-md bg-amber-500/30 text-[10px]">2</span>
+            </button>
           </div>
           <div class="flex items-center gap-3 text-[11px] text-volix-muted font-medium">
             <span class="hidden md:inline">Shortcut: <kbd class="px-1.5 py-0.5 rounded bg-volix-card border border-volix-border text-gray-300">A–D</kbd> / <kbd class="px-1.5 py-0.5 rounded bg-volix-card border border-volix-border text-gray-300">Enter</kbd></span>
             <span>Skor: <strong id="live-score" class="text-white">0</strong></span>
+            <span id="speed-bonus-pill" class="hidden px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold text-[10px]">+⚡ Speed!</span>
           </div>
+        </div>
+
+        <!-- Clue Box (Hidden until Mind Stone used) -->
+        <div id="clue-box" class="hidden rounded-2xl bg-amber-500/10 border border-amber-500/30 p-3.5 mb-4 text-xs sm:text-sm text-amber-200">
+          <strong class="uppercase tracking-wider text-amber-400 mr-1">Petunjuk Mind Stone:</strong>
+          <span id="clue-text"></span>
         </div>
 
         <!-- Micro-Fact Box -->
@@ -414,7 +432,7 @@
       <div class="flex flex-col sm:flex-row items-center gap-1 sm:gap-2">
         <span class="font-medium text-gray-300">developed by <strong class="text-white">PALABUHANRATUKREATIF - Fauzan Evan</strong></span>
         <span class="hidden sm:inline text-volix-muted">·</span>
-        <span>Road to Secret Wars Interactive Trivia.</span>
+        <span>Road to Doomsday Interactive Trivia.</span>
       </div>
     </div>
   </footer>
@@ -426,7 +444,7 @@
 
   <script>
     // =========================================================================
-    // BANK SOAL MCU TERVERIFIKASI (ROAD TO SECRET WARS EDITION)
+    // BANK SOAL MCU TERVERIFIKASI (GENAP 200 SOAL - 4 KATEGORI x 50 SOAL)
     // =========================================================================
     const QUIZ_DATA = {
       infinity: {
@@ -446,7 +464,42 @@
           { q: 'Apa nama kota di Sokovia yang diangkat ke langit oleh Ultron?', options: ['Novi Grad', 'Sokovia City', 'Kamar-Taj', 'Madripoor'], answer: 0, fact: 'Kehancuran Novi Grad menjadi pemicu langsung lahirnya Sokovia Accords di Civil War.' },
           { q: 'Kaset musik favorit Peter Quill di Sony Walkman pemberian ibunya berjudul?', options: ['Awesome Mix Vol. 1 & 2', 'Classic Rock Anthems', 'Galaxy Hits 1980', 'Star-Lord Tape'], answer: 0, fact: 'Awesome Mix berisi lagu hits 1960–1970-an pilihan Meredith Quill sebelum wafat.' },
           { q: 'Siapa yang membocorkan lokasi markas Avengers ke Thanos 2014 di Endgame?', options: ['Gamora', 'Nebula', 'Loki', 'Ebony Maw'], answer: 1, fact: 'Memori sibernetik Nebula 2023 tersinkronisasi dengan Nebula 2014 di garis waktu yang sama.' },
-          { q: 'Makanan apa yang dicicipi Avengers setelah pertempuran New York di The Avengers (2012)?', options: ['Cheeseburger', 'Shawarma', 'Pizza New York', 'Tacos'], answer: 1, fact: 'Adegan post-credits ini direkam sehari setelah pemutaran perdana dunia film tersebut.' }
+          { q: 'Makanan apa yang dicicipi Avengers setelah pertempuran New York di The Avengers (2012)?', options: ['Cheeseburger', 'Shawarma', 'Pizza New York', 'Tacos'], answer: 1, fact: 'Adegan post-credits ini direkam sehari setelah pemutaran perdana dunia film tersebut.' },
+          { q: 'Partikel subatomik temuan Dr. Hank Pym yang memungkinkan Ant-Man menyusut atau membesar disebut?', options: ['Pym Particles', 'Stark Particles', 'Quantum Atoms', 'Gamma Rays'], answer: 0, fact: 'Pym Particles mengubah jarak relatif antar-atom dengan tetap mempertahankan massa objek.' },
+          { q: 'Di kota manakah T’Challa dan Okoye memburu Ulysses Klaue di kasino bawah tanah dalam Black Panther?', options: ['Tokyo', 'Busan', 'Singapura', 'Makau'], answer: 1, fact: 'Adegan kejar-kejaran mobil di Busan direkam langsung di Jembatan Gwangan dan Pantai Gwangalli.' },
+          { q: 'Apa nama kacamata pintar warisan Tony Stark untuk Peter Parker di Far From Home?', options: ['J.A.R.V.I.S.', 'E.D.I.T.H.', 'F.R.I.D.A.Y.', 'H.O.M.E.R.'], answer: 1, fact: 'E.D.I.T.H. adalah singkatan dari "Even Dead, I\'m The Hero".' },
+          { q: 'Siapakah penguasa Dark Dimension yang dijebak Doctor Strange dalam lingkaran waktu?', options: ['Kaecilius', 'Dormammu', 'Mephisto', 'Shuma-Gorath'], answer: 1, fact: 'Benedict Cumberbatch juga melakukan motion capture untuk wajah Dormammu.' },
+          { q: 'Apa nama ras alien pengubah wujud yang dibantu Captain Marvel pada era 1990-an?', options: ['Kree', 'Skrulls', 'Chitauri', 'Sovereign'], answer: 1, fact: 'MCU menjadikan bangsa Skrull sebagai pengungsi perang yang mencari rumah baru.' },
+          { q: 'Siapakah ilmuwan pembuat Arc Reactor pertama bersama Howard Stark yang kemudian diusir?', options: ['Obadiah Stane', 'Anton Vanko', 'Justin Hammer', 'Arnim Zola'], answer: 1, fact: 'Putra Anton Vanko, Ivan (Whiplash), membalas dendam di Iron Man 2.' },
+          { q: 'Apa nama penjahat berkulit hitam dan bertengkorak merah di Captain America: The First Avenger?', options: ['Baron Zemo', 'Red Skull', 'Crossbones', 'Viper'], answer: 1, fact: 'Red Skull adalah Johann Schmidt, pemimpin divisi sains HYDRA.' },
+          { q: 'Apa nama kota kecil di New Mexico tempat palu Mjolnir jatuh di film Thor (2011)?', options: ['Puente Antiguo', 'Roswell', 'Sedona', 'Gallup'], answer: 0, fact: 'Di kota inilah Thor pertama kali bertemu Jane Foster, Erik Selvig, dan Darcy Lewis.' },
+          { q: 'Siapakah sahabat sekaligus rekan militer Steve Rogers yang menjadi Falcon di The Winter Soldier?', options: ['Bucky Barnes', 'Sam Wilson', 'James Rhodes', 'Clint Barton'], answer: 1, fact: 'Sam Wilson menggunakan sayap mekanis EXO-7 Falcon milik Angkatan Udara AS.' },
+          { q: 'Apa nama penjara luar angkasa tempat Guardians of the Galaxy pertama kali bertemu dan kabur?', options: ['The Kyln', 'The Raft', 'Sakaar', 'Xandar'], answer: 0, fact: 'Rocket menyusun rencana kabur menggunakan baterai menara pengawas The Kyln.' },
+          { q: 'Apa nama batu Infinity Stone yang berada di dalam tongkat (Scepter) Loki?', options: ['Space Stone', 'Mind Stone', 'Reality Stone', 'Time Stone'], answer: 1, fact: 'Mind Stone kemudian dipasang di dahi Vision oleh Ultron.' },
+          { q: 'Siapakah yang menggantikan posisi Bruce Banner (Edward Norton) mulai film The Avengers (2012)?', options: ['Mark Ruffalo', 'Eric Bana', 'Don Cheadle', 'Jeremy Renner'], answer: 0, fact: 'Mark Ruffalo memerankan Bruce Banner / Hulk di seluruh film MCU setelahnya.' },
+          { q: 'Di mana letak markas penjara terapung untuk superhero pelanggar Sokovia Accords?', options: ['The Raft', 'The Kyln', 'Triskelion', 'Helicarrier'], answer: 0, fact: 'Anggota tim Captain America seperti Sam, Wanda, Clint, dan Scott sempat ditahan di The Raft.' },
+          { q: 'Apa nama planet tempat Thor dan Hulk dipaksa bertarung di arena Grandmaster pada Thor: Ragnarok?', options: ['Sakaar', 'Xandar', 'Vormir', 'Nidavellir'], answer: 0, fact: 'Waktu berjalan sangat berbeda di Sakaar sehingga Loki tiba jauh lebih cepat dari Thor.' },
+          { q: 'Siapakah kakak perempuan Thor yang merupakan Dewi Kematian Asgard?', options: ['Hela', 'Frigga', 'Sif', 'Valkyrie'], answer: 0, fact: 'Hela mampu menghancurkan Mjolnir hanya dengan satu tangan.' },
+          { q: 'Apa nama kapal baru milik Guardians of the Galaxy setelah Milano hancur?', options: ['Benatar', 'Bowie', 'Statesman', 'Sanctuary II'], answer: 0, fact: 'Nama Benatar diambil dari penyanyi rock Pat Benatar.' },
+          { q: 'Siapakah musuh utama Spider-Man di Spider-Man: Homecoming?', options: ['Mysterio', 'Vulture (Adrian Toomes)', 'Shocker', 'Green Goblin'], answer: 1, fact: 'Adrian Toomes adalah ayah kandung dari Liz Allan, gebetan Peter Parker.' },
+          { q: 'Apa nama asli karakter Yellowjacket yang menjadi lawan Ant-Man di film pertamanya?', options: ['Darren Cross', 'Hank Pym', 'Sonny Burch', 'Elihas Starr'], answer: 0, fact: 'Darren Cross kemudian terlempar ke Quantum Realm dan bermutasi menjadi M.O.D.O.K.' },
+          { q: 'Siapakah nama anak perempuan Tony Stark dan Pepper Potts?', options: ['Morgan Stark', 'Cassie Lang', 'Lila Barton', 'Maya Stark'], answer: 0, fact: 'Morgan mengucapkan kalimat menyentuh "I love you 3000" kepada Tony.' },
+          { q: 'Apa nama pesawat pengangkut pengungsi Asgard yang diserang Thanos di awal Infinity War?', options: ['Statesman', 'Sanctuary II', 'Benatar', 'Helicarrier'], answer: 0, fact: 'Separuh penduduk Asgard sempat lolos dipimpin Valkyrie sebelum pesawat meledak.' },
+          { q: 'Berapa lama Scott Lang terjebak di Quantum Realm menurut waktu dunia nyata sebelum Endgame?', options: ['2 tahun', '3 tahun', '5 tahun', '7 tahun'], answer: 2, fact: 'Bagi Scott Lang sendiri di dalam Quantum Realm, waktu hanya terasa selama 5 jam.' },
+          { q: 'Siapakah yang membunuh orang tua Tony Stark pada 16 Desember 1991?', options: ['Winter Soldier (Bucky)', 'Obadiah Stane', 'Baron Zemo', 'Red Skull'], answer: 0, fact: 'Pengungkapan rekaman video ini memicu pertarungan sengit di akhir Civil War.' },
+          { q: 'Siapakah penjahat yang memanipulasi perpecahan Avengers di Captain America: Civil War?', options: ['Helmut Zemo', 'Alexander Pierce', 'Arnim Zola', 'Brock Rumlow'], answer: 0, fact: 'Zemo kehilangan seluruh keluarganya saat insiden Sokovia.' },
+          { q: 'Apa nama AI di dalam kostum Spider-Man buatan Tony Stark pada Homecoming?', options: ['K.A.R.E.N.', 'E.D.I.T.H.', 'F.R.I.D.A.Y.', 'J.A.R.V.I.S.'], answer: 0, fact: 'Pengisi suara K.A.R.E.N. adalah Jennifer Connelly, istri dari Paul Bettany (Vision).' },
+          { q: 'Siapakah saudara tiri T’Challa yang menantangnya di air terjun Wakanda pada Black Panther?', options: ['Erik Killmonger (N’Jadaka)', 'M’Baku', 'W’Kabi', 'Zuri'], answer: 0, fact: 'Killmonger adalah putra Pangeran N’Jobu yang ditinggalkan di Oakland.' },
+          { q: 'Siapakah pemimpin suku Jabari yang tinggal di pegunungan bersalju Wakanda?', options: ['M’Baku', 'Okoye', 'Nakia', 'Shuri'], answer: 0, fact: 'M’Baku awalnya menantang T’Challa namun akhirnya menjadi sekutu setia Wakanda.' },
+          { q: 'Apa nama planet tempat Thanos pensiun berkebun setelah The Snap?', options: ['Titan II (The Garden)', 'Vormir', 'Sakaar', 'Xandar'], answer: 0, fact: 'Di sinilah Thor memenggal kepala Thanos di awal Avengers: Endgame.' },
+          { q: 'Apa nama asli Carol Danvers sebelum menjadi Captain Marvel?', options: ['Carol Danvers', 'Maria Rambeau', 'Monica Rambeau', 'Mar-Vell'], answer: 0, fact: 'Ia sempat diberi nama "Vers" oleh pasukan Kree akibat kehilangan ingatan.' },
+          { q: 'Apa nama kucing oranye yang ternyata adalah alien Flerken di film Captain Marvel?', options: ['Goose', 'Chewie', 'Flerk', 'Biscuit'], answer: 0, fact: 'Goose mencakar mata kiri Nick Fury dan sempat menelan Tesseract.' },
+          { q: 'Siapakah yang memberikan perisai Captain America kepada Sam Wilson di akhir Endgame?', options: ['Steve Rogers tua', 'Bucky Barnes', 'Nick Fury', 'Bruce Banner'], answer: 0, fact: 'Steve memilih hidup di masa lalu bersama Peggy Carter setelah mengembalikan Infinity Stones.' },
+          { q: 'Siapakah nama asli Scarlet Witch dan saudara kembarnya yang memiliki kekuatan kecepatan super?', options: ['Wanda & Pietro Maximoff', 'Natasha & Yelena', 'Gamora & Nebula', 'T’Challa & Shuri'], answer: 0, fact: 'Keduanya mendapatkan kekuatan dari eksperimen HYDRA menggunakan Mind Stone.' },
+          { q: 'Apa nama grup musik/pahlawan luar angkasa yang dipimpin Yondu Udonta?', options: ['Ravagers', 'Nova Corps', 'Sovereign', 'Kree Starforce'], answer: 0, fact: 'Yondu mengadopsi Peter Quill agar tidak dimakan oleh Ego.' },
+          { q: 'Di kota manakah pertarungan bandara Avengers: Civil War berlangsung?', options: ['Leipzig/Halle, Jerman', 'Berlin, Jerman', 'Wina, Austria', 'London, Inggris'], answer: 0, fact: 'Di sinilah Spider-Man dan Giant-Man pertama kali beraksi di pertempuran tim.' },
+          { q: 'Siapakah nama asli dari karakter War Machine?', options: ['James "Rhodey" Rhodes', 'Sam Wilson', 'Clint Barton', 'Phil Coulson'], answer: 0, fact: 'Rhodey adalah sahabat dekat Tony Stark dari militer AS.' },
+          { q: 'Apa nama senjata pedang dua sisi yang digunakan Thanos di Avengers: Endgame?', options: ['Double-Edged Sword', 'Twilight Sword', 'Necrosword', 'Gungnir'], answer: 0, fact: 'Pedang ini begitu kuat hingga mampu mematahkan perisai Vibranium Captain America.' }
         ]
       },
       multiverse: {
@@ -466,7 +519,42 @@
           { q: 'Apa nomor kode penamaan resmi semesta utama MCU menurut Christine Palmer Earth-838?', options: ['Earth-199999', 'Earth-616', 'Earth-838', 'Earth-1610'], answer: 1, fact: 'Earth-616 merupakan penghormatan terhadap realitas utama di komik Marvel klasik.' },
           { q: 'Siapakah ilmuwan kejam pencipta Rocket Raccoon di Guardians of the Galaxy Vol. 3?', options: ['Ayesha', 'The High Evolutionary', 'Adam Warlock', 'Kraglin'], answer: 1, fact: 'Rocket diberi kode eksperimen 89P13 oleh High Evolutionary.' },
           { q: 'Apa nama alat pemindah portal dari TVA yang digunakan Deadpool menjelajahi garis waktu?', options: ['Sling Ring', 'TemPad', 'Quantum Wristband', 'Bifrost Key'], answer: 1, fact: 'Deadpool mencuri TemPad milik Mr. Paradox untuk mencari varian Wolverine baru.' },
-          { q: 'Siapakah pemimpin tim Thunderbolts* yang mengumpulkan para anti-hero pemerintah?', options: ['Nick Fury', 'Valentina Allegra de Fontaine', 'Maria Hill', 'Thaddeus Ross'], answer: 1, fact: 'Valentina membeli bekas Menara Avengers sebagai markas baru bagi tim tersebut.' }
+          { q: 'Siapakah pemimpin tim Thunderbolts* yang mengumpulkan para anti-hero pemerintah?', options: ['Nick Fury', 'Valentina Allegra de Fontaine', 'Maria Hill', 'Thaddeus Ross'], answer: 1, fact: 'Valentina membeli bekas Menara Avengers sebagai markas baru bagi tim tersebut.' },
+          { q: 'Apa nama dimensi asal America Chavez yang unik karena ia tidak memiliki varian alternatif?', options: ['Dark Dimension', 'Mirror Dimension', 'Utopian Parallel', 'Quantum Realm'], answer: 2, fact: 'America Chavez tidak pernah bermimpi karena mimpi adalah jendela kehidupan varian.' },
+          { q: 'Siapakah penyihir dari Dark Dimension yang muncul di mid-credits Multiverse of Madness?', options: ['Agatha Harkness', 'Clea', 'Morgan le Fay', 'Jennifer Kale'], answer: 1, fact: 'Clea adalah keponakan Dormammu sekaligus pasangan Doctor Strange di komik.' },
+          { q: 'Siapakah nama Celestial raksasa yang muncul sebagian dari Samudra Hindia dan dibekukan para Eternals?', options: ['Arishem', 'Tiamut', 'Eson', 'Knowhere'], answer: 1, fact: 'Pulau Tiamut menjadi sumber utama logam Adamantium di Bumi.' },
+          { q: 'Siapakah ilmuwan muda MIT pembuat baju zirah besi di Black Panther: Wakanda Forever?', options: ['Shuri', 'Riri Williams', 'Kamala Khan', 'Cassie Lang'], answer: 1, fact: 'Riri merancang detektor Vibranium untuk tugas kuliahnya di MIT.' },
+          { q: 'Apa nama kelompok pahlawan rahasia di Earth-838 yang mengadili Doctor Strange?', options: ['The Avengers', 'The Illuminati', 'The Defenders', 'The Watchers'], answer: 1, fact: 'Anggotanya termasuk Captain Carter, Reed Richards, Black Bolt, dan Charles Xavier.' },
+          { q: 'Siapakah nama putri Gorr yang dihidupkan kembali oleh Eternity di Thor: Love and Thunder?', options: ['Love', 'Hela', 'Sif', 'Valkyrie'], answer: 0, fact: 'Love diperankan oleh putri kandung Chris Hemsworth, India Rose Hemsworth.' },
+          { q: 'Musuh utama penguasa waktu yang terperangkap di Quantum Realm pada Quantumania adalah?', options: ['MODOK', 'Kang the Conqueror', 'Annihilus', 'Immortal'], answer: 1, fact: 'Kang diasingkan ke Quantum Realm oleh Dewan Kang karena dianggap terlalu berbahaya.' },
+          { q: 'Perubahan fisik permanen apa yang muncul di dahi Doctor Strange akibat Darkhold?', options: ['Tanduk', 'Mata ketiga', 'Rune merah', 'Rambut memutih'], answer: 1, fact: 'Mata ketiga menandakan jiwa Strange tersentuh korupsi sihir gelap.' },
+          { q: 'Siapakah penjahat berkepala raksasa di Quantum Realm yang ternyata adalah Darren Cross?', options: ['Arnim Zola', 'M.O.D.O.K.', 'Abomination', 'The Leader'], answer: 1, fact: 'M.O.D.O.K. merupakan akronim dari Mechanized Organism Designed Only for Killing.' },
+          { q: 'Siapakah mutan dari semesta Fox X-Men yang muncul di mid-credits film The Marvels?', options: ['Wolverine', 'Beast (Hank McCoy)', 'Cyclops', 'Magneto'], answer: 1, fact: 'Kelsey Grammer kembali memerankan Beast di semesta alternatif.' },
+          { q: 'Siapakah agen khusus TVA yang merekrut Deadpool di film Deadpool & Wolverine?', options: ['Mobius', 'Mr. Paradox', 'Hunter B-15', 'Ravonna'], answer: 1, fact: 'Mr. Paradox ingin mempercepat kehancuran Earth-10005.' },
+          { q: 'Siapakah karakter Gambit yang akhirnya debut di layar lebar bersama Deadpool di The Void?', options: ['Remy LeBeau', 'Scott Summers', 'Kurt Wagner', 'Warren Worthington'], answer: 0, fact: 'Channing Tatum akhirnya mewujudkan perannya sebagai Gambit.' },
+          { q: 'Siapakah pahlawan berkekuatan super sekaligus sisi gelap bernama "The Void" di film Thunderbolts*?', options: ['John Walker', 'Bob Reynolds (Sentry)', 'Alexei Shostakov', 'Taskmaster'], answer: 1, fact: 'Sentry memiliki kekuatan setara "seribu matahari meledak".' },
+          { q: 'Apa nama senjata palu Kree penyerap energi milik Dar-Benn di The Marvels?', options: ['Stormbreaker', 'Universal Weapon', 'Cosmi-Rod', 'Quantum Hammer'], answer: 1, fact: 'Dar-Benn memakainya bersama satu gelang Quantum Band.' },
+          { q: 'Di planet manakah penduduknya berkomunikasi melalui nyanyian dalam The Marvels?', options: ['Aladna', 'Sakaar', 'Xandar', 'Contraxia'], answer: 0, fact: 'Carol Danvers sempat menikah secara politis dengan Pangeran Yan dari Aladna.' },
+          { q: 'Apa nama kapal luar angkasa ikonik yang dipakai keluarga Fantastic Four di First Steps?', options: ['Milano', 'Excelsior / Marvel-1', 'Benatar', 'Statesman'], answer: 1, fact: 'Desain roket retro-futuristiknya terinspirasi dari era perlombaan antariksa 1960-an.' },
+          { q: 'Siapakah karakter ninja pembunuh bersenjata Sai yang ikut bertarung di The Void?', options: ['Psylocke', 'Elektra Natchios', 'Lady Deathstrike', 'Black Widow'], answer: 1, fact: 'Jennifer Garner kembali memerankan Elektra setelah hampir 20 tahun.' },
+          { q: 'Siapakah aktor pemeran Adam Warlock di Guardians of the Galaxy Vol. 3?', options: ['Will Poulter', 'Tom Holland', 'Austin Butler', 'Timothée Chalamet'], answer: 0, fact: 'Adam Warlock diciptakan oleh Ayesha dari bangsa Sovereign.' },
+          { q: 'Apa nama adik perempuan Natasha Romanoff yang menjadi Black Widow baru?', options: ['Yelena Belova', 'Melina Vostokoff', 'Antonia Dreykov', 'Kate Bishop'], answer: 0, fact: 'Yelena kemudian bergabung dengan tim Thunderbolts*.' },
+          { q: 'Siapakah nama ayah angkat Shang-Chi sekaligus pemimpin asli organisasi Ten Rings?', options: ['Xu Wenwu', 'Trevor Slattery', 'Razor Fist', 'Death Dealer'], answer: 0, fact: 'Wenwu telah hidup lebih dari seribu tahun berkat kekuatan sepuluh gelang.' },
+          { q: 'Apa nama kota bawah tanah para pemberontak di Quantum Realm pada Quantumania?', options: ['Axia', 'Chronopolis', 'Attilan', 'Lemuria'], answer: 0, fact: 'Pemberontak ini dipimpin oleh Jentorra.' },
+          { q: 'Siapakah pemimpin utama para Eternals di Bumi sebelum digantikan Sersi?', options: ['Ajak', 'Ikaris', 'Thena', 'Gilgamesh'], answer: 0, fact: 'Ajak adalah satu-satunya Eternal yang bisa berkomunikasi langsung dengan Arishem.' },
+          { q: 'Siapakah Eternal yang memiliki kekuatan berlari super cepat dan tunarungu?', options: ['Makkari', 'Phastos', 'Kingo', 'Sprite'], answer: 0, fact: 'Makkari diperankan oleh aktris tunarungu Lauren Ridloff.' },
+          { q: 'Siapakah nama varian Captain Marvel dari Earth-838 yang menjadi anggota Illuminati?', options: ['Carol Danvers', 'Maria Rambeau', 'Monica Rambeau', 'Dar-Benn'], answer: 1, fact: 'Di Earth-838, Maria Rambeau-lah yang menerima ledakan mesin Light-Speed.' },
+          { q: 'Apa nama penjahat pengendali pikiran dari film Black Widow?', options: ['General Dreykov', 'Taskmaster', 'Red Guardian', 'Ross'], answer: 0, fact: 'Dreykov mengendalikan para Black Widow menggunakan feromon khusus.' },
+          { q: 'Siapakah nama makhluk raksasa tanpa wajah yang menjadi teman peliharaan di desa Ta Lo?', options: ['Morris', 'Dijiang', 'Rocket', 'Goose'], answer: 0, fact: 'Morris adalah makhluk mitologis Hundun.' },
+          { q: 'Siapakah nama kakak kandung Xu Shang-Chi yang mengambil alih Ten Rings?', options: ['Xu Xialing', 'Ying Li', 'Ying Nan', 'Katy'], answer: 0, fact: 'Xialing mengubah Ten Rings menjadi organisasi yang juga melatih perempuan.' },
+          { q: 'Apa nama pulau tempat seluruh negara berebut deposit Adamantium di Brave New World?', options: ['Madripoor', 'Celestial Island (Tiamut)', 'Genosha', 'Krakoa'], answer: 1, fact: 'Tiamut menjadi rebutan geopolitik dunia.' },
+          { q: 'Apa istilah untuk sosok penting yang menjaga kestabilan suatu semesta seperti di Deadpool & Wolverine?', options: ['Nexus Being', 'Anchor Being', 'Variant Zero', 'Prime Hero'], answer: 1, fact: 'Jika Anchor Being mati, semestanya perlahan membusuk dan musnah.' },
+          { q: 'Siapakah pendamping setia Sam Wilson yang menjadi Falcon baru di Brave New World?', options: ['Joaquin Torres', 'Isaiah Bradley', 'Bucky Barnes', 'John Walker'], answer: 0, fact: 'Joaquin adalah seorang letnan Angkatan Udara AS.' },
+          { q: 'Apa nama mantan prajurit Soviet bernama Alexei Shostakov di Black Widow & Thunderbolts*?', options: ['Red Guardian', 'Winter Soldier', 'Crimson Dynamo', 'Ursa Major'], answer: 0, fact: 'Alexei mengklaim pernah bertarung melawan Captain America di tahun 1980-an.' },
+          { q: 'Apa nama hewan sahabat berang-berang milik Rocket Raccoon saat di eksperimen High Evolutionary?', options: ['Lylla', 'Floor', 'Teefs', 'Cosmo'], answer: 0, fact: 'Lylla, Teefs, dan Floor adalah sahabat masa kecil Rocket.' },
+          { q: 'Siapakah anjing kosmik telepati yang menjadi penjaga keamanan Knowhere?', options: ['Cosmo', 'Lockjaw', 'Lucky', 'Krypto'], answer: 0, fact: 'Cosmo selalu ingin dipanggil "good dog".' },
+          { q: 'Siapakah nama antagonis yang membunuh para dewa dengan Necrosword di Thor: Love and Thunder?', options: ['Gorr the God Butcher', 'Hela', 'Malekith', 'Surtur'], answer: 0, fact: 'Gorr diperankan oleh Christian Bale.' },
+          { q: 'Di mana letak kerajaan Wakanda yang berpindah pemerintahan ke Shuri di Wakanda Forever?', options: ['Afrika Timur', 'Afrika Selatan', 'Afrika Barat', 'Afrika Utara'], answer: 0, fact: 'Shuri menciptakan Heart-Shaped Herb sintetis untuk menjadi Black Panther baru.' }
         ]
       },
       series: {
@@ -486,7 +574,42 @@
           { q: 'Siapakah putri Talos yang menyerap DNA Avengers (The Harvest) di akhir Secret Invasion?', options: ['Varra', 'G’iah', 'Soren', 'Klara'], answer: 1, fact: 'G’iah menjadi makhluk paling kuat di Bumi setelah pertempuran melawan Gravik.' },
           { q: 'Siapakah varian superhero asli MCU yang debut di What If...? Season 2 sebagai pahlawan Mohawk?', options: ['Echo', 'Kahhori', 'Shuri', 'Wasp'], answer: 1, fact: 'Kahhori memperoleh kekuatan kosmik dari danau berenergi Tesseract.' },
           { q: 'Siapakah identitas asli Rio Vidal, sang Green Witch di Agatha All Along?', options: ['Morgan le Fay', 'Death (Mistress Death)', 'Hela', 'Chthon'], answer: 1, fact: 'Rio Vidal adalah personifikasi kosmik dari Kematian.' },
-          { q: 'Siapakah nama karakter monster rawa bersahabat dalam Werewolf by Night?', options: ['Groot', 'Man-Thing (Ted)', 'Abomination', 'Sasquatch'], answer: 1, fact: 'Man-Thing merupakan penjaga Nexus of All Realities di komik Marvel.' }
+          { q: 'Siapakah nama karakter monster rawa bersahabat dalam Werewolf by Night?', options: ['Groot', 'Man-Thing (Ted)', 'Abomination', 'Sasquatch'], answer: 1, fact: 'Man-Thing merupakan penjaga Nexus of All Realities di komik Marvel.' },
+          { q: 'Siapakah sosok pertama yang ditunjuk pemerintah AS sebagai Captain America baru di The Falcon and the Winter Soldier?', options: ['John Walker', 'Isaiah Bradley', 'Joaquin Torres', 'Lemar Hoskins'], answer: 0, fact: 'John Walker kemudian direkrut dengan kode nama U.S. Agent.' },
+          { q: 'Apa nama gelang pusaka keluarga yang membuka kekuatan mutan Kamala Khan di Ms. Marvel?', options: ['Ten Rings', 'Quantum Bands / Bangle', 'Nega-Bands', 'Sling Ring'], answer: 1, fact: 'Gelang milik Kamala ditemukan oleh nenek buyutnya, Aisha.' },
+          { q: 'Siapakah nama entitas pencipta TVA di akhir Loki Season 1?', options: ['Kang the Conqueror', 'He Who Remains', 'Victor Timely', 'Rama-Tut'], answer: 1, fact: 'He Who Remains menciptakan Sacred Timeline untuk mencegah perang Multiverse.' },
+          { q: 'Mengapa mantra Agatha gagal berfungsi saat melawan Wanda di langit Westview?', options: ['Energi habis', 'Wanda mengukir Runes di dinding Hex', 'Vision menyerap sihirnya', 'Mind Stone'], answer: 1, fact: 'Di dalam ruang berukir Rune, hanya penyihir yang mengukirnya yang bisa memakai sihir.' },
+          { q: 'Siapakah varian jahat Doctor Strange di What If...? yang menghancurkan semestanya sendiri?', options: ['Sinister Strange', 'Strange Supreme', 'Defender Strange', 'Zombie Strange'], answer: 1, fact: 'Ia melanggar Absolute Point demi menghidupkan kembali Christine Palmer.' },
+          { q: 'Bagaimana Jennifer Walters mendapatkan kekuatan Hulk di She-Hulk?', options: ['Bom Gamma', 'Kontaminasi darah Bruce Banner', 'Eksperimen HYDRA', 'Tesseract'], answer: 1, fact: 'Jennifer mampu mempertahankan kesadaran penuh saat menjadi She-Hulk.' },
+          { q: 'Siapakah pemimpin pemberontak radikal Skrull di serial Secret Invasion?', options: ['Talos', 'Gravik', 'G’iah', 'Varra'], answer: 1, fact: 'Gravik kecewa karena Fury gagal menemukan planet baru untuk Skrull.' },
+          { q: 'Apa pekerjaan Vision dalam realitas sitkom Westview di WandaVision?', options: ['Akuntan bank', 'Analis data di Computational Services Inc.', 'Guru', 'Jurnalis'], answer: 1, fact: 'Vision bingung karena perusahaannya tidak memproduksi produk nyata apa pun.' },
+          { q: 'Siapakah veteran Super Soldier kulit hitam yang disembunyikan pemerintah AS?', options: ['Isaiah Bradley', 'Eli Bradley', 'Lemar Hoskins', 'T’Chaka'], answer: 0, fact: 'Sam Wilson membuat bagian khusus untuk Isaiah di museum Smithsonian.' },
+          { q: 'Apa nama kepribadian ketiga milik Marc Spector yang brutal di post-credits Moon Knight?', options: ['Steven Grant', 'Jake Lockley', 'Arthur Harrow', 'Anton Mogart'], answer: 1, fact: 'Jake Lockley bekerja sebagai sopir limusin berbahasa Spanyol.' },
+          { q: 'Siapakah mantan pemimpin Tracksuit Mafia yang menjadi tokoh utama serial Echo?', options: ['Yelena Belova', 'Maya Lopez', 'Eleanor Bishop', 'Valentina'], answer: 1, fact: 'Maya Lopez adalah superhero tunarungu dan amputee pertama di MCU.' },
+          { q: 'Apa nama perjalanan gaib berbahaya yang ditempuh Agatha Harkness?', options: ['Astral Plane', 'The Witches’ Road', 'Dark Dimension', 'Quantum Tunnel'], answer: 1, fact: 'Legenda ini sebenarnya berasal dari balada Agatha dan putranya.' },
+          { q: 'Siapakah nama agen TVA yang selalu ingin mengendarai jet ski?', options: ['Mobius M. Mobius', 'Hunter B-15', 'Casey', 'O.B.'], answer: 0, fact: 'Mobius diperankan oleh Owen Wilson.' },
+          { q: 'Siapakah varian perempuan Loki yang menjadi partner utamanya di serial Loki?', options: ['Sylvie', 'Amora', 'Hela', 'Sigyn'], answer: 0, fact: 'Sylvie hidup bersembunyi di berbagai kiamat (apocalypse) sepanjang waktu.' },
+          { q: 'Siapakah narator kosmik yang mengamati seluruh kejadian di serial animasi What If...?', options: ['The Watcher (Uatu)', 'The Living Tribunal', 'Eternity', 'Arishem'], answer: 0, fact: 'Uatu bersumpah tidak pernah campur tangan sebelum akhirnya melawan Infinity Ultron.' },
+          { q: 'Apa nama anjing golden retriever bermata satu yang diadopsi Clint dan Kate di Hawkeye?', options: ['Lucky the Pizza Dog', 'Cosmo', 'Goose', 'Lockjaw'], answer: 0, fact: 'Lucky dinamai Pizza Dog karena sangat menyukai pizza.' },
+          { q: 'Siapakah pemburu manusia serigala utama dalam spesial Marvel Werewolf by Night?', options: ['Jack Russell', 'Elsa Bloodstone', 'Ted', 'Blade'], answer: 0, fact: 'Jack Russell diperankan oleh Gael García Bernal.' },
+          { q: 'Siapakah pengacara buta yang menjadi cameo penting di serial She-Hulk dan Spider-Man?', options: ['Matt Murdock (Daredevil)', 'Foggy Nelson', 'Wilson Fisk', 'Frank Castle'], answer: 0, fact: 'Matt mengenakan kostum kuning-merah klasik di serial She-Hulk.' },
+          { q: 'Siapakah organisasi pemberontak remaja berflag merah di The Falcon and the Winter Soldier?', options: ['Flag Smashers', 'HYDRA', 'Tracksuit Mafia', 'Ten Rings'], answer: 0, fact: 'Kelompok ini dipimpin oleh Karli Morgenthau.' },
+          { q: 'Siapakah karakter sahabat terbaik Kamala Khan yang sangat jenius dalam bidang teknologi?', options: ['Bruno Carrelli', 'Nakia Bahadir', 'Zoe Zimmer', 'Kamran'], answer: 0, fact: 'Bruno adalah orang pertama yang menyadari bahwa Kamala adalah mutan.' },
+          { q: 'Apa nama senjata pedang pusaka yang muncul di lelang gelap serial Hawkeye?', options: ['Ronin’s Sword', 'Stormbreaker', 'Ebony Blade', 'Twilight Sword'], answer: 0, fact: 'Pedang ini pernah dipakai Clint Barton saat menjadi vigilante Ronin.' },
+          { q: 'Siapakah yang membekali kekuatan dewi Mesir Taweret sebagai avatar sementara di Moon Knight?', options: ['Layla El-Faouly (Scarlet Scarab)', 'Marc Spector', 'Steven Grant', 'Arthur Harrow'], answer: 0, fact: 'Layla adalah superhero wanita Mesir pertama di MCU.' },
+          { q: 'Di serial WandaVision, agensi pemerintah apa yang mengawasi kubah Hex Westview dari luar?', options: ['S.W.O.R.D.', 'S.H.I.E.L.D.', 'TVA', 'Damage Control'], answer: 0, fact: 'S.W.O.R.D. dipimpin oleh Tyler Hayward.' },
+          { q: 'Siapakah pahlawan dari What If...? yang merupakan Peggy Carter penerima serum Super Soldier?', options: ['Captain Carter', 'Captain Britain', 'Agent Carter', 'Red Guardian'], answer: 0, fact: 'Varian Captain Carter juga muncul sebagai anggota Illuminati di Earth-838.' },
+          { q: 'Siapakah karakter yang menggantikan suara T’Challa (Star-Lord) di episode 2 What If...?', options: ['Chadwick Boseman', 'Michael B. Jordan', 'Anthony Mackie', 'Don Cheadle'], answer: 0, fact: 'Ini adalah salah satu penampilan suara terakhir Chadwick Boseman.' },
+          { q: 'Apa nama kekuatan mistis yang memungkinkan Wanda menciptakan realitas Westview?', options: ['Chaos Magic', 'Eldritch Magic', 'Dark Magic', 'Quantum Energy'], answer: 0, fact: 'Chaos Magic membuat Wanda dinobatkan sebagai Scarlet Witch sejati.' },
+          { q: 'Siapakah varian Vision berwarna putih pucat tanpa emosi yang bertarung di akhir WandaVision?', options: ['White Vision', 'Spectral Vision', 'Ultron Vision', 'Hex Vision'], answer: 0, fact: 'Vision dari Hex memulihkan ingatan White Vision sebelum ia terbang pergi.' },
+          { q: 'Apa nama kekuatan sihir utama yang dipakai Agatha Harkness untuk menyerap sihir lain?', options: ['Purple Energy (Dark Magic)', 'Chaos Magic', 'Gamma Energy', 'Pym Energy'], answer: 0, fact: 'Agatha menyerap kekuatan penyihir lain setiap kali mereka menyerangnya.' },
+          { q: 'Siapakah anggota Coven Agatha yang merupakan ahli ramuan (potions witch)?', options: ['Jennifer Kale', 'Lilia Calderu', 'Alice Wu-Gulliver', 'Sharon Davis'], answer: 0, fact: 'Jennifer Kale adalah seorang influencer produk kecantikan yang kekuatannya tersegel.' },
+          { q: 'Siapakah anggota Coven Agatha yang merupakan penyihir ramalan (divination witch)?', options: ['Lilia Calderu', 'Jennifer Kale', 'Alice Wu-Gulliver', 'Rio Vidal'], answer: 0, fact: 'Lilia melompati garis waktunya sendiri sepanjang episode 7.' },
+          { q: 'Siapakah penjahat utama yang memburu Kamala Khan menggunakan gelang di Ms. Marvel?', options: ['Clandestines (Najma)', 'Damage Control', 'Tracksuit Mafia', 'Skrulls'], answer: 0, fact: 'Mereka berasal dari dimensi Noor.' },
+          { q: 'Siapakah nama asli karakter Punisher yang kembali beraksi di Daredevil: Born Again?', options: ['Frank Castle', 'Matt Murdock', 'Billy Russo', 'Wilson Fisk'], answer: 0, fact: 'Jon Bernthal kembali memerankan Frank Castle.' },
+          { q: 'Siapakah karakter sahabat dan rekan firma hukum Matt Murdock di Daredevil?', options: ['Foggy Nelson', 'Ben Urich', 'Brett Mahoney', 'Leland Owlsley'], answer: 0, fact: 'Matt, Foggy, dan Karen Page adalah trio ikonik Hell’s Kitchen.' },
+          { q: 'Siapakah nama organisasi penegak hukum pemerintah yang memburu para pahlawan muda di Ms. Marvel?', options: ['Damage Control (DODC)', 'S.W.O.R.D.', 'FBI', 'CIA'], answer: 0, fact: 'DODC awalnya dibentuk untuk membersihkan puing-puing pertempuran Avengers.' },
+          { q: 'Apa nama pesawat atau markas tempat Nick Fury tinggal di luar angkasa sebelum Secret Invasion?', options: ['S.A.B.E.R.', 'The Peak', 'Helicarrier', 'Knowhere'], answer: 0, fact: 'Stasiun S.A.B.E.R. juga menjadi latar utama film The Marvels.' }
         ]
       },
       lore: {
@@ -506,7 +629,42 @@
           { q: 'Siapakah pengisi suara resmi Groot di seluruh film Guardians of the Galaxy?', options: ['Bradley Cooper', 'Vin Diesel', 'James Gunn', 'Sean Gunn'], answer: 1, fact: 'Vin Diesel merekam kalimat "I am Groot" dalam lebih dari 15 bahasa berbeda.' },
           { q: 'Apa nama pesawat induk terbang raksasa milik S.H.I.E.L.D. yang muncul di The Avengers?', options: ['Quinjet', 'Helicarrier', 'Benatar', 'Zephyr'], answer: 1, fact: 'Helicarrier dilengkapi turbin raksasa dan kemampuan kamuflase optik.' },
           { q: 'Apa nama negara fiktif di Eropa Timur tempat asal Wanda dan Pietro Maximoff?', options: ['Latveria', 'Sokovia', 'Symkaria', 'Madripoor'], answer: 1, fact: 'Sokovia hancur lebur akibat serangan Ultron pada tahun 2015.' },
-          { q: 'Siapakah karakter wanita pertama yang pernah mengangkat palu Mjolnir di MCU selain Thor dan Vision?', options: ['Hela', 'Jane Foster (Mighty Thor)', 'Sif', 'Valkyrie'], answer: 1, fact: 'Thor secara tidak sadar memantrai Mjolnir untuk selalu melindungi Jane Foster.' }
+          { q: 'Siapakah karakter wanita pertama yang pernah mengangkat palu Mjolnir di MCU selain Thor dan Vision?', options: ['Hela', 'Jane Foster (Mighty Thor)', 'Sif', 'Valkyrie'], answer: 1, fact: 'Thor secara tidak sadar memantrai Mjolnir untuk selalu melindungi Jane Foster.' },
+          { q: 'Apa nama planet gabungan tambalan dari berbagai semesta yang menjadi latar utama Secret Wars (2015)?', options: ['Battleworld', 'The Void', 'Sakaar', 'Knowhere'], answer: 0, fact: 'Battleworld diciptakan dan diperintah oleh God Emperor Doom.' },
+          { q: 'Siapakah negara asal fiktif Victor von Doom (Doctor Doom) di komik Marvel?', options: ['Latveria', 'Sokovia', 'Wakanda', 'Madripoor'], answer: 0, fact: 'Doctor Doom adalah penguasa tunggal sekaligus ilmuwan jenius Latveria.' },
+          { q: 'Apa nama entitas kosmik pemakan planet yang menjadi ancaman utama Fantastic Four?', options: ['Galactus', 'Thanos', 'Arishem', 'Dormammu'], answer: 0, fact: 'Galactus selalu didampingi oleh herald seperti Silver Surfer.' },
+          { q: 'Siapakah nama herald perempuan Silver Surfer yang muncul di Fantastic Four: First Steps?', options: ['Shalla-Bal', 'Norrin Radd', 'Terrax', 'Firelord'], answer: 0, fact: 'Shalla-Bal diperankan oleh Julia Garner.' },
+          { q: 'Apa warna batu Power Stone yang dihancurkan untuk menyelamatkan Xandar?', options: ['Ungu', 'Merah', 'Kuning', 'Biru'], answer: 0, fact: 'Power Stone pertama kali ditemukan Peter Quill di dalam Orb di planet Morag.' },
+          { q: 'Apa warna batu Reality Stone (Aether)?', options: ['Merah', 'Biru', 'Hijau', 'Oranye'], answer: 0, fact: 'Reality Stone mampu mengubah bentuk materi menjadi fluida atau energi.' },
+          { q: 'Apa warna batu Space Stone (Tesseract)?', options: ['Biru', 'Hijau', 'Ungu', 'Kuning'], answer: 0, fact: 'Space Stone memungkinkan teleportasi ke seluruh penjuru alam semesta.' },
+          { q: 'Apa warna batu Mind Stone yang berada di dahi Vision?', options: ['Kuning', 'Oranye', 'Biru', 'Merah'], answer: 0, fact: 'Mind Stone memberikan kecerdasan tingkat tinggi kepada Ultron dan Vision.' },
+          { q: 'Apa warna batu Soul Stone yang dijaga Red Skull di Vormir?', options: ['Oranye', 'Hijau', 'Merah', 'Ungu'], answer: 0, fact: 'Soul Stone menuntut pengorbanan jiwa yang paling dicintai.' },
+          { q: 'Siapakah aktor pengisi suara Rocket Raccoon di seluruh film Guardians?', options: ['Bradley Cooper', 'Vin Diesel', 'Chris Pratt', 'Dave Bautista'], answer: 0, fact: 'Sean Gunn melakukan motion capture fisik untuk Rocket di lokasi syuting.' },
+          { q: 'Apa nama tempat pelatihan para penyihir di Nepal tempat Doctor Strange belajar?', options: ['Kamar-Taj', 'Ta Lo', 'K’un-Lun', 'New York Sanctum'], answer: 0, fact: 'Kamar-Taj adalah pusat perlindungan Bumi dari ancaman mistis.' },
+          { q: 'Berapa jumlah Sanctum Sanctorum yang melindungi Bumi dari ancaman dimensi gelap?', options: ['3 (New York, London, Hong Kong)', '2', '4', '5'], answer: 0, fact: 'Ketiganya membentuk perisai sihir global mengelilingi Bumi.' },
+          { q: 'Apa nama logam mistis dari Nidavellir tempat Mjolnir dan Stormbreaker ditempa?', options: ['Uru', 'Vibranium', 'Adamantium', 'Carbonadium'], answer: 0, fact: 'Uru memiliki sifat mampu menyerap energi sihir yang sangat besar.' },
+          { q: 'Siapakah nama pembuat senjata raksasa di Nidavellir?', options: ['Eitri', 'Odin', 'Heimdall', 'Tyr'], answer: 0, fact: 'Eitri diperankan oleh Peter Dinklage.' },
+          { q: 'Apa nama pulau bebas kejahatan di Asia Tenggara dalam semesta Marvel?', options: ['Madripoor', 'Genosha', 'Krakoa', 'Attilan'], answer: 0, fact: 'Madripoor dipimpin oleh Power Broker di serial The Falcon and the Winter Soldier.' },
+          { q: 'Siapakah karakter Power Broker yang identitasnya terungkap di akhir The Falcon and the Winter Soldier?', options: ['Sharon Carter', 'Zemo', 'Valentina', 'Bucky'], answer: 0, fact: 'Sharon menjual rahasia pemerintah di Madripoor setelah menjadi buronan.' },
+          { q: 'Siapakah nama anjing yang pernah berada di pesawat Apollo dan tinggal di Knowhere?', options: ['Cosmo the Spacedog', 'Lockjaw', 'Lucky', 'Goose'], answer: 0, fact: 'Cosmo adalah anjing Soviet dengan kemampuan telekinesis.' },
+          { q: 'Apa nama kode misi perjalanan waktu Avengers di film Endgame?', options: ['Time Heist', 'Operation Paperclip', 'Project Insight', 'Project P.E.G.A.S.U.S.'], answer: 0, fact: 'Time Heist terinspirasi dari film perampokan klasik.' },
+          { q: 'Apa nama proyek tiga Helicarrier bersenjata milik HYDRA di The Winter Soldier?', options: ['Project Insight', 'Project Rebirth', 'Project P.E.G.A.S.U.S.', 'Project Tahiti'], answer: 0, fact: 'Algoritma Arnim Zola dipakai untuk menargetkan jutaan orang sekaligus.' },
+          { q: 'Apa nama proyek militer Perang Dunia II yang mengubah Steve Rogers menjadi Captain America?', options: ['Project Rebirth', 'Project Insight', 'Weapon X', 'Project Tahiti'], answer: 0, fact: 'Serum tersebut diciptakan oleh Dr. Abraham Erskine.' },
+          { q: 'Apa nama asli dari karakter Hawkeye?', options: ['Clint Barton', 'Sam Wilson', 'Scott Lang', 'Natasha Romanoff'], answer: 0, fact: 'Clint adalah ayah dari tiga anak yang tinggal di pertanian tersembunyi.' },
+          { q: 'Apa nama asli dari karakter Black Widow pertama?', options: ['Natasha Romanoff', 'Yelena Belova', 'Melina Vostokoff', 'Maria Hill'], answer: 0, fact: 'Natasha mengorbankan dirinya di Vormir demi mendapatkan Soul Stone.' },
+          { q: 'Di manakah asal kalimat "I can do this all day"?', options: ['Steve Rogers (Captain America)', 'Tony Stark', 'Thor', 'Peter Parker'], answer: 0, fact: 'Kalimat ini pertama kali diucapkan Steve saat masih kurus di gang Brooklyn.' },
+          { q: 'Siapakah yang selalu menjadi cameo ikonik di hampir seluruh film MCU Phase 1–3?', options: ['Stan Lee', 'Kevin Feige', 'Jack Kirby', 'Joe Russo'], answer: 0, fact: 'Cameo terakhir Stan Lee adalah di film Avengers: Endgame.' },
+          { q: 'Apa nomor ruangan/apartemen atau angka easter egg yang sering merujuk pada komik pertama Avengers?', options: ['1963', '1984', '1999', '2008'], answer: 0, fact: 'Komik The Avengers #1 terbit pada September 1963.' },
+          { q: 'Apa nama kode rahasia yang diucapkan Tony Stark untuk memicu seluruh pasukan baju zirah di Iron Man 3?', options: ['House Party Protocol', 'Clean Slate Protocol', 'Veronica', 'Barn Door'], answer: 0, fact: 'Clean Slate Protocol adalah perintah untuk meledakkan seluruh kostum.' },
+          { q: 'Apa nama satelit penyedia suku cadang Hulkbuster di Avengers: Age of Ultron?', options: ['Veronica', 'Edith', 'Friday', 'Karen'], answer: 0, fact: 'Nama Veronica diambil dari komik Archie sebagai candaan terhadap Betty Ross.' },
+          { q: 'Apa nama cincin ajaib pembuka portal yang digunakan para Master of the Mystic Arts?', options: ['Sling Ring', 'Ten Rings', 'Quantum Band', 'Eye of Agamotto'], answer: 0, fact: 'Sling Ring membutuhkan fokus dan bayangan jelas tentang tujuan.' },
+          { q: 'Siapakah nama presiden Marvel Studios yang menjadi otak arsitektur seluruh MCU?', options: ['Kevin Feige', 'James Gunn', 'Joe Russo', 'Jon Favreau'], answer: 0, fact: 'Kevin Feige selalu mengenakan topi baseball ikonik di setiap acara.' },
+          { q: 'Apa film pertama yang resmi membuka era Marvel Cinematic Universe pada tahun 2008?', options: ['Iron Man', 'The Incredible Hulk', 'Thor', 'Captain America'], answer: 0, fact: 'Kesuksesan Iron Man (2008) melahirkan konsep shared universe terbesar di Hollywood.' },
+          { q: 'Siapakah sutradara film Iron Man (2008) sekaligus pemeran Happy Hogan?', options: ['Jon Favreau', 'Joss Whedon', 'James Gunn', 'Taika Waititi'], answer: 0, fact: 'Jon Favreau juga menjadi produser eksekutif di banyak film Avengers.' },
+          { q: 'Berapa lama durasi waktu antara Iron Man (2008) hingga Avengers: Endgame (2019)?', options: ['11 tahun', '8 tahun', '15 tahun', '10 tahun'], answer: 0, fact: 'Era ini dikenal sebagai Infinity Saga yang terdiri dari 23 film.' },
+          { q: 'Apa nama asli dari karakter Falcon / Captain America baru?', options: ['Sam Wilson', 'James Rhodes', 'Bucky Barnes', 'John Walker'], answer: 0, fact: 'Sam Wilson resmi menjadi Captain America baru di akhir serialnya.' },
+          { q: 'Apa judul film yang akan menjadi puncak penutup Multiverse Saga?', options: ['Avengers: Secret Wars', 'Avengers: Age of Ultron', 'Avengers: Endgame', 'Avengers: Civil War'], answer: 0, fact: 'Secret Wars dijadwalkan menjadi pertemuan akbar pahlawan dari berbagai semesta.' },
+          { q: 'Apa nama slogan khas yang identik dengan seluruh penggemar berat Marvel?', options: ['I Love You 3000', 'May the Force', 'Live Long', 'Winter is Coming'], answer: 0, fact: 'Kalimat ini menjadi simbol emosional penutup perjalanan Tony Stark di MCU.' }
         ]
       }
     };
@@ -524,6 +682,7 @@
     let lives = 3;
     let snapsLeft = 2;
     let timeStonesLeft = 1;
+    let cluesLeft = 2;
     let isTimerFrozen = false;
     let wrongQuestionsInRound = [];
     let hasAnswered = false;
@@ -694,6 +853,7 @@
       lives = 3;
       snapsLeft = 2;
       timeStonesLeft = 1;
+      cluesLeft = 2;
       isTimerFrozen = false;
       wrongQuestionsInRound = [];
       hasAnswered = false;
@@ -714,6 +874,7 @@
       document.getElementById('result-view').classList.add('hidden');
       updateSnapUI();
       updateTimeStoneUI();
+      updateClueUI();
       updateLivesUI();
       renderQuestion();
     }
@@ -754,19 +915,59 @@
       }
     }
 
+    function updateClueUI() {
+      const btn = document.getElementById('btn-clue');
+      const countEl = document.getElementById('clue-left');
+      if (!btn || !countEl) return;
+      countEl.textContent = cluesLeft;
+      if (cluesLeft <= 0) {
+        btn.disabled = true;
+        btn.classList.add('opacity-40', 'cursor-not-allowed');
+      } else {
+        btn.disabled = false;
+        btn.classList.remove('opacity-40', 'cursor-not-allowed');
+      }
+    }
+
+    window.useMindStoneClue = function() {
+      if (hasAnswered || cluesLeft <= 0) return;
+      const qData = sessionQuestions[currentQuestionIndex];
+      const clueBox = document.getElementById('clue-box');
+      const clueText = document.getElementById('clue-text');
+      const ansWord = qData.options[qData.answer];
+      const firstLetter = ansWord.charAt(0).toUpperCase();
+      clueText.textContent = `Jawaban benar diawali huruf "${firstLetter}" dan terdiri dari ${ansWord.length} karakter.`;
+      clueBox.classList.remove('hidden');
+      cluesLeft--;
+      updateClueUI();
+      playTone(740, 'sine', 0.14, 0, 0.08);
+      showToast('💡 Petunjuk Mind Stone ditampilkan!');
+    };
+
+    // Fungsi Bantuan 50:50 Thanos Snap (menghapus 2 opsi jawaban salah)
     window.useThanosSnap = function() {
       if (hasAnswered || snapsLeft <= 0) return;
       const qData = sessionQuestions[currentQuestionIndex];
-      const wrongIndices = [0, 1, 2, 3].filter((i) => i !== qData.answer);
-      const toRemove = shuffleArray(wrongIndices).slice(0, 2);
       const btns = document.getElementById('options-container').children;
-      toRemove.forEach((idx) => {
-        if (btns[idx]) btns[idx].classList.add('snapped-option');
+      const wrongIndices = [];
+      for (let i = 0; i < btns.length; i++) {
+        if (i !== qData.answer && !btns[i].classList.contains('snapped-option')) {
+          wrongIndices.push(i);
+        }
+      }
+      if (wrongIndices.length === 0) return;
+
+      const toSnap = shuffleArray(wrongIndices).slice(0, 2);
+      toSnap.forEach((idx) => {
+        btns[idx].classList.add('snapped-option');
+        btns[idx].disabled = true;
       });
+
       snapsLeft--;
       updateSnapUI();
-      playTone(300, 'square', 0.1, 0, 0.06);
-      showToast('🫰 Thanos Snap! 2 opsi salah lenyap jadi debu.');
+      playTone(180, 'sawtooth', 0.2, 0, 0.07);
+      playTone(120, 'sine', 0.25, 0.1, 0.06);
+      showToast('🫰 Thanos Snap! 2 opsi salah menghilang.');
     };
 
     window.useTimeStone = function() {
@@ -850,6 +1051,8 @@
       }
 
       document.getElementById('question-text').textContent = qData.q;
+      document.getElementById('clue-box').classList.add('hidden');
+      document.getElementById('speed-bonus-pill').classList.add('hidden');
       document.getElementById('fact-box').classList.add('hidden');
 
       const nextBtn = document.getElementById('next-btn');
@@ -890,6 +1093,13 @@
         currentScore++;
         streak++;
         if (streak > bestStreak) bestStreak = streak;
+        // Speed Bonus jika menjawab benar saat timer tersisa >= 10 detik
+        if (timerEnabled && timeLeft >= 10) {
+          document.getElementById('speed-bonus-pill').classList.remove('hidden');
+        }
+        // Atmosfer Portal Glow jika streak >= 3
+        const arena = document.getElementById('quiz-arena');
+        if (streak >= 3) arena.classList.add('secret-wars-glow');
         if (!masteredQuestionIds.includes(qData.q)) {
           masteredQuestionIds.push(qData.q);
           try { localStorage.setItem('pk_mcu_mastered_v2', JSON.stringify(masteredQuestionIds)); } catch (e) {}
@@ -898,6 +1108,7 @@
         playCorrectSound();
       } else {
         streak = 0;
+        document.getElementById('quiz-arena').classList.remove('secret-wars-glow');
         wrongQuestionsInRound.push(qData);
         if (gameMode === 'survival') {
           lives--;
@@ -979,7 +1190,7 @@
       let tierDesc = '';
       if (pct >= 0.9) {
         tierTitle = 'The Watcher Tingkat Dewa';
-        tierDesc = `Gokil! Streak terbaik: ${bestStreak}. Lo sudah siap menghadapi Secret Wars!`;
+        tierDesc = `Gokil! Streak terbaik: ${bestStreak}. Lo sudah siap menghadapi Avengers: Doomsday!`;
       } else if (pct >= 0.7) {
         tierTitle = 'Sorcerer Supreme';
         tierDesc = `Keren banget! Streak terbaik: ${bestStreak}. Cuma kepleset dikit di detail sampingan.`;
@@ -1025,17 +1236,19 @@
       streak = 0;
       snapsLeft = 1;
       timeStonesLeft = 1;
+      cluesLeft = 1;
       hasAnswered = false;
       document.getElementById('question-view').classList.remove('hidden');
       document.getElementById('result-view').classList.add('hidden');
       updateSnapUI();
       updateTimeStoneUI();
+      updateClueUI();
       renderQuestion();
       showToast('Mode Review: Mengulang soal yang salah!');
     };
 
     function spawnPortalConfetti() {
-      const colors = ['#E11D48', '#F59E0B', '#FFFFFF', '#A855F7'];
+      const colors = ['#10B981', '#34D399', '#059669', '#FFFFFF', '#F59E0B'];
       for (let i = 0; i < 42; i++) {
         const piece = document.createElement('div');
         piece.className = 'confetti-piece';
@@ -1118,7 +1331,7 @@
       const catTitle = document.getElementById('result-category-name').textContent;
       const totalText = document.getElementById('result-total').textContent;
       const tier = document.getElementById('result-tier').textContent;
-      const shareStr = `Skor MCU Trivia: Road to Secret Wars gue di PALABUHANRATUKREATIF. (${catTitle}): ${currentScore}${totalText} — Gelar: "${tier}" (Streak ${bestStreak})!`;
+      const shareStr = `Skor MCU Trivia: Road to Doomsday gue di PALABUHANRATUKREATIF. (${catTitle}): ${currentScore}${totalText} — Gelar: "${tier}" (Streak ${bestStreak})!`;
 
       const tempInput = document.createElement('textarea');
       tempInput.value = shareStr;
@@ -1148,22 +1361,22 @@
         const totalText = document.getElementById('result-total').textContent;
 
         const grad = ctx.createLinearGradient(0, 0, 1080, 1920);
-        let accentColor = '#E11D48';
+        let accentColor = '#10B981';
         if (tierText.includes('Watcher')) {
-          accentColor = '#F59E0B';
-          grad.addColorStop(0, '#0A0A0B');
-          grad.addColorStop(1, '#2B1F08');
+          accentColor = '#34D399';
+          grad.addColorStop(0, '#07110D');
+          grad.addColorStop(1, '#064E3B');
         } else if (tierText.includes('Sorcerer')) {
-          accentColor = '#A855F7';
+          accentColor = '#10B981';
           grad.addColorStop(0, '#0A0A0B');
-          grad.addColorStop(1, '#1E1130');
+          grad.addColorStop(1, '#064E3B');
         } else if (tierText.includes('S.H.I.E.L.D.')) {
           accentColor = '#38BDF8';
           grad.addColorStop(0, '#0A0A0B');
           grad.addColorStop(1, '#0A1E2E');
         } else {
           grad.addColorStop(0, '#0A0A0B');
-          grad.addColorStop(1, '#1E1118');
+          grad.addColorStop(1, '#052E16');
         }
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 1080, 1920);
@@ -1178,7 +1391,7 @@
 
         ctx.fillStyle = accentColor;
         ctx.font = 'bold 34px Inter, sans-serif';
-        ctx.fillText('MCU TRIVIA: ROAD TO SECRET WARS', 540, 310);
+        ctx.fillText('MCU TRIVIA: ROAD TO DOOMSDAY', 540, 310);
 
         ctx.fillStyle = '#A1A1AA';
         ctx.font = 'bold 40px Inter, sans-serif';
@@ -1201,7 +1414,7 @@
         ctx.fillText('Berani adu skor? Cek di PALABUHANRATUKREATIF.', 540, 1680);
 
         const link = document.createElement('a');
-        link.download = 'skor-mcu-secret-wars.png';
+        link.download = 'skor-mcu-doomsday.png';
         link.href = canvas.toDataURL('image/png');
         link.click();
         showToast('Kartu IG Story berhasil diunduh!');
@@ -1248,7 +1461,16 @@
       updateTotalBankLabel();
       updateOverallProgress();
       renderLeaderboard();
-      setGameMode('20');
+      // Set tampilan mode aktif tanpa double startRound()
+      ['10', '20', '50', 'survival'].forEach((m) => {
+        const btn = document.getElementById(`mode-${m}`);
+        if (!btn) return;
+        if (m === gameMode) {
+          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold border border-volix-red bg-volix-red text-white badge-on-red transition cursor-pointer';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold border border-volix-border bg-volix-card text-gray-300 hover:border-volix-red/50 transition cursor-pointer';
+        }
+      });
       switchCategory('infinity');
     });
   </script>
