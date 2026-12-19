@@ -17,7 +17,9 @@
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             margin: 0;
             padding: 0;
-            overflow-x: hidden;
+            width: 100vw;
+            height: 100dvh;
+            overflow: hidden;
             transition: background-color 0.3s ease, color 0.3s ease;
         }
 
@@ -151,27 +153,15 @@
         .app-shell {
             width: 100%;
             max-width: 1120px;
-            min-height: 100vh;
+            height: 100dvh;
+            max-height: 100dvh;
             margin: 0 auto;
             display: flex;
             flex-direction: column;
+            justify-content: space-between;
             position: relative;
             z-index: 1;
-        }
-        body.dark-mode {
-            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
-            color: #f8fafc;
-        }
-
-        /* Bingkai Responsif Smartphone / Tablet / IFP 75" */
-        .app-shell {
-            width: 100%;
-            max-width: 1120px;
-            min-height: 100vh;
-            margin: 0 auto;
-            display: flex;
-            flex-direction: column;
-            position: relative;
+            overflow: hidden;
         }
 
         /* Glassmorphism Card */
@@ -320,24 +310,24 @@
     </div>
 
     <!-- Wadah Utama Aplikasi -->
-    <div class="app-shell px-3 sm:px-6 pb-24">
+    <div class="app-shell px-2.5 sm:px-5 pb-16 sm:pb-20">
 
         <!-- 1. STATUS BAR ATAS -->
-        <header class="sticky top-0 z-30 pt-2 pb-2">
-            <div class="glass rounded-2xl px-3 sm:px-4 py-2 flex items-center justify-between shadow-sm">
+        <header class="shrink-0 z-30 pt-2 pb-1.5">
+            <div class="glass rounded-2xl px-3 sm:px-4 py-1.5 flex items-center justify-between shadow-sm">
                 <div class="flex items-center gap-2 sm:gap-3">
-                    <span id="live-clock" class="font-bold text-sm sm:text-base tracking-wide">00:00</span>
+                    <span id="live-clock" class="font-bold text-xs sm:text-sm tracking-wide">00:00</span>
                     <span class="hidden md:inline text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">
                         24 Game • 240 Soal Interaktif
                     </span>
                 </div>
                 <div class="flex items-center gap-1.5 sm:gap-3">
-                    <button onclick="openStarsModal()" class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-600 dark:text-amber-300 font-bold text-xs sm:text-sm hover:bg-amber-400/30 transition" title="Lihat Skor & Bintang">
+                    <button onclick="openStarsModal()" class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-600 dark:text-amber-300 font-bold text-xs hover:bg-amber-400/30 transition" title="Lihat Skor & Bintang">
                         <span>⭐</span>
                         <span id="total-stars-badge">0/72</span>
                     </button>
-                    <button id="btn-sound" onclick="toggleSound()" class="p-1.5 rounded-xl hover:bg-slate-500/15 transition text-lg" title="Suara On/Off">🔊</button>
-                    <button id="btn-theme" onclick="toggleTheme()" class="p-1.5 rounded-xl hover:bg-slate-500/15 transition text-lg" title="Ganti Tema">🌙</button>
+                    <button id="btn-sound" onclick="toggleSound()" class="p-1 rounded-xl hover:bg-slate-500/15 transition text-base" title="Suara On/Off">🔊</button>
+                    <button id="btn-theme" onclick="toggleTheme()" class="p-1 rounded-xl hover:bg-slate-500/15 transition text-base" title="Ganti Tema">🌙</button>
                     <div class="hidden sm:flex items-center gap-1.5 pl-1 opacity-75 text-xs font-semibold">
                         <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M2 17h2v4H2v-4zm4-5h2v9H6v-9zm4-4h2v13h-2V8zm4-4h2v17h-2V4zm4-2h2v19h-2V2z"/></svg>
                         <span>100%</span>
@@ -347,93 +337,93 @@
         </header>
 
         <!-- 2. TAMPILAN BERANDA (PHONE LAUNCHER GRID + PENCARIAN + FILTER) -->
-        <main id="view-home" class="flex-1 flex flex-col py-3 sm:py-4">
-            <div class="text-center mb-4">
-                <div class="inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 text-white text-3xl shadow-lg mb-2 animate-float">
+        <main id="view-home" class="flex-1 min-h-0 flex flex-col justify-between py-1 sm:py-2 overflow-hidden">
+            <div class="text-center shrink-0 mb-1.5 sm:mb-2">
+                <div class="inline-flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 text-white text-xl sm:text-2xl shadow-lg mb-1 animate-float">
                     🧩
                 </div>
-                <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 bg-clip-text text-transparent">
+                <h1 class="text-lg sm:text-2xl md:text-3xl font-extrabold tracking-tight leading-tight bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 bg-clip-text text-transparent">
                     101-UNPLUG KODING
                 </h1>
-                <p class="text-[11px] sm:text-sm opacity-80 font-medium mt-1">
-                    Disusun oleh <strong>D. Ervan Fauzan, S.Sos • SMKS Jamiyatul Aulad</strong>
+                <p class="text-[10px] sm:text-xs opacity-80 font-medium">
+                    Disusun oleh <strong>D. Ervan Fauzan, S.Sos</strong>
                 </p>
             </div>
 
             <!-- Kolom Pencarian Cepat -->
-            <div class="max-w-md w-full mx-auto mb-3 px-1">
+            <div class="max-w-md w-full mx-auto shrink-0 mb-1.5 px-1">
                 <div class="relative">
-                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 opacity-60">🔍</span>
-                    <input id="search-input" type="text" placeholder="Cari mini game (misal: Labirin, Simetri, Hijaiyah)..."
-                        class="w-full pl-10 pr-4 py-2.5 rounded-2xl glass text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm"
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 opacity-60 text-xs">🔍</span>
+                    <input id="search-input" type="text" placeholder="Cari mini game..."
+                        class="w-full pl-8 pr-3 py-1.5 rounded-xl glass text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm"
                         oninput="renderLauncher()">
                 </div>
             </div>
 
             <!-- Filter Pil 8 Kategori -->
-            <div id="category-pills" class="flex items-center justify-start sm:justify-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-4 px-1"></div>
+            <div id="category-pills" class="shrink-0 flex flex-wrap items-center justify-center gap-1 sm:gap-1.5 pb-1 mb-1.5 px-1"></div>
 
-            <!-- Grid 24 Ikon Aplikasi -->
-            <div id="launcher-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-x-3 gap-y-5 sm:gap-5 px-1 sm:px-2 w-full"></div>
+            <!-- Grid 24 Ikon Aplikasi (Pas Full Screen Tanpa Scroll) -->
+            <div id="launcher-grid" class="flex-1 min-h-0 grid grid-cols-4 sm:grid-cols-6 md:grid-cols-6 lg:grid-cols-8 content-center items-center justify-items-center gap-x-1.5 gap-y-1.5 sm:gap-x-3 sm:gap-y-2.5 px-1 w-full overflow-hidden"></div>
 
-            <footer class="text-center text-[11px] opacity-65 mt-8 font-medium">
-                24 Mini Game • 10 Soal per Game (240 Tantangan) • Maks. 72 Bintang • Disusun oleh D. Ervan Fauzan, S.Sos • SMKS Jamiyatul Aulad
+            <footer class="hidden sm:block shrink-0 text-center text-[10px] opacity-65 pt-1 font-medium">
+                24 Mini Game • 10 Soal per Game (240 Tantangan) • Maks. 72 Bintang • D. Ervan Fauzan, S.Sos
             </footer>
         </main>
 
         <!-- 3. TAMPILAN MINI GAME -->
-        <section id="view-game" class="hidden flex-1 flex flex-col py-2">
+        <section id="view-game" class="hidden flex-1 min-h-0 flex flex-col justify-between py-1 overflow-hidden">
             <!-- Header Game -->
-            <div class="glass rounded-2xl p-3 sm:p-4 mb-2.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
-                <button onclick="goHome()" class="px-3 py-2 rounded-xl bg-slate-500/15 hover:bg-slate-500/25 font-bold text-xs sm:text-sm transition flex items-center gap-1.5">
-                    <span>🏠</span> <span>Menu HP</span>
+            <div class="shrink-0 glass rounded-2xl p-2 sm:p-3 mb-1.5 flex items-center justify-between gap-2 shadow-sm">
+                <button onclick="goHome()" class="px-2.5 py-1.5 rounded-xl bg-slate-500/15 hover:bg-slate-500/25 font-bold text-xs transition flex items-center gap-1">
+                    <span>🏠</span> <span class="hidden sm:inline">Menu HP</span>
                 </button>
-                <div class="text-center flex-1 min-w-[140px]">
-                    <h2 id="game-title" class="font-extrabold text-base sm:text-xl leading-tight">Judul Game</h2>
-                    <div id="game-q-badge" class="inline-block mt-0.5 px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 font-bold text-xs">
+                <div class="text-center flex-1 min-w-[120px]">
+                    <h2 id="game-title" class="font-extrabold text-sm sm:text-lg leading-tight truncate">Judul Game</h2>
+                    <div id="game-q-badge" class="inline-block px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 font-bold text-[10px] sm:text-xs">
                         Soal 1 / 10
                     </div>
                 </div>
-                <div class="flex items-center gap-2">
-                    <span id="game-stars-badge" class="px-2.5 py-1 rounded-xl bg-amber-400/20 text-amber-600 dark:text-amber-300 font-bold text-xs sm:text-sm">☆☆☆</span>
+                <div class="flex items-center gap-1.5">
+                    <span id="game-stars-badge" class="px-2 py-1 rounded-xl bg-amber-400/20 text-amber-600 dark:text-amber-300 font-bold text-xs">☆☆☆</span>
                 </div>
             </div>
 
             <!-- Bar Progres 10 Soal & Tombol Prev/Next -->
-            <div class="glass rounded-2xl px-3 py-2 mb-2.5 flex items-center justify-between gap-2">
-                <button id="btn-prev-q" onclick="changeQuestion(-1)" class="px-3 py-1.5 rounded-xl bg-slate-500/15 hover:bg-slate-500/25 font-bold text-xs transition disabled:opacity-40">
-                    ← Sebelumnya
+            <div class="shrink-0 glass rounded-2xl px-2.5 py-1.5 mb-1.5 flex items-center justify-between gap-1.5">
+                <button id="btn-prev-q" onclick="changeQuestion(-1)" class="px-2.5 py-1 rounded-xl bg-slate-500/15 hover:bg-slate-500/25 font-bold text-[11px] sm:text-xs transition disabled:opacity-40">
+                    ← Prev
                 </button>
-                <div id="q-dots" class="flex items-center gap-1 overflow-x-auto no-scrollbar px-1"></div>
-                <button id="btn-next-q" onclick="changeQuestion(1)" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition disabled:opacity-40">
-                    Berikutnya →
+                <div id="q-dots" class="flex items-center justify-center gap-1 flex-wrap px-1"></div>
+                <button id="btn-next-q" onclick="changeQuestion(1)" class="px-2.5 py-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] sm:text-xs transition disabled:opacity-40">
+                    Next →
                 </button>
             </div>
 
             <!-- Kotak Konsep CT -->
-            <div class="glass rounded-2xl px-4 py-2 mb-3 text-xs sm:text-sm flex items-start gap-2.5 border-l-4 border-indigo-500">
-                <span class="text-base leading-none mt-0.5">💡</span>
-                <p id="game-concept-text" class="opacity-90 leading-relaxed"></p>
+            <div class="shrink-0 glass rounded-xl px-3 py-1.5 mb-1.5 text-[11px] sm:text-xs flex items-center gap-2 border-l-4 border-indigo-500">
+                <span class="text-sm leading-none">💡</span>
+                <p id="game-concept-text" class="opacity-90 leading-snug line-clamp-2"></p>
             </div>
 
             <!-- Area Kanvas Permainan -->
-            <div id="game-content" class="glass rounded-3xl p-4 sm:p-6 flex-1 flex flex-col items-center justify-center shadow-md relative overflow-hidden min-h-[380px]"></div>
+            <div id="game-content" class="glass rounded-3xl p-3 sm:p-5 flex-1 min-h-0 flex flex-col items-center justify-center shadow-md relative overflow-hidden"></div>
         </section>
 
         <!-- 4. DOCK MENU CEPAT DI BAWAH -->
-        <nav class="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-md">
-            <div class="glass rounded-3xl px-4 py-2 flex items-center justify-around shadow-xl border border-white/40">
-                <button onclick="goHome()" class="flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-2xl hover:bg-indigo-500/15 transition">
-                    <span class="text-xl sm:text-2xl">🏠</span>
-                    <span class="text-[10px] sm:text-xs font-bold">Beranda</span>
+        <nav class="fixed bottom-2 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-md">
+            <div class="glass rounded-2xl px-3 py-1.5 flex items-center justify-around shadow-xl border border-white/40">
+                <button onclick="goHome()" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl hover:bg-indigo-500/15 transition">
+                    <span class="text-lg sm:text-xl">🏠</span>
+                    <span class="text-[9px] sm:text-[10px] font-bold">Beranda</span>
                 </button>
-                <button onclick="openInfoModal()" class="flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-2xl hover:bg-indigo-500/15 transition">
-                    <span class="text-xl sm:text-2xl">📘</span>
-                    <span class="text-[10px] sm:text-xs font-bold">Info</span>
+                <button onclick="openInfoModal()" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl hover:bg-indigo-500/15 transition">
+                    <span class="text-lg sm:text-xl">📘</span>
+                    <span class="text-[9px] sm:text-[10px] font-bold">Info</span>
                 </button>
-                <button onclick="openStarsModal()" class="flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-2xl hover:bg-indigo-500/15 transition">
-                    <span class="text-xl sm:text-2xl">🏆</span>
-                    <span class="text-[10px] sm:text-xs font-bold">Skor/72</span>
+                <button onclick="openStarsModal()" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl hover:bg-indigo-500/15 transition">
+                    <span class="text-lg sm:text-xl">🏆</span>
+                    <span class="text-[9px] sm:text-[10px] font-bold">Skor/72</span>
                 </button>
             </div>
         </nav>
@@ -445,7 +435,8 @@
             <div id="modal-icon" class="text-5xl mb-3">✨</div>
             <h3 id="modal-title" class="text-xl font-extrabold mb-2">Judul</h3>
             <div id="modal-body" class="text-sm opacity-90 leading-relaxed mb-5"></div>
-            <div id="modal-actions" class="flex items-center justify-center gap-3 flex-wrap"></div>
+            <div id="modal-actions" class="flex flex-wrap justify-center gap-2"></div>
+            <p class="text-[10px] opacity-65 mt-4 font-medium">D. Ervan Fauzan, S.Sos</p>
         </div>
     </div>
 
@@ -471,7 +462,7 @@
             <button onclick="checkLoginPassword()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-extrabold text-sm shadow-lg transition active:scale-95">
                 🔓 Masuk Aplikasi
             </button>
-            <p class="text-[10px] opacity-65 mt-4 font-medium">D. Ervan Fauzan, S.Sos • SMKS Jamiyatul Aulad</p>
+            <p class="text-[10px] opacity-65 mt-4 font-medium">D. Ervan Fauzan, S.Sos</p>
         </div>
     </div>
 
@@ -585,7 +576,7 @@
             showModal(
                 '🛡️',
                 'Eits, Tunggu Dulu!',
-                'setiap orang bisa kok pakai AI tapi Ide nya jangan copy juga kalee 😉<br><span class="text-xs opacity-70 mt-2 block">Disusun oleh D. Ervan Fauzan, S.Sos • SMKS Jamiyatul Aulad</span>',
+                'setiap orang bisa kok pakai AI tapi Ide nya jangan copy juga kalee 😉<br><span class="text-xs opacity-70 mt-2 block">Disusun oleh D. Ervan Fauzan, S.Sos</span>',
                 [{ label: 'Siap, Mengerti!', primary: true, action: closeModal }]
             );
         });
@@ -708,7 +699,7 @@
             CATEGORIES.forEach(cat => {
                 const btn = document.createElement('button');
                 const active = state.activeCategory === cat;
-                btn.className = `px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition ${active ? 'pill-active' : 'glass hover:bg-indigo-500/15'}`;
+                btn.className = `px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold whitespace-nowrap transition ${active ? 'pill-active' : 'glass hover:bg-indigo-500/15'}`;
                 btn.textContent = cat;
                 btn.onclick = () => {
                     sfx.click();
@@ -731,7 +722,7 @@
             });
 
             if (!filtered.length) {
-                grid.innerHTML = `<div class="col-span-full text-center py-10 opacity-70 font-semibold">Tidak ada mini game yang cocok dengan pencarian "${q}".</div>`;
+                grid.innerHTML = `<div class="col-span-full text-center py-6 opacity-70 text-xs sm:text-sm font-semibold">Tidak ada mini game yang cocok dengan pencarian "${q}".</div>`;
                 return;
             }
 
@@ -740,18 +731,18 @@
                 const solvedCnt = rec.solved.length;
                 const s = rec.stars || 0;
                 const btn = document.createElement('button');
-                btn.className = 'flex flex-col items-center gap-1.5 group focus:outline-none';
+                btn.className = 'flex flex-col items-center gap-0.5 sm:gap-1 group focus:outline-none w-full';
                 btn.onclick = () => openGame(g.id);
                 btn.innerHTML = `
-                    <div class="w-16 h-16 sm:w-20 sm:h-20 squircle bg-gradient-to-br ${g.grad} flex items-center justify-center text-3xl sm:text-4xl text-white">
+                    <div class="w-11 h-11 sm:w-14 sm:h-14 md:w-16 md:h-16 squircle bg-gradient-to-br ${g.grad} flex items-center justify-center text-2xl sm:text-3xl text-white">
                         <span>${g.icon}</span>
                     </div>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold glass shadow-sm group-hover:scale-105 transition text-center leading-tight max-w-[105px] truncate">
+                    <span class="px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold glass shadow-sm group-hover:scale-105 transition text-center leading-tight max-w-[82px] sm:max-w-[96px] truncate">
                         ${g.title}
                     </span>
-                    <div class="flex items-center justify-center gap-1 text-[10px] font-bold">
-                        <span class="px-1.5 py-0.5 rounded-full bg-slate-900/10 dark:bg-white/15">${solvedCnt}/10</span>
-                        ${s > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-400/30 text-amber-700 dark:text-amber-300">⭐${s}</span>` : ''}
+                    <div class="flex items-center justify-center gap-0.5 text-[8px] sm:text-[9px] font-bold leading-none">
+                        <span class="px-1 py-0.5 rounded-full bg-slate-900/10 dark:bg-white/15">${solvedCnt}/10</span>
+                        ${s > 0 ? `<span class="px-1 py-0.5 rounded-full bg-amber-400/30 text-amber-700 dark:text-amber-300">⭐${s}</span>` : ''}
                     </div>
                 `;
                 grid.appendChild(btn);
@@ -773,7 +764,7 @@
                 'Info Aplikasi',
                 `<div class="text-left space-y-2">
                     <p><strong>Judul:</strong> 101-UNPLUG KODING</p>
-                    <p><strong>Penyusun:</strong> D. Ervan Fauzan, S.Sos • SMKS Jamiyatul Aulad</p>
+                    <p><strong>Penyusun:</strong> D. Ervan Fauzan, S.Sos</p>
                     <p>Memuat <strong>24 Mini Game</strong> dalam 8 kategori dengan <strong>10 soal/level per game</strong> (total <strong>240 tantangan interaktif</strong>).</p>
                     <p>Progres soal dan bintang (maksimal <strong>72 bintang</strong>) tersimpan otomatis di perangkat Anda.</p>
                 </div>`
