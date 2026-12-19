@@ -1,39 +1,45 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>101-UNPLUG KODING • 24 Mini Game (240 Soal) • D. Ervan Fauzan, S.Sos</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>101-UNPLUG KODING</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+                }
+            }
+        };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
     <style>
-        /* Pengaturan dasar & tipografi */
-        * {
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-            user-select: none;
-        }
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        html, body {
             margin: 0;
             padding: 0;
-            width: 100vw;
+            width: 100%;
             height: 100dvh;
             overflow: hidden;
-            transition: background-color 0.3s ease, color 0.3s ease;
+            font-family: 'Inter', system-ui, sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
         }
-
-        /* Tema Light & Dark */
-        body.light-mode {
-            background: linear-gradient(135deg, #c7d2fe, #e9d5ff, #bae6fd, #fbcfe8);
+        /* Background gradasi bergerak */
+        body {
+            background: linear-gradient(125deg, #e0f2fe, #ede9fe, #fce7f3, #dbeafe);
             background-size: 400% 400%;
             animation: gradientFlow 16s ease infinite;
-            color: #1e293b;
+            color: #0f172a;
         }
         body.dark-mode {
-            background: linear-gradient(135deg, #0f172a, #1e1b4b, #0c4a6e, #311042);
+            background: linear-gradient(125deg, #0f172a, #1e1b4b, #172554, #090d16);
             background-size: 400% 400%;
-            animation: gradientFlow 16s ease infinite;
+            animation: gradientFlow 18s ease infinite;
             color: #f8fafc;
         }
         @keyframes gradientFlow {
@@ -41,582 +47,381 @@
             50% { background-position: 100% 50%; }
             100% { background-position: 0% 50%; }
         }
-
-        /* Lapisan Animasi Luar Angkasa (Pesawat & Planet) di Belakang */
+        /* Animasi Luar Angkasa */
         .space-bg {
             position: fixed;
             inset: 0;
-            z-index: 0;
-            overflow: hidden;
             pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
         }
-        .spaceship-track {
+        .planet {
             position: absolute;
-            width: 110px;
-            opacity: 0.72;
-            filter: drop-shadow(0 8px 18px rgba(99, 102, 241, 0.35));
+            border-radius: 9999px;
+            opacity: 0.45;
+            filter: drop-shadow(0 0 18px rgba(99, 102, 241, 0.35));
+            animation: floatPlanet 10s ease-in-out infinite;
         }
-        .ship-1 {
-            top: 16%;
-            left: -140px;
-            animation: shipFlyRight 20s linear infinite;
-        }
-        .ship-2 {
-            bottom: 20%;
-            right: -140px;
-            animation: shipFlyLeft 25s linear infinite;
-        }
-        @keyframes shipFlyRight {
-            0% { transform: translate(0, 0) rotate(90deg); }
-            50% { transform: translate(calc(50vw + 80px), -26px) rotate(86deg); }
-            100% { transform: translate(calc(100vw + 220px), 10px) rotate(92deg); }
-        }
-        @keyframes shipFlyLeft {
-            0% { transform: translate(0, 0) rotate(-90deg) scale(0.85); }
-            50% { transform: translate(calc(-50vw - 80px), 24px) rotate(-85deg) scale(0.85); }
-            100% { transform: translate(calc(-100vw - 220px), -10px) rotate(-92deg) scale(0.85); }
-        }
-
-        /* Orbit Planet-planet */
-        .planet-float {
-            position: absolute;
-            opacity: 0.48;
-            filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.15));
-        }
-        body.dark-mode .planet-float {
-            opacity: 0.42;
-        }
-        .planet-1 {
-            top: 8%;
-            right: 8%;
-            width: 120px;
-            animation: orbitDrift1 14s ease-in-out infinite;
-        }
-        .planet-2 {
-            bottom: 12%;
-            left: 6%;
-            width: 96px;
-            animation: orbitDrift2 18s ease-in-out infinite;
-        }
-        .planet-3 {
-            top: 48%;
-            left: 18%;
-            width: 58px;
-            animation: orbitDrift3 12s ease-in-out infinite;
-        }
-        .planet-4 {
-            top: 56%;
-            right: 14%;
-            width: 72px;
-            animation: orbitSpin 28s linear infinite;
-        }
-        .orbit-ring {
+        .planet-ring {
             position: absolute;
             top: 50%;
             left: 50%;
-            width: 145px;
-            height: 145px;
-            margin: -72.5px 0 0 -72.5px;
-            border: 1.5px dashed rgba(99, 102, 241, 0.35);
-            border-radius: 50%;
-            animation: orbitSpin 16s linear infinite;
+            width: 155%;
+            height: 36%;
+            border: 5px solid rgba(251, 191, 36, 0.55);
+            border-radius: 9999px;
+            transform: translate(-50%, -50%) rotate(-18deg);
         }
-        .orbit-moon {
+        @keyframes floatPlanet {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-18px) rotate(8deg); }
+        }
+        .rocket-wrap {
             position: absolute;
-            top: -6px;
-            left: 50%;
-            width: 12px;
-            height: 12px;
-            margin-left: -6px;
-            background: #f8fafc;
-            border-radius: 50%;
-            box-shadow: 0 0 10px rgba(255, 255, 255, 0.9);
+            font-size: 2.2rem;
+            opacity: 0.5;
+            filter: drop-shadow(0 0 8px rgba(255,255,255,0.4));
         }
-        @keyframes orbitDrift1 {
-            0%, 100% { transform: translate(0, 0) rotate(-8deg); }
-            50% { transform: translate(-24px, 18px) rotate(8deg); }
+        .rocket-ltr {
+            top: 16%;
+            left: -80px;
+            animation: flyLTR 22s linear infinite;
         }
-        @keyframes orbitDrift2 {
-            0%, 100% { transform: translate(0, 0) rotate(0deg); }
-            50% { transform: translate(22px, -20px) rotate(12deg); }
+        .rocket-rtl {
+            bottom: 20%;
+            right: -80px;
+            animation: flyRTL 26s linear infinite;
         }
-        @keyframes orbitDrift3 {
-            0%, 100% { transform: translate(0, 0) scale(1); }
-            50% { transform: translate(18px, 16px) scale(1.08); }
+        @keyframes flyLTR {
+            0% { transform: translateX(-80px) translateY(0) rotate(45deg); }
+            50% { transform: translateX(55vw) translateY(-28px) rotate(40deg); }
+            100% { transform: translateX(112vw) translateY(10px) rotate(48deg); }
         }
-        @keyframes orbitSpin {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
+        @keyframes flyRTL {
+            0% { transform: translateX(80px) translateY(0) scaleX(-1) rotate(45deg); }
+            50% { transform: translateX(-55vw) translateY(24px) scaleX(-1) rotate(40deg); }
+            100% { transform: translateX(-112vw) translateY(-12px) scaleX(-1) rotate(48deg); }
         }
-
-        /* Bingkai Responsif Smartphone / Tablet / IFP 75" */
-        .app-shell {
-            width: 100%;
-            max-width: 1120px;
-            height: 100dvh;
-            max-height: 100dvh;
-            margin: 0 auto;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            position: relative;
-            z-index: 1;
-            overflow: hidden;
-        }
-
-        /* Glassmorphism Card */
-        .glass {
-            background: rgba(255, 255, 255, 0.8);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border: 1px solid rgba(255, 255, 255, 0.65);
-        }
-        body.dark-mode .glass {
-            background: rgba(30, 41, 59, 0.8);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-        }
-
-        /* Ikon Squircle Launcher */
-        .squircle {
-            border-radius: 24%;
-            box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.2), inset 0 2px 4px rgba(255, 255, 255, 0.45);
-            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
-        }
-        .squircle:hover {
-            transform: translateY(-4px) scale(1.05);
-            box-shadow: 0 16px 26px -6px rgba(0, 0, 0, 0.25), inset 0 2px 5px rgba(255, 255, 255, 0.55);
-        }
-        .squircle:active {
-            transform: scale(0.92);
-        }
-
-        /* Animasi */
+        /* Animasi Shake */
         @keyframes shake {
             0%, 100% { transform: translateX(0); }
-            20%, 60% { transform: translateX(-8px); }
-            40%, 80% { transform: translateX(8px); }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+            75% { transform: translateX(-4px); }
         }
-        .animate-shake { animation: shake 0.4s ease-in-out; }
-        @keyframes pop {
-            0% { transform: scale(0.9); }
-            50% { transform: scale(1.06); }
-            100% { transform: scale(1); }
+        .animate-shake { animation: shake 0.35s ease; }
+        /* App Shell full screen */
+        .app-shell {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
         }
-        .animate-pop { animation: pop 0.3s ease-out; }
-        @keyframes float {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-5px); }
-        }
-        .animate-float { animation: float 3s ease-in-out infinite; }
-
+        /* Scrollbar hidden */
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 999px; }
-
-        .pill-active {
-            background: linear-gradient(135deg, #4f46e5, #7c3aed);
-            color: #ffffff !important;
-            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+        .app-icon-btn {
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
         }
+        .app-icon-btn:active { transform: scale(0.92); }
     </style>
 </head>
-<body class="light-mode">
-    <!-- Latar Belakang Animasi Pesawat Luar Angkasa & Planet -->
+<body class="transition-colors duration-300" oncontextmenu="return handleContextMenu(event)">
+    <!-- Latar Belakang Luar Angkasa -->
     <div class="space-bg" aria-hidden="true">
-        <!-- Pesawat Luar Angkasa 1 (Terbang Kiri ke Kanan) -->
-        <div class="spaceship-track ship-1">
-            <svg viewBox="0 0 80 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M40 8C40 8 18 34 18 68V90H62V68C62 34 40 8 40 8Z" fill="#f8fafc" stroke="#6366f1" stroke-width="3"/>
-                <path d="M40 8C40 8 28 24 23 40H57C52 24 40 8 40 8Z" fill="#f43f5e"/>
-                <circle cx="40" cy="54" r="10" fill="#38bdf8" stroke="#1e293b" stroke-width="3"/>
-                <path d="M18 68L4 86L18 90V68Z" fill="#f43f5e"/>
-                <path d="M62 68L76 86L62 90V68Z" fill="#f43f5e"/>
-                <path d="M30 90L40 116L50 90H30Z" fill="#f59e0b"/>
-                <path d="M34 90L40 107L46 90H34Z" fill="#fef08a"/>
-            </svg>
+        <div class="planet" style="width:92px;height:92px;top:6%;left:5%;background:radial-gradient(circle at 30% 30%,#fde047,#f97316);"></div>
+        <div class="planet" style="width:110px;height:110px;bottom:10%;right:6%;background:radial-gradient(circle at 30% 30%,#93c5fd,#4f46e5);animation-delay:-3s;">
+            <div class="planet-ring"></div>
         </div>
-        <!-- Pesawat Luar Angkasa 2 (Terbang Kanan ke Kiri) -->
-        <div class="spaceship-track ship-2">
-            <svg viewBox="0 0 80 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M40 8C40 8 18 34 18 68V90H62V68C62 34 40 8 40 8Z" fill="#e2e8f0" stroke="#8b5cf6" stroke-width="3"/>
-                <path d="M40 8C40 8 28 24 23 40H57C52 24 40 8 40 8Z" fill="#10b981"/>
-                <circle cx="40" cy="54" r="10" fill="#a855f7" stroke="#0f172a" stroke-width="3"/>
-                <path d="M18 68L4 86L18 90V68Z" fill="#10b981"/>
-                <path d="M62 68L76 86L62 90V68Z" fill="#10b981"/>
-                <path d="M30 90L40 116L50 90H30Z" fill="#38bdf8"/>
-                <path d="M34 90L40 107L46 90H34Z" fill="#e0f2fe"/>
-            </svg>
-        </div>
+        <div class="planet" style="width:54px;height:54px;top:24%;right:14%;background:radial-gradient(circle at 30% 30%,#f472b6,#9333ea);animation-delay:-5s;"></div>
+        <div class="planet" style="width:68px;height:68px;bottom:22%;left:10%;background:radial-gradient(circle at 30% 30%,#6ee7b7,#0284c7);animation-delay:-2s;"></div>
+        <div class="rocket-wrap rocket-ltr">🚀</div>
+        <div class="rocket-wrap rocket-rtl">🛸</div>
+    </div>
 
-        <!-- Planet 1: Saturnus Bercincin -->
-        <div class="planet-float planet-1">
-            <svg viewBox="0 0 140 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                    <linearGradient id="pGrad1" x1="30" y1="15" x2="110" y2="85" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#f59e0b"/>
-                        <stop offset="100%" stop-color="#ec4899"/>
-                    </linearGradient>
-                </defs>
-                <ellipse cx="70" cy="52" rx="62" ry="14" transform="rotate(-14 70 52)" stroke="#fde047" stroke-width="7" fill="none" opacity="0.7"/>
-                <circle cx="70" cy="50" r="32" fill="url(#pGrad1)"/>
-                <ellipse cx="70" cy="52" rx="62" ry="14" transform="rotate(-14 70 52)" stroke="#fbbf24" stroke-width="4" fill="none" stroke-dasharray="95 95"/>
-            </svg>
-        </div>
-
-        <!-- Planet 2: Planet Biru + Orbit Bulan -->
-        <div class="planet-float planet-2">
-            <div class="orbit-ring"><div class="orbit-moon"></div></div>
-            <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                    <linearGradient id="pGrad2" x1="10" y1="10" x2="90" y2="90" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#06b6d4"/>
-                        <stop offset="100%" stop-color="#4f46e5"/>
-                    </linearGradient>
-                </defs>
-                <circle cx="50" cy="50" r="42" fill="url(#pGrad2)"/>
-                <circle cx="34" cy="36" r="8" fill="rgba(255,255,255,0.22)"/>
-                <circle cx="66" cy="60" r="11" fill="rgba(15,23,42,0.18)"/>
-            </svg>
-        </div>
-
-        <!-- Planet 3: Planet Ungu Kecil -->
-        <div class="planet-float planet-3">
-            <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                    <linearGradient id="pGrad3" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#a855f7"/>
-                        <stop offset="100%" stop-color="#f43f5e"/>
-                    </linearGradient>
-                </defs>
-                <circle cx="40" cy="40" r="34" fill="url(#pGrad3)"/>
-                <circle cx="28" cy="30" r="7" fill="rgba(255,255,255,0.25)"/>
-            </svg>
-        </div>
-
-        <!-- Planet 4: Planet Hijau Toska -->
-        <div class="planet-float planet-4">
-            <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                    <linearGradient id="pGrad4" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#10b981"/>
-                        <stop offset="100%" stop-color="#0284c7"/>
-                    </linearGradient>
-                </defs>
-                <circle cx="40" cy="40" r="32" fill="url(#pGrad4)"/>
-                <ellipse cx="40" cy="40" rx="38" ry="9" stroke="#a7f3d0" stroke-width="3" fill="none" opacity="0.65"/>
-            </svg>
+    <!-- Layar Kunci Password -->
+    <div id="login-overlay" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/75 backdrop-blur-md">
+        <div id="login-card" class="w-full max-w-sm rounded-3xl bg-white/95 dark:bg-slate-800/95 p-6 shadow-2xl border border-white/40 dark:border-slate-700 text-center">
+            <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-3xl shadow-lg">🔐</div>
+            <h1 class="text-xl font-black tracking-tight text-slate-800 dark:text-white">101-UNPLUG KODING</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-300 mt-1 mb-5">Masukkan password untuk mulai bermain</p>
+            <div class="relative mb-3">
+                <input id="password-input" type="password" inputmode="numeric" placeholder="Password (default: 1234)"
+                    class="w-full px-4 py-3 pr-12 rounded-2xl border-2 border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-white font-bold text-center tracking-widest focus:outline-none focus:border-indigo-500"
+                    onkeydown="if(event.key==='Enter') checkPassword()" />
+                <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-lg opacity-70 hover:opacity-100" title="Tampil/Sembunyikan">👁️</button>
+            </div>
+            <p id="login-error" class="text-xs font-bold text-rose-500 h-4 mb-2"></p>
+            <button onclick="checkPassword()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-extrabold shadow-lg active:scale-95 transition">
+                Masuk Aplikasi
+            </button>
+            <p class="text-[11px] text-slate-400 mt-4">Penyusun: D. Ervan Fauzan, S.Sos</p>
         </div>
     </div>
 
-    <!-- Wadah Utama Aplikasi -->
-    <div class="app-shell px-2.5 sm:px-5 pb-16 sm:pb-20">
-
-        <!-- 1. STATUS BAR ATAS -->
-        <header class="shrink-0 z-30 pt-2 pb-1.5">
-            <div class="glass rounded-2xl px-3 sm:px-4 py-1.5 flex items-center justify-between shadow-sm">
-                <div class="flex items-center gap-2 sm:gap-3">
-                    <span id="live-clock" class="font-bold text-xs sm:text-sm tracking-wide">00:00</span>
-                    <span class="hidden md:inline text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">
-                        24 Game • 240 Soal Interaktif
-                    </span>
+    <!-- App Shell Utama -->
+    <div id="app" class="app-shell">
+        <!-- HEADER -->
+        <header class="shrink-0 px-3 py-2 flex items-center justify-between gap-2 bg-white/60 dark:bg-slate-900/60 backdrop-blur-md border-b border-white/40 dark:border-slate-700/50">
+            <div class="flex items-center gap-2 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white text-base shadow shrink-0">🧩</div>
+                <div class="truncate">
+                    <div class="text-sm sm:text-base font-black tracking-tight leading-tight truncate">101-UNPLUG KODING</div>
+                    <div class="text-[10px] opacity-70 leading-tight truncate">D. Ervan Fauzan, S.Sos</div>
                 </div>
-                <div class="flex items-center gap-1.5 sm:gap-3">
-                    <button onclick="openStarsModal()" class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-600 dark:text-amber-300 font-bold text-xs hover:bg-amber-400/30 transition" title="Lihat Skor & Bintang">
-                        <span>⭐</span>
-                        <span id="total-stars-badge">0/72</span>
-                    </button>
-                    <button id="btn-sound" onclick="toggleSound()" class="p-1 rounded-xl hover:bg-slate-500/15 transition text-base" title="Suara On/Off">🔊</button>
-                    <button id="btn-theme" onclick="toggleTheme()" class="p-1 rounded-xl hover:bg-slate-500/15 transition text-base" title="Ganti Tema">🌙</button>
-                    <div class="hidden sm:flex items-center gap-1.5 pl-1 opacity-75 text-xs font-semibold">
-                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M2 17h2v4H2v-4zm4-5h2v9H6v-9zm4-4h2v13h-2V8zm4-4h2v17h-2V4zm4-2h2v19h-2V2z"/></svg>
-                        <span>100%</span>
-                    </div>
-                </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <span class="hidden md:inline text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
+                    26 Game • 260 Soal Interaktif
+                </span>
+                <button onclick="openStarsModal()" class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-700 dark:text-amber-300 font-bold text-xs hover:bg-amber-400/30 transition" title="Lihat Skor & Bintang">
+                    <span>⭐</span>
+                    <span id="total-stars-badge">0/78</span>
+                </button>
+                <button onclick="toggleTheme()" id="theme-btn" class="w-8 h-8 rounded-full bg-slate-200/70 dark:bg-slate-700/70 flex items-center justify-center text-sm hover:scale-105 transition" title="Ganti Tema">🌙</button>
+                <button onclick="openInfoModal()" class="w-8 h-8 rounded-full bg-slate-200/70 dark:bg-slate-700/70 flex items-center justify-center text-sm hover:scale-105 transition" title="Info">ℹ️</button>
             </div>
         </header>
 
-        <!-- 2. TAMPILAN BERANDA (PHONE LAUNCHER GRID + PENCARIAN + FILTER) -->
-        <main id="view-home" class="flex-1 min-h-0 flex flex-col justify-between py-1 sm:py-2 overflow-hidden">
-            <div class="text-center shrink-0 mb-1.5 sm:mb-2">
-                <div class="inline-flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 text-white text-xl sm:text-2xl shadow-lg mb-1 animate-float">
-                    🧩
-                </div>
-                <h1 class="text-lg sm:text-2xl md:text-3xl font-extrabold tracking-tight leading-tight bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 bg-clip-text text-transparent">
-                    101-UNPLUG KODING
-                </h1>
-                <p class="text-[10px] sm:text-xs opacity-80 font-medium">
-                    Disusun oleh <strong>D. Ervan Fauzan, S.Sos</strong>
-                </p>
+        <!-- LAYAR BERANDA -->
+        <main id="home-screen" class="flex-1 min-h-0 flex flex-col px-2.5 sm:px-4 py-2 overflow-hidden">
+            <!-- Bar Pencarian & Filter -->
+            <div class="shrink-0 flex flex-col sm:flex-row sm:items-center gap-1.5 mb-2">
+                <input id="search-input" type="text" placeholder="Cari mini game..." oninput="renderHomeGrid()"
+                    class="w-full sm:w-52 px-3 py-1.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+                <div id="category-filters" class="flex flex-wrap gap-1"></div>
             </div>
 
-            <!-- Kolom Pencarian Cepat -->
-            <div class="max-w-md w-full mx-auto shrink-0 mb-1.5 px-1">
-                <div class="relative">
-                    <span class="absolute left-3 top-1/2 -translate-y-1/2 opacity-60 text-xs">🔍</span>
-                    <input id="search-input" type="text" placeholder="Cari mini game..."
-                        class="w-full pl-8 pr-3 py-1.5 rounded-xl glass text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm"
-                        oninput="renderLauncher()">
-                </div>
-            </div>
-
-            <!-- Filter Pil 8 Kategori -->
-            <div id="category-pills" class="shrink-0 flex flex-wrap items-center justify-center gap-1 sm:gap-1.5 pb-1 mb-1.5 px-1"></div>
-
-            <!-- Grid 24 Ikon Aplikasi (Pas Full Screen Tanpa Scroll) -->
-            <div id="launcher-grid" class="flex-1 min-h-0 grid grid-cols-4 sm:grid-cols-6 md:grid-cols-6 lg:grid-cols-8 content-center items-center justify-items-center gap-x-1.5 gap-y-1.5 sm:gap-x-3 sm:gap-y-2.5 px-1 w-full overflow-hidden"></div>
+            <!-- Grid 26 Ikon Mini Game -->
+            <div id="home-grid" class="flex-1 min-h-0 grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 xl:grid-cols-9 gap-1.5 sm:gap-2.5 content-start overflow-y-auto no-scrollbar pb-1"></div>
 
             <footer class="hidden sm:block shrink-0 text-center text-[10px] opacity-65 pt-1 font-medium">
-                24 Mini Game • 10 Soal per Game (240 Tantangan) • Maks. 72 Bintang • D. Ervan Fauzan, S.Sos
+                26 Mini Game • 10 Soal per Game (260 Tantangan) • Maks. 78 Bintang • D. Ervan Fauzan, S.Sos
             </footer>
         </main>
 
-        <!-- 3. TAMPILAN MINI GAME -->
-        <section id="view-game" class="hidden flex-1 min-h-0 flex flex-col justify-between py-1 overflow-hidden">
-            <!-- Header Game -->
-            <div class="shrink-0 glass rounded-2xl p-2 sm:p-3 mb-1.5 flex items-center justify-between gap-2 shadow-sm">
-                <button onclick="goHome()" class="px-2.5 py-1.5 rounded-xl bg-slate-500/15 hover:bg-slate-500/25 font-bold text-xs transition flex items-center gap-1">
-                    <span>🏠</span> <span class="hidden sm:inline">Menu HP</span>
-                </button>
-                <div class="text-center flex-1 min-w-[120px]">
-                    <h2 id="game-title" class="font-extrabold text-sm sm:text-lg leading-tight truncate">Judul Game</h2>
-                    <div id="game-q-badge" class="inline-block px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 font-bold text-[10px] sm:text-xs">
-                        Soal 1 / 10
-                    </div>
+        <!-- LAYAR GAME -->
+        <section id="game-screen" class="hidden flex-1 min-h-0 flex flex-col px-3 py-2 overflow-hidden">
+            <div class="shrink-0 flex items-center justify-between gap-2 mb-1.5">
+                <button onclick="goHome()" class="px-3 py-1 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs font-bold hover:scale-105 transition">⬅ Home</button>
+                <div class="text-center min-w-0 flex-1">
+                    <div id="game-title" class="text-sm sm:text-base font-black truncate">Judul Game</div>
+                    <div id="game-concept" class="text-[10px] opacity-70 truncate">Konsep</div>
                 </div>
-                <div class="flex items-center gap-1.5">
-                    <span id="game-stars-badge" class="px-2 py-1 rounded-xl bg-amber-400/20 text-amber-600 dark:text-amber-300 font-bold text-xs">☆☆☆</span>
-                </div>
+                <div id="game-q-badge" class="px-2.5 py-1 rounded-xl bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold shrink-0">Soal 1 / 10</div>
             </div>
-
-            <!-- Bar Progres 10 Soal & Tombol Prev/Next -->
-            <div class="shrink-0 glass rounded-2xl px-2.5 py-1.5 mb-1.5 flex items-center justify-between gap-1.5">
-                <button id="btn-prev-q" onclick="changeQuestion(-1)" class="px-2.5 py-1 rounded-xl bg-slate-500/15 hover:bg-slate-500/25 font-bold text-[11px] sm:text-xs transition disabled:opacity-40">
-                    ← Prev
-                </button>
-                <div id="q-dots" class="flex items-center justify-center gap-1 flex-wrap px-1"></div>
-                <button id="btn-next-q" onclick="changeQuestion(1)" class="px-2.5 py-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] sm:text-xs transition disabled:opacity-40">
-                    Next →
-                </button>
+            <!-- Progress bar soal -->
+            <div class="shrink-0 w-full h-2 rounded-full bg-slate-200/80 dark:bg-slate-700/80 overflow-hidden mb-2">
+                <div id="game-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300" style="width:10%"></div>
             </div>
-
-            <!-- Kotak Konsep CT -->
-            <div class="shrink-0 glass rounded-xl px-3 py-1.5 mb-1.5 text-[11px] sm:text-xs flex items-center gap-2 border-l-4 border-indigo-500">
-                <span class="text-sm leading-none">💡</span>
-                <p id="game-concept-text" class="opacity-90 leading-snug line-clamp-2"></p>
+            <!-- Area Konten Game -->
+            <div id="game-content" class="flex-1 min-h-0 flex flex-col items-center justify-center rounded-3xl bg-white/75 dark:bg-slate-900/75 backdrop-blur-md border border-white/50 dark:border-slate-700/60 p-3 sm:p-5 overflow-hidden"></div>
+            <!-- Navigasi Soal -->
+            <div class="shrink-0 flex items-center justify-between gap-2 mt-2">
+                <button onclick="prevQuestion()" class="px-4 py-1.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs font-bold active:scale-95 transition">◀ Sebelumnya</button>
+                <button onclick="reshuffleCurrentGame()" class="px-3 py-1.5 rounded-xl bg-amber-400/25 text-amber-800 dark:text-amber-300 text-xs font-bold active:scale-95 transition">🔀 Acak Soal</button>
+                <button onclick="nextQuestion()" class="px-4 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold active:scale-95 transition">Berikutnya ▶</button>
             </div>
-
-            <!-- Area Kanvas Permainan -->
-            <div id="game-content" class="glass rounded-3xl p-3 sm:p-5 flex-1 min-h-0 flex flex-col items-center justify-center shadow-md relative overflow-hidden"></div>
         </section>
-
-        <!-- 4. DOCK MENU CEPAT DI BAWAH -->
-        <nav class="fixed bottom-2 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-md">
-            <div class="glass rounded-2xl px-3 py-1.5 flex items-center justify-around shadow-xl border border-white/40">
-                <button onclick="goHome()" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl hover:bg-indigo-500/15 transition">
-                    <span class="text-lg sm:text-xl">🏠</span>
-                    <span class="text-[9px] sm:text-[10px] font-bold">Beranda</span>
-                </button>
-                <button onclick="openInfoModal()" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl hover:bg-indigo-500/15 transition">
-                    <span class="text-lg sm:text-xl">📘</span>
-                    <span class="text-[9px] sm:text-[10px] font-bold">Info</span>
-                </button>
-                <button onclick="openStarsModal()" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl hover:bg-indigo-500/15 transition">
-                    <span class="text-lg sm:text-xl">🏆</span>
-                    <span class="text-[9px] sm:text-[10px] font-bold">Skor/72</span>
-                </button>
-            </div>
-        </nav>
     </div>
 
-    <!-- MODAL KUSTOM -->
-    <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="glass rounded-3xl max-w-md w-full p-6 shadow-2xl transform transition-all animate-pop text-center">
-            <div id="modal-icon" class="text-5xl mb-3">✨</div>
-            <h3 id="modal-title" class="text-xl font-extrabold mb-2">Judul</h3>
-            <div id="modal-body" class="text-sm opacity-90 leading-relaxed mb-5"></div>
+    <!-- Custom Modal -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="w-full max-w-md rounded-3xl bg-white dark:bg-slate-800 p-5 shadow-2xl border border-slate-200 dark:border-slate-700 text-center">
+            <div id="modal-icon" class="text-5xl mb-2">🎉</div>
+            <h3 id="modal-title" class="text-lg font-black mb-1">Judul</h3>
+            <div id="modal-body" class="text-xs sm:text-sm opacity-85 mb-4 max-h-60 overflow-y-auto"></div>
             <div id="modal-actions" class="flex flex-wrap justify-center gap-2"></div>
-            <p class="text-[10px] opacity-65 mt-4 font-medium">D. Ervan Fauzan, S.Sos</p>
-        </div>
-    </div>
-
-    <!-- LAYAR KUNCI PASSWORD (DEFAULT: 1234) -->
-    <div id="login-overlay" class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/55 backdrop-blur-md">
-        <div id="login-card" class="glass rounded-3xl max-w-sm w-full p-6 sm:p-7 shadow-2xl text-center animate-pop border border-white/50">
-            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 text-white text-3xl shadow-lg mb-3">
-                🔐
-            </div>
-            <h2 class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 bg-clip-text text-transparent">
-                101-UNPLUG KODING
-            </h2>
-            <p class="text-xs opacity-80 mt-1 mb-5">Masukkan password untuk masuk ke halaman utama.</p>
-            <div class="relative mb-3">
-                <input id="login-password-input" type="password" inputmode="numeric" placeholder="Masukkan password..."
-                    class="w-full px-4 py-3 pr-11 rounded-2xl bg-white/85 dark:bg-slate-800/85 border border-indigo-400/50 text-center text-lg font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    onkeydown="if(event.key==='Enter') checkLoginPassword()">
-                <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-lg opacity-75 hover:opacity-100" title="Tampilkan/Sembunyikan">
-                    <span id="login-eye">👁️</span>
-                </button>
-            </div>
-            <p id="login-error" class="text-xs font-bold text-rose-500 min-h-[18px] mb-2"></p>
-            <button onclick="checkLoginPassword()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-extrabold text-sm shadow-lg transition active:scale-95">
-                🔓 Masuk Aplikasi
-            </button>
-            <p class="text-[10px] opacity-65 mt-4 font-medium">D. Ervan Fauzan, S.Sos</p>
         </div>
     </div>
 
     <script>
-        /* =========================================================
-           1. KONFIGURASI GLOBAL & PENYIMPANAN (240 SOAL / 72 BINTANG)
-        ========================================================= */
         const APP_PASSWORD = '1234';
-        const STORAGE_KEY = 'unplug_koding_101_240soal_v2';
-        const TOTAL_Q = 10;
-        const MAX_STARS_PER_GAME = 3;
-        const CATEGORIES = ['Semua', 'Pola', 'Labirin', 'Blok', 'Data', 'Spasial', 'Simbol', 'Urutan', 'Math'];
+        const STORAGE_KEY = 'unplug_koding_101_v2';
 
-        let state = {
-            soundOn: true,
-            darkMode: false,
-            activeCategory: 'Semua',
-            activeGame: null,
-            activeQ: 0, // 0..9 (indeks dalam urutan soal yang sudah diacak)
-            questionOrder: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
-            data: loadData() // { gameId: { solved: [0,1,...], stars: 0..3 } }
+        // Sound FX Web Audio API
+        const audioCtx = (() => {
+            try { return new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; }
+        })();
+        function playTone(freq, dur = 0.12, type = 'sine', vol = 0.08) {
+            if (!audioCtx) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = type; o.frequency.value = freq;
+            g.gain.setValueAtTime(vol, audioCtx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(); o.stop(audioCtx.currentTime + dur);
+        }
+        const sfx = {
+            tap: () => playTone(520, 0.06, 'sine', 0.05),
+            ok: () => { playTone(587, 0.1, 'triangle', 0.09); setTimeout(() => playTone(880, 0.18, 'triangle', 0.09), 90); },
+            wrong: () => { playTone(220, 0.16, 'sawtooth', 0.06); setTimeout(() => playTone(180, 0.2, 'sawtooth', 0.06), 110); },
+            win: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.2, 'triangle', 0.09), i * 100)); }
         };
 
-        // Algoritma Fisher-Yates untuk mengacak urutan soal & pilihan jawaban
-        function shuffleArray(arr) {
-            const copy = arr.slice();
-            for (let i = copy.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [copy[i], copy[j]] = [copy[j], copy[i]];
-            }
-            return copy;
+        // Password
+        function togglePasswordVisibility() {
+            const inp = document.getElementById('password-input');
+            inp.type = inp.type === 'password' ? 'text' : 'password';
         }
+        function checkPassword() {
+            const inp = document.getElementById('password-input');
+            const err = document.getElementById('login-error');
+            const card = document.getElementById('login-card');
+            if (inp.value === APP_PASSWORD) {
+                sfx.ok();
+                document.getElementById('login-overlay').classList.add('hidden');
+            } else {
+                sfx.wrong();
+                err.textContent = 'Password salah! Default: 1234';
+                card.classList.add('animate-shake');
+                setTimeout(() => card.classList.remove('animate-shake'), 380);
+                inp.select();
+            }
+        }
+
+        // Proteksi Klik Kanan Ramah
+        function handleContextMenu(e) {
+            e.preventDefault();
+            showModal('🛡️', 'Konten Dilindungi', '<p>Aplikasi <strong>101-UNPLUG KODING</strong> disusun oleh <strong>D. Ervan Fauzan, S.Sos</strong>. Klik kanan dinonaktifkan untuk kenyamanan bermain.</p>', [
+                { label: 'Mengerti', cls: 'bg-indigo-600 text-white', fn: closeModal }
+            ]);
+            return false;
+        }
+
+        // LocalStorage
         function loadData() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                return raw ? JSON.parse(raw) : {};
-            } catch (e) {
-                return {};
+            try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch { return {}; }
+        }
+        function saveData(d) {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); } catch {}
+        }
+
+        const state = {
+            data: loadData(),
+            cat: 'Semua',
+            activeGame: null,
+            activeQ: 0,
+            order: []
+        };
+
+        function shuffleArray(arr) {
+            const a = arr.slice();
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
             }
+            return a;
         }
-        function saveData() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
-            } catch (e) {}
-            updateTotalStarsUI();
-        }
-        function getGameRecord(gameId) {
-            if (!state.data[gameId]) state.data[gameId] = { solved: [], stars: 0 };
-            return state.data[gameId];
-        }
-        function markSolved(gameId, qIdx) {
-            const rec = getGameRecord(gameId);
-            if (!rec.solved.includes(qIdx)) rec.solved.push(qIdx);
-            const cnt = rec.solved.length;
-            // Skala bintang: >=3 soal = 1★, >=6 soal = 2★, 10 soal = 3★
-            rec.stars = cnt >= 10 ? 3 : cnt >= 6 ? 2 : cnt >= 3 ? 1 : 0;
-            saveData();
-            if (state.activeGame === gameId) updateGameHeaderUI();
+
+        // Daftar 26 Mini Game
+        const GAMES = [
+            // Warna (4)
+            { id: 'kode_warna', cat: 'Warna', title: 'Kode Warna', icon: '🎨', grad: 'from-rose-500 to-orange-400', concept: 'Pemetaan angka ke warna lingkaran sandi.' },
+            { id: 'pola_segitiga', cat: 'Warna', title: 'Pola Segitiga', icon: '🔺', grad: 'from-amber-500 to-yellow-400', concept: 'Menyalin pola warna sederhana.' },
+            { id: 'warna_eskrim', cat: 'Warna', title: 'Warna Es Krim', icon: '🍦', grad: 'from-pink-500 to-rose-400', concept: 'Kombinasi dua warna pada tabel.' },
+            { id: 'warna_angka', cat: 'Warna', title: 'Warna Angka', icon: '🔢', grad: 'from-orange-500 to-amber-400', concept: 'Mewarnai kotak sesuai kode angka.' },
+            // Labirin (6)
+            { id: 'labirin_sekolah', cat: 'Labirin', title: 'Labirin Sekolah', icon: '🏫', grad: 'from-sky-500 to-blue-500', concept: 'Mencari jalur menuju sekolah.' },
+            { id: 'labirin_angkasa', cat: 'Labirin', title: 'Ruang Angkasa', icon: '🚀', grad: 'from-indigo-600 to-blue-500', concept: 'Memandu astronot ke roket.' },
+            { id: 'labirin_hantu', cat: 'Labirin', title: 'Labirin Hantu', icon: '👻', grad: 'from-purple-600 to-indigo-500', concept: 'Menghindari rintangan menuju pintu.' },
+            { id: 'kawan_ulat', cat: 'Labirin', title: 'Kawan Ulat', icon: '🐛', grad: 'from-lime-500 to-green-500', concept: 'Mencari rute ulat menuju apel.' },
+            { id: 'jalan_aman', cat: 'Labirin', title: 'Jalan Aman', icon: '🚗', grad: 'from-cyan-500 to-teal-500', concept: 'Navigasi mobil mengikuti rambu.' },
+            { id: 'teka_gol', cat: 'Labirin', title: 'Teka-Teki Gol', icon: '⚽', grad: 'from-emerald-500 to-green-500', concept: 'Ikuti arah panah menuju gawang.' },
+            // Blok (1)
+            { id: 'blok_kelinci', cat: 'Blok', title: 'Blok Kelinci', icon: '🐰', grad: 'from-violet-500 to-purple-500', concept: 'Algoritma arah untuk kelinci ke wortel.' },
+            // Data (2)
+            { id: 'habitat_hewan', cat: 'Data', title: 'Habitat Hewan', icon: '🦁', grad: 'from-teal-500 to-emerald-500', concept: 'Klasifikasi hewan darat, air, & udara.' },
+            { id: 'daur_ulang', cat: 'Data', title: 'Daur Ulang', icon: '♻️', grad: 'from-green-600 to-lime-500', concept: 'Memilah sampah kertas, plastik, & organik.' },
+            // Simetri (3)
+            { id: 'simetri', cat: 'Simetri', title: 'Praktik Simetri', icon: '🦋', grad: 'from-blue-500 to-indigo-500', concept: 'Menentukan cerminan pola simetri.' },
+            { id: 'bangun_jalan', cat: 'Simetri', title: 'Bangun Jalan', icon: '🛣️', grad: 'from-slate-500 to-blue-500', concept: 'Menyusun urutan potongan jalan.' },
+            { id: 'koordinat', cat: 'Simetri', title: 'Coordinate Grid', icon: '📍', grad: 'from-cyan-600 to-blue-500', concept: 'Menentukan titik koordinat (x, y).' },
+            // Simbol & Huruf (6)
+            { id: 'kode_baris', cat: 'Simbol', title: 'Kode Baris', icon: '📏', grad: 'from-sky-600 to-cyan-500', concept: 'Menyalin urutan arah panah.' },
+            { id: 'sign_coding', cat: 'Simbol', title: 'Sign Coding', icon: '🐮', grad: 'from-amber-600 to-orange-500', concept: 'Menerjemahkan ikon hewan ke operator matematika.' },
+            { id: 'tulis_kode', cat: 'Simbol', title: 'Tulis Kata Kode', icon: '🔤', grad: 'from-indigo-500 to-purple-500', concept: 'Encoding & Decoding Kata: Menyusun kata dari sandi simbol.' },
+            { id: 'hijaiyah', cat: 'Simbol', title: 'Kode Hijaiyah', icon: '🕌', grad: 'from-emerald-600 to-green-400', concept: 'Pemetaan Simbol & Warna: Mewarnai huruf Hijaiyah sesuai kode warna.' },
+            { id: 'tebak_hijaiyah', cat: 'Simbol', title: 'Tebak Hijaiyah', icon: '📖', grad: 'from-teal-600 to-cyan-500', concept: 'Pengenalan Huruf Hijaiyah: Mengenali bentuk dan nama bacaan huruf Hijaiyah.' },
+            { id: 'kenal_huruf', cat: 'Simbol', title: 'Kenal Huruf A–Z', icon: '🔡', grad: 'from-fuchsia-500 to-purple-500', concept: 'Pengenalan Alfabet: Mencocokkan huruf besar, kecil, dan contoh katanya.' },
+            // Urutan (1)
+            { id: 'titik_singa', cat: 'Urutan', title: 'Titik ke Titik', icon: '🔢', grad: 'from-pink-600 to-rose-500', concept: 'Menghubungkan urutan angka secara tepat.' },
+            // Matematika (3)
+            { id: 'cerita_belanja', cat: 'Matematika', title: 'Cerita Belanja', icon: '🛒', grad: 'from-emerald-500 to-teal-500', concept: 'Pengolahan data daftar belanja ke angka.' },
+            { id: 'koding_tambah', cat: 'Matematika', title: 'Koding Hitung', icon: '➕', grad: 'from-blue-600 to-indigo-500', concept: 'Penjumlahan & pengurangan berbasis kode simbol.' },
+            { id: 'nilai_tempat', cat: 'Matematika', title: 'Nilai Tempat', icon: '🧮', grad: 'from-purple-600 to-pink-500', concept: 'Memisahkan puluhan dan satuan.' }
+        ];
+
+        const CATEGORIES = ['Semua', ...new Set(GAMES.map(g => g.cat))];
+
+        function getGameProgress(id) {
+            return state.data[id] || { done: [], stars: 0 };
         }
         function getTotalStars() {
-            return GAMES.reduce((sum, g) => sum + (getGameRecord(g.id).stars || 0), 0);
+            return GAMES.reduce((sum, g) => sum + (getGameProgress(g.id).stars || 0), 0);
         }
         function updateTotalStarsUI() {
             const el = document.getElementById('total-stars-badge');
-            if (el) el.textContent = `${getTotalStars()}/72`;
+            if (el) el.textContent = `${getTotalStars()}/78`;
         }
 
-        /* =========================================================
-           2. WEB AUDIO API & PROTEKSI KLIK KANAN
-        ========================================================= */
-        let audioCtx = null;
-        function ensureAudio() {
-            if (!audioCtx) {
-                const AC = window.AudioContext || window.webkitAudioContext;
-                if (AC) audioCtx = new AC();
-            }
-            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        function renderFilters() {
+            const el = document.getElementById('category-filters');
+            el.innerHTML = CATEGORIES.map(cat => {
+                const active = state.cat === cat;
+                return `<button onclick="setCat('${cat}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition ${active ? 'bg-indigo-600 text-white shadow' : 'bg-white/75 dark:bg-slate-800/75 text-slate-700 dark:text-slate-200 hover:bg-white'}">${cat}</button>`;
+            }).join('');
         }
-        function playTone(freq, duration = 0.12, type = 'sine', vol = 0.12) {
-            if (!state.soundOn) return;
-            try {
-                ensureAudio();
-                if (!audioCtx) return;
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = type;
-                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-                gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + duration);
-            } catch (e) {}
+        function setCat(cat) {
+            sfx.tap();
+            state.cat = cat;
+            renderFilters();
+            renderHomeGrid();
         }
-        const sfx = {
-            click: () => playTone(520, 0.055, 'triangle', 0.08),
-            correct: () => { playTone(660, 0.08, 'triangle', 0.1); setTimeout(() => playTone(880, 0.12, 'triangle', 0.1), 70); },
-            wrong: () => { playTone(210, 0.15, 'sawtooth', 0.09); setTimeout(() => playTone(150, 0.2, 'sawtooth', 0.09), 110); },
-            win: () => {
-                playTone(523, 0.1, 'triangle', 0.12);
-                setTimeout(() => playTone(659, 0.1, 'triangle', 0.12), 100);
-                setTimeout(() => playTone(784, 0.12, 'triangle', 0.13), 200);
-                setTimeout(() => playTone(1046, 0.24, 'triangle', 0.14), 310);
-            }
-        };
 
-        document.addEventListener('contextmenu', function (e) {
-            e.preventDefault();
-            sfx.wrong();
-            showModal(
-                '🛡️',
-                'Eits, Tunggu Dulu!',
-                'setiap orang bisa kok pakai AI tapi Ide nya jangan copy juga kalee 😉<br><span class="text-xs opacity-70 mt-2 block">Disusun oleh D. Ervan Fauzan, S.Sos</span>',
-                [{ label: 'Siap, Mengerti!', primary: true, action: closeModal }]
-            );
-        });
-
-        function updateClock() {
-            const now = new Date();
-            document.getElementById('live-clock').textContent =
-                `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        function renderHomeGrid() {
+            const q = (document.getElementById('search-input').value || '').toLowerCase();
+            const list = GAMES.filter(g => (state.cat === 'Semua' || g.cat === state.cat) && g.title.toLowerCase().includes(q));
+            const grid = document.getElementById('home-grid');
+            grid.innerHTML = list.map(g => {
+                const prog = getGameProgress(g.id);
+                const doneCount = prog.done.length;
+                const stars = '⭐'.repeat(prog.stars) + '☆'.repeat(3 - prog.stars);
+                return `
+                    <button onclick="openGame('${g.id}')" class="app-icon-btn flex flex-col items-center p-1.5 rounded-2xl bg-white/55 dark:bg-slate-800/55 hover:bg-white/85 dark:hover:bg-slate-800/85 border border-white/50 dark:border-slate-700/50 shadow-sm">
+                        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br ${g.grad} flex items-center justify-center text-2xl shadow-md">${g.icon}</div>
+                        <div class="text-[10px] sm:text-[11px] font-bold leading-tight text-center mt-1 line-clamp-2">${g.title}</div>
+                        <div class="text-[9px] font-bold opacity-75 mt-0.5">${doneCount}/10</div>
+                        <div class="text-[9px] leading-none text-amber-500">${stars}</div>
+                    </button>`;
+            }).join('');
+            updateTotalStarsUI();
         }
-        setInterval(updateClock, 1000);
-        updateClock();
 
-        function toggleSound() {
-            state.soundOn = !state.soundOn;
-            document.getElementById('btn-sound').textContent = state.soundOn ? '🔊' : '🔇';
-            if (state.soundOn) sfx.click();
-        }
         function toggleTheme() {
-            sfx.click();
-            state.darkMode = !state.darkMode;
-            document.body.classList.toggle('dark-mode', state.darkMode);
-            document.body.classList.toggle('light-mode', !state.darkMode);
-            document.getElementById('btn-theme').textContent = state.darkMode ? '☀️' : '🌙';
+            sfx.tap();
+            const isDark = document.body.classList.toggle('dark-mode');
+            document.documentElement.classList.toggle('dark', isDark);
+            document.getElementById('theme-btn').textContent = isDark ? '☀️' : '🌙';
         }
 
-        function showModal(icon, title, htmlBody, buttons = null) {
+        function showModal(icon, title, bodyHtml, actions = []) {
             document.getElementById('modal-icon').textContent = icon;
             document.getElementById('modal-title').textContent = title;
-            document.getElementById('modal-body').innerHTML = htmlBody;
+            document.getElementById('modal-body').innerHTML = bodyHtml;
             const act = document.getElementById('modal-actions');
             act.innerHTML = '';
-            if (!buttons) buttons = [{ label: 'Tutup', primary: true, action: closeModal }];
-            buttons.forEach(b => {
-                const btn = document.createElement('button');
-                btn.className = b.primary
-                    ? 'px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition'
-                    : 'px-5 py-2.5 rounded-xl bg-slate-500/20 hover:bg-slate-500/30 font-bold text-sm transition';
-                btn.textContent = b.label;
-                btn.onclick = () => { sfx.click(); b.action(); };
-                act.appendChild(btn);
+            actions.forEach(a => {
+                const b = document.createElement('button');
+                b.className = `px-4 py-2 rounded-xl text-xs font-extrabold shadow active:scale-95 transition ${a.cls || 'bg-indigo-600 text-white'}`;
+                b.textContent = a.label;
+                b.onclick = a.fn;
+                act.appendChild(b);
             });
             document.getElementById('custom-modal').classList.remove('hidden');
         }
@@ -624,766 +429,299 @@
             document.getElementById('custom-modal').classList.add('hidden');
         }
 
-        function togglePasswordVisibility() {
-            const inp = document.getElementById('login-password-input');
-            const eye = document.getElementById('login-eye');
-            if (inp.type === 'password') {
-                inp.type = 'text';
-                eye.textContent = '🙈';
-            } else {
-                inp.type = 'password';
-                eye.textContent = '👁️';
-            }
-        }
-
-        function checkLoginPassword() {
-            const inp = document.getElementById('login-password-input');
-            const err = document.getElementById('login-error');
-            const card = document.getElementById('login-card');
-            if (inp.value === APP_PASSWORD) {
-                sfx.win();
-                err.textContent = '';
-                document.getElementById('login-overlay').classList.add('hidden');
-            } else {
-                sfx.wrong();
-                err.textContent = 'Password salah! Silakan coba lagi.';
-                card.classList.remove('animate-shake');
-                void card.offsetWidth;
-                card.classList.add('animate-shake');
-                inp.value = '';
-                inp.focus();
-            }
-        }
-
-        /* =========================================================
-           3. DAFTAR 24 MINI GAME (8 KATEGORI)
-        ========================================================= */
-        const GAMES = [
-            // Pola (4)
-            { id: 'kode_warna', cat: 'Pola', title: 'Kode Warna Sandi', icon: '🔐', grad: 'from-rose-500 to-orange-400', concept: 'Pengenalan Pola & Urutan: Membaca kode angka lalu menerjemahkannya ke urutan warna sandi.' },
-            { id: 'buat_kode', cat: 'Pola', title: 'Ayo Membuat Kode', icon: '🧩', grad: 'from-orange-500 to-amber-400', concept: 'Replikasi Pola: Menyalin pola warna pada kotak 3×3 secara tepat dan teliti.' },
-            { id: 'es_krim', cat: 'Pola', title: 'Warna Es Krim', icon: '🍦', grad: 'from-pink-500 to-rose-400', concept: 'Kombinasi Data Tabel: Mencocokkan pasangan 2 rasa/warna es krim.' },
-            { id: 'warna_angka', cat: 'Pola', title: 'Warna Angka', icon: '🎨', grad: 'from-fuchsia-500 to-pink-400', concept: 'Color-by-Number: Mewarnai piksel grid sesuai legenda angka.' },
-            // Labirin (6)
-            { id: 'lab_sekolah', cat: 'Labirin', title: 'Labirin Sekolah', icon: '🏫', grad: 'from-blue-500 to-cyan-400', concept: 'Pathfinding: Menentukan rute bebas hambatan menuju sekolah.' },
-            { id: 'lab_angkasa', cat: 'Labirin', title: 'Labirin Angkasa', icon: '🚀', grad: 'from-indigo-600 to-blue-500', concept: 'Pathfinding: Membantu astronot melewati asteroid menuju roket.' },
-            { id: 'lab_hantu', cat: 'Labirin', title: 'Labirin Hantu', icon: '👻', grad: 'from-purple-600 to-indigo-500', concept: 'Pathfinding: Memandu hantu ramah menemukan labu Halloween.' },
-            { id: 'kawan_ulat', cat: 'Labirin', title: 'Kawan Ulat', icon: '🐛', grad: 'from-lime-500 to-green-500', concept: 'Perencanaan Jalur: Memilih langkah daun ulat menuju apel hijau.' },
-            { id: 'jalan_aman', cat: 'Labirin', title: 'Jalan Aman Mobil', icon: '🚗', grad: 'from-amber-500 to-orange-500', concept: 'Logika Kondisi (If/Avoid): Mengarahkan mobil ke kantor menghindari rambu bahaya.' },
-            { id: 'teka_gol', cat: 'Labirin', title: 'Teka-Teki Gol', icon: '⚽', grad: 'from-emerald-500 to-teal-400', concept: 'Mengikuti Arah Vektor: Melacak urutan panah bola menuju gawang.' },
-            // Blok (1)
-            { id: 'koding_blok', cat: 'Blok', title: 'Block Coding', icon: '🐰', grad: 'from-teal-500 to-emerald-400', concept: 'Algoritma & Perulangan: Menyusun blok perintah arah agar kelinci mendapat wortel.' },
-            // Data (2)
-            { id: 'habitat', cat: 'Data', title: 'Habitat Hewan', icon: '🐸', grad: 'from-cyan-500 to-sky-400', concept: 'Klasifikasi Data: Memilah hewan ke Darat, Air, Udara, atau Darat & Air.' },
-            { id: 'daur_ulang', cat: 'Data', title: 'Daur Ulang Sampah', icon: '♻️', grad: 'from-green-600 to-lime-400', concept: 'Klasifikasi Data: Memilah sampah ke Kertas, Plastik, Kaca, atau Organik.' },
-            // Spasial (3)
-            { id: 'simetri', cat: 'Spasial', title: 'Praktik Simetri', icon: '🪞', grad: 'from-violet-500 to-purple-500', concept: 'Refleksi Spasial: Melengkapi pantulan cermin vertikal pada grid 4×4.' },
-            { id: 'bangun_jalan', cat: 'Spasial', title: 'Bangun Jalan', icon: '🚌', grad: 'from-yellow-500 to-amber-500', concept: 'Pemecahan Masalah Spasial: Memutar potongan jalan agar bus sampai di sekolah.' },
-            { id: 'koordinat', cat: 'Spasial', title: 'Coordinate Grid', icon: '🎯', grad: 'from-rose-500 to-pink-500', concept: 'Koordinat Kartesius (x, y): Menemukan posisi tepat objek.' },
-            // Simbol (4)
-            { id: 'kode_baris', cat: 'Simbol', title: 'Kode Baris', icon: '📐', grad: 'from-sky-500 to-indigo-400', concept: 'Pengenalan Pola Garis: Mencocokkan urutan simbol garis.' },
-            { id: 'sign_coding', cat: 'Simbol', title: 'Sign Coding', icon: '🐮', grad: 'from-amber-500 to-yellow-400', concept: 'Decoding Simbol: Menerjemahkan ikon hewan menjadi operator matematika.' },
-            { id: 'tulis_kode', cat: 'Simbol', title: 'Tulis Kata Kode', icon: '🔤', grad: 'from-indigo-500 to-purple-500', concept: 'Encoding & Decoding Kata: Menyusun kata dari sandi simbol.' },
-            { id: 'hijaiyah', cat: 'Simbol', title: 'Kode Hijaiyah', icon: '🕌', grad: 'from-emerald-600 to-green-400', concept: 'Pemetaan Simbol & Warna: Mewarnai huruf Hijaiyah sesuai kode warna.' },
-            // Urutan (1)
-            { id: 'titik_singa', cat: 'Urutan', title: 'Titik ke Titik', icon: '🦁', grad: 'from-orange-500 to-yellow-500', concept: 'Sequencing Angka: Menghubungkan titik angka berurutan sesuai tema hewan.' },
-            // Math (3)
-            { id: 'cerita_belanja', cat: 'Math', title: 'Cerita Belanja Ibu', icon: '🛒', grad: 'from-pink-600 to-rose-400', concept: 'Representasi Data Tabel: Menghitung total belanja Ibu dari soal cerita.' },
-            { id: 'koding_tambah', cat: 'Math', title: 'Koding Hitung', icon: '➕', grad: 'from-blue-600 to-indigo-400', concept: 'Aritmatika Berbasis Kode: Operasi penjumlahan & pengurangan dengan legenda warna.' },
-            { id: 'nilai_tempat', cat: 'Math', title: 'Nilai Tempat', icon: '🔢', grad: 'from-purple-600 to-fuchsia-500', concept: 'Dekomposisi Angka: Memecah bilangan 2 digit menjadi Puluhan dan Satuan.' }
-        ];
-
-        function renderCategoryPills() {
-            const wrap = document.getElementById('category-pills');
-            wrap.innerHTML = '';
-            CATEGORIES.forEach(cat => {
-                const btn = document.createElement('button');
-                const active = state.activeCategory === cat;
-                btn.className = `px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold whitespace-nowrap transition ${active ? 'pill-active' : 'glass hover:bg-indigo-500/15'}`;
-                btn.textContent = cat;
-                btn.onclick = () => {
-                    sfx.click();
-                    state.activeCategory = cat;
-                    renderCategoryPills();
-                    renderLauncher();
-                };
-                wrap.appendChild(btn);
-            });
-        }
-
-        function renderLauncher() {
-            const grid = document.getElementById('launcher-grid');
-            const q = (document.getElementById('search-input')?.value || '').toLowerCase().trim();
-            grid.innerHTML = '';
-            const filtered = GAMES.filter(g => {
-                const matchCat = state.activeCategory === 'Semua' || g.cat === state.activeCategory;
-                const matchQ = !q || g.title.toLowerCase().includes(q) || g.cat.toLowerCase().includes(q);
-                return matchCat && matchQ;
-            });
-
-            if (!filtered.length) {
-                grid.innerHTML = `<div class="col-span-full text-center py-6 opacity-70 text-xs sm:text-sm font-semibold">Tidak ada mini game yang cocok dengan pencarian "${q}".</div>`;
-                return;
-            }
-
-            filtered.forEach(g => {
-                const rec = getGameRecord(g.id);
-                const solvedCnt = rec.solved.length;
-                const s = rec.stars || 0;
-                const btn = document.createElement('button');
-                btn.className = 'flex flex-col items-center gap-0.5 sm:gap-1 group focus:outline-none w-full';
-                btn.onclick = () => openGame(g.id);
-                btn.innerHTML = `
-                    <div class="w-11 h-11 sm:w-14 sm:h-14 md:w-16 md:h-16 squircle bg-gradient-to-br ${g.grad} flex items-center justify-center text-2xl sm:text-3xl text-white">
-                        <span>${g.icon}</span>
-                    </div>
-                    <span class="px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold glass shadow-sm group-hover:scale-105 transition text-center leading-tight max-w-[82px] sm:max-w-[96px] truncate">
-                        ${g.title}
-                    </span>
-                    <div class="flex items-center justify-center gap-0.5 text-[8px] sm:text-[9px] font-bold leading-none">
-                        <span class="px-1 py-0.5 rounded-full bg-slate-900/10 dark:bg-white/15">${solvedCnt}/10</span>
-                        ${s > 0 ? `<span class="px-1 py-0.5 rounded-full bg-amber-400/30 text-amber-700 dark:text-amber-300">⭐${s}</span>` : ''}
-                    </div>
-                `;
-                grid.appendChild(btn);
-            });
-        }
-
-        function goHome() {
-            sfx.click();
-            state.activeGame = null;
-            document.getElementById('view-game').classList.add('hidden');
-            document.getElementById('view-home').classList.remove('hidden');
-            renderLauncher();
-        }
-
         function openInfoModal() {
-            sfx.click();
-            showModal(
-                '📘',
-                'Info Aplikasi',
-                `<div class="text-left space-y-2">
-                    <p><strong>Judul:</strong> 101-UNPLUG KODING</p>
-                    <p><strong>Penyusun:</strong> D. Ervan Fauzan, S.Sos</p>
-                    <p>Memuat <strong>24 Mini Game</strong> dalam 8 kategori dengan <strong>10 soal/level per game</strong> (total <strong>240 tantangan interaktif</strong>).</p>
-                    <p>Progres soal dan bintang (maksimal <strong>72 bintang</strong>) tersimpan otomatis di perangkat Anda.</p>
-                </div>`
-            );
+            sfx.tap();
+            showModal('ℹ️', 'Tentang 101-UNPLUG KODING', `
+                <div class="space-y-2 text-left">
+                    <p>Memuat <strong>26 Mini Game</strong> dalam 8 kategori dengan <strong>10 soal/level per game</strong> (total <strong>260 tantangan interaktif</strong>).</p>
+                    <p>Progres soal dan bintang (maksimal <strong>78 bintang</strong>) tersimpan otomatis di perangkat Anda.</p>
+                    <p class="pt-1 text-xs opacity-75">Penyusun: <strong>D. Ervan Fauzan, S.Sos</strong></p>
+                </div>`, [{ label: 'Tutup', fn: closeModal }]);
         }
 
         function openStarsModal() {
-            sfx.click();
-            let listHtml = '<div class="space-y-1.5 text-left max-h-64 overflow-y-auto pr-1">';
-            GAMES.forEach(g => {
-                const rec = getGameRecord(g.id);
-                listHtml += `
-                    <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-500/10 text-xs sm:text-sm">
-                        <span class="font-semibold">${g.icon} ${g.title} <span class="opacity-60">(${rec.solved.length}/10)</span></span>
-                        <span class="font-bold text-amber-500">${'⭐'.repeat(rec.stars)}${'☆'.repeat(3 - rec.stars)}</span>
-                    </div>`;
-            });
-            listHtml += '</div>';
-            showModal(
-                '🏆',
-                `Total Bintang: ${getTotalStars()} / 72`,
-                listHtml,
-                [
-                    { label: 'Reset Skor', primary: false, action: () => { state.data = {}; saveData(); renderLauncher(); closeModal(); } },
-                    { label: 'Tutup', primary: true, action: closeModal }
-                ]
-            );
+            sfx.tap();
+            const listHtml = `<div class="grid grid-cols-2 gap-1.5 text-left text-[11px]">` +
+                GAMES.map(g => {
+                    const p = getGameProgress(g.id);
+                    return `<div class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-700/60 flex justify-between"><span>${g.icon} ${g.title}</span><span class="font-bold text-amber-500">⭐${p.stars}</span></div>`;
+                }).join('') + `</div>`;
+            showModal('🏆', `Total Bintang: ${getTotalStars()} / 78`, listHtml, [
+                { label: 'Reset Progres', cls: 'bg-rose-500 text-white', fn: () => { state.data = {}; saveData(state.data); renderHomeGrid(); closeModal(); } },
+                { label: 'Tutup', cls: 'bg-indigo-600 text-white', fn: closeModal }
+            ]);
         }
 
-        function openGame(gameId) {
-            sfx.click();
-            const meta = GAMES.find(x => x.id === gameId);
-            if (!meta) return;
-            state.activeGame = gameId;
+        // Navigasi Game
+        function openGame(id) {
+            sfx.tap();
+            state.activeGame = id;
+            state.order = shuffleArray([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
             state.activeQ = 0;
-            // Acak urutan ke-10 soal setiap kali game dibuka
-            state.questionOrder = shuffleArray(Array.from({ length: TOTAL_Q }, (_, i) => i));
-            document.getElementById('view-home').classList.add('hidden');
-            document.getElementById('view-game').classList.remove('hidden');
-            document.getElementById('game-title').textContent = `${meta.icon} ${meta.title}`;
-            document.getElementById('game-concept-text').textContent = meta.concept;
-            renderActiveQuestion();
+            document.getElementById('home-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            renderCurrentQuestion();
         }
-
-        function changeQuestion(delta) {
-            const next = state.activeQ + delta;
-            if (next < 0 || next >= TOTAL_Q) return;
-            sfx.click();
-            state.activeQ = next;
-            renderActiveQuestion();
+        function goHome() {
+            sfx.tap();
+            state.activeGame = null;
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('home-screen').classList.remove('hidden');
+            renderHomeGrid();
         }
-
-        function jumpQuestion(idx) {
-            sfx.click();
-            state.activeQ = idx;
-            renderActiveQuestion();
+        function prevQuestion() {
+            if (state.activeQ > 0) { sfx.tap(); state.activeQ--; renderCurrentQuestion(); }
         }
-
-        function updateGameHeaderUI() {
-            const gameId = state.activeGame;
-            const rec = getGameRecord(gameId);
-            document.getElementById('game-q-badge').textContent = `Soal ${state.activeQ + 1} / ${TOTAL_Q}`;
-            document.getElementById('game-stars-badge').textContent = '⭐'.repeat(rec.stars) + '☆'.repeat(3 - rec.stars);
-            document.getElementById('btn-prev-q').disabled = state.activeQ === 0;
-            document.getElementById('btn-next-q').disabled = state.activeQ === TOTAL_Q - 1;
-
-            const dots = document.getElementById('q-dots');
-            dots.innerHTML = '';
-            for (let i = 0; i < TOTAL_Q; i++) {
-                const realQ = state.questionOrder[i];
-                const isSolved = rec.solved.includes(realQ);
-                const isCur = i === state.activeQ;
-                const d = document.createElement('button');
-                d.className = `w-6 h-6 shrink-0 rounded-full text-[10px] font-bold transition ${isCur ? 'bg-indigo-600 text-white scale-110 ring-2 ring-indigo-300' : isSolved ? 'bg-emerald-500 text-white' : 'bg-slate-500/20'}`;
-                d.textContent = i + 1;
-                d.onclick = () => jumpQuestion(i);
-                dots.appendChild(d);
-            }
+        function nextQuestion() {
+            if (state.activeQ < 9) { sfx.tap(); state.activeQ++; renderCurrentQuestion(); }
+        }
+        function reshuffleCurrentGame() {
+            sfx.tap();
+            state.order = shuffleArray([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+            state.activeQ = 0;
+            renderCurrentQuestion();
         }
 
         function completeCurrentQuestion(gameId, msg) {
-            const realQ = state.questionOrder[state.activeQ];
-            markSolved(gameId, realQ);
-            sfx.win();
-            const isLast = state.activeQ === TOTAL_Q - 1;
-            const rec = getGameRecord(gameId);
-            if (isLast && rec.solved.length === TOTAL_Q) {
-                showModal('🏆', 'Semua 10 Soal Selesai!', `${msg}<br><span class="text-xs opacity-75 mt-1 block">Kamu mendapatkan 3 Bintang penuh untuk game ini!</span>`, [
-                    { label: '🏠 Menu HP', primary: false, action: () => { closeModal(); goHome(); } },
-                    { label: '🔀 Acak & Ulangi', primary: true, action: () => { closeModal(); state.activeQ = 0; state.questionOrder = shuffleArray(state.questionOrder); renderActiveQuestion(); } }
+            const p = getGameProgress(gameId);
+            const qIdx = state.order[state.activeQ];
+            if (!p.done.includes(qIdx)) p.done.push(qIdx);
+            if (p.done.length >= 10) p.stars = 3;
+            else if (p.done.length >= 6) p.stars = 2;
+            else if (p.done.length >= 3) p.stars = 1;
+            state.data[gameId] = p;
+            saveData(state.data);
+            updateTotalStarsUI();
+
+            if (state.activeQ < 9) {
+                sfx.ok();
+                showModal('✅', 'Hebat!', `<p>${msg}</p>`, [
+                    { label: 'Lanjut Soal Berikutnya ▶', cls: 'bg-emerald-600 text-white', fn: () => { closeModal(); state.activeQ++; renderCurrentQuestion(); } }
                 ]);
             } else {
-                showModal('🎉', `Soal ${state.activeQ + 1} Benar!`, msg, [
-                    { label: '🏠 Menu HP', primary: false, action: () => { closeModal(); goHome(); } },
-                    { label: isLast ? 'Selesai' : 'Soal Berikutnya →', primary: true, action: () => { closeModal(); if (!isLast) { state.activeQ++; renderActiveQuestion(); } } }
+                sfx.win();
+                showModal('🏆', 'Semua 10 Soal Selesai!', `<p>${msg}</p><p class="mt-2 font-bold">Total selesai: ${p.done.length}/10 • Bintang: ${'⭐'.repeat(p.stars)}</p>`, [
+                    { label: '🔀 Acak & Ulangi', cls: 'bg-amber-500 text-white', fn: () => { closeModal(); reshuffleCurrentGame(); } },
+                    { label: '🏠 Kembali ke Home', cls: 'bg-indigo-600 text-white', fn: () => { closeModal(); goHome(); } }
                 ]);
             }
         }
 
-        // PRNG deterministik per (gameId, qIdx) agar 10 soal selalu unik & konsisten
-        function seededRand(seed) {
-            let s = seed % 2147483647;
-            if (s <= 0) s += 2147483646;
-            return () => (s = (s * 16807) % 2147483647) / 2147483647;
-        }
+        function renderCurrentQuestion() {
+            const g = GAMES.find(x => x.id === state.activeGame);
+            const q = state.order[state.activeQ];
+            document.getElementById('game-title').textContent = `${g.icon} ${g.title}`;
+            document.getElementById('game-concept').textContent = g.concept;
+            document.getElementById('game-q-badge').textContent = `Soal ${state.activeQ + 1} / 10`;
+            document.getElementById('game-progress-bar').style.width = `${(state.activeQ + 1) * 10}%`;
 
-        function renderActiveQuestion() {
-            updateGameHeaderUI();
             const c = document.getElementById('game-content');
-            c.innerHTML = '';
-            const id = state.activeGame;
-            const q = state.questionOrder[state.activeQ];
-            const rng = seededRand(GAMES.findIndex(g => g.id === id) * 100 + q * 17 + 11);
-
-            const handlers = {
-                kode_warna: () => playKodeWarna(c, q, rng),
-                buat_kode: () => playBuatKode(c, q, rng),
-                es_krim: () => playEsKrim(c, q, rng),
-                warna_angka: () => playWarnaAngka(c, q, rng),
-                lab_sekolah: () => playLabirin(c, 'lab_sekolah', q, '🧒', '🏫'),
-                lab_angkasa: () => playLabirin(c, 'lab_angkasa', q, '👨‍🚀', '🚀'),
-                lab_hantu: () => playLabirin(c, 'lab_hantu', q, '👻', '🎃'),
-                kawan_ulat: () => playKawanUlat(c, q),
-                jalan_aman: () => playJalanAman(c, q),
-                teka_gol: () => playTekaGol(c, q, rng),
-                koding_blok: () => playKodingBlok(c, q),
-                habitat: () => playHabitat(c, q),
+            const runners = {
+                kode_warna: () => playKodeWarna(c, q),
+                pola_segitiga: () => playPolaSegitiga(c, q),
+                warna_eskrim: () => playWarnaEskrim(c, q),
+                warna_angka: () => playWarnaAngka(c, q),
+                labirin_sekolah: () => playArahSimple(c, q, 'labirin_sekolah', '🧒', '🏫', 'Pilih arah yang tepat menuju sekolah:'),
+                labirin_angkasa: () => playArahSimple(c, q, 'labirin_angkasa', '👨‍🚀', '🚀', 'Pandu astronot menuju roket:'),
+                labirin_hantu: () => playArahSimple(c, q, 'labirin_hantu', '👻', '🚪', 'Cari arah menuju pintu keluar:'),
+                kawan_ulat: () => playArahSimple(c, q, 'kawan_ulat', '🐛', '🍎', 'Bantu ulat menuju apel segar:'),
+                jalan_aman: () => playArahSimple(c, q, 'jalan_aman', '🚗', '🏢', 'Pilih jalur aman ke kantor:'),
+                teka_gol: () => playArahSimple(c, q, 'teka_gol', '⚽', '🥅', 'Arahkan bola ke gawang:'),
+                blok_kelinci: () => playBlokKelinci(c, q),
+                habitat_hewan: () => playHabitatHewan(c, q),
                 daur_ulang: () => playDaurUlang(c, q),
-                simetri: () => playSimetri(c, q, rng),
-                bangun_jalan: () => playBangunJalan(c, q, rng),
-                koordinat: () => playKoordinat(c, q, rng),
-                kode_baris: () => playKodeBaris(c, q, rng),
-                sign_coding: () => playSignCoding(c, q, rng),
+                simetri: () => playSimetri(c, q),
+                bangun_jalan: () => playUrutanPola(c, q, 'bangun_jalan', ['🛣️', '↪️', '🚧', '🏁']),
+                koordinat: () => playKoordinat(c, q),
+                kode_baris: () => playUrutanPola(c, q, 'kode_baris', ['⬆️', '➡️', '⬇️', '⬅️']),
+                sign_coding: () => playSignCoding(c, q),
                 tulis_kode: () => playTulisKode(c, q),
                 hijaiyah: () => playHijaiyah(c, q),
-                titik_singa: () => playTitikSinga(c, q, rng),
+                tebak_hijaiyah: () => playTebakHijaiyah(c, q),
+                kenal_huruf: () => playKenalHuruf(c, q),
+                titik_singa: () => playTitikSinga(c, q),
                 cerita_belanja: () => playCeritaBelanja(c, q),
-                koding_tambah: () => playKodingTambah(c, q, rng),
-                nilai_tempat: () => playNilaiTempat(c, q, rng)
+                koding_tambah: () => playKodingTambah(c, q),
+                nilai_tempat: () => playNilaiTempat(c, q)
             };
-            handlers[id]();
+            (runners[g.id] || (() => {}))();
         }
 
-        /* =========================================================
-           IMPLEMENTASI 24 MINI GAME (MASING-MASING 10 SOAL/LEVEL)
-        ========================================================= */
+        // === MINI GAMES ===
+        const PALETTE = [
+            { n: 'Merah', hex: '#ef4444' }, { n: 'Biru', hex: '#3b82f6' },
+            { n: 'Hijau', hex: '#22c55e' }, { n: 'Kuning', hex: '#eab308' }
+        ];
 
-        // 1. Kode Warna Sandi
-        function playKodeWarna(c, q, rng) {
-            const cols = [{ num: 1, name: 'Merah', hex: '#ef4444' }, { num: 2, name: 'Biru', hex: '#3b82f6' }, { num: 3, name: 'Kuning', hex: '#eab308' }, { num: 4, name: 'Hijau', hex: '#22c55e' }];
-            const len = q < 5 ? 4 : 5;
-            const target = Array.from({ length: len }, () => Math.floor(rng() * 4) + 1);
-            let input = [];
-            c.innerHTML = `
-                <div class="text-center w-full max-w-md">
-                    <p class="text-xs font-semibold opacity-75 mb-1">Tekan warna sesuai urutan angka:</p>
-                    <div class="inline-flex gap-2 px-4 py-1.5 rounded-2xl bg-indigo-500/15 font-extrabold text-xl tracking-widest text-indigo-600 dark:text-indigo-300 mb-3">${target.join(' - ')}</div>
-                    <div class="flex flex-wrap justify-center gap-2 mb-4">${cols.map(o => `<span class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-500/10 text-xs font-bold"><i class="w-3 h-3 rounded-full inline-block" style="background:${o.hex}"></i>${o.num}=${o.name}</span>`).join('')}</div>
-                    <div id="cw-ring" class="relative w-52 h-52 mx-auto rounded-full border-4 border-dashed border-slate-400/50 flex items-center justify-center mb-4 bg-white/40 dark:bg-slate-800/40">
-                        <span id="cw-lock" class="text-4xl">🔒</span>
-                        ${cols.map((o, i) => {
-                            const a = [270, 0, 90, 180][i] * Math.PI / 180;
-                            return `<button data-n="${o.num}" style="background:${o.hex};transform:translate(${Math.cos(a)*76}px,${Math.sin(a)*76}px)" class="cw-b absolute w-14 h-14 rounded-full text-white font-extrabold text-xl shadow-lg border-4 border-white active:scale-90 transition">${o.num}</button>`;
-                        }).join('')}
-                    </div>
-                    <div id="cw-p" class="flex justify-center gap-2">${target.map(() => `<div class="w-6 h-6 rounded-full border-2 border-slate-400"></div>`).join('')}</div>
-                </div>`;
-            c.querySelectorAll('.cw-b').forEach(b => b.onclick = () => {
-                const n = Number(b.dataset.n);
-                if (n !== target[input.length]) {
-                    sfx.wrong(); input = [];
-                    c.querySelector('#cw-ring').classList.add('animate-shake');
-                    setTimeout(() => c.querySelector('#cw-ring').classList.remove('animate-shake'), 350);
-                } else {
-                    sfx.correct(); input.push(n);
-                    if (input.length === target.length) {
-                        c.querySelector('#cw-lock').textContent = '🔓';
-                        setTimeout(() => completeCurrentQuestion('kode_warna', 'Gembok sandi warna berhasil dibuka!'), 200);
-                    }
-                }
-                c.querySelector('#cw-p').innerHTML = target.map((_, i) => i < input.length
-                    ? `<div class="w-6 h-6 rounded-full border-2 border-white shadow" style="background:${cols.find(x => x.num === input[i]).hex}"></div>`
-                    : `<div class="w-6 h-6 rounded-full border-2 border-slate-400"></div>`).join('');
-            });
-        }
-
-        // 2. Ayo Membuat Kode
-        function playBuatKode(c, q, rng) {
-            const pal = ['#e2e8f0', '#ef4444', '#3b82f6', '#eab308'];
-            const target = Array.from({ length: 9 }, () => Math.floor(rng() * 3) + 1);
-            const grid = Array(9).fill(0);
-            c.innerHTML = `
-                <div class="w-full max-w-md text-center">
-                    <p class="text-xs sm:text-sm mb-3 opacity-80">Ketuk kotak di <strong>Kanan</strong> agar warnanya sama dengan <strong>Kiri</strong>.</p>
-                    <div class="flex items-center justify-center gap-6 mb-5">
-                        <div><div class="text-xs font-bold mb-1">Contoh</div><div id="bk-src" class="grid grid-cols-3 gap-1.5 w-32 h-32 p-2 rounded-2xl bg-slate-500/15"></div></div>
-                        <div><div class="text-xs font-bold mb-1">Salinanmu</div><div id="bk-dst" class="grid grid-cols-3 gap-1.5 w-32 h-32 p-2 rounded-2xl bg-indigo-500/15"></div></div>
-                    </div>
-                    <button id="bk-chk" class="px-6 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold shadow">✓ Cek Pola</button>
-                </div>`;
-            target.forEach(v => { const d = document.createElement('div'); d.className = 'rounded-lg'; d.style.background = pal[v]; c.querySelector('#bk-src').appendChild(d); });
-            const draw = () => {
-                const dst = c.querySelector('#bk-dst'); dst.innerHTML = '';
-                grid.forEach((v, i) => {
-                    const b = document.createElement('button');
-                    b.className = 'rounded-lg border border-black/10 transition active:scale-90';
-                    b.style.background = pal[v];
-                    b.onclick = () => { sfx.click(); grid[i] = (grid[i] % 3) + 1; draw(); };
-                    dst.appendChild(b);
-                });
-            };
-            draw();
-            c.querySelector('#bk-chk').onclick = () => {
-                if (grid.every((v, i) => v === target[i])) completeCurrentQuestion('buat_kode', 'Pola warna 3×3 tersalin sempurna!');
-                else { sfx.wrong(); c.querySelector('#bk-dst').classList.add('animate-shake'); setTimeout(() => c.querySelector('#bk-dst').classList.remove('animate-shake'), 350); }
-            };
-        }
-
-        // 3. Warna Es Krim
-        function playEsKrim(c, q, rng) {
-            const flavors = [{ name: 'Cokelat', hex: '#78350f' }, { name: 'Stroberi', hex: '#f43f5e' }, { name: 'Matcha', hex: '#22c55e' }, { name: 'Vanila', hex: '#fde047' }, { name: 'Blueberry', hex: '#3b82f6' }];
-            const f1 = flavors[Math.floor(rng() * flavors.length)];
-            const f2 = flavors[Math.floor(rng() * flavors.length)];
-            const opts = [[f1, f2]];
-            while (opts.length < 4) {
-                const a = flavors[Math.floor(rng() * flavors.length)];
-                const b = flavors[Math.floor(rng() * flavors.length)];
-                if (a.name !== f1.name || b.name !== f2.name) opts.push([a, b]);
-            }
-            opts.sort(() => rng() - 0.5);
-            c.innerHTML = `
-                <div class="w-full max-w-md text-center">
-                    <p class="text-xs sm:text-sm mb-3 opacity-80">Pilih es krim dengan <strong>atas: ${f1.name}</strong> &amp; <strong>bawah: ${f2.name}</strong>!</p>
-                    <div class="grid grid-cols-2 gap-3">${opts.map((p, i) => `
-                        <button data-i="${i}" class="ek-btn p-4 rounded-2xl glass hover:border-pink-500 border-2 border-transparent flex flex-col items-center gap-1 transition active:scale-95">
-                            <div class="w-12 h-12 rounded-full border-2 border-white shadow" style="background:${p[0].hex}"></div>
-                            <div class="w-12 h-12 rounded-full border-2 border-white shadow -mt-4" style="background:${p[1].hex}"></div>
-                            <div class="text-3xl -mt-3">🍦</div>
-                        </button>`).join('')}</div>
-                </div>`;
-            c.querySelectorAll('.ek-btn').forEach(b => b.onclick = () => {
-                const p = opts[Number(b.dataset.i)];
-                if (p[0].name === f1.name && p[1].name === f2.name) completeCurrentQuestion('es_krim', `Benar! Kombinasi ${f1.name} + ${f2.name}!`);
+        function playKodeWarna(c, q) {
+            const target = PALETTE[q % 4];
+            const num = q + 1;
+            c.innerHTML = `<div class="w-full max-w-md text-center"><p class="text-sm mb-3">Kode angka <strong>${num}</strong> = warna <strong>${target.n}</strong>. Ketuk warna yang tepat!</p><div class="w-28 h-28 mx-auto rounded-full bg-slate-200 dark:bg-slate-700 border-4 border-white shadow-lg flex items-center justify-center text-4xl font-black mb-5">${num}</div><div class="grid grid-cols-2 gap-3">${shuffleArray(PALETTE).map(p => `<button data-n="${p.n}" class="kw-b py-3 rounded-2xl text-white font-extrabold shadow" style="background:${p.hex}">${p.n}</button>`).join('')}</div></div>`;
+            c.querySelectorAll('.kw-b').forEach(b => b.onclick = () => {
+                if (b.dataset.n === target.n) completeCurrentQuestion('kode_warna', `Tepat! Angka ${num} adalah ${target.n}.`);
                 else { sfx.wrong(); b.classList.add('animate-shake'); setTimeout(() => b.classList.remove('animate-shake'), 350); }
             });
         }
 
-        // 4. Warna Angka
-        function playWarnaAngka(c, q, rng) {
-            const key = [{ n: 1, name: 'Merah', hex: '#ef4444' }, { n: 2, name: 'Biru', hex: '#3b82f6' }, { n: 3, name: 'Kuning', hex: '#eab308' }];
-            const target = Array.from({ length: 9 }, () => Math.floor(rng() * 3) + 1);
-            let selected = 1;
-            const user = Array(9).fill(0);
-            c.innerHTML = `
-                <div class="w-full max-w-md text-center">
-                    <div class="flex justify-center gap-2 mb-4">${key.map(k => `<button data-n="${k.n}" class="wa-pal px-3 py-1.5 rounded-xl font-bold text-xs text-white shadow ${k.n === 1 ? 'ring-4 ring-indigo-500' : ''}" style="background:${k.hex}">${k.n}=${k.name}</button>`).join('')}</div>
-                    <div id="wa-grid" class="grid grid-cols-3 gap-2 w-52 h-52 mx-auto p-2 rounded-2xl bg-slate-500/15 mb-4"></div>
-                    <button id="wa-chk" class="px-6 py-2 rounded-xl bg-fuchsia-600 text-white font-bold shadow">✓ Cek Gambar</button>
-                </div>`;
-            c.querySelectorAll('.wa-pal').forEach(b => b.onclick = () => {
-                sfx.click(); selected = Number(b.dataset.n);
-                c.querySelectorAll('.wa-pal').forEach(x => x.classList.remove('ring-4', 'ring-indigo-500'));
-                b.classList.add('ring-4', 'ring-indigo-500');
+        function playPolaSegitiga(c, q) {
+            const seq = ['🔴', '🔵', '🟢', '🟡'];
+            const a = seq[q % 4], b = seq[(q + 1) % 4];
+            c.innerHTML = `<div class="w-full max-w-md text-center"><p class="text-sm mb-3">Lanjutkan pola warna berikut:</p><div class="flex justify-center gap-3 text-4xl mb-6 bg-slate-100 dark:bg-slate-800 p-4 rounded-2xl"><span>${a}</span><span>${b}</span><span>${a}</span><span class="px-2 rounded-lg border-2 border-dashed border-indigo-400">?</span></div><div class="grid grid-cols-4 gap-2">${seq.map(s => `<button data-s="${s}" class="ps-b py-3 rounded-2xl bg-slate-200 dark:bg-slate-700 text-3xl shadow active:scale-95">${s}</button>`).join('')}</div></div>`;
+            c.querySelectorAll('.ps-b').forEach(btn => btn.onclick = () => {
+                if (btn.dataset.s === b) completeCurrentQuestion('pola_segitiga', `Benar! Pola berikutnya adalah ${b}.`);
+                else { sfx.wrong(); btn.classList.add('animate-shake'); setTimeout(() => btn.classList.remove('animate-shake'), 350); }
             });
-            const draw = () => {
-                const g = c.querySelector('#wa-grid'); g.innerHTML = '';
-                target.forEach((t, i) => {
-                    const col = user[i] ? key.find(k => k.n === user[i]).hex : '#ffffff';
-                    const cell = document.createElement('button');
-                    cell.className = 'rounded-xl font-extrabold text-xl border border-slate-300 transition active:scale-95';
-                    cell.style.background = col; cell.style.color = user[i] ? '#fff' : '#334155'; cell.textContent = t;
-                    cell.onclick = () => { sfx.click(); user[i] = selected; draw(); };
-                    g.appendChild(cell);
-                });
-            };
-            draw();
-            c.querySelector('#wa-chk').onclick = () => {
-                if (user.every((v, i) => v === target[i])) completeCurrentQuestion('warna_angka', 'Semua kotak angka diwarnai dengan tepat!');
-                else { sfx.wrong(); c.querySelector('#wa-grid').classList.add('animate-shake'); setTimeout(() => c.querySelector('#wa-grid').classList.remove('animate-shake'), 350); }
-            };
         }
 
-        // 5, 6, 7. Labirin (10 peta berbeda untuk setiap game)
-        const MAZE_MAPS = [
-            [[0,1,0,0,0],[0,1,0,1,0],[0,0,0,1,0],[1,1,0,0,0],[0,0,0,1,0]],
-            [[0,0,1,0,0],[1,0,1,0,1],[0,0,0,0,0],[0,1,1,1,0],[0,0,0,1,0]],
-            [[0,1,0,0,0],[0,0,0,1,0],[1,1,0,1,0],[0,0,0,0,0],[0,1,1,1,0]],
-            [[0,0,0,1,0],[1,1,0,1,0],[0,0,0,0,0],[0,1,1,1,0],[0,0,0,0,0]],
-            [[0,1,0,0,0],[0,1,0,1,0],[0,1,0,1,0],[0,0,0,1,0],[1,1,0,0,0]],
-            [[0,0,1,0,0],[0,1,0,0,1],[0,0,0,1,0],[1,0,1,0,0],[0,0,0,0,0]],
-            [[0,0,0,0,1],[1,1,1,0,0],[0,0,0,1,0],[0,1,0,0,0],[0,0,1,1,0]],
-            [[0,1,0,1,0],[0,0,0,0,0],[0,1,1,1,0],[0,0,0,1,0],[1,1,0,0,0]],
-            [[0,0,1,0,0],[0,1,0,0,0],[0,0,0,1,1],[1,1,0,0,0],[0,0,0,1,0]],
-            [[0,1,0,0,0],[0,0,0,1,0],[1,0,1,0,0],[0,0,1,0,1],[0,0,0,0,0]]
-        ];
-        function playLabirin(c, gameId, q, pIcon, gIcon) {
-            const map = MAZE_MAPS[(q + (gameId === 'lab_angkasa' ? 3 : gameId === 'lab_hantu' ? 6 : 0)) % MAZE_MAPS.length];
-            let pos = [0, 0], goal = [4, 4];
-            c.innerHTML = `
-                <div class="flex flex-col items-center gap-4 w-full">
-                    <div id="mz-g" class="grid grid-cols-5 gap-1.5 bg-indigo-900/20 p-2 rounded-2xl w-full max-w-[290px] aspect-square"></div>
-                    <div class="grid grid-cols-3 gap-2 w-44">
-                        <div></div><button onclick="window._mzMove(0,-1)" class="py-3 rounded-xl bg-indigo-600 text-white font-bold shadow text-lg">⬆️</button><div></div>
-                        <button onclick="window._mzMove(-1,0)" class="py-3 rounded-xl bg-indigo-600 text-white font-bold shadow text-lg">⬅️</button>
-                        <button onclick="window._mzMove(0,1)" class="py-3 rounded-xl bg-indigo-600 text-white font-bold shadow text-lg">⬇️</button>
-                        <button onclick="window._mzMove(1,0)" class="py-3 rounded-xl bg-indigo-600 text-white font-bold shadow text-lg">➡️</button>
-                    </div>
-                </div>`;
-            const draw = () => {
-                const g = c.querySelector('#mz-g'); if (!g) return; g.innerHTML = '';
-                for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) {
-                    const d = document.createElement('div');
-                    let cls = 'rounded-xl flex items-center justify-center text-2xl sm:text-3xl ';
-                    if (map[y][x] === 1) cls += 'bg-slate-700/90 dark:bg-slate-900';
-                    else if (x === pos[0] && y === pos[1]) { cls += 'bg-sky-200 dark:bg-sky-700'; d.textContent = pIcon; }
-                    else if (x === goal[0] && y === goal[1]) { cls += 'bg-amber-200 dark:bg-amber-700'; d.textContent = gIcon; }
-                    else cls += 'bg-white/80 dark:bg-slate-700/40';
-                    d.className = cls; g.appendChild(d);
-                }
-            };
-            window._mzMove = (dx, dy) => {
-                const nx = pos[0] + dx, ny = pos[1] + dy;
-                if (nx < 0 || nx > 4 || ny < 0 || ny > 4 || map[ny][nx] === 1) { sfx.wrong(); return; }
-                sfx.click(); pos = [nx, ny]; draw();
-                if (nx === goal[0] && ny === goal[1]) completeCurrentQuestion(gameId, 'Berhasil mencapai tujuan labirin!');
-            };
-            draw();
-        }
-
-        // 8. Kawan Ulat (10 jalur)
-        const ULAT_PATHS = [
-            { p: [0,1,5,9,10,11], t: [2,4,6,8] },
-            { p: [0,4,5,6,7,11], t: [1,2,8,9] },
-            { p: [0,1,2,6,10,11], t: [3,4,5,9] },
-            { p: [0,4,8,9,10,11], t: [1,2,5,6] },
-            { p: [0,1,2,3,7,11], t: [4,5,6,10] },
-            { p: [0,4,5,9,10,11], t: [1,2,6,7] },
-            { p: [0,1,5,6,10,11], t: [2,4,7,8] },
-            { p: [0,1,2,6,7,11], t: [3,4,8,9] },
-            { p: [0,4,5,6,10,11], t: [1,2,7,8] },
-            { p: [0,1,5,6,7,11], t: [2,4,8,9] }
-        ];
-        function playKawanUlat(c, q) {
-            const { p: path, t: traps } = ULAT_PATHS[q];
-            let step = 0;
-            c.innerHTML = `<div class="text-center w-full max-w-sm"><p class="text-xs sm:text-sm mb-3 opacity-80">Ketuk daun berurutan agar <strong>Ulat 🐛</strong> sampai ke <strong>Apel 🍏</strong>!</p><div id="ku-g" class="grid grid-cols-4 gap-2 p-2 rounded-2xl bg-green-500/20 max-w-[300px] mx-auto"></div></div>`;
-            const draw = () => {
-                const g = c.querySelector('#ku-g'); g.innerHTML = '';
-                for (let i = 0; i < 12; i++) {
-                    const b = document.createElement('button');
-                    const isUlat = i === path[step], isGoal = i === 11, isTrap = traps.includes(i);
-                    b.className = `aspect-square rounded-xl text-2xl sm:text-3xl flex items-center justify-center shadow-sm transition ${isUlat ? 'bg-lime-400' : isTrap ? 'bg-rose-200 dark:bg-rose-900/50' : 'bg-white/80 dark:bg-slate-800/80'}`;
-                    b.textContent = isUlat ? '🐛' : isGoal ? '🍏' : isTrap ? '🌵' : '🍃';
-                    b.onclick = () => {
-                        if (i === path[step + 1]) { sfx.correct(); step++; draw(); if (i === 11) completeCurrentQuestion('kawan_ulat', 'Nyam! Ulat berhasil makan apel hijau!'); }
-                        else { sfx.wrong(); b.classList.add('animate-shake'); setTimeout(() => b.classList.remove('animate-shake'), 300); }
-                    };
-                    g.appendChild(b);
-                }
-            };
-            draw();
-        }
-
-        // 9. Jalan Aman Mobil
-        const BAD_ROADS = [[5,6,9],[1,6,9],[2,5,8],[4,5,10],[1,5,10],[2,6,8],[3,5,9],[1,4,9],[2,5,10],[4,6,8]];
-        function playJalanAman(c, q) {
-            let pos = 0; const bad = BAD_ROADS[q];
-            c.innerHTML = `
-                <div class="text-center w-full max-w-sm">
-                    <p class="text-xs sm:text-sm mb-3 opacity-80">Arahkan <strong>Mobil 🚗</strong> ke <strong>Kantor 🏢</strong> hindari ⛔ &amp; 🚧!</p>
-                    <div id="ja-g" class="grid grid-cols-4 gap-2 p-2 rounded-2xl bg-amber-500/20 max-w-[300px] mx-auto mb-3"></div>
-                    <div class="flex justify-center gap-2">
-                        <button onclick="window._ja(0,-1)" class="px-4 py-2 rounded-xl bg-amber-500 text-white font-bold">⬆️</button>
-                        <button onclick="window._ja(-1,0)" class="px-4 py-2 rounded-xl bg-amber-500 text-white font-bold">⬅️</button>
-                        <button onclick="window._ja(0,1)" class="px-4 py-2 rounded-xl bg-amber-500 text-white font-bold">⬇️</button>
-                        <button onclick="window._ja(1,0)" class="px-4 py-2 rounded-xl bg-amber-500 text-white font-bold">➡️</button>
-                    </div>
-                </div>`;
-            const draw = () => {
-                const g = c.querySelector('#ja-g'); g.innerHTML = '';
-                for (let i = 0; i < 12; i++) {
-                    const d = document.createElement('div');
-                    d.className = `aspect-square rounded-xl text-2xl flex items-center justify-center ${i === pos ? 'bg-sky-300' : bad.includes(i) ? 'bg-rose-200 dark:bg-rose-900/50' : 'bg-white/80 dark:bg-slate-800/80'}`;
-                    d.textContent = i === pos ? '🚗' : i === 11 ? '🏢' : i === bad[0] ? '⛔' : bad.includes(i) ? '🚧' : '⬜';
-                    g.appendChild(d);
-                }
-            };
-            window._ja = (dx, dy) => {
-                const x = (pos % 4) + dx, y = Math.floor(pos / 4) + dy, ni = y * 4 + x;
-                if (x < 0 || x > 3 || y < 0 || y > 2 || bad.includes(ni)) { sfx.wrong(); return; }
-                sfx.click(); pos = ni; draw();
-                if (pos === 11) completeCurrentQuestion('jalan_aman', 'Mobil tiba di kantor dengan aman!');
-            };
-            draw();
-        }
-
-        // 10. Teka-Teki Gol
-        function playTekaGol(c, q, rng) {
-            const dirs = ['↗️ Atas', '↘️ Kanan Bawah', '↙️ Kiri Bawah', '↖️ Kiri Atas'];
-            const seqs = [['➡️','⬆️','➡️'],['➡️','⬇️','➡️'],['⬅️','⬇️','⬅️'],['⬅️','⬆️','⬅️']];
-            const ansIdx = q % 4;
-            c.innerHTML = `
-                <div class="w-full max-w-md text-center">
-                    <p class="text-xs sm:text-sm mb-3 opacity-80">Ikuti urutan panah tendangan bola ⚽ berikut:</p>
-                    <div class="flex justify-center gap-3 text-3xl mb-4 py-3 rounded-2xl bg-emerald-500/15">${seqs[ansIdx].map(a => `<span>${a}</span>`).join('')}</div>
-                    <div class="grid grid-cols-2 gap-2.5">${dirs.map((lbl, i) => `<button data-i="${i}" class="tg-b py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow transition">${lbl}</button>`).join('')}</div>
-                </div>`;
-            c.querySelectorAll('.tg-b').forEach(b => b.onclick = () => {
-                if (Number(b.dataset.i) === ansIdx) completeCurrentQuestion('teka_gol', 'GOOOL! Kamu membaca arah vektor dengan tepat!');
+        function playWarnaEskrim(c, q) {
+            const items = [
+                { t: 'Merah + Kuning', a: 'Oranye', e: '🟠' }, { t: 'Biru + Kuning', a: 'Hijau', e: '🟢' },
+                { t: 'Merah + Biru', a: 'Ungu', e: '🟣' }, { t: 'Merah + Putih', a: 'Pink', e: '🩷' }
+            ];
+            const cur = items[q % items.length];
+            const opts = shuffleArray(items);
+            c.innerHTML = `<div class="w-full max-w-md text-center"><p class="text-sm mb-2">Campuran es krim:</p><div class="text-2xl font-black mb-5 p-4 rounded-2xl bg-pink-50 dark:bg-slate-800">🍦 ${cur.t} = ?</div><div class="grid grid-cols-2 gap-3">${opts.map(o => `<button data-a="${o.a}" class="es-b py-3 rounded-2xl bg-pink-500 text-white font-extrabold shadow">${o.e} ${o.a}</button>`).join('')}</div></div>`;
+            c.querySelectorAll('.es-b').forEach(b => b.onclick = () => {
+                if (b.dataset.a === cur.a) completeCurrentQuestion('warna_eskrim', `Benar! ${cur.t} menghasilkan ${cur.a}.`);
                 else { sfx.wrong(); b.classList.add('animate-shake'); setTimeout(() => b.classList.remove('animate-shake'), 350); }
             });
         }
 
-        // 11. Block Coding (10 level grid berbeda)
-        const BLOK_LEVELS = [
-            { r: [0,3], g: [3,1], rk: [[1,3],[2,1]] }, { r: [0,3], g: [3,0], rk: [[1,1],[2,2]] },
-            { r: [0,0], g: [3,3], rk: [[1,0],[2,2]] }, { r: [0,2], g: [3,2], rk: [[1,2],[2,1]] },
-            { r: [1,3], g: [2,0], rk: [[1,1],[2,2]] }, { r: [0,3], g: [2,0], rk: [[0,1],[1,2]] },
-            { r: [3,3], g: [0,0], rk: [[2,2],[1,1]] }, { r: [3,0], g: [0,3], rk: [[2,1],[1,2]] },
-            { r: [0,1], g: [3,3], rk: [[1,1],[2,2]] }, { r: [2,3], g: [0,0], rk: [[1,3],[1,1]] }
-        ];
-        function playKodingBlok(c, q) {
-            const lv = BLOK_LEVELS[q];
-            let rabbit = [...lv.r], carrot = [...lv.g], rocks = lv.rk, cmds = [], running = false;
-            c.innerHTML = `
-                <div class="w-full max-w-md flex flex-col items-center gap-3">
-                    <div id="kb-g" class="grid grid-cols-4 gap-1.5 bg-teal-500/20 p-2 rounded-2xl w-64 h-64"></div>
-                    <div class="w-full bg-slate-500/10 rounded-xl p-2 text-xs min-h-[38px] flex flex-wrap gap-1 items-center" id="kb-c"><span class="opacity-60">Susun blok perintah...</span></div>
-                    <div class="flex flex-wrap justify-center gap-2">
-                        <button data-d="U" class="kb-a px-3 py-2 rounded-xl bg-indigo-500 text-white font-bold text-xs">⬆️ Atas</button>
-                        <button data-d="R" class="kb-a px-3 py-2 rounded-xl bg-indigo-500 text-white font-bold text-xs">➡️ Kanan</button>
-                        <button data-d="L" class="kb-a px-3 py-2 rounded-xl bg-indigo-500 text-white font-bold text-xs">⬅️ Kiri</button>
-                        <button data-d="D" class="kb-a px-3 py-2 rounded-xl bg-indigo-500 text-white font-bold text-xs">⬇️ Bawah</button>
-                        <button id="kb-rep" class="px-3 py-2 rounded-xl bg-amber-500 text-white font-bold text-xs">🔁 Ulangi</button>
-                    </div>
-                    <div class="flex gap-2">
-                        <button id="kb-clr" class="px-4 py-2 rounded-xl bg-slate-500/20 font-bold text-xs">Hapus</button>
-                        <button id="kb-run" class="px-5 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs shadow">▶ Jalankan</button>
-                    </div>
-                </div>`;
-            const ic = { U: '⬆️', D: '⬇️', L: '⬅️', R: '➡️' };
-            const isR = (x, y) => rocks.some(r => r[0] === x && r[1] === y);
-            const drawG = () => {
-                const g = c.querySelector('#kb-g'); g.innerHTML = '';
-                for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
-                    const d = document.createElement('div');
-                    d.className = 'rounded-xl flex items-center justify-center text-3xl ' + (x === rabbit[0] && y === rabbit[1] ? 'bg-emerald-200 dark:bg-emerald-700' : x === carrot[0] && y === carrot[1] ? 'bg-amber-200 dark:bg-amber-800' : isR(x, y) ? 'bg-slate-400' : 'bg-white/80 dark:bg-slate-800/80');
-                    d.textContent = x === rabbit[0] && y === rabbit[1] ? '🐰' : x === carrot[0] && y === carrot[1] ? '🥕' : isR(x, y) ? '🪨' : '';
-                    g.appendChild(d);
-                }
-            };
-            const drawC = () => { c.querySelector('#kb-c').innerHTML = cmds.length ? cmds.map(d => `<span class="px-2 py-0.5 bg-indigo-500/20 rounded font-bold">${ic[d]}</span>`).join('') : '<span class="opacity-60">Susun blok perintah...</span>'; };
-            c.querySelectorAll('.kb-a').forEach(b => b.onclick = () => { if (!running && cmds.length < 12) { sfx.click(); cmds.push(b.dataset.d); drawC(); } });
-            c.querySelector('#kb-rep').onclick = () => { if (!running && cmds.length && cmds.length < 12) { sfx.click(); cmds.push(cmds[cmds.length - 1]); drawC(); } };
-            c.querySelector('#kb-clr').onclick = () => { if (!running) { sfx.click(); cmds = []; rabbit = [...lv.r]; drawC(); drawG(); } };
-            c.querySelector('#kb-run').onclick = async () => {
-                if (running || !cmds.length) return; running = true; rabbit = [...lv.r]; drawG();
-                for (let d of cmds) {
-                    await new Promise(r => setTimeout(r, 260));
-                    let [nx, ny] = rabbit;
-                    if (d === 'U') ny--; if (d === 'D') ny++; if (d === 'L') nx--; if (d === 'R') nx++;
-                    if (nx < 0 || nx > 3 || ny < 0 || ny > 3 || isR(nx, ny)) { sfx.wrong(); running = false; return; }
-                    rabbit = [nx, ny]; sfx.click(); drawG();
-                    if (nx === carrot[0] && ny === carrot[1]) { running = false; completeCurrentQuestion('koding_blok', 'Kelinci berhasil mengambil wortel!'); return; }
-                }
-                sfx.wrong(); running = false;
-            };
-            drawG();
-        }
-
-        // 12. Habitat Hewan & 13. Daur Ulang (10 item unik per game)
-        function playSingleClass(c, gameId, item, cats) {
-            c.innerHTML = `
-                <div class="w-full max-w-md text-center">
-                    <div id="cl-card" class="inline-flex flex-col items-center justify-center w-36 h-36 rounded-3xl bg-white/85 dark:bg-slate-800/85 shadow-lg mb-5 border-2 border-indigo-400">
-                        <span class="text-5xl mb-1">${item.i}</span><span class="font-bold text-sm">${item.n}</span>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2.5">${cats.map(k => `<button data-k="${k}" class="cl-b py-3 rounded-2xl bg-indigo-500/15 hover:bg-indigo-600 hover:text-white font-bold text-sm transition">${k}</button>`).join('')}</div>
-                </div>`;
-            c.querySelectorAll('.cl-b').forEach(b => b.onclick = () => {
-                if (b.dataset.k === item.c) completeCurrentQuestion(gameId, `Benar! ${item.n} termasuk kategori ${item.c}.`);
-                else { sfx.wrong(); c.querySelector('#cl-card').classList.add('animate-shake'); setTimeout(() => c.querySelector('#cl-card').classList.remove('animate-shake'), 350); }
-            });
-        }
-        const HABITAT_ITEMS = [
-            { n: 'Katak', i: '🐸', c: 'Darat & Air' }, { n: 'Ikan', i: '🐟', c: 'Air' }, { n: 'Burung', i: '🐦', c: 'Udara' },
-            { n: 'Tupai', i: '🐿️', c: 'Darat' }, { n: 'Kura-kura', i: '🐢', c: 'Darat & Air' }, { n: 'Lumba-lumba', i: '🐬', c: 'Air' },
-            { n: 'Elang', i: '🦅', c: 'Udara' }, { n: 'Kucing', i: '🐱', c: 'Darat' }, { n: 'Bebek', i: '🦆', c: 'Darat & Air' }, { n: 'Kupu-kupu', i: '🦋', c: 'Udara' }
-        ];
-        const TRASH_ITEMS = [
-            { n: 'Koran', i: '📰', c: 'Kertas' }, { n: 'Botol Plastik', i: '🧴', c: 'Plastik' }, { n: 'Gelas Kaca', i: '🥛', c: 'Kaca' },
-            { n: 'Sisa Apel', i: '🍎', c: 'Organik' }, { n: 'Buku', i: '📘', c: 'Kertas' }, { n: 'Kardus', i: '📦', c: 'Kertas' },
-            { n: 'Kulit Pisang', i: '🍌', c: 'Organik' }, { n: 'Botol Kaca', i: '🍾', c: 'Kaca' }, { n: 'Kantong Plastik', i: '🛍️', c: 'Plastik' }, { n: 'Daun Kering', i: '🍂', c: 'Organik' }
-        ];
-        const playHabitat = (c, q) => playSingleClass(c, 'habitat', HABITAT_ITEMS[q], ['Darat', 'Air', 'Udara', 'Darat & Air']);
-        const playDaurUlang = (c, q) => playSingleClass(c, 'daur_ulang', TRASH_ITEMS[q], ['Kertas', 'Plastik', 'Kaca', 'Organik']);
-
-        // 14. Praktik Simetri
-        function playSimetri(c, q, rng) {
-            const left = Array.from({ length: 4 }, () => [rng() > 0.45 ? 1 : 0, rng() > 0.45 ? 1 : 0]);
-            const right = [[0,0],[0,0],[0,0],[0,0]];
-            c.innerHTML = `<div class="text-center w-full max-w-sm"><p class="text-xs sm:text-sm mb-3 opacity-80">Ketuk kotak di <strong>sisi kanan</strong> agar menjadi pantulan cermin.</p><div id="sm-g" class="grid grid-cols-4 gap-1.5 w-60 h-60 mx-auto p-2 rounded-2xl bg-violet-500/20 mb-4"></div><button id="sm-chk" class="px-6 py-2.5 rounded-xl bg-violet-600 text-white font-bold shadow">✓ Cek Simetri</button></div>`;
-            const draw = () => {
-                const g = c.querySelector('#sm-g'); g.innerHTML = '';
-                for (let r = 0; r < 4; r++) for (let col = 0; col < 4; col++) {
-                    const isL = col < 2, act = isL ? left[r][col] : right[r][col - 2];
-                    const b = document.createElement('button');
-                    b.className = `rounded-lg transition ${act ? (isL ? 'bg-violet-600' : 'bg-fuchsia-500') : 'bg-white/80 dark:bg-slate-800/80'} ${col === 1 ? 'border-r-4 border-rose-500' : ''}`;
-                    if (!isL) b.onclick = () => { sfx.click(); right[r][col - 2] = right[r][col - 2] ? 0 : 1; draw(); };
-                    g.appendChild(b);
-                }
-            };
-            draw();
-            c.querySelector('#sm-chk').onclick = () => {
-                let ok = true;
-                for (let r = 0; r < 4; r++) for (let col = 0; col < 2; col++) if (right[r][col] !== left[r][1 - col]) ok = false;
-                if (ok) completeCurrentQuestion('simetri', 'Pantulan cermin 4×4 tepat sempurna!');
-                else { sfx.wrong(); c.querySelector('#sm-g').classList.add('animate-shake'); setTimeout(() => c.querySelector('#sm-g').classList.remove('animate-shake'), 350); }
-            };
-        }
-
-        // 15. Bangun Jalan
-        function playBangunJalan(c, q, rng) {
-            const types = ['━', '┃', '┛', '┗'];
-            const cnt = q < 5 ? 3 : 4;
-            const stateT = Array.from({ length: cnt }, () => Math.floor(rng() * 3) + 1);
-            c.innerHTML = `<div class="text-center w-full max-w-md"><p class="text-xs sm:text-sm mb-4 opacity-80">Ketuk potongan jalan agar semua <strong>lurus (━)</strong>!</p><div class="flex items-center justify-center gap-2 mb-5"><span class="text-3xl">🚌</span><div id="bj-row" class="flex gap-2"></div><span class="text-3xl">🏫</span></div><button id="bj-chk" class="px-6 py-2.5 rounded-xl bg-amber-500 text-white font-bold shadow">✓ Jalankan Bus</button></div>`;
-            const draw = () => {
-                const r = c.querySelector('#bj-row'); r.innerHTML = '';
-                stateT.forEach((t, i) => {
-                    const b = document.createElement('button');
-                    b.className = 'w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-slate-700 text-amber-300 text-3xl sm:text-4xl font-extrabold flex items-center justify-center shadow active:scale-95 transition';
-                    b.textContent = types[t];
-                    b.onclick = () => { sfx.click(); stateT[i] = (stateT[i] + 1) % 4; draw(); };
-                    r.appendChild(b);
-                });
-            };
-            draw();
-            c.querySelector('#bj-chk').onclick = () => {
-                if (stateT.every(v => v === 0)) completeCurrentQuestion('bangun_jalan', 'Jalan tersambung! Bus sampai ke sekolah!');
-                else { sfx.wrong(); c.querySelector('#bj-row').classList.add('animate-shake'); setTimeout(() => c.querySelector('#bj-row').classList.remove('animate-shake'), 350); }
-            };
-        }
-
-        // 16. Coordinate Grid
-        function playKoordinat(c, q, rng) {
-            const icons = ['⛄','❄️','🧤','🎿','🎄','🎁','🛷','🧣','🐧','🦌'];
-            const tx = Math.floor(rng() * 4), ty = Math.floor(rng() * 4);
-            const icon = icons[q];
-            c.innerHTML = `<div class="text-center w-full max-w-sm"><div class="px-3 py-1.5 rounded-xl bg-rose-500/15 font-bold text-sm mb-3">Ketuk koordinat <span class="text-lg">(${tx}, ${ty})</span> untuk meletakkan ${icon}!</div><div id="ko-g" class="grid grid-cols-4 gap-1.5 w-64 h-64 mx-auto p-2 rounded-2xl bg-rose-500/15"></div></div>`;
-            const g = c.querySelector('#ko-g');
-            for (let y = 3; y >= 0; y--) for (let x = 0; x < 4; x++) {
-                const b = document.createElement('button');
-                b.className = 'rounded-xl bg-white/80 dark:bg-slate-800/80 flex items-center justify-center text-xs font-bold hover:bg-rose-200 transition';
-                b.textContent = `(${x},${y})`;
-                b.onclick = () => {
-                    if (x === tx && y === ty) { b.textContent = icon; b.classList.add('text-3xl'); setTimeout(() => completeCurrentQuestion('koordinat', `Benar! Posisi (${tx}, ${ty}) tepat!`), 150); }
-                    else { sfx.wrong(); b.classList.add('animate-shake'); setTimeout(() => b.classList.remove('animate-shake'), 350); }
-                };
-                g.appendChild(b);
-            }
-        }
-
-        // 17. Kode Baris
-        function playKodeBaris(c, q, rng) {
-            const pats = ['╱','╲','─','│'];
-            const target = Array.from({ length: 3 }, () => pats[Math.floor(rng() * 4)]);
-            const opts = [target];
-            while (opts.length < 4) {
-                const o = Array.from({ length: 3 }, () => pats[Math.floor(rng() * 4)]);
-                if (o.join('') !== target.join('')) opts.push(o);
-            }
-            opts.sort(() => rng() - 0.5);
-            c.innerHTML = `<div class="w-full max-w-md text-center"><p class="text-xs sm:text-sm mb-2 opacity-80">Pilih urutan kode baris yang <strong>sama persis</strong>:</p><div class="inline-flex gap-4 px-5 py-3 rounded-2xl bg-sky-500/15 text-3xl font-extrabold mb-4">${target.join(' ')}</div><div class="grid grid-cols-2 gap-3">${opts.map((o, i) => `<button data-i="${i}" class="kbr-b py-3.5 rounded-2xl glass hover:bg-sky-500 hover:text-white text-2xl font-extrabold transition">${o.join(' ')}</button>`).join('')}</div></div>`;
-            c.querySelectorAll('.kbr-b').forEach(b => b.onclick = () => {
-                if (opts[Number(b.dataset.i)].join('') === target.join('')) completeCurrentQuestion('kode_baris', 'Pola garis cocok sempurna!');
+        function playWarnaAngka(c, q) {
+            const target = (q % 9) + 1;
+            const opts = shuffleArray([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+            c.innerHTML = `<div class="w-full max-w-md text-center"><p class="text-sm mb-3">Ketuk kotak dengan kode angka <strong>${target}</strong>!</p><div class="grid grid-cols-3 gap-2 max-w-xs mx-auto">${opts.map(n => `<button data-n="${n}" class="wa-b h-16 rounded-2xl bg-amber-400/30 border-2 border-amber-500 text-2xl font-black hover:bg-amber-400/50">${n}</button>`).join('')}</div></div>`;
+            c.querySelectorAll('.wa-b').forEach(b => b.onclick = () => {
+                if (Number(b.dataset.n) === target) completeCurrentQuestion('warna_angka', `Hebat! Kamu menemukan angka ${target}.`);
                 else { sfx.wrong(); b.classList.add('animate-shake'); setTimeout(() => b.classList.remove('animate-shake'), 350); }
             });
         }
 
-        // 18. Sign Coding
-        function playSignCoding(c, q, rng) {
-            const map = [{ i: '🐮', op: '+' }, { i: '🐷', op: '-' }, { i: '🐑', op: '÷' }, { i: '🐐', op: '×' }];
-            const seq = Array.from({ length: q < 5 ? 3 : 4 }, () => map[Math.floor(rng() * 4)]);
-            let ans = [];
+        function playArahSimple(c, q, id, startEmoji, endEmoji, prompt) {
+            const dirs = ['⬆️ Atas', '➡️ Kanan', '⬇️ Bawah', '⬅️ Kiri'];
+            const ans = q % 4;
+            c.innerHTML = `<div class="w-full max-w-md text-center"><p class="text-sm mb-3">${prompt}</p><div class="flex items-center justify-center gap-6 text-5xl mb-5 p-4 rounded-2xl bg-slate-100 dark:bg-slate-800"><span>${startEmoji}</span><span class="text-2xl font-bold text-indigo-500">➜</span><span>${endEmoji}</span></div><div class="grid grid-cols-2 gap-3">${dirs.map((d, i) => `<button data-i="${i}" class="ar-b py-3 rounded-2xl bg-indigo-600 text-white font-bold shadow">${d}</button>`).join('')}</div></div>`;
+            c.querySelectorAll('.ar-b').forEach(b => b.onclick = () => {
+                if (Number(b.dataset.i) === ans) completeCurrentQuestion(id, `Tepat! Arah yang dipilih adalah ${dirs[ans]}.`);
+                else { sfx.wrong(); b.classList.add('animate-shake'); setTimeout(() => b.classList.remove('animate-shake'), 350); }
+            });
+        }
+
+        function playBlokKelinci(c, q) {
+            const steps = (q % 3) + 2;
+            let count = 0;
+            c.innerHTML = `<div class="w-full max-w-md text-center"><p class="text-sm mb-2">Tekan blok <strong>Maju</strong> sebanyak <strong>${steps} kali</strong> agar kelinci sampai ke wortel!</p><div class="text-4xl my-4">🐰 <span id="blk-dots" class="text-xl tracking-widest text-emerald-500"></span> 🥕</div><div class="text-sm font-bold mb-4">Langkah: <span id="blk-cnt">0</span> / ${steps}</div><button id="blk-go" class="px-6 py-3 rounded-2xl bg-violet-600 text-white font-extrabold shadow active:scale-95">⬆️ Maju (+1)</button></div>`;
+            c.querySelector('#blk-go').onclick = () => {
+                sfx.tap(); count++;
+                c.querySelector('#blk-cnt').textContent = count;
+                c.querySelector('#blk-dots').textContent = '•'.repeat(count);
+                if (count === steps) setTimeout(() => completeCurrentQuestion('blok_kelinci', `Kelinci berhasil makan wortel dalam ${steps} langkah!`), 150);
+            };
+        }
+
+        function playHabitatHewan(c, q) {
+            const list = [
+                { e: '🦁', n: 'Singa', h: 'Darat' }, { e: '🐟', n: 'Ikan', h: 'Air' }, { e: '🦅', n: 'Elang', h: 'Udara' },
+                { e: '🐘', n: 'Gajah', h: 'Darat' }, { e: '🐬', n: 'Lumba-lumba', h: 'Air' }, { e: '🦋', n: 'Kupu-kupu', h: 'Udara' },
+                { e: '🐱', n: 'Kucing', h: 'Darat' }, { e: '🐙', n: 'Gurita', h: 'Air' }, { e: '🐝', n: 'Lebah', h: 'Udara' },
+                { e: '🦒', n: 'Jerapah', h: 'Darat' }
+            ];
+            const cur = list[q];
+            c.innerHTML = `<div class="w-full max-w-md text-center"><p class="text-sm mb-2">Di manakah habitat hewan ini?</p><div class="text-6xl my-3">${cur.e}</div><div class="font-black text-lg mb-5">${cur.n}</div><div class="grid grid-cols-3 gap-2">${['Darat', 'Air', 'Udara'].map(h => `<button data-h="${h}" class="hb-b py-3 rounded-2xl bg-teal-600 text-white font-bold shadow">${h}</button>`).join('')}</div></div>`;
+            c.querySelectorAll('.hb-b').forEach(b => b.onclick = () => {
+                if (b.dataset.h === cur.h) completeCurrentQuestion('habitat_hewan', `Benar! ${cur.n} hidup di ${cur.h}.`);
+                else { sfx.wrong(); b.classList.add('animate-shake'); setTimeout(() => b.classList.remove('animate-shake'), 350); }
+            });
+        }
+
+        function playDaurUlang(c, q) {
+            const list = [
+                { e: '📰', n: 'Koran', t: 'Kertas' }, { e: '🧴', n: 'Botol Plastik', t: 'Plastik' }, { e: '🍌', n: 'Kulit Pisang', t: 'Organik' },
+                { e: '📦', n: 'Kardus', t: 'Kertas' }, { e: '🛍️', n: 'Kantong Kresek', t: 'Plastik' }, { e: '🍎', n: 'Sisa Apel', t: 'Organik' },
+                { e: '📄', n: 'Kertas Tulis', t: 'Kertas' }, { e: '🥤', n: 'Gelas Plastik', t: 'Plastik' }, { e: '🍂', n: 'Daun Kering', t: 'Organik' },
+                { e: '🥛', n: 'Botol Kaca', t: 'Kaca' }
+            ];
+            const cur = list[q];
+            c.innerHTML = `<div class="w-full max-w-md text-center"><p class="text-sm mb-2">Masukkan ke tempat sampah yang tepat:</p><div class="text-6xl my-3">${cur.e}</div><div class="font-black text-lg mb-5">${cur.n}</div><div class="grid grid-cols-2 gap-2">${['Kertas', 'Plastik', 'Organik', 'Kaca'].map(t => `<button data-t="${t}" class="du-b py-3 rounded-2xl bg-emerald-600 text-white font-bold shadow">${t}</button>`).join('')}</div></div>`;
+            c.querySelectorAll('.du-b').forEach(b => b.onclick = () => {
+                if (b.dataset.t === cur.t) completeCurrentQuestion('daur_ulang', `Pintar! ${cur.n} masuk kategori ${cur.t}.`);
+                else { sfx.wrong(); b.classList.add('animate-shake'); setTimeout(() => b.classList.remove('animate-shake'), 350); }
+            });
+        }
+
+        function playSimetri(c, q) {
+            const shapes = ['◀', '▲', '●', '■'];
+            const mirrors = ['▶', '▲', '●', '■'];
+            const s = shapes[q % 4], m = mirrors[q % 4];
+            c.innerHTML = `<div class="w-full max-w-md text-center"><p class="text-sm mb-3">Pilih cerminan simetri yang benar:</p><div class="flex justify-center items-center gap-4 text-5xl mb-6 bg-slate-100 dark:bg-slate-800 p-4 rounded-2xl"><span>${s}</span><span class="text-indigo-500 font-bold">|</span><span class="opacity-40">?</span></div><div class="grid grid-cols-4 gap-2">${['▶', '◀', '▲', '●'].map(x => `<button data-x="${x}" class="sm-b py-3 rounded-2xl bg-blue-600 text-white text-3xl font-bold shadow">${x}</button>`).join('')}</div></div>`;
+            c.querySelectorAll('.sm-b').forEach(b => b.onclick = () => {
+                if (b.dataset.x === m) completeCurrentQuestion('simetri', `Tepat! Cerminan simetri sudah pas.`);
+                else { sfx.wrong(); b.classList.add('animate-shake'); setTimeout(() => b.classList.remove('animate-shake'), 350); }
+            });
+        }
+
+        function playUrutanPola(c, q, id, pool) {
+            const target = pool[q % pool.length];
+            c.innerHTML = `<div class="w-full max-w-md text-center"><p class="text-sm mb-3">Ketuk simbol yang sama dengan contoh:</p><div class="text-6xl my-4">${target}</div><div class="grid grid-cols-4 gap-2">${shuffleArray(pool).map(x => `<button data-x="${x}" class="up-b py-3 rounded-2xl bg-slate-200 dark:bg-slate-700 text-3xl shadow">${x}</button>`).join('')}</div></div>`;
+            c.querySelectorAll('.up-b').forEach(b => b.onclick = () => {
+                if (b.dataset.x === target) completeCurrentQuestion(id, `Benar! Simbol cocok.`);
+                else { sfx.wrong(); b.classList.add('animate-shake'); setTimeout(() => b.classList.remove('animate-shake'), 350); }
+            });
+        }
+
+        function playKoordinat(c, q) {
+            const tx = (q % 3) + 1, ty = ((q + 1) % 3) + 1;
+            let gridHtml = '';
+            for (let y = 3; y >= 1; y--) {
+                for (let x = 1; x <= 3; x++) {
+                    const isT = x === tx && y === ty;
+                    gridHtml += `<button data-x="${x}" data-y="${y}" class="ko-b h-14 rounded-xl border-2 border-indigo-400/50 bg-white/80 dark:bg-slate-800 text-xs font-bold flex items-center justify-center hover:bg-indigo-100">${isT ? '⭐' : `${x},${y}`}</button>`;
+                }
+            }
+            c.innerHTML = `<div class="w-full max-w-xs text-center"><p class="text-sm mb-3">Ketuk posisi titik koordinat <strong>(${tx}, ${ty})</strong>!</p><div class="grid grid-cols-3 gap-2">${gridHtml}</div></div>`;
+            c.querySelectorAll('.ko-b').forEach(b => b.onclick = () => {
+                if (Number(b.dataset.x) === tx && Number(b.dataset.y) === ty) completeCurrentQuestion('koordinat', `Mantap! Koordinat (${tx}, ${ty}) ditemukan.`);
+                else { sfx.wrong(); b.classList.add('animate-shake'); setTimeout(() => b.classList.remove('animate-shake'), 350); }
+            });
+        }
+
+        // Sign Coding (ikon diperbesar)
+        function playSignCoding(c, q) {
+            const map = [
+                { e: '🐮', op: '+' }, { e: '🐷', op: '-' },
+                { e: '🐑', op: '÷' }, { e: '🐐', op: '×' }
+            ];
+            const cur = map[q % 4];
             c.innerHTML = `
                 <div class="w-full max-w-lg text-center">
-                    <div class="flex flex-wrap justify-center gap-3 mb-5">${map.map(m => `<span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-amber-400/20 font-extrabold text-xl sm:text-2xl shadow-sm"><span class="text-3xl sm:text-4xl leading-none">${m.i}</span><span>=${m.op}</span></span>`).join('')}</div>
-                    <div class="flex justify-center gap-4 text-5xl sm:text-6xl mb-5 py-4 rounded-2xl bg-white/60 dark:bg-slate-800/60 shadow-inner">${seq.map(s => `<span>${s.i}</span>`).join('')}</div>
-                    <div id="sc-a" class="flex justify-center gap-2.5 mb-5">${seq.map(() => `<div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl border-2 border-dashed border-slate-400 flex items-center justify-center font-bold text-2xl">?</div>`).join('')}</div>
-                    <div class="flex justify-center gap-3">${['+','-','÷','×'].map(op => `<button data-op="${op}" class="sc-b w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-2xl shadow-lg active:scale-95 transition">${op}</button>`).join('')}</div>
+                    <div class="flex flex-wrap justify-center gap-2 mb-5">
+                        ${map.map(m => `<span class="px-4 py-2 rounded-2xl bg-slate-700/80 text-white text-2xl sm:text-3xl font-extrabold shadow">${m.e} = ${m.op}</span>`).join('')}
+                    </div>
+                    <p class="text-sm mb-2 opacity-80">Simbol matematika apakah ini?</p>
+                    <div class="text-7xl sm:text-8xl my-4">${cur.e}</div>
+                    <div class="grid grid-cols-4 gap-3 mt-4">
+                        ${map.map(m => `<button data-op="${m.op}" class="sc-b py-4 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white text-3xl font-black shadow active:scale-95">${m.op}</button>`).join('')}
+                    </div>
                 </div>`;
             c.querySelectorAll('.sc-b').forEach(b => b.onclick = () => {
-                if (b.dataset.op !== seq[ans.length].op) { sfx.wrong(); return; }
-                sfx.correct(); ans.push(b.dataset.op);
-                c.querySelector('#sc-a').innerHTML = seq.map((_, i) => `<div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl border-2 ${ans[i] ? 'bg-amber-400/30 border-amber-500' : 'border-dashed border-slate-400'} flex items-center justify-center font-bold text-2xl">${ans[i] || '?'}</div>`).join('');
-                if (ans.length === seq.length) completeCurrentQuestion('sign_coding', 'Sandi simbol berhasil diterjemahkan!');
+                if (b.dataset.op === cur.op) completeCurrentQuestion('sign_coding', `Benar! ${cur.e} berarti "${cur.op}".`);
+                else { sfx.wrong(); b.classList.add('animate-shake'); setTimeout(() => b.classList.remove('animate-shake'), 350); }
             });
         }
 
-        // 19. Tulis Kata Kode (10 kata)
-        const WORDS_KODE = [
-            { w: 'BUKU', s: ['⭐','🌙','☀️','🌙'], k: '⭐=B, 🌙=U, ☀️=K' },
-            { w: 'KODE', s: ['▲','●','■','◆'], k: '▲=K, ●=O, ■=D, ◆=E' },
-            { w: 'BOLA', s: ['⭐','●','♥','♣'], k: '⭐=B, ●=O, ♥=L, ♣=A' },
-            { w: 'DATA', s: ['■','♣','♦','♣'], k: '■=D, ♣=A, ♦=T' },
-            { w: 'PENA', s: ['☂','◆','☁','♣'], k: '☂=P, ◆=E, ☁=N, ♣=A' },
-            { w: 'GURU', s: ['✿','🌙','⚡','🌙'], k: '✿=G, 🌙=U, ⚡=R' },
-            { w: 'MEJA', s: ['♪','◆','♫','♣'], k: '♪=M, ◆=E, ♫=J, ♣=A' },
-            { w: 'KOTA', s: ['▲','●','♦','♣'], k: '▲=K, ●=O, ♦=T, ♣=A' },
-            { w: 'LOGI', s: ['♥','●','✿','☺'], k: '♥=L, ●=O, ✿=G, ☺=I' },
-            { w: 'NAMA', s: ['☁','♣','♪','♣'], k: '☁=N, ♣=A, ♪=M' }
-        ];
         function playTulisKode(c, q) {
-            const cur = WORDS_KODE[q];
-            const opts = shuffleArray([cur.w, 'SAPI', 'RODA', 'BIRU'].filter((v, i, a) => a.indexOf(v) === i).slice(0, 4));
-            c.innerHTML = `<div class="w-full max-w-md text-center"><div class="px-3 py-2 rounded-xl bg-indigo-500/15 font-bold text-sm mb-3">Kunci: ${cur.k}</div><div class="text-4xl mb-4">${cur.s.join(' ')}</div><div class="grid grid-cols-2 gap-2.5">${opts.map(w => `<button data-w="${w}" class="tk-b py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow">${w}</button>`).join('')}</div></div>`;
+            const words = [
+                { w: 'IBU', s: '⭐ 🌙 ❤️' }, { w: 'API', s: '🔥 💧 ☀️' }, { w: 'BUKU', s: '📘 📗 📕 📙' },
+                { w: 'ROTI', s: '🍞 🥐 🥖 🥨' }, { w: 'KAKI', s: '👟 🧦 👣 🦵' }
+            ];
+            const cur = words[q % words.length];
+            const opts = shuffleArray(words.map(x => x.w));
+            c.innerHTML = `<div class="w-full max-w-md text-center"><p class="text-sm mb-2">Kata untuk kode simbol:</p><div class="text-3xl p-4 rounded-2xl bg-indigo-50 dark:bg-slate-800 mb-5">${cur.s}</div><div class="grid grid-cols-2 gap-2">${opts.slice(0, 4).includes(cur.w) ? opts.slice(0, 4) : [cur.w, ...opts.filter(x => x !== cur.w).slice(0, 3)].map(w => `<button data-w="${w}" class="tk-b py-3 rounded-2xl bg-indigo-600 text-white font-extrabold shadow">${w}</button>`).join('')}</div></div>`;
+            // Pastikan selalu 4 tombol unik berisi cur.w
+            const finalOpts = shuffleArray([cur.w, ...words.map(x => x.w).filter(x => x !== cur.w).slice(0, 3)]);
+            c.querySelector('.grid').innerHTML = finalOpts.map(w => `<button data-w="${w}" class="tk-b py-3 rounded-2xl bg-indigo-600 text-white font-extrabold shadow">${w}</button>`).join('');
             c.querySelectorAll('.tk-b').forEach(b => b.onclick = () => {
-                if (b.dataset.w === cur.w) completeCurrentQuestion('tulis_kode', `Benar! Kodenya membentuk kata "${cur.w}".`);
+                if (b.dataset.w === cur.w) completeCurrentQuestion('tulis_kode', `Hebat! Sandinya berbunyi "${cur.w}".`);
                 else { sfx.wrong(); b.classList.add('animate-shake'); setTimeout(() => b.classList.remove('animate-shake'), 350); }
             });
         }
@@ -1409,89 +747,122 @@
             });
         }
 
-        // 21. Titik ke Titik (10 hewan & urutan)
-        const ANIMALS_SEQ = ['🦁 Singa','🦛 Kuda Nil','🦊 Rubah','🦕 Dinosaurus','🐃 Banteng','🦜 Toucan','🐻 Beruang','🐹 Hamster','🐘 Gajah','🦒 Jerapah'];
-        function playTitikSinga(c, q, rng) {
-            let next = 1;
-            const maxN = 10;
-            const nums = Array.from({ length: maxN }, (_, i) => i + 1).sort(() => rng() - 0.5);
-            c.innerHTML = `<div class="w-full max-w-md text-center"><p class="text-xs sm:text-sm mb-2 opacity-80">Hubungkan angka <strong>1 sampai 10</strong> untuk tema <strong>${ANIMALS_SEQ[q]}</strong>!</p><div id="ts-next" class="text-sm font-extrabold text-orange-500 mb-3">Cari angka: 1</div><div class="grid grid-cols-5 gap-2">${nums.map(n => `<button data-n="${n}" class="ts-n aspect-square rounded-2xl glass font-extrabold text-xl hover:bg-orange-500 hover:text-white transition">${n}</button>`).join('')}</div></div>`;
-            c.querySelectorAll('.ts-n').forEach(b => b.onclick = () => {
-                const n = Number(b.dataset.n);
-                if (n === next) {
-                    sfx.correct(); b.className = 'aspect-square rounded-2xl bg-orange-500 text-white font-extrabold text-xl shadow'; b.disabled = true; next++;
-                    c.querySelector('#ts-next').textContent = next <= maxN ? `Cari angka: ${next}` : `Selesai! ${ANIMALS_SEQ[q]}`;
-                    if (next > maxN) completeCurrentQuestion('titik_singa', `Urutan 1–10 lengkap untuk ${ANIMALS_SEQ[q]}!`);
-                } else { sfx.wrong(); b.classList.add('animate-shake'); setTimeout(() => b.classList.remove('animate-shake'), 300); }
+        // 20b. Tebak Bacaan Huruf Hijaiyah
+        const HIJAIYAH_ALL = [
+            { h: 'ا', n: 'Alif' }, { h: 'ب', n: 'Ba' }, { h: 'ت', n: 'Ta' }, { h: 'ث', n: 'Tsa' },
+            { h: 'ج', n: 'Jim' }, { h: 'ح', n: 'Ha' }, { h: 'خ', n: 'Kha' }, { h: 'د', n: 'Dal' },
+            { h: 'ذ', n: 'Dzal' }, { h: 'ر', n: 'Ra' }, { h: 'ز', n: 'Zai' }, { h: 'س', n: 'Sin' },
+            { h: 'ش', n: 'Syin' }, { h: 'ص', n: 'Shad' }, { h: 'ض', n: 'Dhad' }, { h: 'ط', n: 'Tha' },
+            { h: 'ظ', n: 'Zha' }, { h: 'ع', n: "'Ain" }, { h: 'غ', n: 'Ghain' }, { h: 'ف', n: 'Fa' },
+            { h: 'ق', n: 'Qaf' }, { h: 'ك', n: 'Kaf' }, { h: 'ل', n: 'Lam' }, { h: 'م', n: 'Mim' },
+            { h: 'ن', n: 'Nun' }, { h: 'و', n: 'Wau' }, { h: 'ه', n: 'Ha Besar' }, { h: 'ي', n: 'Ya' }
+        ];
+        function playTebakHijaiyah(c, q) {
+            const idx = (q * 3) % HIJAIYAH_ALL.length;
+            const target = HIJAIYAH_ALL[idx];
+            const distractors = shuffleArray(HIJAIYAH_ALL.filter(x => x.n !== target.n)).slice(0, 3);
+            const opts = shuffleArray([target, ...distractors]);
+            c.innerHTML = `
+                <div class="w-full max-w-md text-center">
+                    <p class="text-xs sm:text-sm mb-3 opacity-80">Apa nama huruf Hijaiyah di bawah ini?</p>
+                    <div id="th-box" class="w-36 h-36 mx-auto rounded-3xl bg-white dark:bg-slate-800 border-4 border-teal-500 flex items-center justify-center text-7xl font-bold mb-5 shadow-lg">${target.h}</div>
+                    <div class="grid grid-cols-2 gap-3">${opts.map(o => `<button data-n="${o.n}" class="th-b py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-base shadow transition active:scale-95">${o.n}</button>`).join('')}</div>
+                </div>`;
+            c.querySelectorAll('.th-b').forEach(b => b.onclick = () => {
+                if (b.dataset.n === target.n) completeCurrentQuestion('tebak_hijaiyah', `Pintar! Huruf ${target.h} dibaca "${target.n}".`);
+                else { sfx.wrong(); c.querySelector('#th-box').classList.add('animate-shake'); setTimeout(() => c.querySelector('#th-box').classList.remove('animate-shake'), 350); }
             });
         }
 
-        // 22. Cerita Belanja Ibu (10 soal cerita)
-        const BELANJA_Q = [
-            { t: 'Ibu membeli 3 kg Apel dan 2 kg Jeruk. Total berat belanjaan Ibu?', a: 5 },
-            { t: 'Ibu membeli 4 ikat Bayam dan 3 ikat Kangkung. Total sayuran?', a: 7 },
-            { t: 'Ibu membeli 5 kg Beras dan 1 kg Gula. Total berat?', a: 6 },
-            { t: 'Ibu membeli 2 kg Mangga dan 6 kg Semangka. Total berat buah?', a: 8 },
-            { t: 'Ibu membeli 4 butir Telur lalu membeli lagi 5 butir. Total telur?', a: 9 },
-            { t: 'Ibu membeli 6 bungkus Roti dan 4 bungkus Susu. Total barang?', a: 10 },
-            { t: 'Ibu membawa 10 apel, diberikan ke tetangga 3. Sisa apel Ibu?', a: 7 },
-            { t: 'Ibu membeli 8 pisang, dimakan adik 2. Sisa pisang?', a: 6 },
-            { t: 'Ibu membeli 3 kg Wortel dan 3 kg Kentang. Total berat?', a: 6 },
-            { t: 'Ibu membeli 5 jeruk, 2 apel, dan 1 mangga. Total buah?', a: 8 }
+        // 20c. Pengenalan Huruf Alfabet A-Z
+        const ALFABET_Q = [
+            { u: 'A', l: 'a', e: '🍎', w: 'Apel' }, { u: 'B', l: 'b', e: '⚽', w: 'Bola' },
+            { u: 'C', l: 'c', e: '☕', w: 'Cangkir' }, { u: 'D', l: 'd', e: '🥁', w: 'Drum' },
+            { u: 'E', l: 'e', e: '🦅', w: 'Elang' }, { u: 'G', l: 'g', e: '🐘', w: 'Gajah' },
+            { u: 'I', l: 'i', e: '🐟', w: 'Ikan' }, { u: 'J', l: 'j', e: '🍊', w: 'Jeruk' },
+            { u: 'K', l: 'k', e: '🐱', w: 'Kucing' }, { u: 'M', l: 'm', e: '🚗', w: 'Mobil' }
         ];
+        function playKenalHuruf(c, q) {
+            const target = ALFABET_Q[q];
+            const distractors = shuffleArray(ALFABET_Q.filter(x => x.u !== target.u)).slice(0, 3);
+            const opts = shuffleArray([target, ...distractors]);
+            c.innerHTML = `
+                <div class="w-full max-w-md text-center">
+                    <p class="text-xs sm:text-sm mb-3 opacity-80">Pilih huruf <strong>kecil</strong> yang sesuai dengan <strong>${target.e} ${target.w}</strong>:</p>
+                    <div id="kh-box" class="w-36 h-36 mx-auto rounded-3xl bg-white dark:bg-slate-800 border-4 border-fuchsia-500 flex flex-col items-center justify-center mb-5 shadow-lg">
+                        <span class="text-6xl font-extrabold text-fuchsia-600 dark:text-fuchsia-300 leading-none">${target.u}</span>
+                        <span class="text-xs font-bold opacity-75 mt-1">${target.e} ${target.w}</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">${opts.map(o => `<button data-l="${o.l}" class="kh-b py-3.5 rounded-2xl bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-extrabold text-2xl shadow transition active:scale-95">${o.l}</button>`).join('')}</div>
+                </div>`;
+            c.querySelectorAll('.kh-b').forEach(b => b.onclick = () => {
+                if (b.dataset.l === target.l) completeCurrentQuestion('kenal_huruf', `Benar! Huruf besar ${target.u} berpasangan dengan huruf kecil "${target.l}" (${target.w}).`);
+                else { sfx.wrong(); c.querySelector('#kh-box').classList.add('animate-shake'); setTimeout(() => c.querySelector('#kh-box').classList.remove('animate-shake'), 350); }
+            });
+        }
+
+        function playTitikSinga(c, q) {
+            const start = q + 1;
+            const seq = [start, start + 1, start + 2, start + 3];
+            let nextIdx = 0;
+            c.innerHTML = `<div class="w-full max-w-md text-center"><p class="text-sm mb-3">Ketuk angka secara berurutan dari terkecil ke terbesar!</p><div class="grid grid-cols-2 gap-3 max-w-xs mx-auto">${shuffleArray(seq).map(n => `<button data-n="${n}" class="tt-b h-20 rounded-2xl bg-rose-500 text-white text-3xl font-black shadow active:scale-95">${n}</button>`).join('')}</div></div>`;
+            c.querySelectorAll('.tt-b').forEach(b => b.onclick = () => {
+                if (Number(b.dataset.n) === seq[nextIdx]) {
+                    sfx.tap(); b.disabled = true; b.classList.replace('bg-rose-500', 'bg-emerald-500');
+                    nextIdx++;
+                    if (nextIdx === seq.length) setTimeout(() => completeCurrentQuestion('titik_singa', 'Urutan angka sudah tepat!'), 150);
+                } else { sfx.wrong(); b.classList.add('animate-shake'); setTimeout(() => b.classList.remove('animate-shake'), 350); }
+            });
+        }
+
         function playCeritaBelanja(c, q) {
-            const cur = BELANJA_Q[q];
-            const rawOpts = [cur.a, cur.a + 1, cur.a + 2, Math.max(0, cur.a - 1)];
-            const opts = shuffleArray([...new Set(rawOpts)]);
-            c.innerHTML = `<div class="w-full max-w-md text-center"><div class="p-3.5 rounded-2xl bg-pink-500/15 text-sm leading-relaxed mb-4 text-left">📖 <strong>Cerita ${state.activeQ + 1}:</strong> ${cur.t}</div><div class="grid grid-cols-2 gap-3">${opts.map(n => `<button data-n="${n}" class="cb-b py-3.5 rounded-2xl bg-pink-600 hover:bg-pink-700 text-white font-extrabold text-lg shadow">${n}</button>`).join('')}</div></div>`;
+            const items = [
+                { t: 'Ibu membeli 2 🍎 dan 1 🍊. Berapa jumlah buah?', a: 3 },
+                { t: 'Ibu membeli 3 🥕 dan 2 🍅. Berapa jumlah sayur?', a: 5 },
+                { t: 'Ibu punya 4 🥚 lalu dipakai 1. Sisa berapa?', a: 3 },
+                { t: 'Ibu membeli 1 🍞 dan 1 🥛. Berapa total barang?', a: 2 }
+            ];
+            const cur = items[q % items.length];
+            const rawOpts = [...new Set([cur.a, cur.a + 1, cur.a + 2, Math.max(1, cur.a - 1)])];
+            while (rawOpts.length < 4) rawOpts.push(rawOpts.length + 4);
+            const opts = shuffleArray(rawOpts.slice(0, 4));
+            c.innerHTML = `<div class="w-full max-w-md text-center"><div class="text-xs font-bold opacity-70 mb-1">Cerita ${state.activeQ + 1}:</div><p class="text-base font-bold mb-5 p-4 rounded-2xl bg-emerald-50 dark:bg-slate-800">${cur.t}</p><div class="grid grid-cols-2 gap-3">${opts.map(n => `<button data-n="${n}" class="cb-b py-3 rounded-2xl bg-emerald-600 text-white text-2xl font-black shadow">${n}</button>`).join('')}</div></div>`;
             c.querySelectorAll('.cb-b').forEach(b => b.onclick = () => {
                 if (Number(b.dataset.n) === cur.a) completeCurrentQuestion('cerita_belanja', `Benar! Jawabannya adalah ${cur.a}.`);
                 else { sfx.wrong(); b.classList.add('animate-shake'); setTimeout(() => b.classList.remove('animate-shake'), 350); }
             });
         }
 
-        // 23. Koding Penjumlahan & Pengurangan
-        function playKodingTambah(c, q, rng) {
-            const isSub = q >= 5;
-            const a = Math.floor(rng() * 5) + 4;
-            const b = Math.floor(rng() * 3) + 1;
-            const ans = isSub ? a - b : a + b;
-            const opts = [ans, ans + 1, ans + 2, Math.max(0, ans - 1)].sort(() => rng() - 0.5);
-            c.innerHTML = `<div class="w-full max-w-md text-center"><div class="flex justify-center gap-3 mb-4"><span class="px-3 py-1 rounded-xl bg-rose-500 text-white font-bold">Merah = ${a}</span><span class="px-3 py-1 rounded-xl bg-blue-500 text-white font-bold">Biru = ${b}</span></div><div class="text-2xl font-extrabold mb-4">🔴 Merah ${isSub ? '−' : '+'} 🔵 Biru = ?</div><div class="grid grid-cols-2 gap-3">${opts.map(n => `<button data-n="${n}" class="kt-b py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xl shadow">${n}</button>`).join('')}</div></div>`;
+        function playKodingTambah(c, q) {
+            const a = (q % 5) + 1, b = (q % 3) + 1;
+            const ans = a + b;
+            const rawOpts = [...new Set([ans, ans + 1, ans + 2, Math.max(0, ans - 1)])];
+            while (rawOpts.length < 4) rawOpts.push(ans + rawOpts.length);
+            const opts = shuffleArray(rawOpts.slice(0, 4));
+            c.innerHTML = `<div class="w-full max-w-md text-center"><p class="text-sm mb-3">Hitung hasil penjumlahan berikut:</p><div class="text-5xl font-black my-5">${a} + ${b} = ?</div><div class="grid grid-cols-2 gap-3">${opts.map(n => `<button data-n="${n}" class="kt-b py-3 rounded-2xl bg-blue-600 text-white text-2xl font-black shadow">${n}</button>`).join('')}</div></div>`;
             c.querySelectorAll('.kt-b').forEach(btn => btn.onclick = () => {
-                if (Number(btn.dataset.n) === ans) completeCurrentQuestion('koding_tambah', `Benar! ${a} ${isSub ? '-' : '+'} ${b} = ${ans}.`);
+                if (Number(btn.dataset.n) === ans) completeCurrentQuestion('koding_tambah', `Tepat! ${a} + ${b} = ${ans}.`);
                 else { sfx.wrong(); btn.classList.add('animate-shake'); setTimeout(() => btn.classList.remove('animate-shake'), 350); }
             });
         }
 
-        // 24. Nilai Tempat Puluhan & Satuan
-        function playNilaiTempat(c, q, rng) {
-            const tens = Math.floor(rng() * 8) + 1;
-            const ones = Math.floor(rng() * 9) + 1;
-            const num = tens * 10 + ones;
-            c.innerHTML = `
-                <div class="w-full max-w-md text-center">
-                    <p class="text-xs sm:text-sm mb-2 opacity-80">Pecah bilangan menjadi <strong>Puluhan</strong> dan <strong>Satuan</strong>:</p>
-                    <div class="text-5xl font-extrabold text-purple-600 dark:text-purple-300 mb-4">${num}</div>
-                    <div class="flex justify-center gap-4 mb-4">
-                        <div><label class="block text-xs font-bold mb-1">Puluhan</label><input id="nt-p" type="number" min="0" max="9" class="w-20 text-center text-2xl font-bold py-2 rounded-xl border-2 border-purple-400 bg-white/80 dark:bg-slate-800/80" /></div>
-                        <div><label class="block text-xs font-bold mb-1">Satuan</label><input id="nt-s" type="number" min="0" max="9" class="w-20 text-center text-2xl font-bold py-2 rounded-xl border-2 border-fuchsia-400 bg-white/80 dark:bg-slate-800/80" /></div>
-                    </div>
-                    <button id="nt-chk" class="px-6 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold shadow">✓ Cek Jawaban</button>
-                </div>`;
-            c.querySelector('#nt-chk').onclick = () => {
-                const p = Number(c.querySelector('#nt-p').value), s = Number(c.querySelector('#nt-s').value);
-                if (p === tens && s === ones) completeCurrentQuestion('nilai_tempat', `Hebat! ${num} = ${tens} Puluhan + ${ones} Satuan.`);
-                else { sfx.wrong(); c.querySelector('#nt-chk').classList.add('animate-shake'); setTimeout(() => c.querySelector('#nt-chk').classList.remove('animate-shake'), 350); }
-            };
+        function playNilaiTempat(c, q) {
+            const num = (q + 1) * 10 + (q % 9);
+            const pul = Math.floor(num / 10);
+            const opts = shuffleArray([...new Set([pul, pul + 1, Math.max(1, pul - 1), pul + 2])].slice(0, 4));
+            c.innerHTML = `<div class="w-full max-w-md text-center"><p class="text-sm mb-2">Angka manakah yang menempati posisi <strong>Puluhan</strong> pada:</p><div class="text-6xl font-black my-4 text-purple-600 dark:text-purple-300">${num}</div><div class="grid grid-cols-2 gap-3">${opts.map(n => `<button data-n="${n}" class="nt-b py-3 rounded-2xl bg-purple-600 text-white text-2xl font-black shadow">${n}</button>`).join('')}</div></div>`;
+            c.querySelectorAll('.nt-b').forEach(b => b.onclick = () => {
+                if (Number(b.dataset.n) === pul) completeCurrentQuestion('nilai_tempat', `Benar! Nilai puluhan dari ${num} adalah ${pul}.`);
+                else { sfx.wrong(); b.classList.add('animate-shake'); setTimeout(() => b.classList.remove('animate-shake'), 350); }
+            });
         }
 
-        /* =========================================================
-           INISIALISASI AWAL
-        ========================================================= */
-        updateTotalStarsUI();
-        renderCategoryPills();
-        renderLauncher();
+        // Init
+        window.onload = () => {
+            renderFilters();
+            renderHomeGrid();
+            document.getElementById('password-input').focus();
+        };
     </script>
 </body>
 </html>
