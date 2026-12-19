@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>101-UNPLUG KODING</title>
+    <title>LOGIC CODING FOR KIDS</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -146,7 +146,7 @@
     <div id="login-overlay" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/75 backdrop-blur-md">
         <div id="login-card" class="w-full max-w-sm rounded-3xl bg-white/95 dark:bg-slate-800/95 p-6 shadow-2xl border border-white/40 dark:border-slate-700 text-center">
             <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-3xl shadow-lg">🔐</div>
-            <h1 class="text-xl font-black tracking-tight text-slate-800 dark:text-white">101-UNPLUG KODING</h1>
+            <h1 class="text-xl font-black tracking-tight text-slate-800 dark:text-white">LOGIC CODING FOR KIDS</h1>
             <p class="text-xs text-slate-500 dark:text-slate-300 mt-1 mb-5">Masukkan password untuk mulai bermain</p>
             <div class="relative mb-3">
                 <input id="password-input" type="password" inputmode="numeric" placeholder="Password (default: 1234)"
@@ -169,7 +169,7 @@
             <div class="flex items-center gap-2 min-w-0">
                 <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white text-base shadow shrink-0">🧩</div>
                 <div class="truncate">
-                    <div class="text-sm sm:text-base font-black tracking-tight leading-tight truncate">101-UNPLUG KODING</div>
+                    <div class="text-sm sm:text-base font-black tracking-tight leading-tight truncate">LOGIC CODING FOR KIDS</div>
                     <div class="text-[10px] opacity-70 leading-tight truncate">D. Ervan Fauzan, S.Sos</div>
                 </div>
             </div>
@@ -211,6 +211,7 @@
                     <div id="game-title" class="text-sm sm:text-base font-black truncate">Judul Game</div>
                     <div id="game-concept" class="text-[10px] opacity-70 truncate">Konsep</div>
                 </div>
+                <button onclick="openGameGuide()" class="px-2.5 py-1 rounded-xl bg-amber-400/25 text-amber-800 dark:text-amber-300 text-xs font-extrabold shrink-0 hover:bg-amber-400/40 active:scale-95 transition" title="Lihat Panduan Bermain">💡 Petunjuk</button>
                 <div id="game-q-badge" class="px-2.5 py-1 rounded-xl bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold shrink-0">Soal 1 / 10</div>
             </div>
             <!-- Progress bar soal -->
@@ -288,7 +289,7 @@
         // Proteksi Klik Kanan Ramah
         function handleContextMenu(e) {
             e.preventDefault();
-            showModal('🛡️', 'Konten Dilindungi', '<p>Aplikasi <strong>101-UNPLUG KODING</strong> disusun oleh <strong>D. Ervan Fauzan, S.Sos</strong>. Klik kanan dinonaktifkan untuk kenyamanan bermain.</p>', [
+            showModal('🛡️', 'Konten Dilindungi', '<p>Aplikasi <strong>LOGIC CODING FOR KIDS</strong> disusun oleh <strong>D. Ervan Fauzan, S.Sos</strong>. Klik kanan dinonaktifkan untuk kenyamanan bermain.</p>', [
                 { label: 'Mengerti', cls: 'bg-indigo-600 text-white', fn: closeModal }
             ]);
             return false;
@@ -431,7 +432,7 @@
 
         function openInfoModal() {
             sfx.tap();
-            showModal('ℹ️', 'Tentang 101-UNPLUG KODING', `
+            showModal('ℹ️', 'Tentang LOGIC CODING FOR KIDS', `
                 <div class="space-y-2 text-left">
                     <p>Memuat <strong>26 Mini Game</strong> dalam 8 kategori dengan <strong>10 soal/level per game</strong> (total <strong>260 tantangan interaktif</strong>).</p>
                     <p>Progres soal dan bintang (maksimal <strong>78 bintang</strong>) tersimpan otomatis di perangkat Anda.</p>
@@ -450,6 +451,52 @@
                 { label: 'Reset Progres', cls: 'bg-rose-500 text-white', fn: () => { state.data = {}; saveData(state.data); renderHomeGrid(); closeModal(); } },
                 { label: 'Tutup', cls: 'bg-indigo-600 text-white', fn: closeModal }
             ]);
+        }
+
+        // Panduan / Petunjuk per Mini Game
+        const GAME_GUIDES = {
+            kode_warna: 'Perhatikan angka di tengah lingkaran dan nama warna yang diminta. Ketuk tombol warna yang sesuai dengan kode angka tersebut.',
+            pola_segitiga: 'Amati urutan 3 emoji warna di dalam kotak (pola bergantian). Tebak warna apa yang muncul di tanda tanya (?).',
+            warna_eskrim: 'Baca dua warna es krim yang dicampurkan. Pilih warna hasil campuran yang benar (contoh: Merah + Kuning = Oranye).',
+            warna_angka: 'Lihat angka target yang diminta di bagian atas. Cari dan ketuk kotak dengan angka yang sama pada papan 3×3.',
+            labirin_sekolah: 'Lihat posisi anak dan sekolah. Pilih tombol arah (Atas, Kanan, Bawah, atau Kiri) yang tepat untuk memandu langkah.',
+            labirin_angkasa: 'Bantu astronot menuju roket dengan memilih tombol arah yang sesuai di setiap tantangan.',
+            labirin_hantu: 'Pandu hantu menuju pintu keluar dengan mengetuk arah yang benar.',
+            kawan_ulat: 'Bantu ulat berjalan menuju apel segar dengan memilih tombol arah yang tepat.',
+            jalan_aman: 'Arahkan mobil menuju gedung kantor dengan memilih jalur arah yang aman.',
+            teka_gol: 'Tendang bola menuju gawang dengan mengetuk tombol arah yang sesuai.',
+            blok_kelinci: '1. Ketuk tombol panah (⬆️ ⬇️ ⬅️ ➡️) untuk menyusun antrean perintah.\n2. Hindari batu (🪨) di papan 4×4.\n3. Tekan "▶️ Jalankan" agar kelinci berjalan menuju wortel (🥕). Gunakan "⌫ Hapus" atau "🔄 Reset" jika ingin mengubah rute.',
+            habitat_hewan: 'Amati gambar dan nama hewan yang muncul. Pilih tempat hidupnya: Darat, Air, atau Udara.',
+            daur_ulang: 'Lihat jenis sampah yang ditampilkan. Masukkan ke kategori tempat sampah yang benar: Kertas, Plastik, Organik, atau Kaca.',
+            simetri: 'Bayangkan ada cermin di garis tengah (|). Pilih bentuk yang merupakan bayangan pantulan tepat dari simbol di sebelah kiri.',
+            bangun_jalan: 'Perhatikan simbol potongan jalan di bagian atas. Ketuk simbol yang sama persis di antara pilihan di bawahnya.',
+            koordinat: 'Angka pertama adalah sumbu mendatar (X) dari kiri ke kanan, angka kedua adalah sumbu tegak (Y) dari bawah ke atas. Ketuk kotak sesuai titik (X, Y) yang diminta.',
+            kode_baris: 'Amati simbol arah panah yang ditampilkan. Ketuk simbol panah yang sama persis untuk menyalin kode baris.',
+            sign_coding: 'Lihat tabel legenda di bagian atas (setiap hewan mewakili simbol +, -, ÷, atau ×). Pilih simbol matematika yang sesuai dengan gambar hewan besar.',
+            tulis_kode: 'Perhatikan deretan simbol kode di dalam kotak. Pilih kata yang paling cocok dengan sandi tersebut.',
+            hijaiyah: 'Lihat huruf Hijaiyah, nama bacaannya, dan warna yang diminta. Ketuk tombol warna yang sesuai untuk mewarnai kotak huruf.',
+            tebak_hijaiyah: 'Amati bentuk huruf Hijaiyah yang tampil besar di tengah layar. Pilih nama bacaan huruf tersebut dengan tepat.',
+            kenal_huruf: 'Lihat huruf BESAR dan contoh gambar bendanya. Ketuk tombol huruf kecil yang berpasangan dengan huruf tersebut.',
+            titik_singa: 'Ketuk keempat kotak angka secara berurutan mulai dari angka yang PALING KECIL hingga yang PALING BESAR.',
+            cerita_belanja: 'Baca cerita belanja Ibu dengan teliti (perhatikan kata jumlah atau sisa). Pilih angka jawaban yang benar.',
+            koding_tambah: 'Hitung hasil penjumlahan dua angka yang ditampilkan, lalu ketuk tombol angka jawabannya.',
+            nilai_tempat: 'Perhatikan bilangan 2 digit di tengah layar. Angka sebelah kiri adalah Puluhan dan sebelah kanan adalah Satuan. Pilih angka yang menempati posisi Puluhan.'
+        };
+
+        function openGameGuide() {
+            if (!state.activeGame) return;
+            sfx.tap();
+            const g = GAMES.find(x => x.id === state.activeGame);
+            const guide = GAME_GUIDES[g.id] || 'Ikuti instruksi di layar dan pilih jawaban yang paling tepat.';
+            const formatted = guide.replace(/\n/g, '<br>');
+            showModal('💡', `Petunjuk: ${g.title}`, `
+                <div class="text-left space-y-2">
+                    <div class="p-3 rounded-2xl bg-amber-50 dark:bg-slate-700/60 border border-amber-200 dark:border-slate-600 text-xs sm:text-sm leading-relaxed">
+                        ${formatted}
+                    </div>
+                    <p class="text-[11px] opacity-75"><strong>Tujuan Belajar:</strong> ${g.concept}</p>
+                </div>
+            `, [{ label: 'Mengerti, Mulai!', cls: 'bg-emerald-600 text-white', fn: closeModal }]);
         }
 
         // Navigasi Game
@@ -608,14 +655,136 @@
         }
 
         function playBlokKelinci(c, q) {
-            const steps = (q % 3) + 2;
-            let count = 0;
-            c.innerHTML = `<div class="w-full max-w-md text-center"><p class="text-sm mb-2">Tekan blok <strong>Maju</strong> sebanyak <strong>${steps} kali</strong> agar kelinci sampai ke wortel!</p><div class="text-4xl my-4">🐰 <span id="blk-dots" class="text-xl tracking-widest text-emerald-500"></span> 🥕</div><div class="text-sm font-bold mb-4">Langkah: <span id="blk-cnt">0</span> / ${steps}</div><button id="blk-go" class="px-6 py-3 rounded-2xl bg-violet-600 text-white font-extrabold shadow active:scale-95">⬆️ Maju (+1)</button></div>`;
-            c.querySelector('#blk-go').onclick = () => {
-                sfx.tap(); count++;
-                c.querySelector('#blk-cnt').textContent = count;
-                c.querySelector('#blk-dots').textContent = '•'.repeat(count);
-                if (count === steps) setTimeout(() => completeCurrentQuestion('blok_kelinci', `Kelinci berhasil makan wortel dalam ${steps} langkah!`), 150);
+            const levels = [
+                { s: [3, 0], e: [3, 3], obs: [] },
+                { s: [3, 0], e: [0, 0], obs: [] },
+                { s: [3, 0], e: [1, 2], obs: [[2, 0], [3, 2]] },
+                { s: [0, 0], e: [2, 2], obs: [[1, 0], [1, 1]] },
+                { s: [3, 3], e: [1, 0], obs: [[2, 3], [2, 1]] },
+                { s: [2, 0], e: [0, 2], obs: [[1, 0], [1, 2]] },
+                { s: [3, 0], e: [0, 3], obs: [[2, 1], [1, 2]] },
+                { s: [0, 3], e: [3, 0], obs: [[1, 3], [2, 1], [1, 1]] },
+                { s: [3, 1], e: [0, 2], obs: [[2, 1], [1, 1], [1, 3]] },
+                { s: [0, 0], e: [3, 3], obs: [[0, 1], [1, 2], [2, 0], [2, 2]] }
+            ];
+            const lvl = levels[q % levels.length];
+            const dirs = { U: [-1, 0, '⬆️'], D: [1, 0, '⬇️'], L: [0, -1, '⬅️'], R: [0, 1, '➡️'] };
+            let pos = [...lvl.s];
+            let queue = [];
+            let running = false;
+
+            const isObs = (r, col) => lvl.obs.some(o => o[0] === r && o[1] === col);
+
+            c.innerHTML = `
+                <div class="w-full max-w-sm text-center flex flex-col items-center gap-2">
+                    <p class="text-xs opacity-80">Susun blok arah agar 🐰 sampai ke 🥕 (hindari 🪨)</p>
+                    <div id="bk-grid" class="grid grid-cols-4 gap-1.5 p-2 rounded-2xl bg-emerald-100/80 dark:bg-slate-800 border-2 border-emerald-400/50"></div>
+                    <div id="bk-queue" class="w-full min-h-[38px] px-2 py-1 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-dashed border-violet-400 flex flex-wrap items-center justify-center gap-1 text-lg">
+                        <span class="text-[11px] opacity-50">Antrean perintah...</span>
+                    </div>
+                    <div class="grid grid-cols-4 gap-2 w-full">
+                        <button data-d="U" class="bk-dir py-2 rounded-xl bg-violet-600 text-white text-xl font-bold shadow active:scale-95">⬆️</button>
+                        <button data-d="D" class="bk-dir py-2 rounded-xl bg-violet-600 text-white text-xl font-bold shadow active:scale-95">⬇️</button>
+                        <button data-d="L" class="bk-dir py-2 rounded-xl bg-violet-600 text-white text-xl font-bold shadow active:scale-95">⬅️</button>
+                        <button data-d="R" class="bk-dir py-2 rounded-xl bg-violet-600 text-white text-xl font-bold shadow active:scale-95">➡️</button>
+                    </div>
+                    <div class="flex gap-2 w-full">
+                        <button id="bk-del" class="flex-1 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold active:scale-95">⌫ Hapus</button>
+                        <button id="bk-rst" class="flex-1 py-2 rounded-xl bg-amber-400/80 text-slate-900 text-xs font-bold active:scale-95">🔄 Reset</button>
+                        <button id="bk-run" class="flex-[1.5] py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold shadow active:scale-95">▶️ Jalankan</button>
+                    </div>
+                </div>`;
+
+            const renderGrid = () => {
+                let html = '';
+                for (let r = 0; r < 4; r++) {
+                    for (let col = 0; col < 4; col++) {
+                        let content = '';
+                        let bg = 'bg-white/90 dark:bg-slate-700/90';
+                        if (isObs(r, col)) { content = '🪨'; bg = 'bg-slate-300 dark:bg-slate-600'; }
+                        if (r === lvl.e[0] && col === lvl.e[1]) content = '🥕';
+                        if (r === pos[0] && col === pos[1]) content = '🐰';
+                        html += `<div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl ${bg} flex items-center justify-center text-2xl sm:text-3xl shadow-sm">${content}</div>`;
+                    }
+                }
+                c.querySelector('#bk-grid').innerHTML = html;
+            };
+
+            const renderQueue = () => {
+                const qEl = c.querySelector('#bk-queue');
+                qEl.innerHTML = queue.length
+                    ? queue.map(d => `<span class="px-1.5 py-0.5 rounded-lg bg-violet-500/20">${dirs[d][2]}</span>`).join('')
+                    : '<span class="text-[11px] opacity-50">Antrean perintah...</span>';
+            };
+
+            renderGrid();
+
+            c.querySelectorAll('.bk-dir').forEach(btn => btn.onclick = () => {
+                if (running || queue.length >= 10) return;
+                sfx.tap();
+                queue.push(btn.dataset.d);
+                renderQueue();
+            });
+
+            c.querySelector('#bk-del').onclick = () => {
+                if (running || !queue.length) return;
+                sfx.tap();
+                queue.pop();
+                renderQueue();
+            };
+
+            c.querySelector('#bk-rst').onclick = () => {
+                if (running) return;
+                sfx.tap();
+                queue = [];
+                pos = [...lvl.s];
+                renderQueue();
+                renderGrid();
+            };
+
+            c.querySelector('#bk-run').onclick = () => {
+                if (running || !queue.length) return;
+                running = true;
+                pos = [...lvl.s];
+                renderGrid();
+                let i = 0;
+                const step = () => {
+                    if (i >= queue.length) {
+                        running = false;
+                        if (pos[0] === lvl.e[0] && pos[1] === lvl.e[1]) {
+                            completeCurrentQuestion('blok_kelinci', `Kelinci berhasil makan wortel dengan ${queue.length} blok perintah!`);
+                        } else {
+                            sfx.wrong();
+                            c.querySelector('#bk-grid').classList.add('animate-shake');
+                            setTimeout(() => c.querySelector('#bk-grid').classList.remove('animate-shake'), 350);
+                            pos = [...lvl.s];
+                            renderGrid();
+                        }
+                        return;
+                    }
+                    const [dr, dc] = dirs[queue[i]];
+                    const nr = pos[0] + dr, nc = pos[1] + dc;
+                    if (nr < 0 || nr >= 4 || nc < 0 || nc >= 4 || isObs(nr, nc)) {
+                        sfx.wrong();
+                        running = false;
+                        c.querySelector('#bk-grid').classList.add('animate-shake');
+                        setTimeout(() => c.querySelector('#bk-grid').classList.remove('animate-shake'), 350);
+                        pos = [...lvl.s];
+                        renderGrid();
+                        return;
+                    }
+                    sfx.tap();
+                    pos = [nr, nc];
+                    renderGrid();
+                    if (pos[0] === lvl.e[0] && pos[1] === lvl.e[1]) {
+                        running = false;
+                        setTimeout(() => completeCurrentQuestion('blok_kelinci', `Kelinci berhasil makan wortel dalam ${i + 1} langkah!`), 180);
+                        return;
+                    }
+                    i++;
+                    setTimeout(step, 320);
+                };
+                setTimeout(step, 200);
             };
         }
 
@@ -715,11 +884,8 @@
                 { w: 'ROTI', s: '🍞 🥐 🥖 🥨' }, { w: 'KAKI', s: '👟 🧦 👣 🦵' }
             ];
             const cur = words[q % words.length];
-            const opts = shuffleArray(words.map(x => x.w));
-            c.innerHTML = `<div class="w-full max-w-md text-center"><p class="text-sm mb-2">Kata untuk kode simbol:</p><div class="text-3xl p-4 rounded-2xl bg-indigo-50 dark:bg-slate-800 mb-5">${cur.s}</div><div class="grid grid-cols-2 gap-2">${opts.slice(0, 4).includes(cur.w) ? opts.slice(0, 4) : [cur.w, ...opts.filter(x => x !== cur.w).slice(0, 3)].map(w => `<button data-w="${w}" class="tk-b py-3 rounded-2xl bg-indigo-600 text-white font-extrabold shadow">${w}</button>`).join('')}</div></div>`;
-            // Pastikan selalu 4 tombol unik berisi cur.w
             const finalOpts = shuffleArray([cur.w, ...words.map(x => x.w).filter(x => x !== cur.w).slice(0, 3)]);
-            c.querySelector('.grid').innerHTML = finalOpts.map(w => `<button data-w="${w}" class="tk-b py-3 rounded-2xl bg-indigo-600 text-white font-extrabold shadow">${w}</button>`).join('');
+            c.innerHTML = `<div class="w-full max-w-md text-center"><p class="text-sm mb-2">Kata untuk kode simbol:</p><div class="text-3xl p-4 rounded-2xl bg-indigo-50 dark:bg-slate-800 mb-5">${cur.s}</div><div class="grid grid-cols-2 gap-2">${finalOpts.map(w => `<button data-w="${w}" class="tk-b py-3 rounded-2xl bg-indigo-600 text-white font-extrabold shadow">${w}</button>`).join('')}</div></div>`;
             c.querySelectorAll('.tk-b').forEach(b => b.onclick = () => {
                 if (b.dataset.w === cur.w) completeCurrentQuestion('tulis_kode', `Hebat! Sandinya berbunyi "${cur.w}".`);
                 else { sfx.wrong(); b.classList.add('animate-shake'); setTimeout(() => b.classList.remove('animate-shake'), 350); }
@@ -849,7 +1015,9 @@
         function playNilaiTempat(c, q) {
             const num = (q + 1) * 10 + (q % 9);
             const pul = Math.floor(num / 10);
-            const opts = shuffleArray([...new Set([pul, pul + 1, Math.max(1, pul - 1), pul + 2])].slice(0, 4));
+            const rawOpts = [...new Set([pul, pul + 1, Math.max(1, pul - 1), pul + 2])];
+            while (rawOpts.length < 4) rawOpts.push(pul + rawOpts.length);
+            const opts = shuffleArray(rawOpts.slice(0, 4));
             c.innerHTML = `<div class="w-full max-w-md text-center"><p class="text-sm mb-2">Angka manakah yang menempati posisi <strong>Puluhan</strong> pada:</p><div class="text-6xl font-black my-4 text-purple-600 dark:text-purple-300">${num}</div><div class="grid grid-cols-2 gap-3">${opts.map(n => `<button data-n="${n}" class="nt-b py-3 rounded-2xl bg-purple-600 text-white text-2xl font-black shadow">${n}</button>`).join('')}</div></div>`;
             c.querySelectorAll('.nt-b').forEach(b => b.onclick = () => {
                 if (Number(b.dataset.n) === pul) completeCurrentQuestion('nilai_tempat', `Benar! Nilai puluhan dari ${num} adalah ${pul}.`);
