@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Statistik TKA 2026 - SMKS Jamiyatul Aulad</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #e2e8f0;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Smooth scroll & hide scrollbar on mobile horizontal tables */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @media print {
+            body { background-color: #ffffff; }
+            .no-print { display: none !important; }
+            .mobile-frame { max-width: 100% !important; box-shadow: none !important; }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+    <!-- Mobile App Shell Frame (Vertical 1 Column) -->
+    <div class="mobile-frame max-w-md mx-auto min-h-screen bg-slate-50 shadow-2xl flex flex-col relative pb-20">
+
+        <!-- Sticky Top App Bar -->
+        <header class="bg-gradient-to-br from-indigo-900 via-blue-900 to-indigo-800 text-white px-4 pt-5 pb-4 sticky top-0 z-30 shadow-md rounded-b-3xl">
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <span class="inline-block text-[10px] font-bold uppercase tracking-widest bg-white/15 px-2.5 py-0.5 rounded-full text-indigo-100 mb-1.5">
+                        DKHTKA 2026 • Kab. Sukabumi
+                    </span>
+                    <h1 class="text-lg font-extrabold leading-tight tracking-tight">SMKS Jamiyatul Aulad</h1>
+                    <p class="text-xs text-indigo-200 mt-0.5">NPSN: 69752367 • 132 Peserta</p>
+                </div>
+                <button onclick="window.print()" class="no-print bg-white/15 hover:bg-white/25 active:scale-95 transition p-2.5 rounded-2xl text-white shrink-0" title="Cetak Laporan">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Scrollable Vertical Content -->
+        <main class="px-4 py-5 flex-1 flex flex-col gap-5">
+
+            <!-- SECTION 1: RINGKASAN (KPI) -->
+            <section id="sec-ringkasan" class="space-y-3 scroll-mt-24">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-bold text-slate-900">Ringkasan Utama</h2>
+                    <span class="text-[11px] font-medium text-slate-500">5 Mapel Diujikan</span>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <!-- Total Peserta -->
+                    <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-[11px] font-semibold text-slate-500">Total Peserta</span>
+                            <div class="w-7 h-7 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <p class="text-2xl font-extrabold text-slate-900">132</p>
+                        <p class="text-[10px] text-slate-500 mt-0.5">Siswa Kelas XII</p>
+                    </div>
+
+                    <!-- Rata-rata Tertinggi -->
+                    <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-[11px] font-semibold text-slate-500">Avg Tertinggi</span>
+                            <div class="w-7 h-7 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <p class="text-2xl font-extrabold text-emerald-600">511.27</p>
+                        <p class="text-[10px] text-slate-600 font-medium mt-0.5">PKK (12 Predikat Baik)</p>
+                    </div>
+
+                    <!-- Skor Tertinggi -->
+                    <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-[11px] font-semibold text-slate-500">Skor Tertinggi</span>
+                            <div class="w-7 h-7 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <p class="text-2xl font-extrabold text-amber-600">708.66</p>
+                        <p class="text-[10px] text-slate-600 mt-0.5 truncate">Hanniya C. (PKK)</p>
+                    </div>
+
+                    <!-- Ketuntasan Max -->
+                    <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-[11px] font-semibold text-slate-500">Tuntas 100%</span>
+                            <div class="w-7 h-7 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <p class="text-2xl font-extrabold text-blue-600">AKL</p>
+                        <p class="text-[10px] text-slate-600 mt-0.5">11 Siswa (0 Kurang)</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 2: GRAFIK & DONUT -->
+            <section id="sec-grafik" class="flex flex-col gap-4 scroll-mt-24">
+                <!-- Donut 1: Proporsi Predikat (Selectable Mapel) -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+                    <div class="mb-3">
+                        <h2 class="text-sm font-bold text-slate-900">Diagram Donut Predikat</h2>
+                        <p class="text-[11px] text-slate-500">Pilih mata pelajaran untuk melihat proporsi</p>
+                    </div>
+                    <select id="selectSubjectDonut" class="no-print w-full text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 mb-4">
+                        <option value="all">Semua Gabungan (Total 660 Nilai)</option>
+                    </select>
+                    <div class="flex flex-col items-center gap-4">
+                        <div class="relative w-48 h-48">
+                            <canvas id="subjectDonutChart"></canvas>
+                        </div>
+                        <div id="subjectDonutSummary" class="w-full space-y-2 text-xs"></div>
+                    </div>
+                </div>
+
+                <!-- Donut 2: Sebaran Pilihan 2 -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+                    <div class="mb-3">
+                        <h2 class="text-sm font-bold text-slate-900">Sebaran Peserta Pilihan 2</h2>
+                        <p class="text-[11px] text-slate-500">Proporsi 132 siswa berdasarkan peminatan</p>
+                    </div>
+                    <div class="flex flex-col items-center gap-4">
+                        <div class="relative w-48 h-48">
+                            <canvas id="pilihan2DonutChart"></canvas>
+                        </div>
+                        <div id="pilihan2DonutSummary" class="w-full space-y-2 text-xs"></div>
+                    </div>
+                </div>
+
+                <!-- Bar Chart: Perbandingan Rata-rata, Max, Min -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+                    <div class="mb-3">
+                        <h2 class="text-sm font-bold text-slate-900">Perbandingan Nilai (Min / Avg / Max)</h2>
+                        <p class="text-[11px] text-slate-500">Filter kelompok mata pelajaran</p>
+                    </div>
+                    <select id="filterGroupChart" class="no-print w-full text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 mb-3">
+                        <option value="all">Semua Mata Pelajaran (8)</option>
+                        <option value="wajib">Wajib & Pilihan 1 (4)</option>
+                        <option value="pilihan2">Pilihan 2 / Kejuruan (4)</option>
+                    </select>
+                    <div class="relative w-full h-64">
+                        <canvas id="scoreChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Stacked Bar Chart: Distribusi Predikat (%) -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+                    <div class="mb-3">
+                        <h2 class="text-sm font-bold text-slate-900">Distribusi Predikat (%)</h2>
+                        <p class="text-[11px] text-slate-500">Baik (≥600), Memadai (400–599), Kurang (&lt;400)</p>
+                    </div>
+                    <div class="relative w-full h-64">
+                        <canvas id="predicateChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 3: TABEL STATISTIK -->
+            <section id="sec-tabel" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden scroll-mt-24">
+                <div class="p-4 border-b border-slate-100">
+                    <h2 class="text-sm font-bold text-slate-900">Rincian Statistik Deskriptif</h2>
+                    <p class="text-[11px] text-slate-500 mb-3">Geser tabel ke samping untuk semua kolom →</p>
+                    <div class="no-print flex gap-1.5 overflow-x-auto no-scrollbar">
+                        <button data-tab="all" class="tab-btn whitespace-nowrap px-3 py-1.5 text-xs font-semibold rounded-xl bg-indigo-600 text-white shadow-sm">Semua</button>
+                        <button data-tab="wajib" class="tab-btn whitespace-nowrap px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-100 text-slate-600">Wajib & Pil. 1</button>
+                        <button data-tab="pilihan2" class="tab-btn whitespace-nowrap px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-100 text-slate-600">Pilihan 2</button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-600 uppercase text-[10px] tracking-wider border-b border-slate-200">
+                                <th class="py-2.5 px-3 font-bold sticky left-0 bg-slate-50 z-10">Mata Pelajaran</th>
+                                <th class="py-2.5 px-2.5 text-center font-bold">N</th>
+                                <th class="py-2.5 px-2.5 text-right font-bold">Avg</th>
+                                <th class="py-2.5 px-2.5 text-right font-bold">Max</th>
+                                <th class="py-2.5 px-2.5 text-right font-bold">Min</th>
+                                <th class="py-2.5 px-2.5 text-center font-bold">Baik</th>
+                                <th class="py-2.5 px-2.5 text-center font-bold">Memadai</th>
+                                <th class="py-2.5 px-2.5 text-center font-bold">Kurang</th>
+                                <th class="py-2.5 px-3 text-right font-bold">Tuntas</th>
+                            </tr>
+                        </thead>
+                        <tbody id="statsTableBody" class="divide-y divide-slate-100 text-slate-700"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- SECTION 3B: TABEL DATA PESERTA -->
+            <section id="sec-peserta" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden scroll-mt-24">
+                <div class="p-4 border-b border-slate-100">
+                    <div class="flex items-center justify-between mb-1">
+                        <h2 class="text-sm font-bold text-slate-900">Daftar Nilai Peserta</h2>
+                        <span id="studentCountBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">132 Siswa</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mb-3">Cari nama atau filter jurusan Pilihan 2. Geser ke samping →</p>
+                    <div class="no-print flex flex-col gap-2">
+                        <input id="searchStudent" type="text" placeholder="Cari nama peserta..." class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <select id="filterStudentP2" class="w-full text-xs font-medium bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="all">Semua Pilihan 2</option>
+                            <option value="PPKn">Pendidikan Pancasila (PPKn)</option>
+                            <option value="Otomotif">Teknik Otomotif</option>
+                            <option value="AKL">Akuntansi & Keuangan Lembaga</option>
+                            <option value="PPLG">Pengembangan Perangkat Lunak</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="overflow-x-auto max-h-96 overflow-y-auto">
+                    <table class="w-full text-left border-collapse text-[11px]">
+                        <thead class="sticky top-0 z-20">
+                            <tr class="bg-slate-100 text-slate-600 uppercase text-[9px] tracking-wider border-b border-slate-200">
+                                <th class="py-2 px-2.5 font-bold sticky left-0 bg-slate-100 z-30">No / Nama</th>
+                                <th class="py-2 px-2 text-right font-bold">B.Ind</th>
+                                <th class="py-2 px-2 text-right font-bold">B.Ing</th>
+                                <th class="py-2 px-2 text-right font-bold">Mat</th>
+                                <th class="py-2 px-2 text-right font-bold">PKK</th>
+                                <th class="py-2 px-2 text-center font-bold">Pil. 2</th>
+                                <th class="py-2 px-2 text-right font-bold">Nilai 2</th>
+                                <th class="py-2 px-2.5 text-right font-bold">Rata²</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentTableBody" class="divide-y divide-slate-100 text-slate-700"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- SECTION 4: PERINGKAT 5 BESAR & REKOMENDASI -->
+            <section id="sec-ranking" class="flex flex-col gap-4 scroll-mt-24">
+                <!-- Top 5 Students -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <h2 class="text-sm font-bold text-slate-900">Peringkat 5 Besar</h2>
+                            <p class="text-[11px] text-slate-500">Rata-rata terbaik dari 5 mata pelajaran</p>
+                        </div>
+                        <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">TOP 5</span>
+                    </div>
+                    <div id="topStudentsList" class="space-y-2.5"></div>
+                </div>
+
+                <!-- Evaluasi & Rekomendasi -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+                    <h2 class="text-sm font-bold text-slate-900 mb-3">Catatan Evaluasi & Rekomendasi</h2>
+                    <div class="space-y-2.5 text-xs text-slate-600 leading-relaxed">
+                        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100">
+                            <p class="font-bold text-emerald-900 mb-0.5">✅ Keunggulan Sekolah</p>
+                            <p><strong>PKK</strong> mencatat rata-rata tertinggi (511.27) dan skor puncak 708.66. <strong>B. Inggris</strong> juga kuat (510.75) dengan tingkat ketuntasan 94.7%.</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-rose-50 border border-rose-100">
+                            <p class="font-bold text-rose-900 mb-0.5">⚠️ Perlu Remedial Prioritas</p>
+                            <p><strong>PPKn</strong> memiliki 21 siswa (27.6%) berpredikat Kurang. <strong>B. Indonesia</strong> (19 siswa) dan <strong>Matematika</strong> (15 siswa) memerlukan pendalaman materi.</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-100">
+                            <p class="font-bold text-indigo-900 mb-0.5">🎯 Konsentrasi Kejuruan</p>
+                            <p>Jurusan <strong>AKL</strong> tuntas 100% tanpa nilai kurang, sedangkan <strong>PPLG</strong> memiliki rata-rata terendah (467.25) dan butuh penguatan praktik.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Footer -->
+            <footer class="text-center text-[11px] text-slate-500 py-2">
+                <p>© 2026 SMKS Jamiyatul Aulad • Sumber: DKHTKA</p>
+            </footer>
+        </main>
+
+        <!-- Fixed Bottom Navigation Bar (Mobile App Feel) -->
+        <nav class="no-print fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 flex items-center justify-around z-40 shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+            <a href="#sec-ringkasan" class="nav-link flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-indigo-600">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                </svg>
+                <span class="text-[10px] font-semibold">Ringkasan</span>
+            </a>
+            <a href="#sec-grafik" class="nav-link flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-500 hover:text-indigo-600">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"></path>
+                </svg>
+                <span class="text-[10px] font-semibold">Grafik</span>
+            </a>
+            <a href="#sec-tabel" class="nav-link flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-500 hover:text-indigo-600">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                </svg>
+                <span class="text-[10px] font-semibold">Statistik</span>
+            </a>
+            <a href="#sec-peserta" class="nav-link flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-500 hover:text-indigo-600">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                </svg>
+                <span class="text-[10px] font-semibold">Peserta</span>
+            </a>
+            <a href="#sec-ranking" class="nav-link flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-500 hover:text-indigo-600">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
+                </svg>
+                <span class="text-[10px] font-semibold">Top 5</span>
+            </a>
+        </nav>
+
+    </div>
+
+    <script>
+        // Data Statistik Deskriptif Lengkap (SMKS Jamiyatul Aulad - 132 Peserta)
+        const subjectStats = [
+            { id: 'bind', name: 'Bahasa Indonesia', short: 'B. Ind', group: 'wajib', n: 132, avg: 486.42, max: 662.60, min: 316.97, baik: 7, memadai: 106, kurang: 19 },
+            { id: 'bing', name: 'Bahasa Inggris', short: 'B. Ing', group: 'wajib', n: 132, avg: 510.75, max: 680.34, min: 346.30, baik: 6, memadai: 119, kurang: 7 },
+            { id: 'mat', name: 'Matematika', short: 'Mat', group: 'wajib', n: 132, avg: 477.52, max: 649.51, min: 310.90, baik: 3, memadai: 114, kurang: 15 },
+            { id: 'pkk', name: 'Projek Kreatif & Kewirausahaan', short: 'PKK', group: 'wajib', n: 132, avg: 511.27, max: 708.66, min: 323.83, baik: 12, memadai: 111, kurang: 9 },
+            { id: 'ppkn', name: 'Pendidikan Pancasila (PPKn)', short: 'PPKn', group: 'pilihan2', n: 76, avg: 474.16, max: 619.38, min: 324.76, baik: 3, memadai: 52, kurang: 21 },
+            { id: 'oto', name: 'Teknik Otomotif', short: 'Otomotif', group: 'pilihan2', n: 28, avg: 478.22, max: 650.01, min: 346.72, baik: 3, memadai: 21, kurang: 4 },
+            { id: 'akl', name: 'Akuntansi & Keuangan Lembaga', short: 'AKL', group: 'pilihan2', n: 11, avg: 472.78, max: 576.19, min: 423.52, baik: 0, memadai: 11, kurang: 0 },
+            { id: 'pplg', name: 'Pengembangan Perangkat Lunak', short: 'PPLG', group: 'pilihan2', n: 5, avg: 467.25, max: 648.96, min: 348.86, baik: 1, memadai: 3, kurang: 1 }
+        ];
+
+        // Data Peringkat 5 Besar (Sudah diurutkan dengan akurat)
+        const topStudents = [
+            { rank: 1, name: 'NURLIANDA', no: '80', avg: 611.17, detail: 'B.Ind 614.7 • B.Ing 618.0 • Mat 571.8 • PKK 675.2 • AKL 576.2' },
+            { rank: 2, name: 'FAUJAN TRI SURYA SAPUTRA', no: '67', avg: 595.17, detail: 'B.Ind 590.6 • B.Ing 512.7 • Mat 649.5 • PKK 595.3 • Oto 627.7' },
+            { rank: 3, name: 'ANDIKA PRATAMA', no: '24', avg: 585.35, detail: 'B.Ind 605.7 • B.Ing 680.3 • Mat 533.8 • PKK 532.7 • PPKn 574.2' },
+            { rank: 4, name: 'VINA JULIANTI', no: '126', avg: 576.08, detail: 'B.Ind 543.2 • B.Ing 525.5 • Mat 634.8 • PKK 658.8 • PPKn 518.1' },
+            { rank: 5, name: 'M. FARIDZ AL BAHRI', no: '131', avg: 574.85, detail: 'B.Ind 541.9 • B.Ing 658.7 • Mat 550.1 • PKK 646.4 • PPKn 477.1' }
+        ];
+
+        // Data Lengkap 132 Peserta (DKHTKA 2026)
+        // Format: [No, Nama, B.Ind, B.Ing, Mat, PKK, Pilihan2, NilaiP2]
+        const studentsData = [
+            [1,'HANNIYA CHANTIKA JALALUDIN',576.03,522.00,476.86,708.66,'PPKn',586.52],
+            [2,'TIA HARYATI',553.09,483.16,510.13,561.06,'PPKn',573.14],
+            [3,'RIO APRIANSAH',444.15,492.70,512.64,541.74,'PPKn',516.53],
+            [4,'YOSI SAHIRA',531.15,590.17,479.13,478.51,'PPKn',493.60],
+            [5,'Dhiyaa Maulida',464.19,478.30,531.91,516.11,'PPKn',399.72],
+            [6,'NAJWA USWATUN HASANAH',503.84,607.25,394.07,570.19,'PPKn',462.54],
+            [7,'ZAHRA MAULIDA',499.67,617.76,518.61,599.56,'PPKn',500.90],
+            [8,'Khutbiatun Nisarofah',404.45,511.41,486.40,504.99,'PPKn',350.96],
+            [9,'SITI NUR AMALIA',404.53,429.76,498.10,352.18,'PPKn',394.12],
+            [10,'KESSYA TANTRI',407.93,504.68,395.74,488.39,'PPKn',481.02],
+            [11,'Salsa Sabila',512.54,435.59,471.10,447.52,'PPKn',324.76],
+            [12,'Resti',498.48,427.75,391.41,586.20,'PPKn',503.66],
+            [13,'SYIFA DIAH MAULIYANA',529.61,498.77,412.77,503.47,'PPKn',511.34],
+            [14,'EVA ZAKIYAH',428.96,492.30,555.25,586.66,'PPKn',522.03],
+            [15,'ANDRE MAULANA YUSUP',356.36,449.37,429.04,371.47,'PPKn',365.45],
+            [16,'NAZMA SRI MALA',490.01,531.35,399.27,558.38,'PPKn',443.50],
+            [17,'RISDA AMELIA',397.44,517.84,518.69,480.06,'PPKn',378.43],
+            [18,'FAISAL RIZKI PARSA',498.40,523.98,470.08,479.46,'PPKn',530.92],
+            [19,'ADIYANSYAH',594.31,543.32,471.01,511.07,'PPKn',545.78],
+            [20,'SISKA NURHASANAH',477.99,487.29,438.15,468.79,'PPKn',415.39],
+            [21,'Tina Talisa',541.64,571.26,514.01,585.50,'PPKn',520.10],
+            [22,'MUHAMMAD ABDUL LATIF',591.93,546.96,441.70,583.66,'PPKn',602.59],
+            [23,'WENDI RAMADHANI',517.10,560.44,533.96,519.89,'PPKn',459.72],
+            [24,'ANDIKA PRATAMA',605.67,680.34,533.84,532.73,'PPKn',574.17],
+            [25,'PASKAL ALFARADO DASTIAN',499.82,546.93,508.52,564.17,'PPKn',467.91],
+            [26,'LATISA AMALIA',438.81,540.92,449.27,450.36,'PPKn',435.89],
+            [27,'JESSICA MAHARANI',489.12,512.20,451.23,497.00,'PPKn',468.88],
+            [28,'MUHAMAD FAHRI PRATAMA',551.18,560.36,543.05,465.21,'PPKn',394.38],
+            [29,'RIMA MIATI FAUZI',478.03,452.59,426.30,628.80,'PPKn',436.75],
+            [30,'SOHIPA',490.68,511.45,427.04,634.44,'PPKn',513.70],
+            [31,'KUMARUL RIFA',380.00,471.70,433.04,383.73,'PPKn',397.17],
+            [32,'ANTENG SRI LESTARI',479.99,577.01,610.55,582.38,'PPKn',456.47],
+            [33,'MARSA',428.10,520.89,421.86,436.35,'PPKn',487.06],
+            [34,'NIZAR FIRMAN HIDAYAT',415.00,522.38,534.35,409.22,'PPLG',471.39],
+            [35,'MUHAMAD RAFIL APRILIANTO',443.89,474.92,431.20,451.14,'PPKn',331.95],
+            [36,'Ina Febriani',531.07,573.91,556.50,515.25,'PPKn',524.56],
+            [37,'M ABDIELAH H H',444.81,573.91,521.11,461.10,'PPKn',416.40],
+            [38,'Silviani Safitri',536.77,554.07,576.99,542.25,'PPLG',444.01],
+            [39,'ALDHIE MUHAMMAD SHANDY',370.35,488.83,501.27,445.94,'PPKn',418.27],
+            [40,'EVA MAULIDA',486.91,453.98,408.11,427.36,'PPKn',465.66],
+            [41,'KAYANA RAISSA PUTRA',549.99,599.89,527.20,527.65,'PPLG',449.97],
+            [42,'REGI A MAULANA',458.21,572.44,512.31,520.84,'PPKn',594.18],
+            [43,'ANDRI YANSYAH',513.01,534.72,428.86,528.11,'PPKn',518.06],
+            [44,'RADIT YUSUF MAULANA',509.16,481.25,431.14,559.84,'PPKn',494.35],
+            [45,'Rendi',320.24,498.21,436.94,464.90,'PPKn',415.29],
+            [46,'M. Pikri',394.63,541.33,480.62,439.66,'Otomotif',356.71],
+            [47,'MOCH. ERLANGGA',398.71,492.27,469.23,414.49,'Otomotif',469.83],
+            [48,'MUHAMAD AKBIL',469.94,402.27,414.11,379.81,'Otomotif',347.83],
+            [49,'RIPAL',404.38,522.80,402.35,463.70,'Otomotif',432.70],
+            [50,'SUHERLI RAMADANI',406.95,486.40,483.65,453.00,'Otomotif',450.26],
+            [51,'FAKHRI YUSUF HAIDAR',511.68,545.53,550.25,670.21,'Otomotif',520.38],
+            [52,'RAFKA ADI PERMANA',499.38,375.56,424.63,439.68,'Otomotif',463.00],
+            [53,'MUHAMMAD ADAM',514.25,346.30,425.86,495.74,'Otomotif',551.23],
+            [54,'MAHESA SAPUTRA',383.39,516.97,447.78,415.45,'Otomotif',473.77],
+            [55,'Muhamad Rafi Rustiawan',393.93,522.02,475.14,416.02,'Otomotif',432.83],
+            [56,'MUHAMAD PAHMI',550.33,513.82,539.27,603.91,'Otomotif',580.38],
+            [57,'Anggi Saputra',397.81,522.10,476.39,470.66,'Otomotif',419.50],
+            [58,'Muhamad Alfian',407.19,415.63,466.89,400.30,'Otomotif',482.33],
+            [59,'SUSILO',460.20,519.44,363.73,624.29,'Otomotif',650.01],
+            [60,'Fajar Kian',421.81,380.07,337.20,507.68,'Otomotif',402.43],
+            [61,'SURYA BUDI PRATAMA',438.26,448.10,474.53,449.25,'Otomotif',445.99],
+            [62,'FAHRI ALMAIZ',500.65,476.91,560.54,556.84,'Otomotif',497.07],
+            [63,'REZA RAHADIAN',416.46,517.03,459.81,485.97,'Otomotif',470.16],
+            [64,'MOH RIZKY ALFHARIZ FAISAL IDRIS',637.98,463.91,544.36,582.77,'Otomotif',592.27],
+            [65,'RAHIL MAULANA AWALI',460.00,509.54,561.15,447.92,'Otomotif',430.51],
+            [66,'ALBAR YUSUF',511.50,572.33,501.27,580.37,'Otomotif',615.53],
+            [67,'FAUJAN TRI SURYA SAPUTRA',590.59,512.74,649.51,595.28,'Otomotif',627.72],
+            [68,'ANDRA RADITTIA',383.18,431.25,387.98,364.83,'Otomotif',520.08],
+            [69,'IRGI DIYAN SAPUTRA',357.84,460.04,435.52,375.68,'Otomotif',346.72],
+            [70,'RENDI',360.84,500.62,393.56,412.71,'Otomotif',429.29],
+            [71,'Muhamad Agisni',459.46,539.18,397.20,522.82,'Otomotif',495.99],
+            [72,'Anggi',316.97,494.94,467.23,422.15,'Otomotif',349.27],
+            [73,'M. Manshur',352.37,382.88,310.90,353.58,'Otomotif',355.56],
+            [74,'Neng Siti Rahayu Nurul Hikmah',630.75,505.46,513.18,478.64,'AKL',425.73],
+            [75,'RAFI ARIANSYAH PUTRA',565.71,514.05,465.95,530.30,'AKL',423.52],
+            [76,'Eneng Siti Latipah',463.83,481.61,519.61,475.26,'AKL',494.30],
+            [77,'ENENG ZAHRA MAULIDA',527.18,515.32,486.03,470.95,'PPKn',535.44],
+            [78,'ALDA AULIA',562.46,585.22,570.00,586.52,'AKL',475.38],
+            [79,'LAELA SARI',615.04,513.54,494.53,553.30,'PPKn',545.06],
+            [80,'Nurlianda',614.73,617.96,571.76,675.20,'AKL',576.19],
+            [81,'FARIDA JULIANI',662.60,653.99,489.20,567.63,'AKL',430.33],
+            [82,'NENG ASTRI RHAMADANI',556.05,468.83,517.25,536.82,'AKL',424.65],
+            [83,'MUHAMMAD RESTU NURJAMAN',497.49,534.86,457.28,491.87,'AKL',460.26],
+            [84,'SIVA SITI FATIMAH',479.64,422.74,466.35,511.65,'PPKn',406.24],
+            [85,'ADIL LESMANA',454.27,514.38,419.90,586.60,'PPKn',571.36],
+            [86,'SHAKIRA FARELY ZALIANTY',326.35,439.22,482.92,496.30,'PPKn',467.98],
+            [87,'SITI NABILA',478.54,523.90,427.50,543.44,'AKL',436.70],
+            [88,'DEWI SULASTRI',548.02,451.73,498.00,508.68,'PPKn',544.39],
+            [89,'DIVA AURA NURSYAPIRA',559.12,515.82,535.92,578.75,'AKL',496.79],
+            [90,'Anisa Restiana',493.69,521.97,437.19,508.62,'PPKn',424.51],
+            [91,'RANIA SITI ZALFA',395.26,452.03,412.63,410.48,'PPKn',360.95],
+            [92,'BALQIS ELANI NAJUWANSA',405.56,469.90,462.26,434.31,'PPKn',386.98],
+            [93,'HAIFA AYUNI ZAHRA',502.79,530.69,414.73,475.71,'PPKn',522.96],
+            [94,'MUHAMMAD FAUZAN SAPUTRA',483.61,360.02,450.75,454.09,'PPKn',360.76],
+            [95,'GINA ASTIA VALENTINA',495.41,574.05,470.43,467.13,'PPKn',451.13],
+            [96,'NURMA',524.67,462.97,428.04,456.02,'AKL',432.07],
+            [97,'FELISSHA PUTRI AULA DINI',391.39,526.98,394.63,493.11,'PPKn',437.53],
+            [98,'MEISKI CAHAYA DARMAWAN',511.66,536.71,445.72,575.00,'AKL',508.60],
+            [99,'NURMA',464.49,517.05,475.15,491.21,'PPKn',437.29],
+            [100,'KEYLA MASYA ANDIANI',539.55,448.87,449.12,537.35,'PPKn',513.38],
+            [101,'ALBI ALFARIZKI',402.44,486.24,518.97,639.01,'PPKn',538.80],
+            [102,'PIRDAN',534.66,584.04,514.25,487.98,'PPKn',499.45],
+            [103,'M. Farhan',383.00,525.17,553.79,443.74,'PPKn',425.63],
+            [104,'NENG INTAN NURRIZKIA',469.16,407.53,467.77,466.78,'PPLG',426.16],
+            [105,'RAISYA MEISYARA',589.09,520.26,538.21,643.44,'PPKn',551.92],
+            [106,'MEISKA CAHAYA RAHAYU',569.85,530.54,505.17,593.38,'PPKn',544.06],
+            [107,'MUHAMAD FA\'IQ AYUBI',362.15,405.68,426.21,323.83,'PPKn',436.86],
+            [108,'SYIFA ALENA PUTRI',557.09,459.53,455.64,555.53,'PPKn',581.27],
+            [109,'Moh Repan',505.05,485.23,479.97,593.07,'PPKn',558.65],
+            [110,'RENALDI DRAJAT PRANAJAYA',505.66,359.02,365.91,375.27,'PPKn',403.97],
+            [111,'DHILAL MULTAZAM',535.19,474.22,440.18,577.73,'PPKn',567.78],
+            [112,'AULIA HAFIZAH',421.26,580.24,449.29,514.20,'PPKn',423.73],
+            [113,'ASEP LENDRA',493.76,508.96,410.36,492.02,'PPKn',432.71],
+            [114,'ALIF AMRILAH',450.58,441.34,536.04,521.88,'PPKn',353.47],
+            [115,'Raenaldo',449.01,520.31,456.66,456.41,'PPKn',366.14],
+            [116,'Repan',634.65,461.23,543.48,489.33,'PPKn',450.55],
+            [117,'DIMAS APRILIAN NUGRAHA',537.53,555.99,400.09,608.06,'PPKn',616.72],
+            [118,'AYU HERMAWAN',342.20,526.72,516.87,441.57,'PPKn',397.03],
+            [119,'GUNTUR PADILAH',403.30,491.01,343.41,498.54,'PPKn',531.07],
+            [120,'NURSYIFA AENI',506.29,517.50,544.15,538.95,'PPKn',535.17],
+            [121,'MUHAMAD ELPAN MAULANA',531.19,503.60,420.22,499.57,'PPKn',619.38],
+            [122,'MUHAMMAD ERZA RADITYA',360.96,516.60,483.07,369.90,'PPKn',412.01],
+            [123,'ADITIA',400.06,468.29,491.20,458.76,'PPLG',348.86],
+            [124,'SALVA RAMADHANI',405.38,470.34,510.58,400.07,'PPKn',368.42],
+            [125,'MOCH. KHALID AL ROHMAN',523.38,539.72,530.22,598.25,'PPLG',648.96],
+            [126,'VINA JULIANTI',543.15,525.52,634.82,658.78,'PPKn',518.11],
+            [127,'ARIS SUPRIATMAN',455.00,512.13,518.87,472.90,'PPKn',476.42],
+            [128,'Topan Gruda Tejo Sandhyka',457.44,443.50,435.17,462.26,'PPKn',500.69],
+            [129,'RENAL MAULANA',490.87,552.02,540.65,568.45,'PPKn',460.24],
+            [130,'CHANTIKA LUSIANA DEWI',456.08,508.55,490.47,539.08,'PPKn',411.08],
+            [131,'M. Faridz Al Bahri',541.88,658.74,550.11,646.40,'PPKn',477.10],
+            [132,'ABDUL MUIZ',439.38,517.02,451.06,440.24,'PPKn',387.22]
+        ];
+
+        // Hitung ulang statistik deskriptif secara otomatis dari studentsData agar 100% akurat
+        function computeStatsFromStudents() {
+            const defs = [
+                { id: 'bind', name: 'Bahasa Indonesia', short: 'B. Ind', group: 'wajib', get: s => s[2] },
+                { id: 'bing', name: 'Bahasa Inggris', short: 'B. Ing', group: 'wajib', get: s => s[3] },
+                { id: 'mat', name: 'Matematika', short: 'Mat', group: 'wajib', get: s => s[4] },
+                { id: 'pkk', name: 'Projek Kreatif & Kewirausahaan', short: 'PKK', group: 'wajib', get: s => s[5] },
+                { id: 'ppkn', name: 'Pendidikan Pancasila (PPKn)', short: 'PPKn', group: 'pilihan2', filter: s => s[6] === 'PPKn', get: s => s[7] },
+                { id: 'oto', name: 'Teknik Otomotif', short: 'Otomotif', group: 'pilihan2', filter: s => s[6] === 'Otomotif', get: s => s[7] },
+                { id: 'akl', name: 'Akuntansi & Keuangan Lembaga', short: 'AKL', group: 'pilihan2', filter: s => s[6] === 'AKL', get: s => s[7] },
+                { id: 'pplg', name: 'Pengembangan Perangkat Lunak', short: 'PPLG', group: 'pilihan2', filter: s => s[6] === 'PPLG', get: s => s[7] }
+            ];
+            return defs.map(d => {
+                const rows = d.filter ? studentsData.filter(d.filter) : studentsData;
+                const vals = rows.map(d.get);
+                const n = vals.length;
+                const sum = vals.reduce((a, b) => a + b, 0);
+                return {
+                    id: d.id,
+                    name: d.name,
+                    short: d.short,
+                    group: d.group,
+                    n,
+                    avg: sum / n,
+                    max: Math.max(...vals),
+                    min: Math.min(...vals),
+                    baik: vals.filter(v => v >= 600).length,
+                    memadai: vals.filter(v => v >= 400 && v < 600).length,
+                    kurang: vals.filter(v => v < 400).length
+                };
+            });
+        }
+
+        // Timpa subjectStats dengan hasil kalkulasi otomatis
+        const computedStats = computeStatsFromStudents();
+        subjectStats.length = 0;
+        subjectStats.push(...computedStats);
+
+        // State Chart instances
+        let scoreChartInstance = null;
+        let predicateChartInstance = null;
+        let subjectDonutInstance = null;
+        let pilihan2DonutInstance = null;
+
+        // Populate Dropdown Mapel untuk Donut
+        function populateSubjectDropdown() {
+            const select = document.getElementById('selectSubjectDonut');
+            subjectStats.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.id;
+                opt.textContent = `${s.name} (N=${s.n})`;
+                select.appendChild(opt);
+            });
+        }
+
+        // Render Donut 1: Proporsi Predikat berdasarkan Mapel terpilih
+        function renderSubjectDonut(selectedId = 'all') {
+            let baik = 0, memadai = 0, kurang = 0, titleLabel = 'Total Nilai';
+            if (selectedId === 'all') {
+                subjectStats.forEach(s => {
+                    baik += s.baik;
+                    memadai += s.memadai;
+                    kurang += s.kurang;
+                });
+            } else {
+                const s = subjectStats.find(item => item.id === selectedId);
+                if (s) {
+                    baik = s.baik;
+                    memadai = s.memadai;
+                    kurang = s.kurang;
+                    titleLabel = s.short;
+                }
+            }
+            const total = baik + memadai + kurang;
+            const pBaik = ((baik / total) * 100).toFixed(1);
+            const pMemadai = ((memadai / total) * 100).toFixed(1);
+            const pKurang = ((kurang / total) * 100).toFixed(1);
+
+            const ctx = document.getElementById('subjectDonutChart').getContext('2d');
+            if (subjectDonutInstance) subjectDonutInstance.destroy();
+            subjectDonutInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Baik', 'Memadai', 'Kurang'],
+                    datasets: [{
+                        data: [baik, memadai, kurang],
+                        backgroundColor: ['#10b981', '#3b82f6', '#f43f5e'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff',
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '64%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => `${ctx.label}: ${ctx.raw} (${((ctx.raw / total) * 100).toFixed(1)}%)`
+                            }
+                        }
+                    }
+                }
+            });
+
+            document.getElementById('subjectDonutSummary').innerHTML = `
+                <div class="flex items-center justify-between p-2 rounded-xl bg-emerald-50 border border-emerald-100">
+                    <span class="flex items-center gap-2 font-semibold text-emerald-800"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Baik (≥600)</span>
+                    <span class="font-bold text-emerald-700">${baik} (${pBaik}%)</span>
+                </div>
+                <div class="flex items-center justify-between p-2 rounded-xl bg-blue-50 border border-blue-100">
+                    <span class="flex items-center gap-2 font-semibold text-blue-800"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>Memadai (400-599)</span>
+                    <span class="font-bold text-blue-700">${memadai} (${pMemadai}%)</span>
+                </div>
+                <div class="flex items-center justify-between p-2 rounded-xl bg-rose-50 border border-rose-100">
+                    <span class="flex items-center gap-2 font-semibold text-rose-800"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Kurang (&lt;400)</span>
+                    <span class="font-bold text-rose-700">${kurang} (${pKurang}%)</span>
+                </div>
+                <div class="text-center text-[11px] text-slate-500 pt-1">
+                    Total data <strong>${titleLabel}</strong>: <strong>${total}</strong> nilai
+                </div>
+            `;
+        }
+
+        // Render Donut 2: Sebaran Peminatan Pilihan 2
+        function renderPilihan2Donut() {
+            const p2Data = subjectStats.filter(s => s.group === 'pilihan2');
+            const total = p2Data.reduce((acc, s) => acc + s.n, 0);
+            const colors = ['#6366f1', '#f59e0b', '#14b8a6', '#8b5cf6'];
+
+            const ctx = document.getElementById('pilihan2DonutChart').getContext('2d');
+            if (pilihan2DonutInstance) pilihan2DonutInstance.destroy();
+            pilihan2DonutInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: p2Data.map(s => s.short),
+                    datasets: [{
+                        data: p2Data.map(s => s.n),
+                        backgroundColor: colors,
+                        borderWidth: 2,
+                        borderColor: '#ffffff',
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '64%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => `${ctx.label}: ${ctx.raw} siswa (${((ctx.raw / total) * 100).toFixed(1)}%)`
+                            }
+                        }
+                    }
+                }
+            });
+
+            document.getElementById('pilihan2DonutSummary').innerHTML = p2Data.map((s, idx) => `
+                <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-100">
+                    <span class="flex items-center gap-2 font-semibold text-slate-700">
+                        <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${colors[idx]}"></span>${s.short}
+                    </span>
+                    <span class="font-bold text-slate-800">${s.n} siswa (${((s.n / total) * 100).toFixed(1)}%)</span>
+                </div>
+            `).join('');
+        }
+
+        // Render Bar Chart: Min, Avg, Max
+        function renderScoreChart(group = 'all') {
+            const filtered = group === 'all' ? subjectStats : subjectStats.filter(s => s.group === group);
+            const ctx = document.getElementById('scoreChart').getContext('2d');
+            if (scoreChartInstance) scoreChartInstance.destroy();
+            scoreChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: filtered.map(s => s.short),
+                    datasets: [
+                        { label: 'Min', data: filtered.map(s => s.min), backgroundColor: '#f43f5e', borderRadius: 4 },
+                        { label: 'Avg', data: filtered.map(s => s.avg), backgroundColor: '#4f46e5', borderRadius: 4 },
+                        { label: 'Max', data: filtered.map(s => s.max), backgroundColor: '#10b981', borderRadius: 4 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } }
+                    },
+                    scales: {
+                        y: { beginAtZero: false, min: 250, max: 750, ticks: { font: { size: 10 } } },
+                        x: { ticks: { font: { size: 10 } }, grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        // Render Stacked Bar Chart: Distribusi Predikat (%)
+        function renderPredicateChart() {
+            const ctx = document.getElementById('predicateChart').getContext('2d');
+            if (predicateChartInstance) predicateChartInstance.destroy();
+            predicateChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: subjectStats.map(s => s.short),
+                    datasets: [
+                        { label: 'Baik', data: subjectStats.map(s => ((s.baik / s.n) * 100).toFixed(1)), backgroundColor: '#10b981', borderRadius: 2 },
+                        { label: 'Memadai', data: subjectStats.map(s => ((s.memadai / s.n) * 100).toFixed(1)), backgroundColor: '#3b82f6', borderRadius: 2 },
+                        { label: 'Kurang', data: subjectStats.map(s => ((s.kurang / s.n) * 100).toFixed(1)), backgroundColor: '#f43f5e', borderRadius: 2 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } },
+                        tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.raw}%` } }
+                    },
+                    scales: {
+                        x: { stacked: true, ticks: { font: { size: 10 } }, grid: { display: false } },
+                        y: { stacked: true, max: 100, ticks: { font: { size: 10 }, callback: v => v + '%' } }
+                    }
+                }
+            });
+        }
+
+        // Render Tabel Rincian Statistik Deskriptif
+        function renderTable(group = 'all') {
+            const filtered = group === 'all' ? subjectStats : subjectStats.filter(s => s.group === group);
+            document.getElementById('statsTableBody').innerHTML = filtered.map(s => {
+                const tuntasPct = (((s.baik + s.memadai) / s.n) * 100).toFixed(1);
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-3 font-semibold text-slate-900 sticky left-0 bg-white z-10 border-r border-slate-100 whitespace-nowrap">${s.short}</td>
+                        <td class="py-2.5 px-2.5 text-center">${s.n}</td>
+                        <td class="py-2.5 px-2.5 text-right font-bold text-indigo-600">${s.avg.toFixed(2)}</td>
+                        <td class="py-2.5 px-2.5 text-right text-emerald-600 font-semibold">${s.max.toFixed(2)}</td>
+                        <td class="py-2.5 px-2.5 text-right text-rose-600 font-semibold">${s.min.toFixed(2)}</td>
+                        <td class="py-2.5 px-2.5 text-center text-emerald-700 font-semibold">${s.baik}</td>
+                        <td class="py-2.5 px-2.5 text-center text-blue-700">${s.memadai}</td>
+                        <td class="py-2.5 px-2.5 text-center text-rose-700 font-semibold">${s.kurang}</td>
+                        <td class="py-2.5 px-3 text-right font-bold text-slate-800">${tuntasPct}%</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Render Peringkat 5 Besar Siswa
+        function renderTopStudents() {
+            const medals = ['bg-amber-400 text-amber-950', 'bg-slate-300 text-slate-800', 'bg-orange-300 text-orange-950', 'bg-indigo-100 text-indigo-800', 'bg-indigo-100 text-indigo-800'];
+            document.getElementById('topStudentsList').innerHTML = topStudents.map((st, idx) => `
+                <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 ${medals[idx]}">
+                        ${st.rank}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-xs font-bold text-slate-900 truncate">${st.name} <span class="text-[10px] font-medium text-slate-400">(#${st.no})</span></p>
+                            <span class="text-xs font-extrabold text-indigo-600 shrink-0">${st.avg.toFixed(2)}</span>
+                        </div>
+                        <p class="text-[10px] text-slate-500 mt-0.5 leading-snug">${st.detail}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Render Tabel Data Peserta
+        function renderStudentTable(query = '', p2Filter = 'all') {
+            const q = query.trim().toLowerCase();
+            const filtered = studentsData.filter(s => {
+                const matchName = s[1].toLowerCase().includes(q) || String(s[0]).includes(q);
+                const matchP2 = p2Filter === 'all' || s[6] === p2Filter;
+                return matchName && matchP2;
+            });
+
+            document.getElementById('studentCountBadge').textContent = `${filtered.length} Siswa`;
+
+            const colorClass = v => v >= 600 ? 'text-emerald-600 font-semibold' : (v < 400 ? 'text-rose-600 font-semibold' : 'text-slate-700');
+
+            document.getElementById('studentTableBody').innerHTML = filtered.length === 0
+                ? `<tr><td colspan="8" class="py-6 text-center text-slate-400">Tidak ada peserta ditemukan</td></tr>`
+                : filtered.map(s => {
+                    const avg = ((s[2] + s[3] + s[4] + s[5] + s[7]) / 5).toFixed(2);
+                    return `
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-2 px-2.5 sticky left-0 bg-white z-10 border-r border-slate-100 whitespace-nowrap max-w-[140px] truncate">
+                                <span class="text-[10px] font-bold text-slate-400 mr-1">${s[0]}.</span>
+                                <span class="font-semibold text-slate-900">${s[1]}</span>
+                            </td>
+                            <td class="py-2 px-2 text-right ${colorClass(s[2])}">${s[2].toFixed(1)}</td>
+                            <td class="py-2 px-2 text-right ${colorClass(s[3])}">${s[3].toFixed(1)}</td>
+                            <td class="py-2 px-2 text-right ${colorClass(s[4])}">${s[4].toFixed(1)}</td>
+                            <td class="py-2 px-2 text-right ${colorClass(s[5])}">${s[5].toFixed(1)}</td>
+                            <td class="py-2 px-2 text-center"><span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-medium text-[9px]">${s[6]}</span></td>
+                            <td class="py-2 px-2 text-right ${colorClass(s[7])}">${s[7].toFixed(1)}</td>
+                            <td class="py-2 px-2.5 text-right font-bold text-indigo-600">${avg}</td>
+                        </tr>
+                    `;
+                }).join('');
+        }
+
+        // Inisialisasi saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', () => {
+            populateSubjectDropdown();
+            renderSubjectDonut('all');
+            renderPilihan2Donut();
+            renderScoreChart('all');
+            renderPredicateChart();
+            renderTable('all');
+            renderStudentTable();
+            renderTopStudents();
+
+            // Event Listener Pencarian & Filter Peserta
+            const searchInput = document.getElementById('searchStudent');
+            const filterP2 = document.getElementById('filterStudentP2');
+            const updateStudents = () => renderStudentTable(searchInput.value, filterP2.value);
+            searchInput.addEventListener('input', updateStudents);
+            filterP2.addEventListener('change', updateStudents);
+
+            // Event Listener Dropdown Donut
+            document.getElementById('selectSubjectDonut').addEventListener('change', (e) => {
+                renderSubjectDonut(e.target.value);
+            });
+
+            // Event Listener Dropdown Bar Chart
+            document.getElementById('filterGroupChart').addEventListener('change', (e) => {
+                renderScoreChart(e.target.value);
+            });
+
+            // Event Listener Tab Tabel
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.tab-btn').forEach(b => {
+                        b.className = 'tab-btn whitespace-nowrap px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-100 text-slate-600';
+                    });
+                    btn.className = 'tab-btn whitespace-nowrap px-3 py-1.5 text-xs font-semibold rounded-xl bg-indigo-600 text-white shadow-sm';
+                    renderTable(btn.dataset.tab);
+                });
+            });
+
+            // Event Listener Bottom Navigation (Active State)
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', () => {
+                    document.querySelectorAll('.nav-link').forEach(l => {
+                        l.classList.remove('text-indigo-600');
+                        l.classList.add('text-slate-500');
+                    });
+                    link.classList.remove('text-slate-500');
+                    link.classList.add('text-indigo-600');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
