@@ -271,23 +271,22 @@
                     <div id="topStudentsList" class="space-y-2.5"></div>
                 </div>
 
+                <!-- Top Nilai Tertinggi per Mata Pelajaran -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <h2 class="text-sm font-bold text-slate-900">Top Nilai per Mata Pelajaran</h2>
+                            <p class="text-[11px] text-slate-500">Peraih skor tertinggi di setiap mapel</p>
+                        </div>
+                        <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">MAX</span>
+                    </div>
+                    <div id="topPerSubjectList" class="space-y-2"></div>
+                </div>
+
                 <!-- Evaluasi & Rekomendasi -->
                 <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
                     <h2 class="text-sm font-bold text-slate-900 mb-3">Catatan Evaluasi & Rekomendasi</h2>
-                    <div class="space-y-2.5 text-xs text-slate-600 leading-relaxed">
-                        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100">
-                            <p class="font-bold text-emerald-900 mb-0.5">✅ Keunggulan Sekolah</p>
-                            <p><strong>PKK</strong> mencatat rata-rata tertinggi (511.27) dan skor puncak 708.66. <strong>B. Inggris</strong> juga kuat (510.75) dengan tingkat ketuntasan 94.7%.</p>
-                        </div>
-                        <div class="p-3 rounded-xl bg-rose-50 border border-rose-100">
-                            <p class="font-bold text-rose-900 mb-0.5">⚠️ Perlu Remedial Prioritas</p>
-                            <p><strong>PPKn</strong> memiliki 21 siswa (27.6%) berpredikat Kurang. <strong>B. Indonesia</strong> (19 siswa) dan <strong>Matematika</strong> (15 siswa) memerlukan pendalaman materi.</p>
-                        </div>
-                        <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-100">
-                            <p class="font-bold text-indigo-900 mb-0.5">🎯 Konsentrasi Kejuruan</p>
-                            <p>Jurusan <strong>AKL</strong> tuntas 100% tanpa nilai kurang, sedangkan <strong>PPLG</strong> memiliki rata-rata terendah (467.25) dan butuh penguatan praktik.</p>
-                        </div>
-                    </div>
+                    <div id="recommendationsList" class="space-y-2.5 text-xs text-slate-600 leading-relaxed"></div>
                 </div>
             </section>
 
@@ -762,6 +761,67 @@
             `).join('');
         }
 
+        // Render Top Nilai Tertinggi per Mata Pelajaran (Dihitung otomatis dari studentsData)
+        function renderTopPerSubject() {
+            const defs = [
+                { name: 'Bahasa Indonesia', short: 'B. Ind', badge: 'bg-blue-100 text-blue-700', get: s => s[2] },
+                { name: 'Bahasa Inggris', short: 'B. Ing', badge: 'bg-indigo-100 text-indigo-700', get: s => s[3] },
+                { name: 'Matematika', short: 'Mat', badge: 'bg-purple-100 text-purple-700', get: s => s[4] },
+                { name: 'Projek Kreatif & Kewirausahaan', short: 'PKK', badge: 'bg-emerald-100 text-emerald-700', get: s => s[5] },
+                { name: 'Pendidikan Pancasila (PPKn)', short: 'PPKn', badge: 'bg-amber-100 text-amber-700', filter: s => s[6] === 'PPKn', get: s => s[7] },
+                { name: 'Teknik Otomotif', short: 'Otomotif', badge: 'bg-orange-100 text-orange-700', filter: s => s[6] === 'Otomotif', get: s => s[7] },
+                { name: 'Akuntansi & Keuangan Lembaga', short: 'AKL', badge: 'bg-teal-100 text-teal-700', filter: s => s[6] === 'AKL', get: s => s[7] },
+                { name: 'Pengembangan Perangkat Lunak', short: 'PPLG', badge: 'bg-violet-100 text-violet-700', filter: s => s[6] === 'PPLG', get: s => s[7] }
+            ];
+
+            document.getElementById('topPerSubjectList').innerHTML = defs.map(d => {
+                const rows = d.filter ? studentsData.filter(d.filter) : studentsData;
+                const best = rows.reduce((top, cur) => (d.get(cur) > d.get(top) ? cur : top), rows[0]);
+                const score = d.get(best);
+                return `
+                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-1.5 mb-0.5">
+                                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded ${d.badge} shrink-0">${d.short}</span>
+                                <p class="text-xs font-bold text-slate-900 truncate">${best[1]}</p>
+                            </div>
+                            <p class="text-[10px] text-slate-500">No. Urut #${best[0]}</p>
+                        </div>
+                        <span class="text-xs font-extrabold text-emerald-600 shrink-0">${score.toFixed(2)}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render Catatan Evaluasi & Rekomendasi secara dinamis agar 100% sinkron dengan data
+        function renderRecommendations() {
+            const pkk = subjectStats.find(s => s.id === 'pkk');
+            const bing = subjectStats.find(s => s.id === 'bing');
+            const bind = subjectStats.find(s => s.id === 'bind');
+            const mat = subjectStats.find(s => s.id === 'mat');
+            const ppkn = subjectStats.find(s => s.id === 'ppkn');
+            const akl = subjectStats.find(s => s.id === 'akl');
+            const pplg = subjectStats.find(s => s.id === 'pplg');
+
+            const bingTuntas = (((bing.baik + bing.memadai) / bing.n) * 100).toFixed(1);
+            const ppknKurangPct = ((ppkn.kurang / ppkn.n) * 100).toFixed(1);
+
+            document.getElementById('recommendationsList').innerHTML = `
+                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100">
+                    <p class="font-bold text-emerald-900 mb-0.5">✅ Keunggulan Sekolah</p>
+                    <p><strong>PKK</strong> mencatat rata-rata tertinggi (${pkk.avg.toFixed(2)}) dan skor puncak ${pkk.max.toFixed(2)}. <strong>B. Inggris</strong> juga kuat (${bing.avg.toFixed(2)}) dengan tingkat ketuntasan ${bingTuntas}%.</p>
+                </div>
+                <div class="p-3 rounded-xl bg-rose-50 border border-rose-100">
+                    <p class="font-bold text-rose-900 mb-0.5">⚠️ Perlu Remedial Prioritas</p>
+                    <p><strong>PPKn</strong> memiliki ${ppkn.kurang} siswa (${ppknKurangPct}%) berpredikat Kurang. <strong>B. Indonesia</strong> (${bind.kurang} siswa) dan <strong>Matematika</strong> (${mat.kurang} siswa) memerlukan pendalaman materi.</p>
+                </div>
+                <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-100">
+                    <p class="font-bold text-indigo-900 mb-0.5">🎯 Konsentrasi Kejuruan</p>
+                    <p>Jurusan <strong>AKL</strong> (${akl.n} siswa) tuntas 100% tanpa nilai kurang, sedangkan <strong>PPLG</strong> (${pplg.n} siswa) memiliki rata-rata ${pplg.avg.toFixed(2)} dan butuh penguatan praktik.</p>
+                </div>
+            `;
+        }
+
         // Render Tabel Data Peserta
         function renderStudentTable(query = '', p2Filter = 'all') {
             const q = query.trim().toLowerCase();
@@ -807,6 +867,8 @@
             renderTable('all');
             renderStudentTable();
             renderTopStudents();
+            renderTopPerSubject();
+            renderRecommendations();
 
             // Event Listener Pencarian & Filter Peserta
             const searchInput = document.getElementById('searchStudent');
